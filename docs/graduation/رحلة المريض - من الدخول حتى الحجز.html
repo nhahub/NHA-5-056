@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رحلة المريض - من الدخول حتى الحجز</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F7F6F2;
+    --text-primary: #2C2C2A;
+    --text-secondary: #5F5E5A;
+    --border: #D3D1C7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1A1A18;
+      --surface: #242422;
+      --text-primary: #EDEBE3;
+      --text-secondary: #B4B2A9;
+      --border: #444441;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1A1A18;
+    --surface: #242422;
+    --text-primary: #EDEBE3;
+    --text-secondary: #B4B2A9;
+    --border: #444441;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 20px; font-weight: 500; margin: 0 0 6px; }
+  .sub { font-size: 14px; color: var(--text-secondary); margin: 0 0 20px; line-height: 1.7; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .legend span {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--text-secondary);
+  }
+  .diagram-card {
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface); padding: 20px 12px; overflow-x: auto;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>رحلة المريض</h1>
+  <p class="sub">من تسجيل الدخول واستكمال الملف الشخصي، وحتى تصفح الخدمات واختيار مقدم الخدمة وإتمام الحجز.</p>
+  <div class="legend">
+    <span>1. الدخول واستكمال الملف الشخصي</span>
+    <span>2. تصفح الخدمة وإتمام الحجز</span>
+  </div>
+  <div class="diagram-card">
+<pre class="mermaid">
+flowchart TD
+    subgraph SG1["1. الدخول واستكمال الملف الشخصي"]
+        A[تسجيل الدخول / إنشاء حساب] --> B{طريقة الدخول}
+        B -->|جوجل| C[تم إنشاء الحساب]
+        B -->|رقم الهاتف| C
+        C --> D[التحقق من حالة الملف الشخصي]
+        D --> E{حالة الملف}
+        E -->|مكتمل| J[الصفحة الرئيسية]
+        E -->|غير مكتمل| F[استكمال الملف الشخصي]
+        F --> G{إكمال أم تخطي؟}
+        G -->|إكمال| H[تم استكمال الملف]
+        G -->|تخطي| I[لاحقًا]
+        H --> J
+        I --> J
+    end
+
+    subgraph SG2["2. تصفح الخدمة وإتمام الحجز"]
+        J --> K[تصفح / بحث]
+        K --> L[اختيار الخدمة]
+        L --> M[اختيار مقدم الخدمة]
+        M --> N[عرض الملف الشخصي لمقدم الخدمة]
+        N --> O[حجز الخدمة]
+        O --> P{اكتمال بيانات المريض؟}
+        P -->|مكتملة| R[تأكيد الحجز]
+        P -->|غير مكتملة| Q[استكمال البيانات المطلوبة]
+        Q --> R
+        R --> S[تم الحجز]
+    end
+</pre>
+  </div>
+</div>
+
+<!--claude-mermaid-runtime-begin:3477-->
+<style>.mermaid-diagram{margin-block:4px}.mermaid-diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}</style>
+<script src="/_runtime/mermaid-11.16.1.min.js"></script>
+<script>(function(){
+var CFG={"palettes":{"light":{"surface":"#f4efe4","text":"#42392e","line":"#8a7f6d","border":"#7a6c52","bg":"#fffdf8"},"dark":{"surface":"#262b34","text":"#f2f3f5","line":"#a8adb8","border":"#9aa4b8","bg":"#1f232b"}}};
+if(typeof mermaid==='undefined')return;
+var pres=Array.prototype.slice.call(document.querySelectorAll('pre.mermaid')).filter(function(p){if(p.hasAttribute('data-claude-mermaid-claimed'))return false;p.setAttribute('data-claude-mermaid-claimed','1');return true;});
+if(!pres.length)return;
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+var root=document.documentElement;
+var items=pres.map(function(pre){
+var mount=document.createElement('div');mount.className='mermaid-diagram';
+return {pre:pre,mount:mount,src:pre.textContent||''};
+});
+var seq=0;
+var renderGen=0;
+var lastKey='';
+function pageBg(fallback){
+var els=[document.body,document.documentElement];
+for(var i=0;i<els.length;i++){
+var c=els[i]&&getComputedStyle(els[i]).backgroundColor;
+if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;
+}
+return fallback;
+}
+function render(){
+var theme=root.getAttribute('data-theme');
+var dark=theme==='dark'||(!!(mq&&mq.matches)&&theme!=='light');
+var pal=dark?CFG.palettes.dark:CFG.palettes.light;
+var bg=pageBg(pal.bg);
+var key=(dark?'d':'l')+'|'+bg;
+if(key===lastKey)return;
+lastKey=key;
+var gen=++renderGen;
+var font=getComputedStyle(document.body).fontFamily||'sans-serif';
+var nat={useMaxWidth:false};
+mermaid.initialize({
+startOnLoad:false,securityLevel:'strict',theme:'base',
+flowchart:nat,sequence:nat,er:nat,state:nat,class:nat,pie:nat,
+gantt:nat,journey:nat,timeline:nat,gitGraph:nat,mindmap:nat,xyChart:nat,
+quadrantChart:nat,sankey:nat,c4:nat,requirement:nat,block:nat,
+packet:nat,kanban:nat,architecture:nat,radar:nat,
+themeVariables:{background:bg,mainBkg:pal.surface,primaryColor:pal.surface,
+primaryTextColor:pal.text,lineColor:pal.line,primaryBorderColor:pal.border,
+nodeBorder:pal.border,clusterBorder:pal.border,edgeLabelBackground:bg,
+clusterBkg:'rgba(127,127,127,0.07)',titleColor:pal.text,
+darkMode:dark,rowOdd:bg,rowEven:'rgba(127,127,127,0.07)',
+attributeBackgroundColorOdd:bg,attributeBackgroundColorEven:'rgba(127,127,127,0.07)',
+fontSize:'16px',fontFamily:font},
+themeCSS:'.node rect, .node circle, .node polygon, .node path, .cluster rect { stroke-width: 2px; }'
+});
+items.forEach(function(it){
+var id='claude-mermaid-'+seq++;
+mermaid.render(id,it.src).then(function(r){
+if(gen!==renderGen)return;
+var prev=it.pre.previousElementSibling;
+if(prev&&prev.className==='mermaid-diagram'&&prev!==it.mount)return;
+it.mount.innerHTML=r.svg;
+if(!it.mount.parentNode)it.pre.parentNode.insertBefore(it.mount,it.pre);
+it.pre.style.display='none';
+},function(){
+var scratch=document.getElementById(id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+scratch=document.getElementById('d'+id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+if(gen!==renderGen)return;
+if(it.mount.parentNode)it.mount.parentNode.removeChild(it.mount);
+it.pre.style.display='';
+});
+});
+}
+render();
+if(mq&&mq.addEventListener)mq.addEventListener('change',render);
+if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
+})();</script>
+<!--claude-mermaid-runtime-end-->
+</body>
+</html>
