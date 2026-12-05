@@ -1,0 +1,71 @@
+﻿file,modelDeclarations,indexDeclarations,refDeclarations
+apps/client/api/src/models/AdminNotification.js,AdminNotification,4,ServiceAccess; ProviderProfile; ServiceCatalog
+apps/client/api/src/models/Booking.js,Booking,4,PatientProfile; User; ProviderProfile; Service; ServiceCatalog; Offer; PatientRequest; Rating; TimeProposal
+apps/client/api/src/models/CatalogCategory.js,CatalogCategory,0,
+apps/client/api/src/models/ChatMessage.js,ChatMessage,4,Conversation; User
+apps/client/api/src/models/Conversation.js,Conversation,3,Booking; User; PatientProfile; ProviderProfile; ServiceCatalog
+apps/client/api/src/models/DocumentAuditLog.js,DocumentAuditLog,1,User
+apps/client/api/src/models/ExamAttempt.js,ExamAttempt,4,OnlineExam; ServiceAccess; ProviderProfile
+apps/client/api/src/models/ExceptionalCancellationRequest.js,ExceptionalCancellationRequest,1,ServiceRequest; User
+apps/client/api/src/models/Interview.js,Interview,2,ProviderApplication; ProviderProfile
+apps/client/api/src/models/Ledger.js,Ledger,3,ProviderProfile
+apps/client/api/src/models/Notification.js,Notification,4,User
+apps/client/api/src/models/OTPCode.js,OTPCode,2,
+apps/client/api/src/models/Offer.js,Offer,3,PatientRequest; ProviderProfile; User
+apps/client/api/src/models/OnlineExam.js,OnlineExam,0,ServiceCategory; ServiceCatalog
+apps/client/api/src/models/PatientProfile.js,PatientProfile,0,User
+apps/client/api/src/models/PatientRequest.js,PatientRequest,4,PatientProfile; User; ServiceCatalog; ProviderProfile; Offer; Booking
+apps/client/api/src/models/PatientVerification.js,PatientVerification,1,PatientProfile; User; UserDocument
+apps/client/api/src/models/PracticalExam.js,PracticalExam,3,ProviderApplication; ServiceAccess; ProviderProfile; ServiceCatalog
+apps/client/api/src/models/Profession.js,Profession,2,
+apps/client/api/src/models/ProviderApplication.js,ProviderApplication,2,ProviderProfile; Profession
+apps/client/api/src/models/ProviderBalance.js,ProviderBalance,0,ProviderProfile; User
+apps/client/api/src/models/ProviderDocument.js,ProviderDocument,3,ProviderApplication; ServiceAccess; ProviderProfile; ProviderDocument
+apps/client/api/src/models/ProviderFollow.js,ProviderFollow,3,User; ProviderProfile
+apps/client/api/src/models/ProviderProfile.js,ProviderProfile,1,User; Profession
+apps/client/api/src/models/ProviderVerification.js,ProviderVerification,0,UserDocument; ProviderProfile; User
+apps/client/api/src/models/Rating.js,Rating,1,Booking; User; ProviderProfile
+apps/client/api/src/models/RefreshToken.js,RefreshToken,1,User
+apps/client/api/src/models/Service.js,Service,2,ProviderProfile; Profession; ServiceCategory; ServiceCatalog
+apps/client/api/src/models/ServiceAccess.js,ServiceAccess,2,ProviderProfile; User; ServiceCatalog
+apps/client/api/src/models/ServiceAuditLog.js,ServiceAuditLog,1,
+apps/client/api/src/models/ServiceCatalog.js,ServiceCatalog,0,CatalogCategory; Profession; OnlineExam
+apps/client/api/src/models/ServiceCategory.js,ServiceCategory,1,Profession
+apps/client/api/src/models/ServiceRequest.js,ServiceRequest,3,PatientProfile; User; ProviderProfile; Service
+apps/client/api/src/models/SimulationTransaction.js,SimulationTransaction,2,
+apps/client/api/src/models/TimeProposal.js,TimeProposal,1,Booking; User
+apps/client/api/src/models/TopUpNotice.js,TopUpNotice,1,ProviderProfile; User
+apps/client/api/src/models/User.js,User,3,
+apps/client/api/src/models/UserDocument.js,UserDocument,4,User; ServiceAccess; ServiceCatalog; UserDocument
+apps/client/api/src/models/UserReport.js,UserReport,4,Booking; User
+apps/admin/api/src/models/adminNotificationModel.js,AdminNotification,4,Staff; ProviderServiceAccess; ProviderProfile; ServiceCatalog
+apps/admin/api/src/models/auditLogModel.js,AuditLog,2,Staff
+apps/admin/api/src/models/bankTopupModel.js,BankTopup,3,ProviderProfile; Staff
+apps/admin/api/src/models/bookingModel.js,Booking,4,PatientProfile; ProviderProfile; Service; ServiceCatalog
+apps/admin/api/src/models/examAttemptModel.js,ExamAttempt,4,OnlineExam; ProviderServiceAccess; ProviderProfile; Staff
+apps/admin/api/src/models/index.js,,0,
+apps/admin/api/src/models/interviewModel.js,Interview,2,ProviderApplication; ProviderProfile; Staff
+apps/admin/api/src/models/ledgerEntryModel.js,LedgerEntry,3,ProviderProfile; Staff
+apps/admin/api/src/models/mfaCredentialModel.js,MfaCredential,0,Staff
+apps/admin/api/src/models/notificationModel.js,Notification,2,User
+apps/admin/api/src/models/offerModel.js,Offer,0,PatientRequest; ProviderProfile
+apps/admin/api/src/models/onlineExamModel.js,OnlineExam,4,QuestionBank; ServiceCategory; ServiceCatalog; Staff
+apps/admin/api/src/models/patientProfileModel.js,PatientProfile,2,User
+apps/admin/api/src/models/patientRequestModel.js,PatientRequest,0,PatientProfile; ServiceCatalog; ProviderProfile; Offer; Booking
+apps/admin/api/src/models/patientVerificationModel.js,PatientVerification,3,PatientProfile; Staff
+apps/admin/api/src/models/platformSettingModel.js,PlatformSetting,1,Staff
+apps/admin/api/src/models/practicalExamModel.js,PracticalExam,3,Staff; ProviderApplication; ProviderServiceAccess; ProviderProfile; ServiceCatalog
+apps/admin/api/src/models/professionModel.js,Profession,2,Staff
+apps/admin/api/src/models/providerApplicationModel.js,ProviderApplication,2,ProviderProfile; Profession; Staff
+apps/admin/api/src/models/providerDocumentModel.js,ProviderDocument,3,ProviderApplication; ProviderServiceAccess; ProviderProfile; ProviderDocument; Staff
+apps/admin/api/src/models/providerProfileModel.js,ProviderProfile,3,User; Profession
+apps/admin/api/src/models/providerServiceAccessModel.js,ProviderServiceAccess,3,ProviderProfile; ServiceCatalog; Staff; PracticalExam; OnlineExam
+apps/admin/api/src/models/questionBankModel.js,QuestionBank,3,ServiceCategory; Staff
+apps/admin/api/src/models/ratingModel.js,Rating,1,Booking; User; ProviderProfile
+apps/admin/api/src/models/serviceCatalogModel.js,ServiceCatalog,3,OnlineExam; ServiceCategory; Profession; Staff
+apps/admin/api/src/models/serviceCategoryModel.js,ServiceCategory,2,Staff
+apps/admin/api/src/models/serviceModel.js,Service,3,ProviderProfile; ServiceCatalog; ProviderServiceAccess
+apps/admin/api/src/models/sessionModel.js,Session,1,Staff
+apps/admin/api/src/models/staffModel.js,Staff,1,Staff
+apps/admin/api/src/models/userModel.js,User,3,
+apps/admin/api/src/models/userReportModel.js,UserReport,4,Booking; User
