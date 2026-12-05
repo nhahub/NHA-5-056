@@ -1,0 +1,63 @@
+/*
+ * index.css
+ * ------------------------------------------------------------------
+ * Main global CSS entry point for the Tabibi Go Admin Frontend.
+ *
+ * Responsibilities:
+ *  - Import Tailwind CSS
+ *  - Import tw-animate-css
+ *  - Import shadcn/tailwind.css
+ *  - Import Geist Variable
+ *  - Import Arabic font (Cairo)
+ *  - Import Tabibi Go brand colors
+ *  - Import the local stylesheets
+ *  - Configure RTL support for Arabic
+ *  - Keep the existing Tailwind custom dark variant configuration
+ *
+ * This file coordinates the global styling system rather than
+ * containing all styling definitions.
+ *
+ * IMPORT ORDER: All @import statements MUST precede every other rule
+ * (except @charset and @layer). The remote font @import below is placed
+ * first because the other imports are inlined at build time and expand
+ * into concrete rules (e.g. @font-face), which would otherwise precede it
+ * and trigger a "must precede all rules" bundling warning.
+ * ------------------------------------------------------------------ */
+
+/* ── Arabic font (Cairo) — remote @import must be the first rule ─────── */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap');
+
+/* ── Core imports ─────────────────────────────────────────────────────── */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+/* ── Local stylesheets ───────────────────────────────────────────────── */
+@import "./styles/colors.css";    /* Tabibi Go brand colors (HEX values) */
+@import "./styles/dashboard-tokens.css"; /* Dashboard aliases (hero banner + glass; no new colours) */
+@import "./styles/theme.css";      /* Design tokens (Tailwind @theme mappings) */
+@import "./styles/fonts.css";      /* Typography config */
+@import "./styles/global.css";     /* Base reset and foundational styles */
+@import "./styles/animations.css";  /* Shared animations */
+@import "./styles/login.css";       /* Split-screen sign-in composition */
+@import "./styles/sidebar.css";     /* Curved active navigation rail */
+
+/* ── Custom CSS variants ─────────────────────────────────────────────── */
+/* @custom-variant must come after imports to work properly with Tailwind */
+@custom-variant dark (&:is(.dark *));
+@custom-variant rtl (&:is([dir="rtl"]));
+
+/* ── Utilities layer ─────────────────────────────────────────────────── */
+@layer utilities {
+  [dir="rtl"] {
+    direction: rtl;
+  }
+}
+
+/* Same official assets as Client; Admin uses its existing .dark theme selector. */
+.tg-brand-logo { --tg-brand-ink:#004b46; display:inline-block; flex-shrink:0; max-width:100%; height:var(--tg-logo-height,28px); background-color:var(--tg-brand-ink); -webkit-mask:var(--tg-logo-asset) center / contain no-repeat; mask:var(--tg-logo-asset) center / contain no-repeat; transition:background-color 180ms ease; }
+.tg-brand-wordmark { --tg-logo-asset:url('/images/brand/wordmark.png'); aspect-ratio:228 / 56; }
+.tg-brand-icon { --tg-logo-asset:url('/images/brand/icon.png'); aspect-ratio:805 / 688; }
+.dark .tg-brand-logo,.tg-brand-logo.tg-brand-on-dark { --tg-brand-ink:#6eebb6; }
+@media(prefers-reduced-motion:reduce) { .tg-brand-logo { transition:none; } }

@@ -1,0 +1,1083 @@
+# TABIBI GO
+# COMPLETE PREMIUM FRONTEND DEVELOPMENT
+# FULL BACKEND INTEGRATION & END-TO-END FUNCTIONALITY
+
+## 1. Your Mission
+
+You are acting as a Senior Frontend Architect, Senior React/Next.js Engineer, Full-Stack Integration Engineer, UI/UX Designer, and QA Engineer.
+
+Your mission is to build and deliver a complete, powerful, modern, premium-quality Frontend for the existing Tabibi Go Backend.
+
+I want a fully functional application that uses the actual existing backend APIs and MongoDB database.
+
+This is not just a UI redesign.
+
+I want you to deliver a complete frontend experience where users can actually register, log in, browse services, create requests, interact with providers, manage bookings, communicate, and complete their journeys.
+
+**The Backend is the foundation. The Frontend must be built around its actual APIs, database contracts, authentication system, permissions, and business logic.**
+
+Do not create fake functionality.
+
+Do not use mock data as a replacement for backend integration.
+
+Do not build pages that look complete but have non-functional buttons.
+
+Every important user action must work through the actual backend.
+
+---
+
+# 2. Understand the Existing Backend First
+
+Before building or modifying the Frontend, deeply inspect the existing Client Backend.
+
+The backend is the source of truth for the application's functionality and business rules.
+
+Inspect:
+
+- All API routes.
+- Controllers.
+- Services.
+- Models.
+- Database schemas.
+- Authentication.
+- Authorization.
+- Middleware.
+- Request validation.
+- Response structures.
+- Error handling.
+- Upload functionality.
+- Real-time integrations.
+- Booking lifecycle.
+- Provider eligibility.
+- Service request logic.
+- Provider applications.
+- Notifications.
+- Chat.
+
+Understand the complete API architecture.
+
+For every endpoint, identify:
+
+1. HTTP method.
+2. Endpoint URL.
+3. Required authentication.
+4. Required user role.
+5. Required permissions.
+6. Request parameters.
+7. Request body.
+8. Response structure.
+9. Database operation.
+10. Possible error responses.
+
+Create:
+
+`FRONTEND_BACKEND_INTEGRATION_MAP.md`
+
+This document must map every important frontend feature to its actual backend endpoint.
+
+Do not guess API endpoints.
+
+Do not invent API responses.
+
+Do not change backend business rules just to simplify frontend development.
+
+If an API is missing or broken, identify the actual issue and report it. Fix it only when necessary to support the intended existing business functionality.
+
+---
+
+# 3. Frontend Technology and Architecture
+
+Inspect the existing frontend before changing its architecture.
+
+The current application uses Next.js and React.
+
+Preserve the compatible existing stack.
+
+Expected technologies include:
+
+- Next.js.
+- React.
+- JavaScript / TypeScript according to the existing implementation.
+- Tailwind CSS v4.
+- Existing component library.
+- Lucide React.
+- React Hook Form.
+- Zod.
+- Existing API and state management solutions.
+- next-intl for localization, where already configured.
+
+Do not introduce unnecessary libraries.
+
+Do not rebuild working infrastructure.
+
+## Architecture Requirements
+
+Organize the Frontend using clear feature-based architecture.
+
+Separate:
+
+- Application Routes.
+- Public Pages.
+- Patient Features.
+- Provider Features.
+- Authentication.
+- Shared Components.
+- Layouts.
+- API Services.
+- Custom Hooks.
+- State Management.
+- Validation.
+- Types.
+- Localization.
+- Utilities.
+- Design System.
+
+Avoid:
+
+- Large components containing all business logic.
+- Direct API calls scattered across components.
+- Duplicate API clients.
+- Duplicate authentication logic.
+- Unnecessary global state.
+- Circular dependencies.
+- Duplicate styles.
+- Unused components.
+- Dead code.
+
+Keep components reusable and maintainable.
+
+---
+
+# 4. Build a Complete Application for Both User Roles
+
+The application must provide two complete experiences:
+
+1. Patient Experience.
+2. Provider Experience.
+
+Both must use the same consistent design system while preserving their different permissions and workflows.
+
+The Public Application must also work without requiring login for pages that are intended to be publicly accessible.
+
+## A. Public Experience
+
+Build or improve:
+
+- Landing Page.
+- Services Catalog.
+- Service Details.
+- Public Provider Listings.
+- Public Provider Profile.
+- About Us.
+- Contact.
+- FAQ.
+- Privacy Policy.
+- Terms and Conditions.
+- Login.
+- Registration.
+
+Use actual backend data wherever available.
+
+Public browsing must not unnecessarily require authentication.
+
+---
+
+# 5. Complete Patient Frontend
+
+Build a complete Patient experience.
+
+## Patient Pages
+
+### Dashboard
+
+Create a professional Patient Dashboard containing:
+
+- Welcome Section.
+- Profile Completion.
+- Upcoming Bookings.
+- Active Bookings.
+- Service Requests.
+- Received Provider Offers.
+- Recent Notifications.
+- Recent Activity.
+- Quick Actions.
+
+All statistics and data must come from the actual backend.
+
+Do not hardcode dashboard numbers.
+
+### Patient Profile
+
+Implement:
+
+- Personal Information.
+- Profile Editing.
+- Profile Verification.
+- Required Information.
+- Verification Documents where supported.
+- Profile Completion Status.
+
+Data must be persisted through real APIs.
+
+### Services
+
+Implement:
+
+- Service Catalog.
+- Service Search.
+- Service Categories.
+- Service Details.
+- Delivery Type.
+- Service Requirements.
+- Relevant Provider Listings.
+
+Ensure Arabic and English translations are correct.
+
+### Service Request
+
+Create an excellent Service Request experience.
+
+The Patient should be able to:
+
+- Select a Service.
+- Enter Required Information.
+- Describe the Requested Service.
+- Select Location.
+- Select Preferred Date.
+- Select Preferred Time.
+- Enter Additional Notes.
+- Review the Request.
+- Submit the Request.
+- View Confirmation.
+- Open Request Details.
+- Track Applications.
+
+Use proper validation and error feedback.
+
+### Provider Applications
+
+Build a professional interface where the Patient can:
+
+- View all received Provider Applications.
+- Compare Providers.
+- View Profile Images.
+- View Qualifications.
+- View Experience.
+- View Relevant Verification Information.
+- View Proposed Price.
+- View Proposed Appointment.
+- View Optional Provider Messages.
+- Select one Provider.
+
+The interface must clearly distinguish between:
+
+- Patient's Requested Appointment.
+- Provider's Alternative Appointment Proposal.
+
+Do not display fake ratings or unverified information.
+
+### Booking Management
+
+Implement:
+
+- Booking Confirmation.
+- Active Bookings.
+- Upcoming Bookings.
+- Booking Details.
+- Booking History.
+- Booking Status.
+- Provider Information.
+- Appointment Information.
+- Next Actions.
+
+The Patient must be able to follow the existing Booking lifecycle.
+
+Do not invent new Booking states.
+
+### Chat and Notifications
+
+Integrate the existing Chat and Notification APIs.
+
+Implement:
+
+- Notification Bell.
+- Unread Badge.
+- Notification Dropdown.
+- Notification Center.
+- Mark as Read.
+- Mark All as Read.
+- Related Navigation.
+- Booking-linked Chat.
+- Message History.
+- Real-time updates where supported by the backend.
+
+Do not simulate real-time functionality if it does not exist.
+
+---
+
+# 6. Complete Provider Frontend
+
+Build a complete and professional Provider application.
+
+The Provider experience must be treated as a major part of the platform, not a small section of the Patient interface.
+
+## Provider Dashboard
+
+Include:
+
+- Welcome Section.
+- Verification Status.
+- Profile Completion.
+- Availability.
+- My Services.
+- Pending Applications.
+- Confirmed Bookings.
+- Upcoming Visits.
+- Recent Activity.
+- Notifications.
+- Important Actions.
+
+Use actual data.
+
+## Provider Profile
+
+Implement:
+
+- Profile Information.
+- Profile Image.
+- Personal Details.
+- Professional Information.
+- Education.
+- Qualifications.
+- Experience.
+- Documents.
+- Verification Status.
+- Account Settings.
+
+### Provider Image Integration
+
+Preserve the existing Cloudflare R2 architecture.
+
+The frontend must support:
+
+- Uploading an actual image.
+- Previewing the image.
+- Replacing the image.
+- Saving the updated profile.
+- Displaying the saved image.
+- Fallback Avatar.
+
+Verify that the image is actually retrieved from the backend.
+
+Do not use hardcoded profile pictures.
+
+## Provider Documents
+
+Implement:
+
+- General Registration Documents.
+- Upload.
+- Preview.
+- Document Status.
+- Approval Status.
+- Validation Feedback.
+
+Preserve the distinction between general registration documents and service-specific documents.
+
+Do not introduce the Practical Exam into basic registration.
+
+## Provider Services
+
+Implement:
+
+- My Services.
+- Available Services.
+- Approved Services.
+- Service Details.
+- Service Requirements.
+- Provider Service Access.
+- Service-Specific Documents.
+- Application Status.
+
+Make unavailable or pending services clearly distinguishable.
+
+## Provider Availability
+
+Implement a clear availability control.
+
+Allow the Provider to change availability according to the existing backend rules.
+
+Display the actual persisted state.
+
+Do not update availability only in frontend state.
+
+## Provider Marketplace
+
+Implement:
+
+- Available Requests.
+- Search.
+- Filters.
+- Request Details.
+- Eligibility Information.
+- Patient Requested Appointment.
+- Service Location.
+- Service Requirements.
+
+Use real backend data.
+
+Never expose unnecessary Patient personal or medical information.
+
+## Provider Offer Workflow
+
+The Provider must have two clear options:
+
+**Option 1: Accept the Patient's Requested Appointment**
+
+- Use the original date and time.
+- Do not ask the Provider to re-enter those values.
+- Allow the Provider to submit the offer using existing pricing rules.
+- Allow an optional message.
+
+**Option 2: Suggest an Alternative Appointment**
+
+- Display Date Picker only when selected.
+- Display Time Picker only when selected.
+- Validate the alternative appointment.
+- Respect Provider Availability.
+- Clearly display the original Patient requested time.
+
+Submitting an offer must not automatically confirm a Booking.
+
+The Patient remains responsible for selecting one Provider.
+
+## Provider Booking Management
+
+Implement:
+
+- Submitted Applications.
+- Application Status.
+- Confirmed Bookings.
+- Booking Details.
+- Appointment Information.
+- Provider Visits.
+- On The Way.
+- Arrived.
+- In Progress.
+- Completed.
+- Booking History.
+
+Only display actions permitted by the current Booking state and backend authorization.
+
+---
+
+# 7. Full Authentication and Authorization Integration
+
+The Frontend must use the existing Client Authentication architecture.
+
+Do not create a new independent authentication system.
+
+Implement a reliable experience for:
+
+- Patient Registration.
+- Provider Registration.
+- Login.
+- Logout.
+- Session Restoration.
+- Current User Retrieval.
+- Access Token Handling.
+- Refresh Token Handling.
+- Protected Routes.
+- Role Detection.
+
+## Critical Authentication Requirement
+
+Avoid temporary redirects to Login when an authenticated user clicks Booking.
+
+The authentication lifecycle must distinguish:
+
+- Loading.
+- Authenticated.
+- Unauthenticated.
+
+Do not redirect while the current session is still being restored.
+
+Preserve intended navigation destinations when authentication is genuinely required.
+
+The backend remains responsible for authorization.
+
+## Role Permissions
+
+Patient and Provider share a consistent authentication infrastructure but have different permissions.
+
+Patient cannot access Provider-only operations.
+
+Provider cannot access Patient-only operations.
+
+Both must only access records they own or are authorized to view.
+
+The frontend must reflect these permissions while the backend independently enforces them.
+
+---
+
+# 8. Complete Booking Integration
+
+Booking is one of the most important parts of Tabibi Go.
+
+Build a coherent end-to-end experience.
+
+The workflow must be:
+
+Patient Browses Services
+→ Patient Creates Service Request
+→ Eligible Providers View Request
+→ Providers Submit Offers
+→ Patient Reviews Offers
+→ Patient Selects One Provider
+→ Booking Confirmed
+→ Provider Executes Service
+→ Booking Completed.
+
+At every step:
+
+- Use actual API requests.
+- Verify API responses.
+- Update the UI from actual backend state.
+- Preserve database relationships.
+- Handle errors correctly.
+- Respect permissions.
+
+Never display booking success before backend confirmation.
+
+Prevent duplicate submissions.
+
+Keep the user informed with meaningful loading, success, and failure feedback.
+
+---
+
+# 9. Design System — Premium Healthcare Experience
+
+I want a highly polished, premium, modern UI/UX.
+
+The result must look like a professionally designed healthcare technology platform.
+
+It must not look like:
+
+- A generic dashboard template.
+- A collection of unstyled forms.
+- A basic CRUD application.
+- An incomplete prototype.
+
+Preserve the existing Tabibi Go brand identity.
+
+## Brand Colors
+
+Deep Teal:
+
+`#0B4A4F`
+
+Mint:
+
+`#6EF0B0`
+
+Create a consistent color system around these colors.
+
+Include:
+
+- Primary Colors.
+- Secondary Colors.
+- Backgrounds.
+- Surface Colors.
+- Typography Colors.
+- Borders.
+- Focus States.
+- Success States.
+- Warning States.
+- Error States.
+- Disabled States.
+
+## Visual Direction
+
+Improve:
+
+- Typography.
+- Spacing.
+- Layout.
+- Navigation.
+- Cards.
+- Forms.
+- Tables.
+- Lists.
+- Modals.
+- Drawers.
+- Status Indicators.
+- Booking Timelines.
+- Empty States.
+- Loading Skeletons.
+- Error Messages.
+- Confirmation Screens.
+
+Use clean layouts and clear visual hierarchy.
+
+Avoid excessive gradients, shadows, and animations.
+
+## Icons
+
+Use Lucide React or the existing professional icon library.
+
+All general interface icons must be monochromatic.
+
+Do not use:
+
+- Colorful Icons.
+- Multicolored Icons.
+- Emoji as UI Icons.
+- Randomly colored decorations.
+
+Keep icon sizes and stroke widths consistent.
+
+Semantic status colors may be used where appropriate.
+
+---
+
+# 10. Responsive and Adaptive Frontend
+
+The entire application must work correctly on:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+Do not simply shrink the desktop layout.
+
+Build responsive layouts appropriate to each screen size.
+
+Pay particular attention to:
+
+- Navigation.
+- Dashboards.
+- Provider Cards.
+- Forms.
+- Service Requests.
+- Provider Comparison.
+- Booking Details.
+- Chat.
+- Notification Center.
+- Modals.
+- Tables.
+- Profile Pages.
+
+There must be no broken layouts or unnecessary horizontal scrolling.
+
+---
+
+# 11. Arabic and English Support
+
+The application must fully support:
+
+- Arabic RTL.
+- English LTR.
+
+Preserve the existing next-intl architecture.
+
+Verify all translation namespaces.
+
+Fix missing keys.
+
+Ensure correct:
+
+- Text Direction.
+- Alignment.
+- Navigation.
+- Icons.
+- Date and Time Display.
+- Validation Messages.
+- Error Messages.
+- Form Layouts.
+
+Previously reported missing translations must be resolved, including:
+
+- `patient.nav`
+- `patient.catalog.delivery.home`
+- `patient.profile.body`
+- `patient.profile.actions.backToProfile`
+
+Audit the complete translation architecture, not just those individual keys.
+
+---
+
+# 12. API Integration Standards
+
+Create a consistent API integration layer.
+
+Every frontend feature must use the actual backend.
+
+Requirements:
+
+- Centralized API configuration.
+- Consistent authentication handling.
+- Correct cookies or authorization headers.
+- Consistent request handling.
+- Consistent response parsing.
+- Error handling.
+- Loading state.
+- Retry behavior where appropriate.
+- Request cancellation where necessary.
+- Duplicate request prevention.
+
+For every API integration verify:
+
+Frontend Function
+→ Backend Endpoint
+→ Controller
+→ Service
+→ Database
+→ Actual Response
+→ Frontend Rendering.
+
+Do not create multiple conflicting API clients.
+
+Do not hardcode mock responses.
+
+Do not hide errors with fake data.
+
+---
+
+# 13. Performance and Frontend Quality
+
+Optimize the complete Frontend.
+
+Review:
+
+- Component Re-rendering.
+- Unnecessary API Calls.
+- Duplicate Requests.
+- Large Components.
+- Bundle Size.
+- Image Loading.
+- Lazy Loading.
+- Code Splitting.
+- Data Fetching.
+- State Management.
+- Memory Leaks.
+- Event Listener Cleanup.
+- Socket Cleanup.
+
+Use efficient techniques appropriate to the existing Next.js architecture.
+
+Avoid premature optimization.
+
+Measure or identify actual problems before refactoring.
+
+---
+
+# 14. Backend and Frontend Compatibility
+
+Do not change backend APIs without understanding the reason.
+
+The backend is the source of truth.
+
+If the frontend expects incorrect data:
+
+- Fix the frontend mapping.
+
+If the backend response violates the intended existing contract:
+
+- Identify the inconsistency.
+- Document it.
+- Make the smallest safe backend correction if necessary.
+
+Preserve database compatibility with the Admin application.
+
+Do not merge Client and Admin servers.
+
+Do not change financial business rules.
+
+Do not redesign Provider Wallet, Tokens, Commission, or Paymob during this milestone.
+
+---
+
+# 15. Full End-to-End Testing
+
+Test using realistic development accounts.
+
+## Patient Workflow
+
+1. Register.
+2. Login.
+3. Restore Session.
+4. Open Dashboard.
+5. Browse Services.
+6. View Service Details.
+7. Create Service Request.
+8. Submit Request.
+9. View Request Details.
+10. Receive Provider Offers.
+11. Compare Providers.
+12. Select Provider.
+13. Confirm Booking.
+14. View Booking Details.
+15. Follow Booking Status.
+16. Open Chat.
+17. Receive Notifications.
+18. View Booking History.
+
+## Provider Workflow
+
+1. Register.
+2. Login.
+3. Restore Session.
+4. Complete Profile.
+5. Upload Profile Image.
+6. Upload Documents.
+7. View Verification Status.
+8. Access Eligible Services.
+9. Set Availability.
+10. View Available Requests.
+11. Open Request Details.
+12. Submit Offer.
+13. Suggest Alternative Appointment when necessary.
+14. View Application Status.
+15. Receive Booking Confirmation.
+16. Open Booking.
+17. Execute Visit.
+18. Update Booking Status.
+19. Complete Service.
+20. View Booking History.
+
+## Integration Testing
+
+Test the complete interaction between both roles.
+
+Use one Patient and multiple Providers.
+
+Verify that all data is correct in MongoDB.
+
+Test duplicate actions, invalid transitions, unauthorized access, expired authentication, and API failures.
+
+Do not use production data for destructive testing.
+
+---
+
+# 16. Browser Testing and Visual Quality Assurance
+
+Run the actual application.
+
+Use Playwright or available browser testing tools.
+
+Inspect the real rendered pages.
+
+Test every important:
+
+- Page.
+- Button.
+- Form.
+- Dropdown.
+- Dialog.
+- Navigation Link.
+- Upload.
+- API Action.
+- Booking Interaction.
+
+Inspect browser console and network requests.
+
+Fix runtime errors.
+
+Check the full application in Arabic and English.
+
+Test Desktop, Tablet, and Mobile.
+
+Do not consider the UI complete based only on source code or a successful build.
+
+---
+
+# 17. Mandatory Screenshots
+
+After finishing the implementation, capture actual screenshots from the running application.
+
+Required:
+
+### Public Experience
+- Landing Page.
+- Services Catalog.
+- Service Details.
+- Public Provider Profile.
+
+### Patient Experience
+- Patient Dashboard.
+- Request Creation.
+- Provider Applications.
+- Provider Comparison.
+- Booking Confirmation.
+- Booking Details.
+- Booking History.
+
+### Provider Experience
+- Provider Dashboard.
+- Provider Profile.
+- Provider Services.
+- Available Requests.
+- Offer Submission.
+- Confirmed Booking.
+- Provider Visit.
+
+### Communication
+- Chat.
+- Notification Center.
+
+### Responsive
+- Important Desktop Pages.
+- Important Mobile Pages.
+- Important Tablet Pages.
+
+Use real browser screenshots.
+
+Do not generate mockups or use Figma screens as proof.
+
+Organize screenshots in:
+
+`documentation/screenshots/`
+
+Create:
+
+`FRONTEND_SCREENSHOTS_INDEX.md`
+
+---
+
+# 18. Required Documentation
+
+Create:
+
+`FRONTEND_ARCHITECTURE_REPORT.md`
+
+`FRONTEND_BACKEND_INTEGRATION_MAP.md`
+
+`PATIENT_FRONTEND_REPORT.md`
+
+`PROVIDER_FRONTEND_REPORT.md`
+
+`BOOKING_FRONTEND_REPORT.md`
+
+`FRONTEND_UI_UX_REPORT.md`
+
+`FRONTEND_PERFORMANCE_REPORT.md`
+
+`FRONTEND_TEST_REPORT.md`
+
+Document actual implementations and test results.
+
+Use:
+
+- PASSED.
+- FAILED.
+- BLOCKED.
+- NOT TESTED.
+
+Never claim untested functionality works.
+
+---
+
+# 19. GitHub and Final Delivery
+
+Work on the designated Client Application branch.
+
+Preserve existing changes.
+
+Do not overwrite the current Backend.
+
+Do not force-push.
+
+Use meaningful commits.
+
+After implementation:
+
+- Run production build.
+- Run lint.
+- Run type checks where available.
+- Run automated tests.
+- Run end-to-end tests.
+- Verify actual API integrations.
+- Inspect the final Git diff.
+- Check for exposed secrets.
+- Commit the final code.
+- Push to the correct branch.
+- Verify the remote commit.
+
+Prepare a clean ZIP containing the complete Client Application.
+
+Include:
+
+- Frontend source.
+- Backend source if modified.
+- Assets.
+- Configuration examples.
+- Lockfiles.
+- Documentation.
+- Tests.
+- Screenshots.
+
+Exclude secrets, node_modules, build output, and local caches.
+
+---
+
+# 20. Final Acceptance Criteria
+
+| Requirement | Expected Result |
+|---|---|
+| Public Frontend | Complete |
+| Patient Frontend | Complete |
+| Provider Frontend | Complete |
+| Authentication | Working |
+| Authorization | Working |
+| Service Catalog | Real API Integration |
+| Provider Discovery | Real API Integration |
+| Patient Profiles | Working |
+| Provider Profiles | Working |
+| Image Integration | Cloudflare R2 Verified |
+| Service Requests | Working |
+| Provider Applications | Working |
+| Offer Workflow | Working |
+| Booking | Complete End-to-End |
+| Provider Visits | Working |
+| Chat | Integrated |
+| Notifications | Integrated |
+| Arabic RTL | Working |
+| English LTR | Working |
+| Premium UI/UX | Implemented and Reviewed |
+| Responsive Design | Verified |
+| Performance | Reviewed |
+| Security | Verified |
+| API Integration | Verified |
+| MongoDB Persistence | Verified |
+| Browser Testing | Executed |
+| Screenshots | Delivered |
+| GitHub | Updated and Verified |
+
+---
+
+# FINAL OBJECTIVE
+
+I want a complete, powerful, premium-quality Tabibi Go Frontend built around the existing Backend.
+
+The application must be ready for real user interaction in its development environment.
+
+It must support both Patient and Provider roles.
+
+Every page must be professionally designed.
+
+Every important button must perform its intended action.
+
+Every form must validate correctly.
+
+Every API integration must use the real backend.
+
+Every important database operation must be verified.
+
+Every business workflow must work from beginning to end.
+
+The design must preserve the Tabibi Go brand identity and provide an excellent experience on Desktop, Tablet, and Mobile.
+
+**Do not deliver a static prototype. Do not deliver disconnected pages. Deliver a complete, functional Frontend that actually operates the existing Tabibi Go platform.**
+
+Start by understanding the existing Backend and its contracts, then build and verify the complete Frontend around them.

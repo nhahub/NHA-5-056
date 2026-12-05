@@ -1,0 +1,327 @@
+/* Tabibi Go — provider area: accent type, hero, shapes, sidebar details and motion.
+   Colors come only from tokens: --mosaic-* (auth) and --hero-* / --pv-* (tokens-to-add.css). */
+
+@layer components {
+  /* ---------- Accent word in titles (same voice as the auth screens) ---------- */
+  .pv-accent {
+    font-family: var(--font-accent-en), serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.12em;
+    letter-spacing: -0.01em;
+  }
+  :lang(ar) .pv-accent {
+    font-family: var(--font-accent-ar), serif;
+    font-style: normal;
+    font-size: 1.15em;
+    letter-spacing: 0;
+  }
+
+  /* ---------- Home hero (dark band with the hanging badge) ---------- */
+  .pv-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 28px;
+    color: var(--hero-fg);
+    background:
+      radial-gradient(80% 110% at 100% 0%, var(--hero-glow), transparent 60%),
+      linear-gradient(150deg, var(--hero-bg) 0%, var(--hero-bg-2) 100%);
+  }
+  [dir='rtl'] .pv-hero {
+    background:
+      radial-gradient(80% 110% at 0% 0%, var(--hero-glow), transparent 60%),
+      linear-gradient(210deg, var(--hero-bg) 0%, var(--hero-bg-2) 100%);
+  }
+  /* Soft vertical light lines + one arch behind the badge. */
+  .pv-hero-art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: repeating-linear-gradient(90deg, var(--hero-line) 0 1px, transparent 1px 72px);
+    mask-image: linear-gradient(180deg, black, transparent 85%);
+  }
+  .pv-hero-art::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: 4%;
+    bottom: -30%;
+    width: min(46%, 320px);
+    aspect-ratio: 3 / 4;
+    border-radius: 999px 999px 0 0;
+    background: var(--hero-shape);
+  }
+  .pv-hero-date {
+    color: var(--hero-muted);
+  }
+  .pv-hero-title .pv-accent {
+    color: var(--hero-accent);
+  }
+  .pv-hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding-inline: 13px;
+    border: 1px solid var(--hero-pill-border);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--hero-pill);
+    color: var(--hero-fg);
+  }
+  .pv-hero-pill--solid {
+    border-color: transparent;
+    background: var(--hero-pill-solid);
+  }
+  .pv-hero-panel {
+    border: 1px solid var(--hero-pill-border);
+    background: var(--hero-pill);
+    color: var(--hero-fg);
+  }
+  .pv-hero-muted {
+    color: var(--hero-muted);
+  }
+  .pv-hero-link {
+    color: var(--hero-fg);
+    text-underline-offset: 4px;
+  }
+  .pv-hero-link:hover {
+    text-decoration: underline;
+  }
+
+  /* ---------- Badge panel (profile and public pages): the strap hangs from its top edge ---------- */
+  .pv-badge-panel {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    padding-bottom: 24px;
+    border-radius: 24px;
+    background:
+      radial-gradient(110% 60% at 50% 0%, var(--mosaic-teal), transparent 70%),
+      var(--mosaic-mist);
+  }
+
+  /* ---------- Brand shapes (empty states, banner) ---------- */
+  .pv-shapes {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .pv-shape {
+    display: block;
+  }
+  .pv-shape--arch {
+    width: 22px;
+    height: 30px;
+    border-radius: 999px 999px 0 0;
+    background: var(--mosaic-teal);
+  }
+  .pv-shape--circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--mosaic-mist);
+  }
+  .pv-shape--leaf {
+    width: 22px;
+    height: 22px;
+    border-start-end-radius: 100%;
+    background: var(--mosaic-peach);
+  }
+  .pv-banner-shapes {
+    position: absolute;
+    inset-inline-end: 12px;
+    bottom: -6px;
+    display: none;
+    align-items: flex-end;
+    gap: 6px;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  .pv-banner-shapes .pv-shape--arch {
+    width: 34px;
+    height: 48px;
+  }
+  .pv-banner-shapes .pv-shape--circle {
+    width: 26px;
+    height: 26px;
+    background: var(--mosaic-peach);
+  }
+  @media (min-width: 1024px) {
+    .pv-banner-shapes {
+      display: flex;
+    }
+  }
+
+  /* ---------- Small motion ---------- */
+  .pv-ring {
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .pv-live-dot {
+    position: relative;
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.35;
+  }
+  .pv-live-dot--on {
+    opacity: 1;
+  }
+  .pv-live-dot--on::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.25;
+    animation: pv-pulse 2.2s ease-out infinite;
+  }
+  .pv-inbox-item {
+    animation: pv-rise 0.35s ease-out both;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .pv-sidebar {
+    width: 264px;
+    transition: width 0.2s ease;
+  }
+  .pv-sidebar[data-collapsed] {
+    width: 76px;
+  }
+  /* Current page: a short ink bar on the sidebar's inner edge (no extra color). */
+  .pv-nav-link[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: -12px;
+    top: 50%;
+    width: 3px;
+    height: 18px;
+    translate: 0 -50%;
+    border-start-end-radius: 3px;
+    border-end-end-radius: 3px;
+    background: currentColor;
+  }
+  /* Labels as tooltips when the sidebar is collapsed. */
+  .pv-nav-link[data-tip]:hover::after,
+  .pv-nav-link[data-tip]:focus-visible::after {
+    content: attr(data-tip);
+    position: absolute;
+    inset-inline-start: calc(100% + 12px);
+    top: 50%;
+    z-index: 60;
+    translate: 0 -50%;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    white-space: nowrap;
+    pointer-events: none;
+    background: var(--pv-tip-bg);
+    color: var(--pv-tip-fg);
+  }
+
+  /* ---------- Sheets and menus (Radix data-state) ---------- */
+  .pv-overlay[data-state='open'] {
+    animation: pv-fade-in 0.2s ease-out;
+  }
+  .pv-overlay[data-state='closed'] {
+    animation: pv-fade-out 0.15s ease-in;
+  }
+  .pv-sheet[data-state='open'] {
+    animation: pv-sheet-up 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .pv-sheet[data-state='closed'] {
+    animation: pv-sheet-down 0.18s ease-in;
+  }
+  @media (min-width: 640px) {
+    .pv-sheet[data-state='open'] {
+      animation: pv-pop-in 0.18s ease-out;
+    }
+    .pv-sheet[data-state='closed'] {
+      animation: pv-pop-out 0.12s ease-in;
+    }
+  }
+  .pv-menu[data-state='open'] {
+    animation: pv-pop-in 0.14s ease-out;
+  }
+  .pv-menu[data-state='closed'] {
+    animation: pv-pop-out 0.1s ease-in;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pv-live-dot--on::after,
+    .pv-inbox-item,
+    .pv-overlay,
+    .pv-sheet,
+    .pv-menu {
+      animation: none !important;
+    }
+    .pv-ring,
+    .pv-sidebar {
+      transition: none;
+    }
+  }
+}
+
+@keyframes pv-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+@keyframes pv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pv-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pv-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pv-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes pv-sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes pv-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes pv-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}

@@ -1,0 +1,574 @@
+{
+  "meta": {
+    "dashboard": "Dashboard"
+  },
+  "account": {
+    "open": "Account menu",
+    "title": "Your account",
+    "role": "Name",
+    "email": "Email",
+    "phone": "Phone"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "skip": "Skip to content",
+    "menu": "Open menu",
+    "close": "Close menu",
+    "unread": "{count, plural, one {# new notification} other {# new notifications}}",
+    "items": {
+      "dashboard": "Home",
+      "requests": "Requests",
+      "bookings": "Bookings",
+      "notifications": "Alerts",
+      "profile": "Profile",
+      "following": "Following",
+      "messages": "Messages"
+    },
+    "brand": "Tabibi Go",
+    "main": "Main",
+    "tagline": "Home care · Egypt",
+    "expand": "Expand sidebar",
+    "collapse": "Collapse sidebar",
+    "language": "Language",
+    "theme": "Appearance",
+    "sub": {
+      "open": "Open requests",
+      "offers": "Offers",
+      "past": "Past requests",
+      "upcoming": "Upcoming",
+      "completed": "Completed"
+    },
+    "home": "Home",
+    "book": "Book care",
+    "requests": "My requests",
+    "following": "Following"
+  },
+  "topbar": {
+    "searchLabel": "Search for a service",
+    "searchPlaceholder": "Search for a service or provider",
+    "postRequest": "Post a care request"
+  },
+  "home": {
+    "title": "Welcome back",
+    "greeting": "Hello, {name}",
+    "subtitle": "Browse verified providers and book home care in Egypt.",
+    "guestName": "there",
+    "bookCta": "Browse services",
+    "requestsCta": "My requests",
+    "providerCta": "Join as a provider",
+    "signOut": "Sign out"
+  },
+  "overview": {
+    "label": "Your account at a glance",
+    "unavailable": "Not available right now",
+    "openRequests": {
+      "title": "Open requests",
+      "sub": "{count} active"
+    },
+    "newOffers": {
+      "title": "New offers",
+      "sub": "{count} waiting"
+    },
+    "upcomingVisits": {
+      "title": "Upcoming visits",
+      "next": "next: {date}",
+      "none": "No visits scheduled"
+    },
+    "unreadMessages": {
+      "title": "Unread messages",
+      "sub": "{count} unread"
+    }
+  },
+  "hero": {
+    "label": "Discover services",
+    "title": "Your home care, organized",
+    "body": "Browse verified nurses and physical therapists, compare transparent EGP offers, and schedule trusted home visits.",
+    "cta": "Browse services",
+    "from": "from {price}"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "hint": "Latest updates",
+    "empty": "No activity yet. Offers and confirmed bookings will show up here."
+  },
+  "visits": {
+    "title": "Previous visits",
+    "hint": "Completed visits",
+    "empty": "No visits yet. Your first one will show up here.",
+    "providerFallback": "Provider",
+    "serviceFallback": "Service",
+    "viewDetails": "View details",
+    "bookAgain": "Book again"
+  },
+  "bookings": {
+    "emptyTitle": "No bookings yet",
+    "emptyBody": "Once a provider accepts your request, your booking will appear here."
+  },
+  "messages": {
+    "emptyTitle": "No messages yet",
+    "emptyBody": "Chat opens automatically when a booking is confirmed."
+  },
+  "notifications": {
+    "emptyTitle": "No notifications yet",
+    "emptyBody": "You will receive updates about your requests and bookings here."
+  },
+  "profile": {
+    "title": "Your profile",
+    "subtitle": "Complete your profile information and verify your identity to book services.",
+    "profileLocked": "Your profile is locked because your identity has been verified. You cannot change your name or date of birth.",
+    "verificationCard": {
+      "title": "Identity Verification",
+      "verified": "Your identity is verified",
+      "pending": "Verification pending review",
+      "rejected": "Verification was rejected",
+      "notStarted": "Complete verification to book services"
+    },
+    "sections": {
+      "personalInfo": "Personal Information"
+    },
+    "fields": {
+      "fullName": "Full name",
+      "dateOfBirth": "Date of birth",
+      "gender": "Gender",
+      "governorate": "Governorate",
+      "city": "City",
+      "address": "Address"
+    },
+    "placeholders": {
+      "fullName": "Enter your full name",
+      "address": "Enter your address"
+    },
+    "selectGender": "Select gender",
+    "noCitiesAvailable": "No cities available for the selected governorate.",
+    "genders": {
+      "male": "Male",
+      "female": "Female"
+    },
+    "actions": {
+      "saveProfile": "Save profile",
+      "cancel": "Cancel",
+      "backToProfile": "Back to Profile"
+    },
+    "completeness": {
+      "title": "Profile completeness",
+      "complete": "complete",
+      "missing": "Missing fields"
+    },
+    "identity": {
+      "verified": "Identity verified",
+      "pending": "Verification pending",
+      "rejected": "Verification rejected"
+    },
+    "messages": {
+      "profileUpdated": "Your profile has been updated successfully.",
+      "updateError": "Failed to update your profile. Please try again.",
+      "profileIncomplete": "Please complete your profile (full name and date of birth) before submitting identity verification.",
+      "verificationSubmitted": "Your identity verification has been submitted. We will review it shortly.",
+      "verificationError": "Failed to submit your identity verification. Please try again.",
+      "notEligible": "Your profile is incomplete. Complete all required fields to book services.",
+      "eligibleToBook": "Your profile is complete and your identity is verified. You are eligible to book services."
+    },
+    "body": "Manage your personal information and identity verification."
+  },
+  "errors": {
+    "load": "We could not load this.",
+    "retry": "Try again",
+    "fallback": "Something went wrong. Please try again.",
+    "BUDGET_BELOW_MINIMUM": "Your budget is below the minimum price for this service.",
+    "SERVICE_NOT_IN_AREA": "This service is not available in your governorate.",
+    "SERVICE_NOT_AVAILABLE": "This service is not currently available.",
+    "PROVIDER_NOT_APPROVED_FOR_SERVICE": "This provider is not approved for this service.",
+    "PROVIDER_NOT_IN_AREA": "This provider does not cover your governorate.",
+    "PROVIDER_UNAVAILABLE": "This provider is not accepting new requests right now.",
+    "DUPLICATE_REQUEST": "You already have an open request to this provider for this service.",
+    "TOO_SOON": "The preferred time must be at least 2 hours from now.",
+    "TOO_FAR": "The preferred time must be within the next 60 days.",
+    "PROFILE_INCOMPLETE": "Please complete your profile before submitting a request.",
+    "IDENTITY_NOT_VERIFIED": "Your identity must be verified before you can create service requests.",
+    "VALIDATION_ERROR": "Please check the form fields and try again.",
+    "SLOT_TAKEN": "The provider is already booked at that time.",
+    "INSUFFICIENT_BALANCE": "This provider cannot accept new bookings right now. Please choose another.",
+    "REQUEST_CLOSED": "This request is no longer open.",
+    "OFFER_UNAVAILABLE": "This offer is no longer available."
+  },
+  "catalog": {
+    "eyebrow": "Home healthcare in Egypt",
+    "title": "Services available near you",
+    "subtitle": "Browse verified home-visit services. Transparent pricing in EGP.",
+    "allGovernorates": "All governorates",
+    "allCategories": "All categories",
+    "searchPlaceholder": "Search services…",
+    "searchLabel": "Search for a service",
+    "emptyTitle": "No services found",
+    "emptyBody": "Try a different search or filter.",
+    "retry": "Try again",
+    "errorLoading": "Could not load services.",
+    "viewProviders": "View providers",
+    "fromPrice": "From {price} {currency}",
+    "duration": "{count} min",
+    "backHome": "Back to home",
+    "loginRequiredTitle": "Sign in to request",
+    "loginRequiredBody": "You need a patient account to submit a care request.",
+    "filtersLabel": "Service filters",
+    "categoriesLabel": "Service categories",
+    "resultsCount": "{count, plural, one {# service found} other {# services found}}",
+    "clearFilters": "Clear filters",
+    "loading": "Loading services...",
+    "viewProvidersAriaLabel": "View qualified providers for {service}",
+    "showingOf": "Showing {shown} of {total}",
+    "paginationLabel": "Service pages",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "delivery": {
+      "home_visit": "Home visit",
+      "clinic": "Clinic",
+      "online": "Online",
+      "home": "Home visit"
+    },
+    "emptyFilterBody": "No services match your filters. Try changing them.",
+    "providersCount": "{count, plural, one {# provider} other {# providers}}"
+  },
+  "serviceDetail": {
+    "backToCatalog": "Back to services",
+    "approvedCount": "{count, plural, =0 {No approved providers} one {# approved provider} other {# approved providers}}",
+    "providersCount": "{count} approved providers",
+    "requestOpenCta": "Post open request",
+    "minPrice": "Starting from",
+    "estimatedDuration": "Estimated duration",
+    "deliveryType": "Delivery type",
+    "coverage": "Coverage",
+    "qualifications": "Qualifications",
+    "skills": "Skills",
+    "certificates": "Certificates",
+    "bookingNotes": "Booking notes",
+    "providersHeading": "Approved providers",
+    "providersSubtitle": "Only providers who have passed the assessment for this service are shown.",
+    "filterGovernorate": "Filter by governorate",
+    "sortLabel": "Sort by",
+    "sortRating": "Top rated",
+    "sortExperience": "Most experienced",
+    "sortReviews": "Most reviewed",
+    "noProvidersTitle": "No providers available",
+    "noProvidersBody": "No approved providers are available for this service in your area right now. Post an open request and get notified when one becomes available.",
+    "availableNow": "Available",
+    "unavailableNow": "Unavailable",
+    "noRatingYet": "Not rated yet",
+    "reviewsCount": "{count, plural, =0 {no reviews} one {# review} other {# reviews}}",
+    "yearsExp": "{count, plural, =0 {No experience listed} one {# yr exp} other {# yrs exp}}",
+    "viewProfile": "View profile",
+    "directRequestCta": "Request",
+    "loading": "Loading providers...",
+    "paginationLabel": "Provider pages",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "providerPage": "Page {page} of {totalPages}",
+    "verifiedBadgeLabel": "Verified provider",
+    "loginRequiredTitle": "Sign in to request",
+    "loginRequiredBody": "You need a patient account to submit a care request.",
+    "clearFilters": "Clear filters",
+    "errorLoading": "Could not load providers.",
+    "providerFallback": "Provider",
+    "professionFallback": "Healthcare Professional",
+    "verified": "Verified"
+  },
+  "requestForm": {
+    "openTitle": "Post an open request",
+    "directTitle": "Request {provider}",
+    "serviceLabel": "Service",
+    "cancel": "Cancel",
+    "viewMyRequests": "View my requests",
+    "signInToSubmit": "Sign in to submit",
+    "submitOpen": "Post request",
+    "submitDirect": "Send request",
+    "successOpen": "Your request has been posted. Providers will send you offers.",
+    "successDirect": "Your request has been sent to the provider.",
+    "budget": "Your budget (EGP)",
+    "budgetHint": "Minimum {min} {currency}",
+    "preferredDate": "Preferred date",
+    "preferredTime": "Preferred time",
+    "governorate": "Governorate",
+    "selectGovernorate": "Select governorate",
+    "city": "City / Area",
+    "cityPlaceholder": "e.g. Maadi",
+    "street": "Street",
+    "streetPlaceholder": "Street name and number",
+    "buildingNumber": "Building no.",
+    "apartmentNumber": "Apartment no.",
+    "description": "Description",
+    "descriptionPlaceholder": "Describe the care you need (at least 10 characters)",
+    "notes": "Additional notes",
+    "notesPlaceholder": "Any extra details for the provider",
+    "validationBudget": "Budget must be at least {min} EGP",
+    "validationRequired": "Please fill in all required fields (address, date, and time).",
+    "validationDescription": "Please describe the care you need (at least 10 characters).",
+    "directUnavailable": "Direct requests are unavailable in this version. You can submit a public request instead."
+  },
+  "requests": {
+    "title": "My care requests",
+    "subtitle": "Track your open and past home-care requests.",
+    "browseCta": "Browse services",
+    "all": "All",
+    "open": "Open",
+    "closed": "Closed",
+    "emptyTitle": "No requests yet",
+    "emptyBody": "Post a request and get offers from verified providers.",
+    "cancelAction": "Cancel",
+    "cancelledToast": "Request cancelled.",
+    "directBadge": "Direct",
+    "publicBadge": "Open",
+    "preferredAt": "Preferred time",
+    "budget": "Budget",
+    "offersCount": "{count, plural, =0 {No offers yet} one {# offer} other {# offers}}",
+    "targetProvider": "Provider",
+    "status": {
+      "open": "Open",
+      "assigned": "Assigned",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "expired": "Expired",
+      "rejected": "Rejected",
+      "declined": "Declined"
+    },
+    "viewBooking": "View booking",
+    "previous": "Previous",
+    "next": "Next",
+    "cancelReasonHint": "Enter a cancellation reason (at least 5 characters).",
+    "close": "Close",
+    "cancelReason": "Cancellation reason"
+  },
+  "verification": {
+    "title": "Identity verification",
+    "subtitle": "Verify your identity to unlock full access to booking services.",
+    "submissionInfo": "Please provide clear photos of your national ID document and a selfie.",
+    "submittedOn": "Submitted on",
+    "fields": {
+      "idDocumentUrl": "National ID document URL",
+      "selfieUrl": "Selfie URL",
+      "idDocument": "National ID Document",
+      "selfie": "Selfie Photo"
+    },
+    "hints": {
+      "idDocumentUrl": "Paste the URL of a clear photo of your national ID",
+      "selfieUrl": "Paste the URL of a selfie that matches your ID",
+      "idDocument": "Upload a clear photo of your national ID or passport",
+      "selfie": "Upload a selfie that clearly shows your face"
+    },
+    "actions": {
+      "submit": "Submit verification",
+      "resubmit": "Resubmit verification",
+      "cancel": "Cancel",
+      "next": "Next",
+      "previous": "Previous",
+      "startVerification": "Start Verification",
+      "backToProfile": "Back to Profile"
+    },
+    "currentStatus": {
+      "title": "Current Status"
+    },
+    "status": {
+      "none": {
+        "title": "Not Submitted",
+        "description": "You haven't submitted your identity verification yet. Complete your profile and submit your documents to get verified."
+      },
+      "pending": {
+        "title": "Pending Review",
+        "description": "Your identity verification is being reviewed by our team. This usually takes 1-2 business days."
+      },
+      "verified": {
+        "title": "Verified",
+        "description": "Your identity has been successfully verified. You can now book services without restrictions."
+      },
+      "rejected": {
+        "title": "Verification Rejected",
+        "description": "Your identity verification was rejected. Please review the reason below and resubmit with correct documents."
+      }
+    },
+    "submitVerification": "Submit Identity Verification",
+    "resubmitVerification": "Resubmit Identity Verification",
+    "requirements": {
+      "title": "What You Need",
+      "idDocument": "Valid ID Document",
+      "idDocumentDesc": "A clear photo of your national ID, passport, or driver's license. Make sure all text and your photo are clearly visible.",
+      "selfie": "Selfie Photo",
+      "selfieDesc": "A recent selfie that clearly shows your face. This will be compared with the photo on your ID document.",
+      "review": "Admin Review",
+      "reviewDesc": "Our team will review your documents within 1-2 business days and notify you of the result."
+    },
+    "help": {
+      "title": "Frequently Asked Questions",
+      "whyVerify": {
+        "question": "Why do I need to verify my identity?",
+        "answer": "Identity verification helps us ensure the safety and security of all users on our platform. It prevents fraud and builds trust between patients and healthcare providers."
+      },
+      "howLong": {
+        "question": "How long does verification take?",
+        "answer": "Most verifications are completed within 1-2 business days. You will receive a notification once your verification is reviewed."
+      },
+      "whatHappens": {
+        "question": "What happens after I'm verified?",
+        "answer": "Once verified, you'll have full access to book services, request appointments, and communicate with healthcare providers without any restrictions."
+      }
+    },
+    "rejectionReason": "Reason for rejection",
+    "history": {
+      "title": "Submission history",
+      "latest": "Latest",
+      "status": {
+        "pending": "Pending review",
+        "verified": "Verified",
+        "rejected": "Rejected"
+      }
+    },
+    "steps": {
+      "idDocument": "ID Document",
+      "selfie": "Selfie",
+      "review": "Review",
+      "idDocumentInfo": "Upload a clear photo of your national ID, passport, or driver's license. Make sure all text is readable.",
+      "selfieInfo": "Take a selfie that clearly shows your face. Make sure it matches the photo on your ID document.",
+      "reviewInfo": "Please review your documents before submitting. Once submitted, you will not be able to change them until the review is complete.",
+      "submissionWarning": "By submitting, you confirm that the information provided is accurate and belongs to you."
+    },
+    "errors": {
+      "documentsRequired": "Please upload both ID document and selfie before submitting.",
+      "idDocumentRequired": "Please upload your ID document to continue.",
+      "selfieRequired": "Please upload your selfie to continue."
+    },
+    "upload": {
+      "selectFile": "Click to select file",
+      "acceptedTypes": "JPG, PNG, WEBP, or PDF",
+      "maxSize": "Max {max}MB",
+      "uploading": "Uploading",
+      "success": "File uploaded successfully",
+      "documentUploaded": "Document uploaded",
+      "uploadButton": "Upload File",
+      "errors": {
+        "invalidType": "Invalid file type. Please select an image or PDF file.",
+        "tooLarge": "File is too large. Maximum size is {max}MB.",
+        "uploadFailed": "Upload failed. Please try again."
+      }
+    }
+  },
+  "discovery": {
+    "follow": "Follow",
+    "following": "Following",
+    "unfollowed": "Provider unfollowed",
+    "followed": "Provider followed",
+    "followError": "Could not complete this operation. Please try again.",
+    "followers": "{count, number} followers",
+    "retry": "Try again",
+    "verified": "Verified",
+    "rating": "{value} · {count, number} ratings",
+    "experience": "{count, number} years of experience",
+    "viewProfile": "View profile",
+    "followingTitle": "Following",
+    "followingCount": "Following {count, number} providers",
+    "loading": "Loading",
+    "followingEmpty": "You are not following any providers yet.",
+    "browseServices": "Browse services",
+    "previous": "Previous",
+    "next": "Next",
+    "experienceRequirement": "Required provider experience: {count, number} years",
+    "additionalRequirements": "Additional requirements",
+    "directoryTitle": "Explore verified providers",
+    "directoryDescription": "Discover verified healthcare professionals and their approved services.",
+    "directoryEyebrow": "Healthcare professionals",
+    "backHome": "Back to home",
+    "filters": "Provider filters",
+    "searchProviders": "Search by provider name",
+    "allRatings": "All ratings",
+    "minimumStars": "{count, number}+ stars",
+    "results": "{count, number} results",
+    "showing": "Showing {shown, number} of {total, number} providers",
+    "about": "About the provider",
+    "education": "Education",
+    "certifications": "Certifications",
+    "approvedServices": "Approved services",
+    "noServices": "No approved public services to display.",
+    "reviewsError": "Could not load reviews",
+    "reviews": "Reviews",
+    "reviewsSubtitle": "Patient feedback",
+    "reviewCount": "{count, number} ratings",
+    "noReviews": "No written reviews yet",
+    "noReviewsBody": "Written patient feedback will appear here when available.",
+    "page": "Page {page, number} of {totalPages, number}",
+    "hiddenProvider": "Provider no longer publicly available",
+    "unfollow": "Unfollow",
+    "available": "Accepting requests",
+    "unavailable": "Not accepting requests",
+    "details": "View details",
+    "pricingUnit": "Pricing unit",
+    "visit": "Per visit",
+    "hour": "Per hour",
+    "session": "Per session",
+    "emptyPage": "This page is empty. Return to the previous page.",
+    "memberSince": "Member since {date}",
+    "availability": "Availability",
+    "days": {
+      "saturday": "Saturday",
+      "sunday": "Sunday",
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday"
+    }
+  },
+  "offers": {
+    "viewRequest": "View request and offers",
+    "requestDetails": "Service request details",
+    "backToRequests": "Back to my requests",
+    "refresh": "Refresh",
+    "retry": "Retry",
+    "originalSchedule": "Your preferred appointment · Cairo time",
+    "proposedSchedule": "Proposed appointment · Cairo time",
+    "submittedAt": "Submitted on",
+    "budget": "Your budget",
+    "location": "Service address",
+    "expiresAt": "Request expiry",
+    "requestDescription": "Your request",
+    "providerUnavailable": "Provider information unavailable",
+    "price": "Offered price",
+    "duration": "Duration",
+    "experience": "Experience",
+    "minutes": "{count, number} min",
+    "years": "{count, number} years",
+    "rating": "Patient rating",
+    "reviews": "{count, number} reviews",
+    "noRating": "No published rating",
+    "approvedService": "Currently approved for",
+    "qualifications": "Qualifications",
+    "notProvided": "Not provided",
+    "message": "Provider message",
+    "noMessage": "No additional message",
+    "viewProfile": "View public profile",
+    "offersReceived": "Offers received",
+    "compareDescription": "Review the providers, proposed appointments and prices before making your choice.",
+    "selectionConfirmed": "Provider selection confirmed",
+    "selectionNext": "Your selection is recorded. Complete simulated payment to confirm the booking; the other pending offers are closed.",
+    "selectedProvider": "Selected provider",
+    "viewBooking": "View booking",
+    "totalOffers": "Received: {count, number}",
+    "availableOffers": "Available to select: {count, number}",
+    "acceptingOffers": "Accepting offers",
+    "notAcceptingOffers": "No longer accepting offers",
+    "emptyOffers": "No offers yet",
+    "emptyHelp": "Offers submitted for this request will appear here.",
+    "compareSelected": "Compare selected ({count, number})",
+    "showAll": "Show all offers",
+    "clearComparison": "Clear comparison",
+    "includeComparison": "Include in comparison",
+    "offerDetails": "Offer details",
+    "selectProvider": "Select provider",
+    "offerUnavailable": "This offer is not currently available for selection.",
+    "confirmSelection": "Confirm provider selection",
+    "confirmWarning": "Confirm only if you agree to this offer and proposed appointment. A booking will be created and the other pending offers will close.",
+    "detailDescription": "Review the original request and the proposed offer.",
+    "close": "Close",
+    "backToOffer": "Back to offer",
+    "confirmAction": "Confirm selection",
+    "accessError": "You no longer have permission to perform this action.",
+    "selectionChanged": "The request or offer has changed. Review the latest information before trying again.",
+    "networkError": "The connection was interrupted. Refresh to check whether the selection was saved before trying again.",
+    "operationError": "The operation could not be completed. Refresh and try again."
+  }
+}

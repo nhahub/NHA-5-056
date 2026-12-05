@@ -1,0 +1,431 @@
+/* Tabibi Go — provider badge (الكارنيه): lanyard, swing, 3D tilt and flip.
+   Colors come only from the --badge-* and --lanyard-* tokens (tokens-to-add.css).
+   Sizes inside the card use container units (cqw), so one design scales from the hero to the profile page. */
+
+/* Registered so they animate on their own timelines (flip slow and springy, tilt quick). */
+@property --pb-flip {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --pb-tilt-x {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --pb-tilt-y {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer components {
+  /* ---------- Stage and sizes ---------- */
+  .pb-stage {
+    --pb-w: 240px;
+    --pb-strap: 88px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    width: max-content;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pb-stage--hero {
+    --pb-w: 104px;
+    --pb-strap: 34px;
+  }
+  .pb-stage--profile {
+    --pb-w: min(248px, 62vw);
+    --pb-strap: 84px;
+  }
+  .pb-stage--public {
+    --pb-w: min(228px, 58vw);
+    --pb-strap: 64px;
+  }
+  @media (min-width: 640px) {
+    .pb-stage--hero {
+      --pb-w: 140px;
+      --pb-strap: 44px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pb-stage--hero {
+      --pb-w: 168px;
+      --pb-strap: 56px;
+    }
+  }
+
+  .pb-drop {
+    animation: pb-drop 0.9s cubic-bezier(0.22, 0.9, 0.3, 1.12) both;
+  }
+
+  .pb-swing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: 50% 0;
+    transform: rotate(var(--pb-swing, 0deg));
+    perspective: 1100px;
+    will-change: transform;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .pb-stage[data-dragging] .pb-swing {
+    cursor: grabbing;
+  }
+
+  /* ---------- Lanyard ---------- */
+  .pb-lanyard {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: calc(var(--pb-w) * -0.11);
+    pointer-events: none;
+  }
+  .pb-strap {
+    position: relative;
+    width: max(12px, calc(var(--pb-w) * 0.19));
+    height: var(--pb-strap);
+    overflow: hidden;
+    background: linear-gradient(
+      90deg,
+      var(--lanyard-strap-edge) 0 9%,
+      var(--lanyard-strap) 9% 91%,
+      var(--lanyard-strap-edge) 91% 100%
+    );
+  }
+  .pb-strap::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: max(2px, calc(var(--pb-w) * 0.012));
+    border-inline: 1px dashed var(--lanyard-stitch);
+  }
+  .pb-strap-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    writing-mode: vertical-rl;
+    font-size: max(6px, calc(var(--pb-w) * 0.045));
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.28em;
+    white-space: nowrap;
+    color: var(--lanyard-text);
+  }
+  .pb-clip {
+    display: block;
+    width: max(12px, calc(var(--pb-w) * 0.16));
+    height: auto;
+    margin-top: -1px;
+    color: var(--lanyard-metal);
+    filter: drop-shadow(0 1px 1px var(--badge-shadow));
+  }
+  .pb-clip-shade {
+    fill: var(--lanyard-metal-shade);
+  }
+
+  /* ---------- Card and faces ---------- */
+  .pb-hit {
+    display: block;
+    border-radius: calc(var(--pb-w) * 0.07);
+  }
+  .pb-card {
+    position: relative;
+    width: var(--pb-w);
+    aspect-ratio: 54 / 86;
+    border-radius: calc(var(--pb-w) * 0.07);
+    transform-style: preserve-3d;
+    transform: rotateY(calc(var(--pb-flip) + var(--pb-tilt-y))) rotateX(var(--pb-tilt-x));
+    transition:
+      --pb-flip 0.8s cubic-bezier(0.3, 1.25, 0.45, 1),
+      --pb-tilt-x 0.3s ease-out,
+      --pb-tilt-y 0.3s ease-out;
+  }
+  .pb-stage[data-flipped] .pb-card {
+    --pb-flip: 180deg;
+  }
+  .pb-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    container-type: inline-size;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    color: var(--badge-fg);
+    background: linear-gradient(165deg, var(--badge-bg) 0%, var(--badge-bg-2) 100%);
+    box-shadow:
+      inset 0 1px 0 var(--badge-edge),
+      0 22px 44px -16px var(--badge-shadow),
+      0 6px 14px -6px var(--badge-shadow);
+  }
+  .pb-face--back {
+    transform: rotateY(180deg);
+  }
+  /* Light that follows the mouse (vars set by BadgeStage, inherited from .pb-card). */
+  .pb-face--front::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      120% 70% at var(--pb-sheen-x, 28%) var(--pb-sheen-y, 0%),
+      var(--badge-sheen),
+      transparent 62%
+    );
+  }
+
+  /* ---------- Content (front and back) ---------- */
+  .pb-content {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    padding-inline: 8cqw;
+    text-align: center;
+  }
+  .pb-content > :not(.pb-art) {
+    position: relative;
+    z-index: 1;
+  }
+  .pb-slot {
+    flex-shrink: 0;
+    width: 26cqw;
+    height: 5cqw;
+    margin-top: 6cqw;
+    border-radius: 999px;
+    background: var(--badge-slot);
+    box-shadow: inset 0 0.8cqw 1.4cqw var(--badge-slot-shadow);
+  }
+  .pb-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 2cqw;
+    margin-top: 5cqw;
+    font-size: 5.4cqw;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .pb-brand-mark {
+    --tg-logo-height: 6.2cqw;
+  }
+  .pb-photo {
+    position: relative;
+    flex-shrink: 0;
+    width: 46cqw;
+    aspect-ratio: 1;
+    margin-top: 6.5cqw;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--badge-photo-bg);
+    box-shadow:
+      0 0 0 1.6cqw var(--badge-ring),
+      0 2cqw 6cqw var(--badge-shadow);
+  }
+  .pb-photo-img {
+    object-fit: cover;
+  }
+  .pb-initials {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15cqw;
+    font-weight: 600;
+  }
+  .pb-name {
+    display: -webkit-box;
+    margin-top: 7cqw;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 8cqw;
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .pb-profession {
+    margin-top: 1.5cqw;
+    font-size: 5.2cqw;
+    line-height: 1.3;
+    color: var(--badge-muted);
+  }
+  .pb-seal {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.6cqw;
+    margin-top: 4cqw;
+    padding: 1.4cqw 3.6cqw;
+    border: 0.4cqw solid var(--badge-muted);
+    border-radius: 999px;
+    font-size: 4.6cqw;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--badge-muted);
+  }
+  .pb-seal[data-verified] {
+    border-color: transparent;
+    background: var(--badge-chip-bg);
+    color: var(--badge-chip-fg);
+  }
+  .pb-seal-icon {
+    width: 4.8cqw;
+    height: 4.8cqw;
+    flex-shrink: 0;
+  }
+  .pb-band {
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3cqw;
+    margin-top: auto;
+    margin-inline: -8cqw;
+    padding: 4cqw 8cqw;
+    background: var(--badge-band);
+    font-size: 4.2cqw;
+    line-height: 1.2;
+    color: var(--badge-muted);
+  }
+  .pb-number {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.12em;
+    color: var(--badge-fg);
+  }
+  .pb-art {
+    position: absolute;
+    inset-inline-end: -6cqw;
+    bottom: 13cqw;
+    width: 52cqw;
+    height: 52cqw;
+    pointer-events: none;
+  }
+  .pb-art-arch {
+    position: absolute;
+    inset-inline-end: 0;
+    bottom: 0;
+    width: 30cqw;
+    height: 44cqw;
+    border-radius: 999px 999px 0 0;
+    background: var(--badge-shape-1);
+  }
+  .pb-art-circle {
+    position: absolute;
+    inset-inline-end: 22cqw;
+    bottom: 26cqw;
+    width: 17cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--badge-shape-2);
+  }
+
+  /* Back */
+  .pb-back-title {
+    margin-top: 6cqw;
+    font-size: 6cqw;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .pb-sticker {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 60cqw;
+    aspect-ratio: 1;
+    margin-top: 5cqw;
+    padding: 4cqw;
+    border-radius: 5cqw;
+    background: var(--badge-sticker);
+    box-shadow: 0 1.5cqw 4cqw var(--badge-shadow);
+  }
+  .pb-qr {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .pb-sticker-note {
+    font-size: 4.6cqw;
+    line-height: 1.35;
+    color: var(--badge-sticker-fg);
+  }
+  .pb-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1cqw;
+    margin-top: 5cqw;
+    font-size: 4.6cqw;
+    line-height: 1.35;
+    color: var(--badge-muted);
+  }
+  .pb-meta-label {
+    font-weight: 600;
+    color: var(--badge-fg);
+  }
+  .pb-meta--license {
+    margin-top: 3cqw;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  /* Tiny badge (phone hero): keep the essentials only. */
+  @container (max-width: 132px) {
+    .pb-profession,
+    .pb-seal-text,
+    .pb-band-label {
+      display: none;
+    }
+    .pb-seal {
+      padding: 2cqw;
+    }
+    .pb-seal-icon {
+      width: 7cqw;
+      height: 7cqw;
+    }
+    .pb-name {
+      -webkit-line-clamp: 1;
+      font-size: 9cqw;
+    }
+    .pb-band {
+      justify-content: center;
+    }
+  }
+
+  .pb-flip-button {
+    margin-top: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pb-drop {
+      animation: none;
+    }
+    .pb-card {
+      transition: none;
+    }
+  }
+}
+
+@keyframes pb-drop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -40%, 0);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}

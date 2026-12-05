@@ -1,0 +1,559 @@
+# TABIBI GO — COMPLETE PROJECT HANDOFF
+# COLLECT, VERIFY AND PACKAGE THE LATEST FULL PROJECT FOR CODEX
+
+## MISSION
+
+Prepare a complete, reliable handoff package containing the latest actual version of the entire Tabibi Go project.
+
+We are transferring development responsibilities to OpenAI Codex, which will continue working directly on our local computer.
+
+Your job is to collect the complete current project, including all implemented changes and existing application components, verify the package, and deliver it as a downloadable ZIP archive.
+
+This is a project collection and packaging task.
+
+Do not redesign, refactor, rebuild, or rewrite the application.
+
+Do not introduce new features.
+
+Do not discard unfinished work.
+
+The main objective is to ensure that Codex receives the most complete and accurate version of Tabibi Go available in your current working environment.
+
+---
+
+# 1. IDENTIFY THE AUTHORITATIVE PROJECT VERSION
+
+First, inspect your current working environment and identify the actual latest Tabibi Go source.
+
+Inspect:
+
+- Current project root.
+- Active Git branch.
+- Current Git commit.
+- Working tree status.
+- Modified files.
+- Untracked files.
+- Existing feature branches.
+- Remote repository information, if available.
+- Latest delivered source archives.
+- Existing implementation reports.
+- Latest implementation and test logs.
+
+Repository:
+
+https://github.com/khaled7helaly/Tabibi-Go
+
+IMPORTANT:
+
+Do not assume that GitHub automatically contains the latest implementation.
+
+The latest working copy may contain changes that have not yet been committed or pushed.
+
+The authoritative version must preserve the actual latest work present in your current working environment.
+
+If there are multiple project copies, compare them and identify which one contains the most complete and recent implementation.
+
+Do not blindly merge separate project copies.
+
+Do not replace newer files with older versions.
+
+Do not discard uncommitted changes.
+
+Record the exact source location, branch, commit, and any available evidence identifying the latest version.
+
+---
+
+# 2. COLLECT THE ENTIRE PROJECT
+
+Package the complete Tabibi Go repository, not only the frontend.
+
+Inspect the actual repository structure and include all relevant project applications and packages.
+
+Include, where present:
+
+### Client Application
+- Complete Client Frontend.
+- Complete Client Backend.
+- Shared components.
+- Pages and routes.
+- Feature modules.
+- API clients.
+- Hooks.
+- Query keys.
+- Translation files.
+- Theme providers.
+- Static assets.
+- Images.
+- Fonts.
+- Stylesheets.
+- Configuration files.
+- Tests.
+
+### Admin Application
+- Admin Frontend.
+- Admin Backend.
+- Admin shared components.
+- Admin routes.
+- Admin API integrations.
+- Admin configuration.
+- Admin-specific assets.
+- Admin tests.
+
+### Shared Project Infrastructure
+- Shared packages.
+- Database models.
+- Database configuration.
+- Migration scripts.
+- Seed scripts.
+- Utility scripts.
+- Development scripts.
+- PowerShell scripts.
+- Workspace configuration.
+- Root configuration.
+- Documentation.
+
+### Project Documentation
+Include relevant:
+
+- README files.
+- Architecture documentation.
+- Database documentation.
+- API documentation.
+- Setup instructions.
+- Feature implementation reports.
+- Audit reports.
+- Testing reports.
+- Known issues.
+- Environment setup instructions.
+
+Do not include only the files you personally modified.
+
+Codex must receive the entire project context required to understand and continue development.
+
+---
+
+# 3. PRESERVE ALL EXISTING IMPLEMENTATION WORK
+
+Pay particular attention to preserving:
+
+- Existing Client V2/V3 compatibility work.
+- Existing Backend integrations.
+- Existing Provider and Patient functionality.
+- Localization corrections.
+- Arabic and English translations.
+- Theme implementation.
+- Authentication and Account Management.
+- Existing session implementation and any approved session timeout changes.
+- Patient Profile and Identity Verification work.
+- Landing Page integration, if implemented.
+- Services Catalog work, if implemented.
+- Provider Follow functionality, if implemented.
+- Provider Schedule Dashboard.
+- Date-range filtering.
+- Existing Request and Booking integrations.
+- Marketplace implementation, if present.
+- All unfinished or partially implemented work.
+
+These are items to inspect and preserve, not assumptions that every feature has been completed.
+
+Do not falsely mark a feature as completed because a prompt was sent or work was started.
+
+Preserve the actual source code and clearly document each feature's implementation state.
+
+Include all work-in-progress changes that belong to the latest working project.
+
+---
+
+# 4. INCLUDE EVERYTHING NEEDED TO RUN THE PROJECT
+
+Include the necessary project configuration:
+
+- package.json files.
+- package-lock.json or the actual package-manager lockfiles.
+- Workspace configuration.
+- Next.js configuration.
+- TypeScript and JavaScript configuration.
+- Tailwind configuration.
+- Build configuration.
+- Test configuration.
+- Playwright configuration.
+- API configuration templates.
+- Database connection configuration templates.
+- Development scripts.
+- Production scripts.
+- Required static assets.
+
+Preserve the exact dependency versions and lockfiles.
+
+Do not upgrade dependencies.
+
+Do not regenerate package-lock.json.
+
+Do not replace configuration with simplified examples.
+
+Do not remove project scripts.
+
+---
+
+# 5. SECURITY AND ENVIRONMENT FILES
+
+The ZIP must contain the complete source code without exposing private credentials.
+
+DO NOT include:
+
+- Actual `.env` files.
+- Database passwords.
+- MongoDB connection strings containing credentials.
+- JWT secrets.
+- Access tokens.
+- Refresh tokens.
+- Private API keys.
+- Cloud storage credentials.
+- OAuth client secrets.
+- Private certificates.
+- Production passwords.
+- Personal or Patient data.
+- Database dumps containing real user records.
+
+If the project already contains `.env.example` files, include them.
+
+If important environment templates are missing, create sanitized examples containing variable names and safe placeholder values only.
+
+Do not invent secret values.
+
+Create an `ENVIRONMENT_HANDOFF.md` documenting:
+
+- Required environment variable names.
+- Which application needs each variable.
+- Which variables are public.
+- Which variables must remain server-side.
+- Which external services are required.
+- How to preserve existing local `.env` configuration during installation.
+
+Never print actual secret values in the report.
+
+IMPORTANT:
+
+The exclusion of `.env` must not result in losing the documentation required to configure the project.
+
+---
+
+# 6. EXCLUDE GENERATED AND UNNECESSARY FILES
+
+Do not include:
+
+- node_modules.
+- .next.
+- dist.
+- build outputs.
+- coverage directories.
+- Temporary caches.
+- Package manager caches.
+- Unnecessary IDE temporary files.
+- OS-generated files.
+- Duplicate archives.
+- Temporary extraction directories.
+- Large unnecessary log files.
+- Production database dumps.
+- Real Patient uploads or sensitive local data.
+
+Include all source assets and files necessary to rebuild these outputs.
+
+Preserve all lockfiles.
+
+Preserve `.gitignore` and relevant project configuration.
+
+---
+
+# 7. PRESERVE PROJECT STRUCTURE
+
+The ZIP must contain the original complete project hierarchy.
+
+Do not flatten directories.
+
+Do not rename application folders.
+
+Do not move files to arbitrary locations.
+
+Do not reorganize the codebase.
+
+The expected structure must match the actual repository structure.
+
+For example, if the current repository uses separate Client and Admin applications, preserve that architecture exactly.
+
+Codex must be able to identify the root of the project immediately after extraction.
+
+---
+
+# 8. INCLUDE A COMPLETE PROJECT HANDOFF REPORT
+
+Create a file:
+
+`CODEX_HANDOFF/PROJECT_HANDOFF_REPORT.md`
+
+It must contain:
+
+## A. Project Identity
+- Project name.
+- Repository URL.
+- Source directory.
+- Source branch.
+- Source commit.
+- Collection date.
+- Project structure.
+
+## B. Application Architecture
+- Client Frontend.
+- Client Backend.
+- Admin Frontend.
+- Admin Backend.
+- Shared packages.
+- Database connections.
+- External integrations.
+
+## C. Feature Implementation Status
+
+Create a table:
+
+| Feature | Frontend | Backend | Database | Tests | Overall Status |
+|---|---|---|---|---|---|
+
+Inspect and document all relevant features.
+
+Use:
+
+- NOT STARTED.
+- IN PROGRESS.
+- BLOCKED.
+- IMPLEMENTED — NOT VERIFIED.
+- VERIFIED — PASSED.
+
+Do not assume a feature is complete because implementation was requested.
+
+## D. Known Issues
+Include confirmed issues that have not been resolved.
+
+## E. Environment Requirements
+List all required environment variable names and external dependencies without exposing values.
+
+## F. Run Instructions
+Document exact commands for:
+
+- Installing dependencies.
+- Running Client Frontend.
+- Running Client Backend.
+- Running Admin Frontend.
+- Running Admin Backend.
+- Running automated tests.
+- Running the production build.
+
+Use the actual package scripts and actual application ports.
+
+Do not invent commands.
+
+## G. Database Information
+Document:
+
+- Database architecture.
+- Required development configuration.
+- Existing migration scripts.
+- Existing seed procedures.
+- Relevant collections and relationships.
+
+Do not include database credentials or real user data.
+
+## H. Current Development State
+Explain where implementation currently stands and which features are incomplete.
+
+Include any ongoing Feature 03 work and its latest verified implementation state.
+
+---
+
+# 9. INCLUDE A COMPLETE FILE INVENTORY
+
+Create:
+
+`CODEX_HANDOFF/FILE_MANIFEST.csv`
+
+Include:
+
+- Relative file path.
+- File type.
+- Application or package.
+- Whether the file is required.
+- Whether it is new or modified relative to the source Git baseline, when determinable.
+
+Create:
+
+`CODEX_HANDOFF/EXCLUDED_FILES.md`
+
+Document exclusion patterns and reasons.
+
+Do not falsely claim that files are unchanged if no reliable baseline exists.
+
+---
+
+# 10. PRESERVE GIT AND CHANGE INFORMATION
+
+The source archive must include all current working tree contents, including changes not yet committed.
+
+Record:
+
+- Current branch.
+- Current commit.
+- Git working tree status.
+- Modified tracked files.
+- Untracked source files.
+- Deleted files.
+- Available local feature branches.
+
+Generate a sanitized Git change report.
+
+If possible, provide a separate binary-safe patch for tracked uncommitted changes, without modifying or staging the original working tree.
+
+Do not commit or push anything.
+
+Do not include the `.git` directory in the main ZIP.
+
+The complete source snapshot in the ZIP is the authoritative handoff of the actual working tree.
+
+Codex should be able to use the ZIP snapshot while preserving the existing local repository's Git history separately.
+
+If Git history cannot be inspected, document that limitation.
+
+---
+
+# 11. VERIFY THE ARCHIVE
+
+Before delivery:
+
+1. Generate the archive.
+2. Inspect its contents.
+3. Confirm the project root exists.
+4. Confirm all expected applications are included.
+5. Confirm lockfiles are present.
+6. Confirm required source assets are present.
+7. Confirm reports and environment templates are included.
+8. Confirm actual `.env` files and secrets are excluded.
+9. Check for accidentally included Patient data.
+10. Extract the generated archive into a separate temporary directory.
+11. Verify that the extracted directory structure is correct.
+12. Compare the extracted source file inventory with the intended packaged source.
+13. Calculate a SHA-256 checksum.
+14. Record the archive size and number of included files.
+
+Do not modify the original project while packaging.
+
+Do not run destructive cleanup commands.
+
+Do not overwrite existing environment configuration.
+
+Do not claim the application builds merely because the archive extracted successfully.
+
+If runtime checks cannot be performed, state that explicitly.
+
+---
+
+# 12. REQUIRED DELIVERABLES
+
+Create the following deliverables:
+
+### 1. Complete Project ZIP
+
+Filename:
+
+`Tabibi-Go-Latest-Full-Project.zip`
+
+This is the primary handoff file intended for Codex.
+
+### 2. Handoff Report
+
+`PROJECT_HANDOFF_REPORT.md`
+
+### 3. File Manifest
+
+`FILE_MANIFEST.csv`
+
+### 4. Environment Instructions
+
+`ENVIRONMENT_HANDOFF.md`
+
+### 5. Excluded Files Report
+
+`EXCLUDED_FILES.md`
+
+### 6. Git Change Report
+
+`GIT_HANDOFF_REPORT.md`
+
+### 7. Checksum
+
+`SHA256SUMS.txt`
+
+All documentation should also be included in the ZIP under:
+
+`CODEX_HANDOFF/`
+
+---
+
+# 13. FINAL REPORT
+
+After packaging, report:
+
+1. Exact source location.
+2. Branch and commit.
+3. Whether the working tree had uncommitted changes.
+4. Total included files.
+5. Total excluded files.
+6. Applications included.
+7. Backend packages included.
+8. Frontend packages included.
+9. Environment templates included.
+10. Security exclusion verification.
+11. Archive extraction verification.
+12. SHA-256 checksum.
+13. Archive size.
+14. Known missing files or limitations.
+15. Whether runtime tests were executed.
+
+Provide the exact generated ZIP path.
+
+The ZIP must be accessible as a downloadable file.
+
+---
+
+# STRICT RULES
+
+This task is packaging and handoff only.
+
+Do not:
+
+- Rewrite source code.
+- Change business logic.
+- Change database schemas.
+- Change database records.
+- Modify authentication.
+- Modify sessions.
+- Modify booking workflows.
+- Upgrade dependencies.
+- Remove existing functionality.
+- Commit or push to GitHub.
+- Expose secrets.
+- Replace the original project.
+- Delete the original project.
+
+The original source project must remain untouched.
+
+---
+
+# FINAL OBJECTIVE
+
+Deliver one complete, verified, security-safe ZIP archive containing the latest actual Tabibi Go project, including all existing applications, source code, configuration templates, assets, documentation, and unfinished implementation work.
+
+Codex must be able to extract the package, identify the project root, understand the existing architecture, preserve the local environment configuration, and continue development without losing previous work.
+
+Completeness and source accuracy are more important than archive size.
+
+Do not stop after producing an inventory.
+
+Generate the actual ZIP, verify it by extracting it, and provide the downloadable file and handoff reports.

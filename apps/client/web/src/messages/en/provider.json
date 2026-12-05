@@ -1,0 +1,1246 @@
+{
+  "meta": {
+    "home": "Home",
+    "setup": "Activate your account",
+    "requests": "Requests",
+    "visits": "Visits",
+    "visit": "Visit details",
+    "services": "Your services",
+    "newService": "New service",
+    "editService": "Edit service",
+    "profile": "Profile & badge",
+    "documents": "Documents",
+    "availability": "Hours & areas",
+    "applications": "Service applications",
+    "assessments": "Your assessments",
+    "schedule": "Schedule"
+  },
+  "actions": {
+    "retry": "Try again",
+    "close": "Close",
+    "cancel": "Cancel",
+    "back": "Back",
+    "saveContinue": "Save and continue",
+    "continue": "Continue"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "You're offline. Check your connection and try again.",
+    "session": "Your session ended. Please sign in again.",
+    "forbidden": "You're not allowed to do that.",
+    "notFound": "We couldn't find that.",
+    "missingDocuments": "Some required documents are still missing.",
+    "alreadySubmitted": "Your application was already sent and is being reviewed.",
+    "fileType": "That file type isn't accepted. Upload a photo (JPG, PNG or WebP) or a PDF.",
+    "tooLarge": "The file is larger than 5 MB.",
+    "conflict": "This changed somewhere else. Refresh the page and try again.",
+    "server": "The server isn't responding. Try again in a moment.",
+    "pageTitle": "This page didn't load",
+    "pageBody": "Something went wrong while preparing it. Please try again."
+  },
+  "validation": {
+    "required": "This field is required",
+    "tooLong": "This is too long",
+    "year": "Enter a valid year, like 2015",
+    "nameMinWords": "Enter at least your first and last name",
+    "professionRequired": "Choose your profession",
+    "years": "Enter a number from 0 to 60",
+    "bioMin": "Write at least 30 characters",
+    "bioMax": "Keep it under 600 characters",
+    "server": "Check this value",
+    "areasRequired": "Choose at least one area",
+    "scheduleRequired": "Turn on at least one day",
+    "scheduleOrder": "The end time must be after the start time",
+    "titleMin": "Use at least 4 characters",
+    "descriptionMin": "Write at least 20 characters",
+    "price": "Enter a price from 50 to 20,000 EGP",
+    "duration": "Choose a session length",
+    "licenseRequired": "Enter your license number",
+    "licenseFormat": "The license number has characters we can't accept",
+    "expiryRequired": "Choose the license expiry date",
+    "expiryPast": "This license has expired. The date must be in the future",
+    "confirmRequired": "Please confirm this statement"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "skip": "Skip to content",
+    "accountGroup": "Your account",
+    "expand": "Expand menu",
+    "collapse": "Collapse menu",
+    "newCount": "{count, plural, one {# new request} other {# new requests}}",
+    "items": {
+      "home": "Home",
+      "setup": "Activate account",
+      "requests": "Requests",
+      "visits": "Visits",
+      "services": "Services",
+      "profile": "Profile",
+      "availability": "Hours & areas",
+      "documents": "Documents",
+      "schedule": "Schedule",
+      "applications": "My service applications",
+      "assessments": "Practical assessments",
+      "messages": "Messages",
+      "reports": "My reports",
+      "reviews": "Received reviews"
+    },
+    "wallet": "Simulated wallet"
+  },
+  "account": {
+    "open": "Account menu",
+    "publicProfile": "Your public profile"
+  },
+  "when": {
+    "today": "Today, {time}",
+    "tomorrow": "Tomorrow, {time}",
+    "yesterday": "Yesterday, {time}",
+    "on": "{date}, {time}"
+  },
+  "patient": {
+    "age": "{age} yrs",
+    "gender": {
+      "male": "Male",
+      "female": "Female"
+    }
+  },
+  "requestStatus": {
+    "pending": "Waiting for you",
+    "accepted": "Accepted",
+    "confirmed": "Confirmed",
+    "in_progress": "In progress",
+    "completed": "Completed",
+    "rejected": "Declined",
+    "cancelled": "Cancelled",
+    "expired": "Expired",
+    "upcoming": "Upcoming",
+    "provider_on_the_way": "On the way",
+    "arrived": "Arrived",
+    "pending_provider": "Waiting for provider",
+    "provider_rejected": "Declined",
+    "pending_payment": "Awaiting simulated payment"
+  },
+  "home": {
+    "hero": {
+      "greeting": {
+        "hello": "Welcome,",
+        "morning": "Good morning,",
+        "evening": "Good evening,"
+      },
+      "pillsLabel": "Account status",
+      "verified": "Verified",
+      "notVerified": "Not verified yet"
+    },
+    "nextVisit": {
+      "title": "Next visit",
+      "open": "Visit details",
+      "emptyTitle": "No upcoming visits",
+      "emptyBody": "Requests you accept will show up here."
+    },
+    "stats": {
+      "label": "Your numbers",
+      "balance": "Balance",
+      "rating": "Rating",
+      "ratingCount": "{count, plural, =0 {No ratings yet} one {From # rating} other {From # ratings}}",
+      "completed": "Completed visits",
+      "services": "Live services"
+    }
+  },
+  "banner": {
+    "percentLabel": "Your account is {percent}% ready",
+    "start": {
+      "title": "Set up your account",
+      "body": "Five short steps. After our team reviews them, you start getting requests.",
+      "cta": "Start"
+    },
+    "incomplete": {
+      "title": "Your account is {percent}% ready",
+      "body": "{remaining, plural, one {# step left} other {# steps left}}. Next: {step}.",
+      "cta": "Continue: {step}"
+    },
+    "ready": {
+      "title": "All set — send it for review",
+      "body": "Your details and documents are complete. Send the application and our team will review it.",
+      "cta": "Send for review"
+    },
+    "in_review": {
+      "title": "Your application is being reviewed",
+      "body": "We usually reply within two working days. We'll let you know as soon as we're done.",
+      "cta": "Track it"
+    },
+    "interview": {
+      "title": "We'd like a short interview",
+      "body": "Our team will contact you to set a time before your account is activated.",
+      "cta": "Details"
+    },
+    "needs_action": {
+      "title": "A document needs fixing",
+      "body": "One or more documents were rejected. Upload them again so the review can continue.",
+      "cta": "Review documents"
+    },
+    "rejected": {
+      "title": "Your application wasn't approved this time",
+      "body": "Fix what's needed and send it again.",
+      "withReason": "Reason: {reason}. Fix it and send the application again.",
+      "cta": "Fix and resend"
+    },
+    "add_service": {
+      "title": "You're verified — add your first service",
+      "body": "Requests start arriving once you have a service that patients can see.",
+      "cta": "Add a service"
+    }
+  },
+  "inbox": {
+    "title": "New for you",
+    "autoRefresh": "Updates on its own",
+    "seeAll": "All requests ({count})",
+    "locked": {
+      "title": "Requests will show up here",
+      "notApproved": "Once your account is verified and a service is live, patient requests arrive here.",
+      "addService": "You're verified. Add a service so requests can start coming in.",
+      "setupCta": "Continue setup",
+      "addServiceCta": "Add a service"
+    },
+    "empty": {
+      "title": "No new requests right now",
+      "body": "When a patient books one of your services, you'll see it here."
+    }
+  },
+  "availability": {
+    "title": "Your <accent>hours</accent> and areas",
+    "subtitle": "Patients only see you in these areas and at these times.",
+    "scheduleTitle": "Working hours",
+    "areasTitle": "Service areas",
+    "save": "Save",
+    "switch": {
+      "on": "Available for new requests",
+      "off": "Not available now",
+      "onHint": "Patients can book you",
+      "offHint": "You won't get new requests"
+    }
+  },
+  "setup": {
+    "backToOverview": "Activation steps",
+    "stepOf": "Step {current} of {total}",
+    "needProfile": "Fill in your professional details first, then come back to this step.",
+    "needProfileCta": "Go to your details",
+    "overview": {
+      "title": "<accent>Activate</accent> your account",
+      "subtitle": "Five steps. After our team's review, you start getting home-visit requests.",
+      "percent": "{percent}% ready",
+      "note": "Reviews usually take two working days after you send the application."
+    },
+    "steps": {
+      "status": {
+        "done": "Done",
+        "partial": "Incomplete",
+        "todo": "Start",
+        "action": "Needs a fix"
+      },
+      "profile": {
+        "title": "Professional details",
+        "short": "Details",
+        "heading": "Tell us about <accent>yourself</accent>",
+        "subtitle": "What you write here is what patients see on your profile.",
+        "description": "Name, profession, experience and photo"
+      },
+      "areas": {
+        "title": "Service areas",
+        "short": "Areas",
+        "heading": "Where do you <accent>go</accent>?",
+        "subtitle": "Pick the areas you can reach easily.",
+        "description": "Governorate and the districts you serve"
+      },
+      "schedule": {
+        "title": "Working hours",
+        "short": "Hours",
+        "heading": "Your <accent>week</accent>",
+        "subtitle": "Patients can only book you at these times.",
+        "description": "The days and hours you work"
+      },
+      "documents": {
+        "title": "Documents",
+        "short": "Documents",
+        "heading": "Upload your <accent>documents</accent>",
+        "subtitle": "We review them to protect patients and you. Only the review team can see them.",
+        "description": "ID, license and syndicate card"
+      },
+      "submit": {
+        "title": "Review",
+        "short": "Review",
+        "heading": "Send your <accent>application</accent>",
+        "subtitle": "Last step: your license details, then our team reviews everything.",
+        "description": "License number and sending the application"
+      }
+    },
+    "registration": {
+      "reviewTitle": "Registration review",
+      "reviewCounts": "{approved} of {required} required documents approved · {rejected} rejected",
+      "stage": {
+        "registration": "Registration submission",
+        "documents": "Document review",
+        "interview": "Interview",
+        "eligible": "General approval"
+      },
+      "state": {
+        "completed": "Completed",
+        "current": "In progress",
+        "pending": "Pending",
+        "skipped": "Not required"
+      }
+    }
+  },
+  "application": {
+    "title": "Application status",
+    "trackLabel": "Review stages",
+    "submittedOn": "Sent on {date}",
+    "reason": "Reason: {reason}",
+    "status": {
+      "draft": "Draft",
+      "submitted": "Sent",
+      "under_review": "In review",
+      "interview_required": "Interview needed",
+      "approved": "Approved",
+      "rejected": "Not approved"
+    },
+    "body": {
+      "draft": "The application hasn't been sent yet.",
+      "submitted": "We received your application. The review starts soon.",
+      "under_review": "Our team is reviewing your details and documents now.",
+      "interview_required": "Our team will contact you to schedule an interview.",
+      "approved": "Your account is active. Add your services and start getting requests.",
+      "rejected": "The application wasn't approved this time. Fix it and send it again."
+    },
+    "track": {
+      "submitted": "Sent",
+      "under_review": "In review",
+      "interview": "Interview",
+      "approved": "Active"
+    }
+  },
+  "professions": {
+    "nurse": {
+      "title": "Home nursing",
+      "hint": "Injections, wound care, elderly care and follow-up"
+    },
+    "physio": {
+      "title": "Physiotherapy",
+      "hint": "Rehab and movement therapy sessions at home"
+    }
+  },
+  "profileForm": {
+    "saved": "Your details were saved",
+    "fullName": "Full name",
+    "fullNameHint": "As on your ID. This is what patients see.",
+    "profession": "Profession",
+    "professionHint": "Changing your profession changes the required documents.",
+    "years": "Years of experience",
+    "bio": "About you",
+    "bioHint": "Your experience and the cases you handle, in plain words.",
+    "photo": {
+      "add": "Add your photo",
+      "change": "Change photo",
+      "hint": "A clear photo of your face on a light background. It appears on your badge.",
+      "pending": "The photo uploads when you save.",
+      "unavailable": "Your details were saved, but photo upload isn't available yet.",
+      "failed": "Your details were saved, but the photo didn't upload. Try again.",
+      "cancelSelection": "Cancel selection"
+    },
+    "education": {
+      "legend": "Degrees and courses",
+      "optional": "optional",
+      "degree": "Degree",
+      "institution": "Institution",
+      "year": "Year",
+      "remove": "Remove degree {index}",
+      "add": "Add a degree"
+    }
+  },
+  "areasForm": {
+    "saved": "Areas saved",
+    "governorate": "Governorate",
+    "districts": "Districts in {governorate}",
+    "cityLabel": "Area or city name",
+    "cityPlaceholder": "e.g. Mansoura",
+    "add": "Add",
+    "selected": "Selected areas ({count} of {max})",
+    "remove": "Remove {area}",
+    "none": "No areas selected yet."
+  },
+  "scheduleForm": {
+    "saved": "Hours saved",
+    "copyToAll": "Same hours every day",
+    "from": "From ({day})",
+    "to": "To ({day})",
+    "off": "Day off",
+    "hint": "Times are in Cairo time.",
+    "days": {
+      "saturday": "Saturday",
+      "sunday": "Sunday",
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday"
+    }
+  },
+  "submitForm": {
+    "sent": "Your application was sent for review",
+    "checklist": "Before you send",
+    "finish": "Finish it",
+    "incomplete": "Finish the steps above first, then you can send the application.",
+    "licenseNumber": "Practice license number",
+    "licenseHint": "Exactly as written on the license.",
+    "licenseExpiry": "License expiry date",
+    "licensePrivacy": "Only the review team sees your license number. Your badge shows the last 4 characters, to you only.",
+    "confirm": "I confirm that all details and documents I provided are correct and mine, and I accept the provider terms.",
+    "submit": "Send for review"
+  },
+  "documents": {
+    "title": "Your <accent>documents</accent>",
+    "subtitle": "Renew or replace your documents. New uploads are reviewed before approval.",
+    "meter": "{sent} of {total} required documents uploaded",
+    "privacy": "Only the review team can see your documents. They never appear on your public profile.",
+    "takePhoto": "Take photo",
+    "upload": "Upload file",
+    "replace": "Replace file",
+    "optional": "optional",
+    "view": "View",
+    "delete": "Delete",
+    "deleteTitle": "Delete this document?",
+    "deleteBody": "You're deleting “{name}”. You'll need to upload it again before the review.",
+    "deleted": "Document deleted",
+    "uploaded": "Uploaded “{name}”",
+    "uploading": "Uploading “{name}”",
+    "uploadingPercent": "Uploading… {percent}%",
+    "rejectedReason": "Rejected because: {reason}",
+    "status": {
+      "missing": "Not uploaded",
+      "pending_review": "In review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "types": {
+      "national_id_front": {
+        "label": "National ID (front)",
+        "hint": "A clear photo with all four corners visible."
+      },
+      "national_id_back": {
+        "label": "National ID (back)",
+        "hint": "A clear photo with all four corners visible."
+      },
+      "professional_license": {
+        "label": "Practice license",
+        "hint": "Valid, with your name and license number visible."
+      },
+      "nursing_practice_license": {
+        "label": "Nursing practice license",
+        "hint": "Valid MOHP nursing license, with your name and license number visible."
+      },
+      "pt_practice_license": {
+        "label": "Physical therapy practice license",
+        "hint": "Valid MOHP practice license, with your name and license number visible."
+      },
+      "syndicate_card": {
+        "label": "Syndicate card",
+        "hint": "Valid; both sides if possible."
+      },
+      "nursing_syndicate_card": {
+        "label": "Nursing syndicate card",
+        "hint": "Valid card or proof of registration from the Nursing Syndicate."
+      },
+      "pt_syndicate_card": {
+        "label": "Physical therapy syndicate card",
+        "hint": "Valid card or proof of registration from the Physical Therapy Syndicate."
+      },
+      "graduation_certificate": {
+        "label": "Graduation certificate",
+        "hint": "A clear photo or a PDF."
+      },
+      "nursing_graduation_certificate": {
+        "label": "Nursing graduation certificate",
+        "hint": "Official nursing degree or institute graduation certificate."
+      },
+      "pt_graduation_certificate": {
+        "label": "Physical therapy bachelor's certificate",
+        "hint": "Official Faculty of Physical Therapy graduation certificate."
+      },
+      "internship_certificate": {
+        "label": "Internship certificate",
+        "hint": "Official clinical internship completion certificate."
+      },
+      "nursing_internship_certificate": {
+        "label": "Nursing internship certificate",
+        "hint": "Hospital or faculty clinical training completion certificate, if applicable."
+      },
+      "pt_internship_certificate": {
+        "label": "Physical therapy internship certificate",
+        "hint": "Official certificate for completing the mandatory internship year."
+      },
+      "bls_certificate": {
+        "label": "Basic Life Support (BLS) certificate",
+        "hint": "Valid BLS/CPR certificate from an accredited provider."
+      },
+      "experience_certificate": {
+        "label": "Experience certificate",
+        "hint": "Previous hospital or medical center work experience certificates."
+      },
+      "postgraduate_specialization_certificate": {
+        "label": "Postgraduate / specialization certificate",
+        "hint": "Diplomas, Master's degrees, or specialized clinical credentials."
+      },
+      "additional_training_certificate": {
+        "label": "Additional training certificate",
+        "hint": "Specialized courses or clinical training certificates."
+      },
+      "criminal_record": {
+        "label": "Criminal record certificate",
+        "hint": "Valid and issued in the last 6 months."
+      }
+    },
+    "registration": {
+      "formats": "Accepted: {formats} · up to {size} MB",
+      "expiry": "Document expiry date",
+      "expiryRequired": "Required for this document",
+      "expiryError": "A valid future expiry date is required.",
+      "expiresOn": "Expires on {date}",
+      "noDocuments": "No general documents are configured for your provider type."
+    }
+  },
+  "requests": {
+    "title": "<accent>Requests</accent>",
+    "subtitle": "Patient requests waiting for your answer. Answering fast helps your rating.",
+    "tabsLabel": "Request type",
+    "tabs": {
+      "new": "New",
+      "closed": "Past"
+    },
+    "empty": {
+      "title": "No new requests",
+      "body": "When a patient books one of your services, you'll see it here."
+    },
+    "emptyClosed": {
+      "title": "No past requests",
+      "body": "Requests you declined or that were cancelled appear here."
+    },
+    "locked": {
+      "title": "Requests are locked for now",
+      "body": "Once your account is verified and a service is live, requests start arriving.",
+      "cta": "Continue setup"
+    },
+    "accept": "Accept",
+    "declineAction": "Decline",
+    "acceptedToast": "Request accepted. You'll find it in Visits.",
+    "declinedToast": "Request declined.",
+    "notes": "Patient notes",
+    "reason": "Reason: {reason}",
+    "decline": {
+      "title": "Decline this request?",
+      "subtitle": "Tell us why, so we can pass it to someone else quickly.",
+      "legend": "Reason for declining",
+      "noteLabel": "Write the reason",
+      "notePlaceholder": "Write a short reason",
+      "confirm": "Decline request",
+      "reasons": {
+        "busy": "I'm not free at that time",
+        "far": "The place is too far for me",
+        "notSuitable": "The case needs another specialty",
+        "other": "Another reason"
+      }
+    }
+  },
+  "visits": {
+    "title": "Your <accent>visits</accent>",
+    "subtitle": "Requests you accepted, in Cairo time.",
+    "tabsLabel": "Visit time",
+    "tabs": {
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "empty": {
+      "today": {
+        "title": "No visits today",
+        "body": "Today's visits will show up here."
+      },
+      "upcoming": {
+        "title": "No upcoming visits",
+        "body": "Requests you accept will show up here."
+      },
+      "past": {
+        "title": "No past visits",
+        "body": "Finished visits are kept here."
+      }
+    },
+    "locked": {
+      "title": "Visits are locked for now",
+      "body": "Once you're verified and accept requests, your visits appear here.",
+      "cta": "Continue setup"
+    },
+    "back": "Visits",
+    "detailTitle": "Visit details",
+    "notFound": "This visit doesn't exist or isn't yours.",
+    "patient": "Patient",
+    "location": "Address",
+    "notes": "Patient notes",
+    "phoneHidden": "The patient's number appears before the visit.",
+    "openMaps": "Open in Maps",
+    "noAddress": "The address appears once the visit is confirmed.",
+    "cancel": "Cancel visit",
+    "start": "Start visit",
+    "complete": "Finish visit",
+    "startedToast": "Visit started",
+    "completedToast": "Visit finished. Thank you!",
+    "cancelledToast": "Visit cancelled",
+    "steps": {
+      "label": "Visit stages",
+      "accepted": "Accepted",
+      "confirmed": "Confirmed",
+      "in_progress": "Started",
+      "completed": "Finished",
+      "provider_on_the_way": "On the way",
+      "arrived": "Arrived"
+    },
+    "cancelSheet": {
+      "title": "Cancel this visit?",
+      "subtitle": "Tell us why you need to cancel this visit.",
+      "legend": "Reason for cancelling",
+      "noteLabel": "Write the reason",
+      "notePlaceholder": "Write a short reason",
+      "confirm": "Cancel visit",
+      "reasons": {
+        "busy": "Something came up and I can't go",
+        "far": "I can't reach the place",
+        "notSuitable": "The case needs another specialty",
+        "other": "Another reason"
+      }
+    },
+    "travel": "On my way",
+    "arrive": "I have arrived",
+    "travelToast": "Travel status updated",
+    "arrivedToast": "Arrival confirmed"
+  },
+  "services": {
+    "title": "Your <accent>services</accent>",
+    "subtitle": "What patients can book from you, at your price and length.",
+    "new": "New service",
+    "newTitle": "New <accent>service</accent>",
+    "newSubtitle": "Write it clearly: patients choose by the name, description and price.",
+    "editTitle": "Edit <accent>service</accent>",
+    "back": "Your services",
+    "minutes": "{count, plural, one {# min} other {# min}}",
+    "edit": "Edit",
+    "publish": "Show",
+    "hide": "Hide",
+    "publishedToast": "The service will show to patients once it's approved",
+    "hiddenToast": "The service is hidden now",
+    "reason": "Review note: {reason}",
+    "notFound": "This service doesn't exist.",
+    "reReview": "Editing the name, description, length or areas sends the service back to review. Changing only the price doesn't.",
+    "reviewNote": "Every new service is reviewed before patients can see it, usually within a day.",
+    "saveChanges": "Save changes",
+    "create": "Add service",
+    "createdToast": "Service added and sent for review",
+    "updatedToast": "Changes saved",
+    "archive": "Archive service",
+    "archivedToast": "Service archived",
+    "state": {
+      "archived": "Archived",
+      "rejected": "Rejected",
+      "suspended": "Suspended",
+      "inReview": "In review",
+      "live": "Live for patients",
+      "hidden": "Hidden",
+      "draft": "Draft"
+    },
+    "locked": {
+      "title": "Services come after verification",
+      "body": "You can add your services and prices once your account is verified.",
+      "cta": "Continue setup"
+    },
+    "empty": {
+      "title": "No services yet",
+      "body": "Add your first service with its price and length. Requests start once it's approved."
+    }
+  },
+  "serviceForm": {
+    "title": "Service name",
+    "titleHint": "e.g. Physiotherapy session for knee osteoarthritis",
+    "description": "Description",
+    "descriptionHint": "What you do in the session, who it suits, and anything the patient should prepare.",
+    "price": "Price",
+    "priceHint": "From {min} to {max} EGP per session.",
+    "currency": "EGP",
+    "category": "Category",
+    "categoryPlaceholder": "Choose a category",
+    "duration": "Session length",
+    "minutes": "{count, plural, one {# min} other {# min}}",
+    "areas": "Areas",
+    "addAreas": "Add areas",
+    "noAreas": "You haven't set service areas for your account yet.",
+    "publish": "Show to patients once approved",
+    "publishHint": "If off, it's saved as a draft."
+  },
+  "profile": {
+    "title": "Your <accent>badge</accent> & profile",
+    "subtitle": "Your badge and the profile patients see.",
+    "badgeHint": "Drag the badge and let it swing, or tap it to flip it over.",
+    "edit": "Edit",
+    "about": "About you",
+    "noBio": "No bio yet.",
+    "experience": "Experience",
+    "years": "{count, plural, =0 {Under a year} one {# year} other {# years}}",
+    "education": "Degrees",
+    "degrees": "{count, plural, =0 {None} one {# degree} other {# degrees}}",
+    "areas": "Service areas",
+    "noAreas": "No areas selected yet.",
+    "schedule": "Working hours",
+    "noSchedule": "No working hours set yet.",
+    "share": {
+      "copy": "Copy link",
+      "share": "Share",
+      "open": "Open your public profile",
+      "copied": "Link copied",
+      "copyFailed": "Couldn't copy the link",
+      "shareText": "Book a home visit with {name} on Tabibi Go",
+      "notReady": "Your public profile link works once your account is verified."
+    },
+    "links": {
+      "label": "Account settings",
+      "documents": {
+        "title": "Documents",
+        "body": "Renew your license or replace a document"
+      },
+      "availability": {
+        "title": "Hours & areas",
+        "body": "Your working days and the districts you serve"
+      }
+    },
+    "photo": {
+      "title": "Profile photo",
+      "body": "Patients see this photo on your profile, offers and bookings.",
+      "save": "Save photo",
+      "updated": "Profile photo updated."
+    },
+    "registration": {
+      "contact": "Contact information",
+      "email": "Email",
+      "phone": "Phone",
+      "contactNote": "Account contact details are read-only here. Service coverage is edited separately.",
+      "open": "Registration & review status",
+      "certifications": "Certifications",
+      "noCertifications": "No certifications added.",
+      "certificateName": "Certificate name",
+      "issuer": "Issuing organization",
+      "addCertificate": "Add certification",
+      "removeCertificate": "Remove certification"
+    }
+  },
+  "card": {
+    "brand": "Tabibi Go",
+    "role": "Provider",
+    "verified": "Verified",
+    "pending": "Pending",
+    "scan": "Scan to verify",
+    "qrAlt": "QR code for {name}'s Tabibi Go profile",
+    "qrPending": "The code appears once the account is verified",
+    "serves": "Serves",
+    "license": "License •••• {last4}",
+    "issued": "Digital badge by Tabibi Go",
+    "flip": "Flip badge",
+    "flipBack": "Show front",
+    "open": "Open your badge",
+    "roleDescription": "badge",
+    "cardLabel": "{name}'s badge",
+    "profession": {
+      "nurse": "Home nurse",
+      "physio": "Physiotherapist",
+      "other": "Healthcare provider"
+    }
+  },
+  "public": {
+    "siteName": "Tabibi Go",
+    "egypt": "Egypt",
+    "metaTitle": "{name} — {profession}",
+    "metaDescription": "Book a home {profession} visit with {name} in {areas}. A verified provider on Tabibi Go.",
+    "verified": "Verified provider",
+    "rating": "{value} from {count, plural, one {# rating} other {# ratings}}",
+    "noRating": "No ratings yet",
+    "years": "{count, plural, =0 {Under a year of experience} one {# year of experience} other {# years of experience}}",
+    "areasCount": "{count, plural, one {# area} other {# areas}}",
+    "book": "Book a visit",
+    "areasTitle": "Serves",
+    "servicesTitle": "Services",
+    "trust": "Every provider on Tabibi Go is reviewed before appearing: national ID, practice license and syndicate card. Patient ratings come from real visits only."
+  },
+  "assessments": {
+    "title": "Your interview",
+    "examTitle": "Practical exam",
+    "online": "Online",
+    "offline": "In person",
+    "join": "Join the interview",
+    "openMap": "Open in Maps",
+    "noSchedule": "Our team will set your interview time soon. It will show up here.",
+    "status": {
+      "scheduled": "Scheduled",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "rescheduled": "Rescheduled",
+      "confirmed": "Confirmed",
+      "absent": "Absent"
+    },
+    "result": {
+      "pending": "Result pending",
+      "passed": "Passed",
+      "failed": "Not passed",
+      "absent": "Absent"
+    },
+    "required": "An interview is required for your provider type.",
+    "notRequired": "An interview is not required for your provider type.",
+    "duration": "Duration: {minutes} minutes",
+    "interviewer": "Interviewer: {name}",
+    "confirm": "Confirm attendance",
+    "reschedule": "Request another time",
+    "reason": "Reason (5–500 characters)",
+    "preferredTimes": "Preferred times (optional)",
+    "sendRequest": "Send reschedule request",
+    "saved": "Your response was saved.",
+    "history": "Previous interviews",
+    "rescheduleStatus": {
+      "pending": "Reschedule request pending",
+      "approved": "Reschedule request approved",
+      "declined": "Reschedule request declined"
+    }
+  },
+  "applications": {
+    "title": "Your service <accent>applications</accent>",
+    "subtitle": "Track the review and assessment of your service applications.",
+    "tabsLabel": "Application status",
+    "tabs": {
+      "all": "All",
+      "approved": "Approved",
+      "closed": "Closed",
+      "open": "Open"
+    },
+    "empty": {
+      "title": "No applications yet",
+      "body": "Your service applications will appear here."
+    },
+    "applicationIdLabel": "Application reference",
+    "approvedOn": "Approved on {date}",
+    "assessmentTitle": "Assessment",
+    "back": "Back to applications",
+    "detailSubtitle": "Review the status, documents and assessment of your application.",
+    "docsSummary": "{approved} of {total} required documents approved",
+    "documentsTitle": "Application documents",
+    "examQuestions": "{count, plural, one {# question} other {# questions}}",
+    "historyTitle": "Application history",
+    "infoRequestTitle": "Additional information requested",
+    "needsAnswer": "Response required",
+    "notFound": "Application not found",
+    "progressSteps": {
+      "assessment": "Assessment",
+      "decision": "Decision",
+      "review": "Review",
+      "submitted": "Submitted"
+    },
+    "rejectionReasonLabel": "Rejection reason",
+    "rejectionTitle": "Application rejected",
+    "replacementSuccess": "Replacement document uploaded.",
+    "requestedOn": "Requested on {date}",
+    "respond": "Send response",
+    "respondLabel": "Your response",
+    "respondPlaceholder": "Enter the requested information",
+    "responded": "Response sent.",
+    "revocationTitle": "Approval revoked",
+    "uploadReplacement": "Upload replacement",
+    "versionHistoryTitle": "Document versions",
+    "versionLabel": "Version {version}",
+    "view": "View application",
+    "yourAnswer": "Your answer",
+    "status": {
+      "draft": "Draft",
+      "new": "New",
+      "submitted": "Submitted",
+      "under_review": "Under review",
+      "action_required": "Action required",
+      "resubmitted_pending_review": "Resubmitted for review",
+      "requirements_incomplete": "Requirements incomplete",
+      "assessment_pending": "Assessment pending",
+      "assessment_scheduled": "Assessment scheduled",
+      "assessment_in_progress": "Assessment in progress",
+      "passed": "Passed",
+      "failed": "Not passed",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "revoked": "Revoked",
+      "requested": "Submitted",
+      "in_assessment": "Assessment scheduled",
+      "not_requested": "Not requested"
+    },
+    "assessment": {
+      "none": "No assessment",
+      "online": "Online assessment",
+      "practical": "Practical assessment"
+    },
+    "assessmentStatus": {
+      "pending": "Pending",
+      "assigned": "Assigned",
+      "scheduled": "Scheduled",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "passed": "Passed",
+      "failed": "Not passed",
+      "cancelled": "Cancelled",
+      "confirmed": "Confirmed",
+      "rescheduled": "Rescheduled",
+      "absent": "Absent"
+    }
+  },
+  "catalog": {
+    "mandatoryBadge": "Required",
+    "optionalBadge": "Optional",
+    "replaceDoc": "Replace document",
+    "documentState": {
+      "missing": "Missing",
+      "pending": "Pending review",
+      "pending_review": "Pending review",
+      "resubmitted_pending_review": "Resubmitted for review",
+      "approved": "Approved",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "replacement_required": "Replacement required"
+    },
+    "delivery": {
+      "home": "Home visit",
+      "clinic": "Clinic",
+      "online": "Online"
+    },
+    "assessment": {
+      "none": "No assessment",
+      "online": "Online",
+      "practical": "Practical"
+    },
+    "units": {
+      "visit": "Visit",
+      "hour": "Hour",
+      "session": "Session"
+    }
+  },
+  "assessmentsPage": {
+    "title": "Your <accent>assessments</accent>",
+    "subtitle": "Track your assessments and scheduled appointments.",
+    "applicationRef": "Application {ref}",
+    "emptyBody": "Your scheduled assessments will appear here.",
+    "emptyTitle": "No assessments yet",
+    "openApplication": "Open application",
+    "pendingSchedulingTitle": "Awaiting scheduling",
+    "practicalSectionTitle": "Practical assessments"
+  },
+  "exam": {
+    "allowedAttempts": "Attempts used: {used} of {max}",
+    "answered": "Answered {answered} of {total}",
+    "awaiting": "Awaiting results",
+    "backToApplication": "Back to application",
+    "confirmAndStart": "Confirm and start",
+    "confirmSubmit": "Submit exam",
+    "duration": "{count} minutes",
+    "essayPlaceholder": "Write your answer here",
+    "explanationsTitle": "Answer explanations",
+    "failed": "Not passed",
+    "false": "False",
+    "feedbackTitle": "Feedback",
+    "flagQuestion": "Flag for review",
+    "flaggedQuestion": "Flagged for review",
+    "flaggedWarning": "{count} flagged questions",
+    "instructions": "Instructions",
+    "instructionsConfirmLabel": "I have read and understood the instructions.",
+    "instructionsTitle": "Exam instructions",
+    "multiSelectHint": "Select all that apply",
+    "nextQuestion": "Next question",
+    "noWindowLimit": "No specified time window",
+    "notRunning": "This attempt is not active.",
+    "passed": "Passed",
+    "passingScore": "Passing score: {score}%",
+    "pointsBadge": "{points} points",
+    "previousQuestion": "Previous question",
+    "questionNavigator": "Question navigator",
+    "requiredBadge": "Required",
+    "saveError": "Could not save progress. Try again.",
+    "saveProgress": "Save progress",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "score": "Score: {score}%",
+    "shortAnswerPlaceholder": "Enter your answer",
+    "submit": "Submit",
+    "submitBody": "You answered {answered} of {total} questions. Review your answers before submitting.",
+    "submitTitle": "Submit your exam?",
+    "title": "Online exam",
+    "true": "True",
+    "unansweredWarning": "{count} unanswered questions",
+    "unsaved": "Unsaved changes",
+    "viewAll": "All questions",
+    "viewSingle": "One question at a time",
+    "windowLabel": "Availability window"
+  },
+  "practical": {
+    "confirm": "Confirm attendance",
+    "confirmed": "Attendance confirmed.",
+    "criteria": "Assessment criteria",
+    "examiner": "Examiner",
+    "feedbackLabel": "Feedback",
+    "instructionsLabel": "Instructions",
+    "locationLabel": "Location",
+    "meeting": "Join meeting",
+    "offline": "In person",
+    "online": "Online",
+    "platformLabel": "Platform",
+    "preferredPlaceholder": "Enter suitable dates and times",
+    "preferredTimes": "Preferred times",
+    "reason": "Reason",
+    "reasonPlaceholder": "Explain why you need another appointment",
+    "reschedule": "Request rescheduling",
+    "rescheduleBody": "Explain why you need a different appointment.",
+    "rescheduleHistoryTitle": "Rescheduling history",
+    "reschedulePending": "Rescheduling request pending",
+    "rescheduleSent": "Rescheduling request sent.",
+    "rescheduleTitle": "Request a new appointment",
+    "rescheduledFrom": "Rescheduled from {when}",
+    "score": "Score: {score}",
+    "sendReschedule": "Send request",
+    "skills": "Skills",
+    "title": "Practical assessment",
+    "status": {
+      "scheduled": "Scheduled",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "rescheduled": "Rescheduled",
+      "absent": "Absent"
+    },
+    "result": {
+      "pending": "Pending result",
+      "passed": "Passed",
+      "failed": "Not passed",
+      "absent": "Absent"
+    },
+    "onlineSession": "Online Session"
+  },
+  "schedule": {
+    "title": "Schedule",
+    "subtitle": "Manage incoming patient requests and assigned bookings in one place.",
+    "rolling": "30-day overview",
+    "timezone": "All appointments are shown in Cairo time.",
+    "requests": "Incoming requests",
+    "bookings": "Bookings",
+    "filter": "Show",
+    "filters": {
+      "all": "All activity",
+      "requests": "Incoming requests",
+      "confirmed": "Confirmed & active",
+      "pending": "Pending items",
+      "upcoming": "Upcoming",
+      "completed": "Completed",
+      "cancelled": "Cancelled / declined"
+    },
+    "previous": "Previous 30 days",
+    "next": "Next 30 days",
+    "today": "Today",
+    "refresh": "Refresh schedule",
+    "calendar": "Schedule calendar",
+    "dayLabel": "{date}: {requests} requests, {bookings} bookings",
+    "requestCount": "{count} requests",
+    "bookingCount": "{count} bookings",
+    "daySummary": "{requests} incoming requests · {bookings} bookings",
+    "unscheduled": "Unscheduled requests",
+    "unscheduledHelp": "Eligible requests with no valid preferred appointment date.",
+    "openQueue": "View requests ({count})",
+    "emptyRequests": "No incoming requests here.",
+    "emptyBookings": "No bookings on this day.",
+    "marketplace": "Request marketplace",
+    "details": "View details",
+    "backToDay": "Back to activities",
+    "close": "Close schedule details",
+    "reference": "Reference",
+    "preferred": "Preferred appointment",
+    "received": "Received",
+    "location": "Location",
+    "budget": "Budget",
+    "deliveryLabel": "Delivery type",
+    "delivery": {
+      "home_visit": "Home visit",
+      "clinic": "Clinic visit",
+      "online": "Online"
+    },
+    "offerCount": "Offers received",
+    "description": "Request description",
+    "notes": "Notes",
+    "privacy": "Patient identity and full address are private before selection.",
+    "alreadyApplied": "You have already submitted an offer.",
+    "sendOffer": "Send appointment offer",
+    "offerHelp": "Submit an offer for the preferred time or an alternative permitted by the request. The patient must select an offer; this is not a confirmed booking.",
+    "offerSent": "Offer submitted. Awaiting patient selection.",
+    "profileRequired": "Complete your provider profile to access the schedule.",
+    "setup": "Open account setup",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "history": "Status history",
+    "cancellationReason": "Cancellation reason",
+    "invalidResponse": "Could not read the request details.",
+    "pendingActions": "Pending booking actions",
+    "proposeTime": "Propose a new time",
+    "proposedTime": "Proposed appointment",
+    "proposalHelp": "The current booking time stays unchanged until the patient accepts a proposal. Choose a Cairo time at least two hours ahead.",
+    "proposalSent": "Time proposal sent to the patient.",
+    "date": "Date",
+    "time": "Time (Cairo)",
+    "invalidTime": "Choose a valid, unambiguous Cairo time at least two hours ahead.",
+    "offerErrors": {
+      "INVALID_PRICE": "Enter a positive price.",
+      "PRICE_TOO_LOW": "Price is below the request minimum.",
+      "INVALID_TIME": "Choose an appointment time.",
+      "INVALID_TIME_FORMAT": "Choose a valid appointment time.",
+      "TIME_TOO_SOON": "The appointment must be at least two hours ahead.",
+      "INVALID_DURATION": "Duration must be at least 15 minutes.",
+      "TIME_OUTSIDE_RANGE": "The time is outside the patient’s preferred window.",
+      "REQUEST_NOT_OPEN": "This request is no longer open.",
+      "REQUEST_EXPIRED": "This request has expired.",
+      "NOT_ELIGIBLE": "You are not eligible for this request or time.",
+      "APPLICATION_ALREADY_EXISTS": "You already submitted an offer.",
+      "VALIDATION_ERROR": "Check the offer fields.",
+      "SERVICE_NOT_AUTHORIZED": "You are not approved to offer this service.",
+      "PROVIDER_NOT_APPROVED": "Your provider account is not active or approved.",
+      "PROFILE_NOT_FOUND": "Complete your provider profile first.",
+      "NOT_FOUND": "This request or offer is no longer available."
+    }
+  },
+  "marketplace": {
+    "eyebrow": "PROVIDER WORKSPACE",
+    "title": "Patient request marketplace",
+    "subtitle": "Discover eligible requests, prepare an offer and track patient selection.",
+    "schedule": "Schedule",
+    "myApplications": "My submitted offers",
+    "search": "Search requests",
+    "searchHint": "Service, description or city",
+    "location": "General location",
+    "allAreas": "All governorates",
+    "applicationState": "Application status",
+    "notApplied": "Not yet applied",
+    "all": "All",
+    "alreadyApplied": "Already applied",
+    "sort": "Sort by",
+    "newest": "Newest first",
+    "appointmentOrder": "Earliest appointment",
+    "originalAppointment": "Patient preferred appointment",
+    "proposedAppointment": "Your proposed appointment",
+    "clear": "Clear filters",
+    "refresh": "Refresh results",
+    "resultCount": "{count, plural, one {# result} other {# results}}",
+    "emptyFeed": "No matching requests",
+    "emptyApplications": "No submitted offers match",
+    "emptyHelp": "Try changing the filters or checking again later.",
+    "details": "View details",
+    "viewApplication": "View my offer",
+    "applicationDetails": "Offer details",
+    "requestDetails": "Request details",
+    "requestReference": "Request reference",
+    "service": "Service",
+    "received": "Created at",
+    "delivery": "Delivery type",
+    "minimumPrice": "Request minimum price",
+    "estimatedDuration": "Estimated service duration",
+    "requirements": "Patient requirements",
+    "notes": "Additional notes",
+    "privacy": "Only information permitted for this request is shown.",
+    "submittedOffer": "Submitted offer",
+    "updated": "Last updated",
+    "message": "Message",
+    "noModification": "Editing or withdrawing a submitted offer is not currently supported.",
+    "createOffer": "Prepare your offer",
+    "review": "Review offer",
+    "reviewHelp": "Check your proposal before sending. The patient will decide whether to select it.",
+    "editOffer": "Edit offer",
+    "usePreferred": "Use patient’s preferred time",
+    "alternative": "Propose another time",
+    "windowHelp": "The proposed appointment must be at least two hours ahead and within the patient’s window if an end time is specified. Times are in Cairo.",
+    "submitted": "Offer submitted. Reference: {id}",
+    "price": "Proposed price",
+    "allServices": "All eligible services",
+    "servicesError": "Service filter unavailable. You can still search requests.",
+    "bookingInbox": "Existing booking inbox",
+    "dashboardLink": "Open marketplace",
+    "dashboardTitle": "Marketplace opportunities",
+    "dashboardCount": "{count, plural, one {# matching request} other {# matching requests}}",
+    "dashboardHelp": "Explore new patient requests before submitting your offer.",
+    "unavailable": "The request is no longer available for submission. Refresh details or open your submitted offers.",
+    "noDate": "No preferred appointment"
+  },
+  "serviceWorkspace": {
+    "title": "Service catalog",
+    "subtitle": "Discover services published by Tabibi Go, apply with the required documents and track your approvals.",
+    "applications": "My service applications",
+    "application": "View application",
+    "available": "Available services",
+    "approved": "Approved services",
+    "assessments": "Practical assessments",
+    "profileRequired": "Complete your provider profile first",
+    "registration": "Registration and verification",
+    "notVerified": "General registration must be approved before you can apply for services.",
+    "search": "Search services",
+    "category": "Category",
+    "allCategories": "All categories",
+    "empty": "No services to display",
+    "emptyBody": "Try another filter or return later.",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page}",
+    "details": "Service details",
+    "missingCount": "{count, plural, one {# required document missing} other {# required documents missing}}",
+    "documents": "Service-specific documents",
+    "documentsBody": "Upload new documents for this service only. General registration documents do not satisfy these requirements.",
+    "noDocuments": "No service-specific documents are configured.",
+    "fileRules": "Accepted formats: {formats}. Maximum {size} MB.",
+    "file": "Select file",
+    "expiryRequired": "Expiry date (required)",
+    "expiryOptional": "Expiry date (if applicable)",
+    "upload": "Upload document",
+    "uploaded": "Document saved.",
+    "download": "Open uploaded file",
+    "note": "Optional application note",
+    "review": "Review application",
+    "confirmBody": "Submit these service-specific documents for Admin review?",
+    "submit": "Submit application",
+    "edit": "Back to edit",
+    "submitted": "Service application submitted for review.",
+    "experience": "Minimum experience: {years} years",
+    "assessmentNotRequired": "No assessment required",
+    "requirements": {
+      "qualifications": "Qualifications",
+      "skills": "Skills",
+      "certificates": "Certificates",
+      "additional": "Additional requirements"
+    },
+    "validation": {
+      "fileType": "Select an accepted file type.",
+      "tooLarge": "File exceeds the allowed size or is empty.",
+      "expiry": "Enter a valid future expiry date."
+    },
+    "blockers": {
+      "not_verified": "Complete general registration and obtain approval first.",
+      "provider_type_not_eligible": "Your profession is not eligible.",
+      "service_not_available": "This service is no longer available.",
+      "experience_below": "At least {value} years of experience required.",
+      "document_missing": "Required document missing or invalid: {value}",
+      "rating_rule": "The configured rating requirement is not met.",
+      "already_applied": "An application is already in progress.",
+      "already_approved": "You already have approval for this service.",
+      "application_failed": "Reapplication after a failed assessment requires Admin action.",
+      "invalid_status": "This application cannot be submitted in its current state.",
+      "cooldown_until": "Reapplication is not available until {value}."
+    },
+    "minimumPrice": "Minimum price: {price}",
+    "minimumRating": "Minimum rating: {value}",
+    "maximumRating": "Rating must be below {value}",
+    "approvedNeeded": "You need approval for at least one published service to receive requests.",
+    "marketplace": "Explore patient requests"
+  }
+}

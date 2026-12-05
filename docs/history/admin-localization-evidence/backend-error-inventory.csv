@@ -1,0 +1,174 @@
+source file,line,backend error text,catalog exact match,rendering verified
+adminapi/src/validators/reportValidator.js,23,limit must be a whole number from 1 to 20,YES,NOT TESTED
+adminapi/src/validators/staffValidator.js,24,"status must be active, inactive or all",YES,NOT TESTED
+adminapi/src/validators/auditValidator.js,10,actor must be a valid id,YES,NOT TESTED
+adminapi/src/validators/authValidator.js,11,Please provide email and password,YES,NOT TESTED
+adminapi/src/validators/authValidator.js,20,Please provide newPassword and newPasswordConfirm,YES,NOT TESTED
+adminapi/src/validators/authValidator.js,23,The new password must be different from the current one,YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,74,scheduledAt must be in the future,YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,83,"instructions must be text, up to 1000 characters",YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,87,"instructions must be text, up to 1000 characters",YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,96,timezone must be a valid IANA timezone (e.g. Africa/Cairo),YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,109,"meetingPlatform must be text, up to 80 characters",YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,122,locationName must be 2 to 150 characters,YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,129,"governorate must be text, up to 80 characters",YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,136,"locationDetails must be text, up to 500 characters",YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,147,durationMinutes must be a whole number from 5 to 480,YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,151,durationMinutes is required and must be greater than 0 (5 to 480 minutes),YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,179,"Send at least one of: status, result, notes",YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,182,"status can only be changed to completed, cancelled or absent (use /reschedule for a new time)",YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,185,result must be passed or failed,YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,187,An absent one has no result to send,YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,189,"notes must be text, up to 2000 characters",YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,197,decision must be approved or declined,YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,199,"note must be text, up to 500 characters",YES,NOT TESTED
+adminapi/src/validators/assessmentValidator.js,202,scheduledAt (the new time) is required to approve a reschedule request,YES,NOT TESTED
+adminapi/src/validators/onlineExamValidator.js,132,"status must be all, draft, published or archived",YES,NOT TESTED
+adminapi/src/validators/onlineExamValidator.js,134,catalogId must be a valid id,YES,NOT TESTED
+adminapi/src/validators/onlineExamValidator.js,135,categoryId must be a valid id,YES,NOT TESTED
+adminapi/src/validators/onlineExamValidator.js,137,"sortBy must be updatedAt, createdAt or title",YES,NOT TESTED
+adminapi/src/validators/onlineExamValidator.js,139,sortOrder must be asc or desc,YES,NOT TESTED
+adminapi/src/validators/onlineExamValidator.js,157,"status must be all, in_progress, submitted, graded or expired",YES,NOT TESTED
+adminapi/src/validators/onlineExamValidator.js,160,"mode must be grading, previous or all",YES,NOT TESTED
+adminapi/src/validators/onlineExamValidator.js,162,examId must be a valid id,YES,NOT TESTED
+adminapi/src/validators/onlineExamValidator.js,164,serviceAccessId must be a valid id,YES,NOT TESTED
+adminapi/src/validators/onlineExamValidator.js,191,categoryId must be a valid id,YES,NOT TESTED
+adminapi/src/validators/onlineExamValidator.js,196,"isActive must be true, false or all",YES,NOT TESTED
+adminapi/src/validators/providerApplicationValidator.js,18,professionId must be a valid id,YES,NOT TESTED
+adminapi/src/validators/catalogValidator.js,173,"status must be all, draft, published or archived",YES,NOT TESTED
+adminapi/src/validators/catalogValidator.js,175,isActive must be true or false,YES,NOT TESTED
+adminapi/src/validators/catalogValidator.js,176,featured must be true or false,YES,NOT TESTED
+adminapi/src/validators/catalogValidator.js,177,categoryId must be a valid id,YES,NOT TESTED
+adminapi/src/validators/catalogValidator.js,178,professionId must be a valid id,YES,NOT TESTED
+adminapi/src/validators/catalogValidator.js,180,"assessmentType must be practical, online or none",YES,NOT TESTED
+adminapi/src/validators/serviceApplicationValidator.js,36,"assessmentType must be practical, online or none",YES,NOT TESTED
+adminapi/src/validators/serviceApplicationValidator.js,39,"assessmentStatus must be not_required, pending, scheduled, in_progress or completed",YES,NOT TESTED
+adminapi/src/validators/serviceApplicationValidator.js,44,"sortBy must be requestedAt, updatedAt or status",YES,NOT TESTED
+adminapi/src/validators/serviceApplicationValidator.js,47,sortOrder must be asc or desc,YES,NOT TESTED
+adminapi/src/validators/professionValidator.js,100,"active must be true, false or all",YES,NOT TESTED
+adminapi/src/validators/serviceAccessValidator.js,45,"checklist must be a list of true / false, one for each checklist item of the exam",YES,NOT TESTED
+adminapi/src/validators/serviceAccessValidator.js,48,"notes must be text, up to 2000 characters",YES,NOT TESTED
+adminapi/src/services/providerApplicationService.js,47,No application found with that ID,YES,NOT TESTED
+adminapi/src/services/providerApplicationService.js,211,No application found with that ID,YES,NOT TESTED
+adminapi/src/services/providerApplicationService.js,293,Documents must be complete before an interview,YES,NOT TESTED
+adminapi/src/services/providerApplicationService.js,307,Schedule and pass the interview first,YES,NOT TESTED
+adminapi/src/services/providerApplicationService.js,310,This application cannot be approved yet,YES,NOT TESTED
+adminapi/src/services/providerApplicationService.js,367,No document found with that ID in this application,YES,NOT TESTED
+adminapi/src/services/providerApplicationService.js,368,This document has been superseded,YES,NOT TESTED
+adminapi/src/services/providerApplicationService.js,401,No application found with that ID,YES,NOT TESTED
+adminapi/src/services/providerApplicationService.js,404,No document found with that ID in this application,YES,NOT TESTED
+adminapi/src/services/questionBankService.js,94,categoryId: no such category,YES,NOT TESTED
+adminapi/src/services/questionBankService.js,144,No question bank entry found with that ID,YES,NOT TESTED
+adminapi/src/services/questionBankService.js,186,No question bank entry found with that ID,YES,NOT TESTED
+adminapi/src/services/serviceAccessService.js,36,No service request found with that ID,YES,NOT TESTED
+adminapi/src/services/serviceAccessService.js,43,No exam found with that ID for this request,YES,NOT TESTED
+adminapi/src/services/serviceAccessService.js,158,No service request found with that ID,YES,NOT TESTED
+adminapi/src/services/serviceAccessService.js,232,This service does not need a practical exam,YES,NOT TESTED
+adminapi/src/services/serviceAccessService.js,234,"This provider has no application, so no exam can be scheduled",YES,NOT TESTED
+adminapi/src/services/serviceAccessService.js,239,An exam is already scheduled for this request,YES,NOT TESTED
+adminapi/src/services/serviceAccessService.js,383,This request cannot be approved yet,YES,NOT TESTED
+adminapi/src/services/bookingService.js,90,No booking found with that ID,YES,NOT TESTED
+adminapi/src/services/patientRequestService.js,81,No patient request found with that ID,YES,NOT TESTED
+adminapi/src/services/patientVerificationService.js,25,No verification found with that ID,YES,NOT TESTED
+adminapi/src/services/patientVerificationService.js,97,No verification found with that ID,YES,NOT TESTED
+adminapi/src/services/professionService.js,61,This provider type cannot be activated yet,YES,NOT TESTED
+adminapi/src/services/professionService.js,84,No provider type found with that ID,YES,NOT TESTED
+adminapi/src/services/professionService.js,102,A provider type with this code already exists,YES,NOT TESTED
+adminapi/src/services/adminNotificationService.js,14,Invalid notification filter,YES,NOT TESTED
+adminapi/src/services/adminNotificationService.js,18,Invalid category,YES,NOT TESTED
+adminapi/src/services/adminNotificationService.js,19,Invalid search,YES,NOT TESTED
+adminapi/src/services/adminNotificationService.js,29,Notification not found,YES,NOT TESTED
+adminapi/src/services/adminNotificationService.js,35,Invalid change cursor,YES,NOT TESTED
+adminapi/src/services/ledgerService.js,26,Provider not found,YES,NOT TESTED
+adminapi/src/services/ledgerService.js,34,This entry was already posted,YES,NOT TESTED
+adminapi/src/services/authService.js,31,Incorrect email or password,YES,NOT TESTED
+adminapi/src/services/authService.js,54,Incorrect email or password,YES,NOT TESTED
+adminapi/src/services/authService.js,81,Please provide your currentPassword,YES,NOT TESTED
+adminapi/src/services/authService.js,85,Your current password is incorrect,YES,NOT TESTED
+adminapi/src/services/assessmentService.js,65,The general practical exam is no longer part of provider verification. Practical and online exams are assigned per service application.,YES,NOT TESTED
+adminapi/src/services/assessmentService.js,211,There is no pending reschedule request,YES,NOT TESTED
+adminapi/src/services/sessionService.js,102,Invalid token. Please log in again.,YES,NOT TESTED
+adminapi/src/services/sessionService.js,107,This staff account no longer exists or was deactivated.,YES,NOT TESTED
+adminapi/src/services/sessionService.js,115,This access token was replaced by a newer one. Refresh it to continue.,YES,NOT TESTED
+adminapi/src/services/sessionService.js,118,The password was changed recently. Please log in again.,YES,NOT TESTED
+adminapi/src/services/sessionService.js,134,No refresh token was sent. Please log in again.,YES,NOT TESTED
+adminapi/src/services/sessionService.js,144,This staff account no longer exists or was deactivated.,YES,NOT TESTED
+adminapi/src/services/sessionService.js,153,"This login was used from another place, so it was ended for your safety. Please log in again.",YES,NOT TESTED
+adminapi/src/services/sessionService.js,199,No open session found with that ID,YES,NOT TESTED
+adminapi/src/services/staffService.js,20,You can only give roles lower than your own,YES,NOT TESTED
+adminapi/src/services/staffService.js,34,No staff found with that ID,YES,NOT TESTED
+adminapi/src/services/staffService.js,36,You can only manage staff with a lower role than yours,YES,NOT TESTED
+adminapi/src/services/staffService.js,116,This staff account is already active,YES,NOT TESTED
+adminapi/src/services/staffService.js,130,Two-factor authentication is not on for this account,YES,NOT TESTED
+adminapi/src/services/topupService.js,46,No top-up found with that ID,YES,NOT TESTED
+adminapi/src/services/topupService.js,84,No top-up found with that ID,YES,NOT TESTED
+adminapi/src/services/topupService.js,90,Provider not found,YES,NOT TESTED
+adminapi/src/services/onlineExamService.js,141,catalogId: no such service,YES,NOT TESTED
+adminapi/src/services/onlineExamService.js,148,categoryId: no such category,YES,NOT TESTED
+adminapi/src/services/onlineExamService.js,154,No online exam found with that ID,YES,NOT TESTED
+adminapi/src/services/onlineExamService.js,256,No online exam found with that ID,YES,NOT TESTED
+adminapi/src/services/onlineExamService.js,270,No online exam found with that ID,YES,NOT TESTED
+adminapi/src/services/onlineExamService.js,296,An archived exam cannot be edited,YES,NOT TESTED
+adminapi/src/services/onlineExamService.js,321,Add at least one question before publishing,YES,NOT TESTED
+adminapi/src/services/onlineExamService.js,333,This exam is already archived,YES,NOT TESTED
+adminapi/src/services/onlineExamService.js,479,No attempt found with that ID,YES,NOT TESTED
+adminapi/src/services/onlineExamService.js,516,No attempt found with that ID,YES,NOT TESTED
+adminapi/src/services/onlineExamService.js,519,The exam of this attempt no longer exists,YES,NOT TESTED
+adminapi/src/services/onlineExamService.js,528,Grade every manual question of this attempt,YES,NOT TESTED
+adminapi/src/services/onlineExamService.js,642,No attempt found with that ID,YES,NOT TESTED
+adminapi/src/services/onlineExamService.js,643,Only a graded attempt can have results released,YES,NOT TESTED
+adminapi/src/services/serviceCategoryService.js,60,No service category found with that ID,YES,NOT TESTED
+adminapi/src/services/serviceCategoryService.js,74,A category with this code already exists,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,69,No service application found with that ID,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,75,The service of this application no longer exists,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,229,Approve all mandatory service documents first before scheduling or completing the practical assessment,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,578,No service application found with that ID,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,836,No practical assessment found with that ID for this application,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,865,This application does not require a practical assessment (enable assessment first),YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,873,An active practical assessment appointment is already scheduled for this application,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,1055,"checklist must have one entry per exam item, in order",YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,1069,Provider is not generally verified,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,1070,Archived service cannot be activated,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,1072,Provider profession is not eligible for this service,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,1239,There is no pending reschedule request,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,1310,This application cannot be approved yet,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,1370,No document found with that ID in this service application,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,1373,This document does not belong to this service application requirements,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,1395,This document has been superseded,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,1396,This document is already approved,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,1432,This document has been superseded,YES,NOT TESTED
+adminapi/src/services/serviceApplicationService.js,1434,This document is already rejected,YES,NOT TESTED
+adminapi/src/services/serviceCatalogService.js,49,Could not generate a unique service code; try a different name,YES,NOT TESTED
+adminapi/src/services/serviceCatalogService.js,67,categoryId: no such category,YES,NOT TESTED
+adminapi/src/services/serviceCatalogService.js,69,categoryId: this category is disabled; choose an active one,YES,NOT TESTED
+adminapi/src/services/serviceCatalogService.js,88,This service cannot be published yet,YES,NOT TESTED
+adminapi/src/services/serviceCatalogService.js,153,No service found with that ID,YES,NOT TESTED
+adminapi/src/services/serviceCatalogService.js,199,No service found with that ID,YES,NOT TESTED
+adminapi/src/services/serviceCatalogService.js,234,A service with this code already exists,YES,NOT TESTED
+adminapi/src/services/serviceCatalogService.js,249,An archived service cannot be edited,YES,NOT TESTED
+adminapi/src/services/serviceCatalogService.js,297,This service is already archived,YES,NOT TESTED
+adminapi/src/services/serviceCatalogService.js,303,This service was changed meanwhile. Reload and try again.,YES,NOT TESTED
+adminapi/src/services/patientService.js,55,No patient found with that ID,YES,NOT TESTED
+adminapi/src/services/balanceService.js,38,Provider not found,YES,NOT TESTED
+adminapi/src/services/balanceService.js,86,This adjustment was already posted,YES,NOT TESTED
+adminapi/src/services/mfaService.js,65,Two-factor authentication is not on for this account,YES,NOT TESTED
+adminapi/src/services/mfaService.js,113,Please provide code,YES,NOT TESTED
+adminapi/src/services/mfaService.js,116,No setup in progress (or it expired). Start the setup again,YES,NOT TESTED
+adminapi/src/services/mfaService.js,154,This staff account no longer exists or was deactivated.,YES,NOT TESTED
+adminapi/src/services/mfaService.js,175,Two-factor authentication is already on,YES,NOT TESTED
+adminapi/src/services/mfaService.js,186,Two-factor authentication is already on,YES,NOT TESTED
+adminapi/src/services/mfaService.js,198,Two-factor authentication is already on,YES,NOT TESTED
+adminapi/src/services/mfaService.js,208,Two-factor authentication is already on,YES,NOT TESTED
+adminapi/src/services/mfaService.js,217,Two-factor authentication is not on,YES,NOT TESTED
+adminapi/src/services/mfaService.js,219,Two-factor authentication is required for your role and cannot be turned off,YES,NOT TESTED
+adminapi/src/services/mfaService.js,232,Two-factor authentication is not on,YES,NOT TESTED
+adminapi/src/middlewares/errorHandler.js,22,Invalid token. Please log in again.,YES,NOT TESTED
+adminapi/src/middlewares/errorHandler.js,26,Your access token has expired. Refresh it to get a new one.,YES,NOT TESTED
+adminapi/src/middlewares/errorHandler.js,28,Invalid JSON,YES,NOT TESTED
+adminapi/src/middlewares/errorHandler.js,30,Request body too large,YES,NOT TESTED
+adminapi/src/middlewares/rateLimiters.js,12,Too many requests. Please try again later.,YES,NOT TESTED
+adminapi/src/middlewares/checkOrigin.js,11,Requests from this website are not allowed,YES,NOT TESTED
+adminapi/src/middlewares/authenticate.js,13,You are not logged in. Please log in to get access.,YES,NOT TESTED
+adminapi/src/middlewares/authorize.js,14,You do not have permission to perform this action,YES,NOT TESTED
+adminapi/src/middlewares/authorize.js,21,You do not have permission to perform this action,YES,NOT TESTED
+adminapi/src/utils/inTransaction.js,21,MongoDB transactions need Atlas or a replica set (see docs/DEPLOY-ADMIN.md),YES,NOT TESTED

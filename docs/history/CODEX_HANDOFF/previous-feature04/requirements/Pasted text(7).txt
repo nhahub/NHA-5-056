@@ -1,0 +1,1265 @@
+# TABIBI GO — FEATURE 04
+# ADVANCED PROVIDER SERVICE REQUESTS & MARKETPLACE MANAGEMENT
+## Complete Request Discovery, Request Details, Offer Submission & Application Management
+
+---
+
+# PROJECT MISSION
+
+Implement a complete, advanced, production-quality Provider Service Requests and Marketplace Management system for Tabibi Go.
+
+This feature represents the Provider side of the Patient Service Request workflow.
+
+The objective is to allow Providers to discover eligible Patient Requests, understand the requested services, inspect all permitted information, submit professional service offers, and manage their submitted applications.
+
+This is NOT a simple request listing page.
+
+This is a complete, interconnected, backend-driven business feature.
+
+The implementation must include:
+
+1. Advanced Provider Marketplace.
+2. Available Patient Requests.
+3. Complete Request Details.
+4. Provider Offer Creation.
+5. Offer Review and Submission.
+6. My Applications.
+7. Application Details and Status Management.
+8. Integration with the existing Provider Dashboard and Schedule.
+9. Full backend and database verification.
+10. Complete Arabic and English support.
+11. Premium, responsive UI/UX.
+12. Real automated and integration testing.
+
+Use your strongest engineering, architecture, frontend, backend, database, UI/UX, and performance capabilities.
+
+Choose the most suitable implementation for the actual Tabibi Go architecture.
+
+Do not deliver disconnected screens, fake functionality, or incomplete API integration.
+
+Every user action must have a real purpose and a correct backend operation.
+
+---
+
+# 1. UNDERSTAND THE ACTUAL PROJECT BEFORE CODING
+
+Perform a thorough inspection of the current project.
+
+## Frontend inspection
+
+Inspect:
+
+- Existing Provider Dashboard.
+- Existing Provider Marketplace.
+- ProviderMarketplace component.
+- Existing Request Cards.
+- Existing Request Details components.
+- Existing OfferForm.
+- Existing Applications pages.
+- Application Details.
+- Provider hooks.
+- Provider API functions.
+- Query-key factories.
+- Shared API client.
+- Existing date/time utilities.
+- Shared form components.
+- Navigation and route configuration.
+- Translation infrastructure.
+- Theme infrastructure.
+- Existing responsive design system.
+
+Identify existing functional components and reuse them.
+
+Do not duplicate existing APIs, hooks, pages, or components.
+
+## Backend inspection
+
+Inspect:
+
+- Actual registered Provider Marketplace routes.
+- Request-related routes.
+- Provider Workspace routes.
+- Marketplace controllers.
+- Request controllers.
+- Marketplace services.
+- Request services.
+- PatientRequest model.
+- Offer/Application model.
+- Service model.
+- Service Catalog model.
+- Provider Service Access model.
+- Provider eligibility rules.
+- Request state transitions.
+- Application state transitions.
+- Validation schemas.
+- Authentication and authorization middleware.
+- Database indexes.
+- Notification services.
+- Existing error-handling mechanisms.
+
+IMPORTANT:
+
+The previous independent audit identified active V3 backend workflows alongside retired endpoints and unsupported operations.
+
+The actual registered routes and their mounted controllers are the source of truth.
+
+Do not assume an endpoint is active because a source file exists.
+
+Verify every route through its actual registration path.
+
+The audit previously identified the following relevant workflow:
+
+`POST /marketplace/requests/:id/apply`
+
+It also identified an existing ProviderMarketplace component and an OfferForm that uses fields such as:
+
+- Price.
+- Available date.
+- Available time.
+- Duration.
+- Message.
+
+Reinspect the current project and verify these contracts before making changes.
+
+Do not blindly trust previous audit results if the source has changed.
+
+---
+
+# 2. PROVIDER MARKETPLACE — MAIN PAGE
+
+Build a professional, advanced Provider Marketplace.
+
+The Marketplace must display real Patient Requests that the current Provider is permitted and eligible to view.
+
+## 2.1 Marketplace Layout
+
+Create a clear page structure with:
+
+- Page header.
+- Marketplace description.
+- Available requests overview.
+- Search.
+- Filters.
+- Sorting where supported.
+- Request Cards.
+- Pagination or infinite loading.
+- Loading skeletons.
+- Empty states.
+- Error states.
+- Refresh behavior.
+
+Use an appropriate responsive grid or list layout.
+
+The Provider should be able to understand the available opportunities without opening every Request individually.
+
+## 2.2 Available Request Cards
+
+Every Request Card must display useful actual backend information, where available and authorized:
+
+- Request reference.
+- Service name.
+- Service category.
+- Service image where available.
+- Delivery type.
+- Short request description.
+- Patient requirements preview.
+- Preferred appointment date.
+- Preferred appointment time.
+- Duration where supported.
+- General location where permitted.
+- Request creation date.
+- Request status.
+- Whether the current Provider already applied.
+- Relevant application state.
+
+Each card must have clear actions:
+
+- View Details.
+- Apply / Submit Offer where allowed.
+- View Existing Application where already submitted.
+
+Do not show an Apply button when the request is no longer available or the Provider is not eligible.
+
+Do not display fake counts, fake dates, fake prices, or fabricated Patient data.
+
+## 2.3 Marketplace Search and Filters
+
+Inspect the backend's supported query parameters.
+
+Implement only supported filtering capabilities.
+
+Where available, support:
+
+- Service.
+- Service category.
+- Delivery type.
+- Preferred appointment date.
+- General location.
+- Request status.
+- Availability.
+- Previously applied versus not yet applied.
+
+Use backend filtering whenever possible.
+
+Do not fetch every request and perform expensive filtering entirely in the browser.
+
+Implement debounced search when appropriate.
+
+Preserve filter state during navigation where useful.
+
+Make all filters work in Arabic and English.
+
+---
+
+# 3. PROVIDER ELIGIBILITY — SECURITY AND BUSINESS RULES
+
+Eligibility must be determined authoritatively by the backend.
+
+Verify:
+
+- Provider authentication.
+- Correct Provider role.
+- Provider approval status.
+- Approved service access.
+- Service-specific eligibility.
+- Required document approval.
+- Request availability.
+- Request visibility.
+- Application restrictions.
+- Any existing Provider-specific requirements.
+
+Only eligible Providers may access and respond to a Request.
+
+Do not trust a Provider ID, approval flag, or eligibility value sent by the browser.
+
+Do not implement eligibility as a frontend-only condition.
+
+The backend must enforce access to every Request.
+
+Prevent unauthorized Providers from accessing Requests by changing URL IDs manually.
+
+Prevent Providers from viewing other Providers' private applications or offers.
+
+Preserve existing Provider onboarding and service approval rules.
+
+Do not add practical examinations to initial Provider registration.
+
+---
+
+# 4. COMPLETE REQUEST DETAILS EXPERIENCE
+
+When a Provider clicks a Request Card, open a detailed Request Details experience.
+
+Choose the best interaction based on the existing application architecture:
+
+- Dedicated detail page.
+- Side drawer.
+- Detail panel.
+
+The experience must provide enough information for the Provider to decide whether to submit an offer.
+
+## 4.1 Request Overview
+
+Display, when returned and permitted:
+
+- Request reference.
+- Service.
+- Service category.
+- Delivery type.
+- Request status.
+- Creation date.
+- Patient's preferred appointment date.
+- Patient's preferred appointment time.
+- Requested duration.
+- General location.
+
+## 4.2 Patient Requirements
+
+Display:
+
+- Patient's actual request description.
+- Care requirements.
+- Service-specific information.
+- Additional instructions.
+- Supported attachments.
+- Other relevant information.
+
+Respect Patient privacy.
+
+Do not expose personal contact details, identity documents, or sensitive medical information unless explicitly permitted by the backend for the current workflow.
+
+## 4.3 Location and Delivery
+
+Display relevant location information according to the delivery type and backend privacy rules.
+
+Support:
+
+- Home visit information.
+- Clinic information.
+- Online service information.
+
+Use actual backend delivery-type values.
+
+Do not invent map coordinates or expose exact addresses prematurely.
+
+## 4.4 Request Availability
+
+Display whether the request is still available for an application.
+
+If the Provider has already applied:
+
+- Show the actual existing application.
+- Show its current status.
+- Show the submitted offer information where authorized.
+- Prevent misleading duplicate application forms.
+
+If the Request is unavailable:
+
+- Explain the actual reason when returned by the backend.
+- Disable unsupported actions.
+
+---
+
+# 5. PROVIDER OFFER CREATION — CORE FEATURE
+
+This is the most important interaction in the Marketplace.
+
+The Provider must be able to prepare and submit a professional offer responding to a Patient Request.
+
+Inspect the actual backend application contract before building the form.
+
+Reuse the existing OfferForm if it is suitable, and improve it rather than creating a competing form.
+
+## 5.1 Proposed Price
+
+Where supported by the backend, allow the Provider to enter a proposed price.
+
+Requirements:
+
+- Numeric input.
+- Correct currency presentation.
+- Input formatting.
+- Backend-aligned validation.
+- Minimum and maximum values where defined.
+- Clear validation messages.
+- Prevention of negative or malformed values.
+- Proper loading and error handling.
+
+Do not invent prices.
+
+Do not invent commission calculations.
+
+Do not display a fabricated Provider payout.
+
+The proposed service price is separate from platform accounting and the financial system.
+
+## 5.2 Proposed Date and Time
+
+This requires careful business-rule handling.
+
+There are three distinct scheduling values:
+
+1. Patient's original preferred appointment.
+2. Provider's proposed appointment.
+3. Final confirmed Booking appointment.
+
+Never merge these values or overwrite the original request.
+
+Inspect the actual Request and Offer contracts.
+
+Determine whether the Provider can:
+
+- Accept the Patient's preferred appointment.
+- Propose an alternative date.
+- Propose an alternative time.
+
+Implement only behavior supported by the actual backend.
+
+If the backend supports accepting the original preference, make this straightforward.
+
+Do not force unnecessary re-entry of the same date/time when the backend supports using the original appointment.
+
+If an alternative proposal is supported, provide appropriate date and time controls.
+
+Use the existing Africa/Cairo timezone convention.
+
+Validate the actual date/time format accepted by the backend.
+
+Do not create false availability claims.
+
+## 5.3 Duration
+
+Where supported:
+
+- Provide the correct duration input.
+- Use the correct time unit.
+- Validate acceptable values.
+- Preserve the backend's expected representation.
+
+## 5.4 Provider Message
+
+Where supported, allow the Provider to add a message explaining the offer.
+
+The message should:
+
+- Support Arabic and English.
+- Respect backend maximum length.
+- Provide a character count where helpful.
+- Handle line breaks properly.
+- Display clear validation feedback.
+
+Do not invent unsupported message fields.
+
+## 5.5 Offer Review
+
+Before final submission, provide an organized review screen or confirmation step.
+
+Display:
+
+- Patient Request.
+- Service.
+- Proposed price.
+- Proposed appointment.
+- Duration.
+- Message.
+
+Allow editing before final submission.
+
+Make the final Submit action clear.
+
+---
+
+# 6. OFFER SUBMISSION — REAL BACKEND INTEGRATION
+
+The application process must use the actual active backend endpoint.
+
+Verify:
+
+- Correct HTTP method.
+- Exact registered URL.
+- Path parameters.
+- Query parameters if applicable.
+- Authentication.
+- Authorization.
+- Exact request body.
+- Validation.
+- Response envelope.
+- Success status.
+- Error statuses.
+
+Trace the complete operation:
+
+Offer Form → Validation → Hook → API Function → API Client → Backend Route → Controller → Service → Database.
+
+Then verify the actual response returns to the frontend correctly.
+
+After successful submission:
+
+1. Confirm success only after the backend responds successfully.
+2. Display the actual returned application reference.
+3. Update the Marketplace data.
+4. Update the Request application state where appropriate.
+5. Update My Applications.
+6. Update the Provider Schedule where relevant.
+7. Prevent duplicate application submissions.
+8. Preserve the submitted offer after navigation or refresh.
+
+Do not generate fake application IDs.
+
+Do not display success before backend confirmation.
+
+If submission fails, retain useful form information and display the actual error.
+
+## Concurrency protection
+
+The backend must validate that the Request remains available when the Provider submits an Offer.
+
+A Request may change state between initial loading and submission.
+
+Handle this correctly.
+
+The frontend must display the updated server state instead of assuming the Request is still available.
+
+Do not allow stale UI data to bypass backend validation.
+
+---
+
+# 7. MY APPLICATIONS — PROVIDER APPLICATION MANAGEMENT
+
+Build a complete My Applications experience.
+
+This section allows the Provider to track every application they have submitted.
+
+## 7.1 Applications Overview
+
+Display actual backend application information:
+
+- Request reference.
+- Service.
+- Application date.
+- Proposed price.
+- Proposed date.
+- Proposed time.
+- Duration.
+- Application status.
+- Latest update.
+- Relevant available action.
+
+Provide useful organization and filtering based on real backend status fields.
+
+## 7.2 Application Status
+
+Use the exact backend application status definitions.
+
+Do not create or invent new application statuses.
+
+For each status:
+
+- Display an appropriate localized label.
+- Use consistent visual indicators.
+- Explain the status where useful.
+- Show only available actions.
+
+Do not confuse:
+
+- Request status.
+- Provider application status.
+- Booking status.
+
+They are separate business concepts.
+
+## 7.3 Application Details
+
+Opening an application should display:
+
+- Original Patient Request information.
+- Submitted Offer.
+- Proposed price.
+- Proposed date/time.
+- Message.
+- Current backend status.
+- Available updates.
+- Relevant timestamps.
+
+Respect Provider ownership.
+
+A Provider must only access their own application details and information the backend authorizes them to view.
+
+## 7.4 Search and Filtering
+
+Implement supported:
+
+- Status filtering.
+- Date filtering.
+- Service filtering.
+- Search.
+- Pagination.
+
+Use backend query parameters when available.
+
+Do not make large unnecessary API requests.
+
+---
+
+# 8. APPLICATION MODIFICATION, WITHDRAWAL AND MISSING OPERATIONS
+
+Inspect current backend support for:
+
+- Updating an Offer.
+- Withdrawing an application.
+- Resubmitting an Offer.
+- Cancelling an application.
+- Application expiration.
+- Other application state transitions.
+
+The previous audit identified a backend withdrawal operation returning:
+
+`501 WORKFLOW_NOT_IMPLEMENTED`
+
+Do not show a working Withdrawal action if the backend still returns HTTP 501.
+
+For each unsupported operation:
+
+1. Verify its currently registered route.
+2. Inspect the controller.
+3. Inspect the service.
+4. Determine the current business rule.
+5. Document the missing implementation.
+
+You may implement narrow backend functionality within this feature only when:
+
+- The intended business rule already exists and is clear.
+- The operation is part of the approved Provider Marketplace workflow.
+- Existing data relationships and state transitions can be preserved safely.
+
+Do not invent withdrawal or modification rules.
+
+If a business decision is required, explain the exact decision needed and leave the action unavailable until approved.
+
+Never create frontend-only fake actions.
+
+Do not silently modify unrelated booking workflows.
+
+---
+
+# 9. MULTIPLE PROVIDER APPLICATIONS — CRITICAL BUSINESS RULE
+
+Tabibi Go must support multiple Provider applications for the same Patient Request.
+
+For example:
+
+- Provider A submits an Offer.
+- Provider B submits an Offer.
+- Provider C submits an Offer.
+
+All three applications must be handled independently according to the backend rules.
+
+The Provider must not be able to inspect competing Providers' private offer prices or messages.
+
+Each Provider may view:
+
+- Their own submitted application.
+- Their own proposed price.
+- Their own proposed appointment.
+- Their actual application status.
+
+The Patient will compare the submitted offers in the next dedicated feature.
+
+The Provider must not automatically become selected after submission.
+
+Submitting an Offer must never create a confirmed Booking.
+
+---
+
+# 10. PROVIDER SCHEDULE DASHBOARD INTEGRATION
+
+Feature 03 introduced the Provider Schedule Dashboard, which combines:
+
+- Incoming Patient Requests.
+- Confirmed Bookings.
+- A 30-day calendar.
+- Selected-day Side Drawer.
+- Request and Booking details.
+
+Integrate this Marketplace feature with that existing dashboard.
+
+Do not recreate the Calendar.
+
+Do not introduce a second scheduling system.
+
+When a Provider submits an application:
+
+- Update the Marketplace application state.
+- Update My Applications.
+- Refresh relevant Request data.
+- Keep the Calendar accurate.
+- Do not create a fake Booking.
+- Do not move an incoming Request to the confirmed Booking category.
+
+The original Patient preferred appointment remains distinct from the Provider's proposed appointment.
+
+The Schedule Dashboard should continue using the correct existing date fields:
+
+- Incoming Request date from the actual preferred appointment field, including `preferredTime.from` where appropriate.
+- Confirmed Booking date from the actual scheduled appointment field, including `scheduledAt` where appropriate.
+
+Preserve the existing date-range filtering and ownership logic.
+
+If the Marketplace application changes how a Request should be presented in the Schedule, update only the relevant information and preserve existing calendar behavior.
+
+Use consistent query invalidation and cache synchronization.
+
+---
+
+# 11. PATIENT-SIDE OFFER VISIBILITY CONTRACT
+
+Although the next feature will implement the complete Patient Offers and Provider Selection interface, the current feature must produce Offers using the correct backend data model and response contract.
+
+Verify that the submitted Offer can be retrieved through the existing Patient-side application retrieval workflow.
+
+The returned data should correctly represent:
+
+- Provider identity information that the Patient is permitted to see.
+- Service.
+- Proposed price.
+- Proposed date/time.
+- Duration.
+- Provider message.
+- Application state.
+- Relevant timestamps.
+
+Do not build the entire Patient comparison or selection UI in this feature.
+
+Do not duplicate Patient-side Offer APIs unnecessarily.
+
+Do not generate a Booking during Provider submission.
+
+---
+
+# 12. NOTIFICATIONS
+
+Inspect the existing notification infrastructure.
+
+Determine whether the Patient is notified when a Provider submits an Offer.
+
+If supported:
+
+- Verify the real notification event.
+- Verify the correct recipient.
+- Verify the related Request and application references.
+- Verify the notification is not duplicated.
+- Verify the notification uses the existing notification infrastructure.
+
+If notification dispatch is missing:
+
+- Document the missing backend behavior.
+- Reuse the existing event and notification architecture when appropriate.
+- Implement only the narrowly scoped functionality with clear existing business rules.
+- Do not create a separate notification system.
+
+Do not report notification delivery as successful if only the Offer was saved.
+
+---
+
+# 13. COMPLETE FRONTEND API INTEGRATION
+
+Inspect every Provider Marketplace API function and hook.
+
+The independent audit previously identified missing Provider methods and missing query-key factories.
+
+Verify their current state again.
+
+Fix all missing or incorrect functions required for the active Marketplace workflow.
+
+For each API function verify:
+
+- Correct HTTP method.
+- Correct active route.
+- Correct URL.
+- Correct request body.
+- Correct authentication.
+- Correct response parsing.
+- Correct error handling.
+- Correct query invalidation.
+
+Ensure every API function is connected to a real component or hook.
+
+Do not add unused functions just to increase API coverage numbers.
+
+Do not use retired or unmounted routes.
+
+Use the existing shared API client and Query Client.
+
+Prevent:
+
+- Duplicate queries.
+- Stale application state.
+- Duplicate submissions.
+- Incorrect status updates.
+- Unnecessary refetching.
+- Cross-account cache leakage.
+
+---
+
+# 14. DATABASE AND BACKEND INTEGRITY
+
+Inspect the existing Request and Offer database models.
+
+Verify:
+
+- Correct Patient Request relationship.
+- Correct Provider relationship.
+- Correct Service relationship.
+- Submitted price persistence.
+- Proposed date/time persistence.
+- Duration persistence.
+- Message persistence.
+- Correct application status.
+- Created and updated timestamps.
+- Provider ownership.
+- Duplicate application protection.
+- Concurrent submission behavior.
+- Request availability validation.
+
+Preserve existing schema conventions.
+
+Do not store redundant or inconsistent data unnecessarily.
+
+Use appropriate existing indexes.
+
+Introduce a database migration or model change only when genuinely required and justified.
+
+You are authorized to make narrowly scoped backend modifications necessary for the Provider Marketplace and Offer Submission functionality, provided the established business rules are respected.
+
+Do not modify:
+
+- Authentication architecture.
+- Patient registration.
+- OTP.
+- Approved 30-minute session policy.
+- General Provider registration workflow.
+- Patient Profile.
+- Identity Verification.
+- Financial Management.
+- Wallet.
+- Tokens.
+- Commissions.
+- Payment gateway.
+- Admin application.
+- Unrelated Booking logic.
+
+---
+
+# 15. ADVANCED UI/UX — VISUAL REFERENCE REQUIREMENTS
+
+I will provide reference images alongside this task.
+
+Analyze every supplied screenshot before implementing the interface.
+
+Use them as inspiration for visual style ONLY.
+
+Study:
+
+- Marketplace page layout.
+- Request Card design.
+- Request Details layout.
+- Offer form composition.
+- Price input presentation.
+- Date and time selectors.
+- Side panels.
+- Application Cards.
+- Status indicators.
+- Tabs.
+- Navigation.
+- Typography.
+- Spacing.
+- Shadows.
+- Interaction design.
+- Responsive behavior.
+
+## Brand Identity
+
+Preserve the exact existing Tabibi Go brand color palette.
+
+Inspect existing design tokens and theme variables.
+
+Do not copy colors from reference screenshots.
+
+Do not introduce a different brand identity.
+
+Preserve the existing Light and Dark themes.
+
+## Functional Accuracy
+
+The reference images must never determine:
+
+- Backend data.
+- Patient details.
+- Request status.
+- Provider eligibility.
+- Proposed price.
+- Available actions.
+- Application states.
+- Business logic.
+
+All functionality must come from the actual Tabibi Go project and real backend contracts.
+
+If a reference screenshot includes an unrelated feature, do not implement it unless it exists in the approved project scope.
+
+## Final UI/UX Objective
+
+Create a premium healthcare Marketplace that enables Providers to:
+
+1. Understand incoming Patient Requests quickly.
+2. Inspect the full requirements.
+3. Prepare a professional Offer.
+4. Review the Offer confidently.
+5. Submit it without confusion.
+6. Track all applications easily.
+
+Avoid cluttered layouts, oversized forms, unnecessary dialogs, and decorative components that do not help the workflow.
+
+Every button must perform a real action.
+
+---
+
+# 16. ARABIC AND ENGLISH LOCALIZATION
+
+Support the existing Tabibi Go localization architecture.
+
+Arabic:
+
+- Full RTL.
+- Correct alignment.
+- Proper form direction.
+- Correct icon placement.
+- Appropriate date/time formatting.
+- Natural Arabic labels.
+- Localized validation.
+
+English:
+
+- Full LTR.
+- Consistent typography.
+- Correct layout.
+- Natural language.
+
+Localize:
+
+- Marketplace.
+- Request Cards.
+- Request Details.
+- Filters.
+- Offer Form.
+- Proposed Pricing.
+- Appointment Details.
+- Applications.
+- Statuses.
+- Errors.
+- Success Messages.
+- Confirmation Dialogs.
+- Empty States.
+- Loading Feedback.
+
+Do not introduce another translation system.
+
+Do not leave hardcoded visible English or Arabic text.
+
+Test actual rendered pages in both languages.
+
+---
+
+# 17. RESPONSIVE DESIGN AND ACCESSIBILITY
+
+Verify:
+
+- Large Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+Ensure:
+
+- Marketplace Cards adapt correctly.
+- Details remain readable.
+- Forms are usable on mobile.
+- Inputs have appropriate sizing.
+- Date/time selectors work with touch.
+- Drawers and dialogs fit small screens.
+- No horizontal overflow.
+- No overlapping actions.
+- Keyboard navigation works.
+- Focus states are visible.
+- Labels are accessible.
+- Errors are announced appropriately.
+
+Aim for WCAG 2.2 AA practices.
+
+Do not sacrifice mobile usability for desktop appearance.
+
+---
+
+# 18. PERFORMANCE REQUIREMENTS
+
+Optimize:
+
+- Marketplace data fetching.
+- Search and filters.
+- Pagination.
+- Request Details loading.
+- Offer submission.
+- My Applications.
+- Query caching.
+- Cache invalidation.
+- Rendering large lists.
+- Image loading.
+- Unnecessary React renders.
+- Network request duplication.
+- Bundle size.
+
+Avoid one request per Request Card to determine application status.
+
+Prefer an efficient backend response that provides the current Provider's relevant application state.
+
+Do not fetch the entire request database.
+
+Use server-side pagination and filtering where supported.
+
+Do not retry non-idempotent Offer submissions in a way that creates duplicates.
+
+Measure actual runtime performance where available.
+
+Do not claim performance improvements without evidence.
+
+---
+
+# 19. TESTING — COMPLETE FEATURE VALIDATION
+
+Use dedicated development Patient and Provider accounts with an isolated non-production database.
+
+Never use production accounts or real Patient records.
+
+## A. Marketplace Tests
+
+- Load eligible Requests.
+- Verify Provider eligibility.
+- Verify service approval.
+- Verify correct Request visibility.
+- Search Requests.
+- Apply filters.
+- Navigate pagination.
+- Open Request Details.
+- Handle unavailable Requests.
+- Handle empty Marketplace.
+- Handle network and backend errors.
+
+## B. Offer Creation Tests
+
+- Open an eligible Request.
+- Enter valid pricing.
+- Enter a supported proposed date/time.
+- Enter duration where supported.
+- Enter a valid message.
+- Review the Offer.
+- Edit before submission.
+- Submit the Offer.
+- Verify actual backend response.
+- Verify database persistence.
+- Verify returned application reference.
+- Refresh the page.
+- Confirm the application still exists.
+
+## C. Validation Tests
+
+- Negative price.
+- Invalid price format.
+- Missing required price.
+- Past appointment.
+- Invalid appointment time.
+- Missing required information.
+- Message exceeding allowed length.
+- Invalid Request.
+- Ineligible Provider.
+- Expired or unavailable Request.
+- Duplicate submission.
+
+## D. My Applications Tests
+
+- Load submitted applications.
+- View application details.
+- Verify proposed data.
+- Verify status.
+- Filter and search where supported.
+- Test empty states.
+- Test pagination.
+- Refresh and verify persistence.
+
+## E. Multi-Provider Workflow Tests
+
+Using separate development Provider accounts:
+
+1. Provider A applies to a Request.
+2. Provider B applies to the same Request.
+3. Provider C applies if eligible and supported.
+4. Verify all permitted applications are persisted independently.
+5. Verify each Provider can access only their own private application information.
+6. Verify the Patient can retrieve the relevant submitted offers through the actual supported backend contract.
+7. Verify no Booking is created before Patient selection.
+
+## F. Schedule Integration Tests
+
+- Newly applied Request remains correctly represented.
+- Original preferred appointment remains unchanged.
+- Provider proposed appointment is represented correctly where supported.
+- No confirmed Booking is fabricated.
+- Query refresh works.
+- Existing Schedule data remains correct.
+
+## G. Arabic and English Tests
+
+- Marketplace RTL.
+- Marketplace LTR.
+- Request details.
+- Offer form.
+- Price formatting.
+- Date/time controls.
+- Application status messages.
+- Error feedback.
+
+## H. Browser and Integration Tests
+
+Inspect:
+
+- Browser console.
+- Network requests.
+- Failed requests.
+- Duplicate requests.
+- Broken routes.
+- Component warnings.
+- Actual API responses.
+- Database records.
+
+Clearly distinguish:
+
+- Unit tests.
+- Mocked tests.
+- Actual backend integration tests.
+- Browser E2E tests.
+
+Never fabricate test results.
+
+---
+
+# 20. STRICT WORKFLOW AND SCOPE BOUNDARIES
+
+This feature covers Provider Marketplace and Provider Request Response.
+
+It does NOT implement the complete Patient Offers and Provider Selection feature.
+
+It does NOT implement the complete Booking Management feature.
+
+It does NOT implement Direct Provider Booking.
+
+Direct Provider Booking is a separate workflow in which a Patient chooses a specific Provider from their public profile and initiates a booking/request directly. It must not be mixed with this Marketplace workflow.
+
+For this feature:
+
+- Patient creates a Service Request.
+- Backend determines eligible Providers.
+- Providers independently submit applications.
+- Multiple Provider applications may exist for the same Request.
+- Patient later chooses one Provider through the dedicated Patient Selection workflow.
+- Backend handles the resulting application and Booking transitions.
+
+Submitting an Offer must not automatically assign a Provider.
+
+Submitting an Offer must not create a confirmed Booking.
+
+Preserve all existing business rules.
+
+Do not invent unavailable functionality.
+
+---
+
+# 21. FEATURE ACCEPTANCE REQUIREMENTS
+
+The feature may be marked VERIFIED — PASSED only after demonstrating:
+
+- Real Marketplace data.
+- Correct Provider eligibility.
+- Accurate Request Details.
+- Real Offer Submission.
+- Correct Request/Offer relationships.
+- Real database persistence.
+- Correct My Applications.
+- Correct status handling.
+- Multi-Provider behavior.
+- Patient-side offer visibility through actual backend contracts.
+- No premature Booking creation.
+- Correct Provider Schedule integration.
+- Correct role and ownership checks.
+- Full Arabic and English support.
+- Responsive behavior.
+- Passing integration tests.
+
+A page existing is not proof of integration.
+
+An API function existing is not proof that a workflow works.
+
+A successful mocked unit test is not proof of database persistence.
+
+Do not mark anything verified without evidence.
+
+---
+
+# 22. REQUIRED FINAL DELIVERY REPORT
+
+Provide a comprehensive final report containing:
+
+1. Executive Summary.
+2. Existing Marketplace Architecture.
+3. Actual Backend Route Inventory.
+4. Provider Eligibility Logic.
+5. Request Discovery Implementation.
+6. Request Details Implementation.
+7. Offer Creation Implementation.
+8. Original vs Proposed Date/Time Handling.
+9. Offer Validation.
+10. My Applications Implementation.
+11. Application Status Mapping.
+12. Multiple Provider Application Handling.
+13. Patient-Side Offer Retrieval Compatibility.
+14. Provider Schedule Integration.
+15. Notification Integration.
+16. Backend Modifications.
+17. Database Modifications.
+18. Frontend Modifications.
+19. API Client, Hooks and Query Keys.
+20. Files Added.
+21. Files Modified.
+22. Files Removed.
+23. Sanitized Real Request/Response Examples.
+24. Database Persistence Evidence.
+25. Security and Ownership Results.
+26. Automated Test Results.
+27. Actual Backend Integration Results.
+28. Browser E2E Results.
+29. Arabic and English Results.
+30. Responsive Results.
+31. Performance Findings.
+32. Confirmed Bugs.
+33. Blocked Operations.
+34. Remaining Backend Gaps.
+35. Feature Acceptance Matrix.
+
+Use these exact statuses:
+
+- NOT STARTED.
+- IN PROGRESS.
+- BLOCKED.
+- IMPLEMENTED — NOT VERIFIED.
+- VERIFIED — PASSED.
+
+For every important test, provide its actual command, output, and evidence.
+
+Never fabricate screenshots, API responses, database records, or successful test results.
+
+---
+
+# FINAL EXECUTION REQUIREMENT
+
+This is a high-priority core business feature.
+
+Use your strongest available engineering and design capabilities.
+
+Do not implement it superficially.
+
+Understand the entire backend workflow before coding.
+
+Choose the best solution for the existing Tabibi Go architecture.
+
+Reuse existing working components and integrations.
+
+Preserve the established brand identity.
+
+Pay attention to every detail of the Request, Offer, Application, API, Database, Authorization, and UI/UX implementations.
+
+The expected result is a fully functional Provider Marketplace and Request Response system, not a collection of attractive screens.
+
+Keep the project buildable.
+
+Preserve existing working features.
+
+Do not modify unrelated functionality.
+
+Complete this feature thoroughly and professionally.
+
+Do not start Patient Offers & Provider Selection.
+
+Do not start Booking Management.
+
+Do not start Direct Provider Booking.
+
+Stop after delivering the complete implementation and evidence-based acceptance report.
+
+Wait for our review and explicit approval before proceeding to the next feature.

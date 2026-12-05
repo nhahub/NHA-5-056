@@ -1,0 +1,26 @@
+{
+  "baseline": "api.zip",
+  "baseline_sha256": "71a43316fa42597662ce3c0350f9b76590ba36898ed35d1870f6aeb1cc42b5be",
+  "modified": [
+    ".env.example",
+    "package.json",
+    "src/app.js",
+    "src/controllers/auth.controller.js",
+    "src/controllers/googleAuth.controller.js",
+    "src/controllers/otp.controller.js",
+    "src/middleware/auth.middleware.js",
+    "src/models/RefreshToken.js",
+    "src/services/auth.service.js",
+    "src/services/token.service.js",
+    "src/utils/sessionCookie.js"
+  ],
+  "added": [
+    "src/utils/browserSession.js",
+    "src/utils/sessionPolicy.js",
+    "tests/session-policy.test.cjs"
+  ],
+  "removed": [],
+  "unchanged_count": 143,
+  "lockfile_unchanged": true,
+  "local_env_preserved": true
+}

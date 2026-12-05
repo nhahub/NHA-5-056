@@ -1,0 +1,68 @@
+$ node --test tests/booking-local.integration.cjs tests/chat-feature10-live.integration.cjs tests/client-http.integration.cjs tests/feedback-live.integration.cjs tests/follow-live.integration.cjs tests/marketplace-feature04-live.integration.cjs tests/provider-registration-live.integration.cjs tests/provider-schedule-live.integration.cjs
+TAP version 13
+# Subtest: public request, multiple offers, single winner, access control and chat on real MongoDB
+ok 1 - public request, multiple offers, single winner, access control and chat on real MongoDB # SKIP
+  ---
+  duration_ms: 0.800373
+  type: 'test'
+  ...
+# Subtest: real booking-scoped messaging, cross-role HTTP, receipts, long poll, reschedule and terminal closure
+ok 2 - real booking-scoped messaging, cross-role HTTP, receipts, long poll, reschedule and terminal closure # SKIP
+  ---
+  duration_ms: 9.269314
+  type: 'test'
+  ...
+# Subtest: real client HTTP login, profiles, marketplace, booking, chat and optional R2 photo
+ok 3 - real client HTTP login, profiles, marketplace, booking, chat and optional R2 photo # SKIP
+  ---
+  duration_ms: 0.729467
+  type: 'test'
+  ...
+# Subtest: actual Client and Admin APIs: completed booking rating, moderation, reports, replies and privacy
+ok 4 - actual Client and Admin APIs: completed booking rating, moderation, reports, replies and privacy # SKIP
+  ---
+  duration_ms: 0.791699
+  type: 'test'
+  ...
+# BLOCKED: configure an isolated development API, three dedicated access tokens and an eligible fixture provider ID.
+# Subtest: tests/follow-live.integration.cjs
+not ok 5 - tests/follow-live.integration.cjs
+  ---
+  duration_ms: 154.136163
+  type: 'test'
+  location: '/mnt/data/final-staging/Tabibi-Go/apps/client/api/tests/follow-live.integration.cjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 2
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: actual mounted HTTP marketplace and selection, three providers, role/owner isolation and duplicate races
+ok 6 - actual mounted HTTP marketplace and selection, three providers, role/owner isolation and duplicate races # SKIP
+  ---
+  duration_ms: 0.962492
+  type: 'test'
+  ...
+# Subtest: Feature 05 mounted Client API and shared Admin registration contract
+ok 7 - Feature 05 mounted Client API and shared Admin registration contract # SKIP
+  ---
+  duration_ms: 0.994429
+  type: 'test'
+  ...
+# Subtest: live MongoDB schedule ranges, eligibility, unscheduled, ownership and reschedule placement
+ok 8 - live MongoDB schedule ranges, eligibility, unscheduled, ownership and reschedule placement # SKIP
+  ---
+  duration_ms: 0.98821
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 7
+# todo 0
+# duration_ms 591.849221
+
+exit=1

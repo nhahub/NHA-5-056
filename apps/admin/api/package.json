@@ -1,0 +1,46 @@
+{
+  "name": "api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/server.js",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "seed": "node src/scripts/createOwner.js",
+    "seed:professions": "node src/scripts/seedProfessions.js",
+    "seed:catalog": "node src/scripts/seedCatalog.js",
+    "seed:providers": "node src/dev-data/seedProviders.js",
+    "seed:patients": "node src/dev-data/seedPatients.js",
+    "seed:access": "node src/dev-data/seedServiceAccess.js",
+    "seed:balance": "node src/dev-data/seedBalance.js",
+    "seed:bookings": "node src/dev-data/seedBookings.js",
+    "reset-owner-mfa": "node src/scripts/resetOwnerMfa.js",
+    "reset-owner-password": "node src/scripts/resetOwnerPassword.js",
+    "postman:build": "node src/dev-data/makePostman.js",
+    "db:indexes": "node src/scripts/dbIndexes.js",
+    "migrate:v3": "node src/scripts/migrateServicesV3.js",
+    "test:r2": "node --test \"tests/*.test.js\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@aws-sdk/s3-request-presigner": "^3.0.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.12.3",
+    "morgan": "^1.12.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

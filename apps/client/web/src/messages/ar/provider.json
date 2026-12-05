@@ -1,0 +1,1246 @@
+{
+  "meta": {
+    "home": "الرئيسية",
+    "setup": "تفعيل الحساب",
+    "requests": "الطلبات",
+    "visits": "الزيارات",
+    "visit": "تفاصيل الزيارة",
+    "services": "خدماتك",
+    "newService": "خدمة جديدة",
+    "editService": "تعديل الخدمة",
+    "profile": "ملفك وبطاقتك",
+    "documents": "المستندات",
+    "availability": "المواعيد والمناطق",
+    "applications": "طلبات الخدمات",
+    "assessments": "تقييماتك",
+    "schedule": "جدول المواعيد"
+  },
+  "actions": {
+    "retry": "جرّب تاني",
+    "close": "إغلاق",
+    "cancel": "إلغاء",
+    "back": "رجوع",
+    "saveContinue": "احفظ وكمّل",
+    "continue": "كمّل"
+  },
+  "errors": {
+    "generic": "حصلت مشكلة. جرّب تاني.",
+    "network": "مفيش اتصال بالإنترنت. اتأكد من النت وجرّب تاني.",
+    "session": "الجلسة خلصت. ادخل تاني.",
+    "forbidden": "مش مسموحلك تعمل ده.",
+    "notFound": "مش لاقيين اللي بتدور عليه.",
+    "missingDocuments": "لسه في مستندات مطلوبة مارفعتهاش.",
+    "alreadySubmitted": "طلبك اتبعت قبل كده وبيتراجع.",
+    "fileType": "نوع الملف مش مقبول. ارفع صورة (JPG أو PNG أو WebP) أو PDF.",
+    "tooLarge": "الملف أكبر من 5 ميجا.",
+    "conflict": "البيانات اتغيرت من مكان تاني. حدّث الصفحة وجرّب تاني.",
+    "server": "السيرفر مش بيرد دلوقتي. جرّب كمان شوية.",
+    "pageTitle": "الصفحة دي ماحمّلتش",
+    "pageBody": "حصلت مشكلة وإحنا بنجهّزها. جرّب تاني."
+  },
+  "validation": {
+    "required": "الخانة دي مطلوبة",
+    "tooLong": "النص ده طويل زيادة",
+    "year": "اكتب سنة صحيحة، زي 2015",
+    "nameMinWords": "اكتب اسمك الأول واسم العيلة على الأقل",
+    "professionRequired": "اختار مهنتك",
+    "years": "اكتب عدد سنين من 0 لـ 60",
+    "bioMin": "اكتب نبذة من 30 حرف على الأقل",
+    "bioMax": "النبذة أطول من 600 حرف",
+    "server": "راجع القيمة دي",
+    "areasRequired": "اختار منطقة واحدة على الأقل",
+    "scheduleRequired": "شغّل يوم واحد على الأقل",
+    "scheduleOrder": "ميعاد الانتهاء لازم يكون بعد ميعاد البداية",
+    "titleMin": "اكتب اسم للخدمة من 4 حروف على الأقل",
+    "descriptionMin": "اكتب وصف من 20 حرف على الأقل",
+    "price": "اكتب سعر من 50 لـ 20,000 جنيه",
+    "duration": "اختار مدة الجلسة",
+    "licenseRequired": "اكتب رقم الترخيص",
+    "licenseFormat": "رقم الترخيص فيه رموز مش مقبولة",
+    "expiryRequired": "اختار تاريخ انتهاء الترخيص",
+    "expiryPast": "الترخيص ده منتهي. لازم يكون التاريخ في المستقبل",
+    "confirmRequired": "لازم توافق على الإقرار ده"
+  },
+  "nav": {
+    "label": "التنقل الرئيسي",
+    "skip": "تخطّي للمحتوى",
+    "accountGroup": "حسابك",
+    "expand": "فتح القائمة",
+    "collapse": "تصغير القائمة",
+    "newCount": "{count, plural, one {طلب جديد} two {طلبين جداد} few {# طلبات جديدة} other {# طلب جديد}}",
+    "items": {
+      "home": "الرئيسية",
+      "setup": "تفعيل الحساب",
+      "requests": "الطلبات",
+      "visits": "الزيارات",
+      "services": "خدماتك",
+      "profile": "ملفي",
+      "availability": "المواعيد والمناطق",
+      "documents": "المستندات",
+      "schedule": "جدول المواعيد",
+      "applications": "طلبات الخدمات الخاصة بي",
+      "assessments": "التقييمات العملية",
+      "messages": "الرسائل",
+      "reports": "بلاغاتي",
+      "reviews": "التقييمات المستلمة"
+    },
+    "wallet": "المحفظة التجريبية"
+  },
+  "account": {
+    "open": "قائمة الحساب",
+    "publicProfile": "ملفك العام"
+  },
+  "when": {
+    "today": "النهارده، {time}",
+    "tomorrow": "بكرة، {time}",
+    "yesterday": "امبارح، {time}",
+    "on": "{date}، {time}"
+  },
+  "patient": {
+    "age": "{age} سنة",
+    "gender": {
+      "male": "راجل",
+      "female": "ست"
+    }
+  },
+  "requestStatus": {
+    "pending": "مستني ردك",
+    "accepted": "اتقبل",
+    "confirmed": "اتأكد",
+    "in_progress": "شغّال دلوقتي",
+    "completed": "خلص",
+    "rejected": "اعتذرت عنه",
+    "cancelled": "اتلغى",
+    "expired": "انتهى وقته",
+    "upcoming": "قادم",
+    "provider_on_the_way": "في الطريق",
+    "arrived": "وصل",
+    "pending_provider": "بانتظار مقدم الخدمة",
+    "provider_rejected": "مرفوض",
+    "pending_payment": "بانتظار الدفع التجريبي"
+  },
+  "home": {
+    "hero": {
+      "greeting": {
+        "hello": "أهلاً بيك،",
+        "morning": "صباح الخير،",
+        "evening": "مساء الخير،"
+      },
+      "pillsLabel": "حالة حسابك",
+      "verified": "موثّق",
+      "notVerified": "لسه مش موثّق"
+    },
+    "nextVisit": {
+      "title": "الزيارة الجاية",
+      "open": "تفاصيل الزيارة",
+      "emptyTitle": "مفيش زيارات جاية",
+      "emptyBody": "أول ما تقبل طلب هيظهر هنا."
+    },
+    "stats": {
+      "label": "أرقامك",
+      "balance": "رصيدك",
+      "rating": "تقييمك",
+      "ratingCount": "{count, plural, =0 {لسه مفيش تقييمات} one {من تقييم واحد} two {من تقييمين} few {من # تقييمات} other {من # تقييم}}",
+      "completed": "زيارات خلصت",
+      "services": "خدمات ظاهرة"
+    }
+  },
+  "banner": {
+    "percentLabel": "حسابك جاهز بنسبة {percent}%",
+    "start": {
+      "title": "ابدأ تجهيز حسابك",
+      "body": "خمس خطوات بسيطة، وبعد مراجعة فريقنا تبدأ تستقبل طلبات.",
+      "cta": "ابدأ"
+    },
+    "incomplete": {
+      "title": "حسابك جاهز {percent}%",
+      "body": "{remaining, plural, one {فاضل خطوة واحدة} two {فاضل خطوتين} few {فاضل # خطوات} other {فاضل # خطوة}}. الخطوة الجاية: {step}.",
+      "cta": "كمّل: {step}"
+    },
+    "ready": {
+      "title": "كله تمام، ابعت طلبك للمراجعة",
+      "body": "بياناتك ومستنداتك كاملة. ابعت الطلب وفريقنا هيراجعه.",
+      "cta": "ابعت للمراجعة"
+    },
+    "in_review": {
+      "title": "طلبك بيتراجع",
+      "body": "فريقنا بيراجع بياناتك ومستنداتك، وعادةً بنرد خلال يومين شغل. هنبلّغك أول ما نخلص.",
+      "cta": "تابع الطلب"
+    },
+    "interview": {
+      "title": "محتاجين نقابلك",
+      "body": "فريقنا هيتواصل معاك لتحديد ميعاد مقابلة قصيرة قبل تفعيل حسابك.",
+      "cta": "التفاصيل"
+    },
+    "needs_action": {
+      "title": "في مستند محتاج يتعدّل",
+      "body": "واحد أو أكتر من مستنداتك اترفض. ارفعه تاني عشان المراجعة تكمل.",
+      "cta": "راجع المستندات"
+    },
+    "rejected": {
+      "title": "طلبك ماتقبلش المرة دي",
+      "body": "عدّل اللي محتاج تعديل وابعت الطلب تاني.",
+      "withReason": "السبب: {reason}. عدّل وابعت الطلب تاني.",
+      "cta": "عدّل وابعت تاني"
+    },
+    "add_service": {
+      "title": "حسابك اتفعّل، ضيف أول خدمة",
+      "body": "الطلبات هتبدأ توصلك أول ما يكون عندك خدمة ظاهرة للمرضى.",
+      "cta": "ضيف خدمة"
+    }
+  },
+  "inbox": {
+    "title": "جديد ليك",
+    "autoRefresh": "بيتحدّث لوحده",
+    "seeAll": "كل الطلبات ({count})",
+    "locked": {
+      "title": "الطلبات هتظهر هنا",
+      "notApproved": "أول ما حسابك يتفعّل ويبقى عندك خدمة ظاهرة، طلبات المرضى هتوصلك هنا.",
+      "addService": "حسابك اتفعّل. ضيف خدمة عشان الطلبات تبدأ توصلك.",
+      "setupCta": "كمّل تجهيز حسابك",
+      "addServiceCta": "ضيف خدمة"
+    },
+    "empty": {
+      "title": "مفيش طلبات جديدة دلوقتي",
+      "body": "أول ما مريض يطلب خدمة من خدماتك هتلاقيه هنا."
+    }
+  },
+  "availability": {
+    "title": "<accent>مواعيدك</accent> ومناطقك",
+    "subtitle": "المرضى بيشوفوك في المناطق والأيام دي بس.",
+    "scheduleTitle": "مواعيد الشغل",
+    "areasTitle": "مناطق الخدمة",
+    "save": "احفظ",
+    "switch": {
+      "on": "متاح لطلبات جديدة",
+      "off": "مش متاح دلوقتي",
+      "onHint": "المرضى يقدروا يطلبوك",
+      "offHint": "مش هتوصلك طلبات جديدة"
+    }
+  },
+  "setup": {
+    "backToOverview": "خطوات التفعيل",
+    "stepOf": "خطوة {current} من {total}",
+    "needProfile": "كمّل بياناتك المهنية الأول، وبعدها تقدر تكمّل الخطوة دي.",
+    "needProfileCta": "روح لبياناتك",
+    "overview": {
+      "title": "<accent>فعّل</accent> حسابك",
+      "subtitle": "خمس خطوات، وبعد مراجعة فريقنا تبدأ تستقبل طلبات في البيوت.",
+      "percent": "جاهز {percent}%",
+      "note": "المراجعة عادةً بتاخد يومين شغل بعد ما تبعت الطلب."
+    },
+    "steps": {
+      "status": {
+        "done": "تمام",
+        "partial": "ناقصة",
+        "todo": "ابدأ",
+        "action": "محتاجة تعديل"
+      },
+      "profile": {
+        "title": "بياناتك المهنية",
+        "short": "البيانات",
+        "heading": "<accent>عرّفنا</accent> بنفسك",
+        "subtitle": "اللي هتكتبه هنا هو اللي المرضى هيشوفوه في ملفك.",
+        "description": "اسمك، مهنتك، خبرتك وصورتك"
+      },
+      "areas": {
+        "title": "مناطق الخدمة",
+        "short": "المناطق",
+        "heading": "هتروح <accent>فين</accent>؟",
+        "subtitle": "اختار المناطق اللي تقدر توصلها بسهولة.",
+        "description": "المحافظة والأحياء اللي بتخدم فيها"
+      },
+      "schedule": {
+        "title": "مواعيد الشغل",
+        "short": "المواعيد",
+        "heading": "<accent>مواعيدك</accent> في الأسبوع",
+        "subtitle": "المرضى هيقدروا يحجزوا في الأوقات دي بس.",
+        "description": "الأيام والساعات اللي بتشتغل فيها"
+      },
+      "documents": {
+        "title": "المستندات",
+        "short": "المستندات",
+        "heading": "ارفع <accent>مستنداتك</accent>",
+        "subtitle": "بنراجعها عشان نحمي المرضى ونحميك. مستنداتك مش بتظهر لحد غير فريق المراجعة.",
+        "description": "البطاقة والترخيص وكارنيه النقابة"
+      },
+      "submit": {
+        "title": "المراجعة",
+        "short": "المراجعة",
+        "heading": "ابعت <accent>طلبك</accent>",
+        "subtitle": "آخر خطوة: بيانات الترخيص، وبعدها فريقنا يراجع كل حاجة.",
+        "description": "رقم الترخيص وإرسال الطلب"
+      }
+    },
+    "registration": {
+      "reviewTitle": "مراجعة التسجيل",
+      "reviewCounts": "تم قبول {approved} من {required} مستندات مطلوبة · {rejected} مرفوضة",
+      "stage": {
+        "registration": "إرسال التسجيل",
+        "documents": "مراجعة المستندات",
+        "interview": "المقابلة",
+        "eligible": "الاعتماد العام"
+      },
+      "state": {
+        "completed": "مكتمل",
+        "current": "قيد التنفيذ",
+        "pending": "في الانتظار",
+        "skipped": "غير مطلوب"
+      }
+    }
+  },
+  "application": {
+    "title": "حالة طلبك",
+    "trackLabel": "مراحل المراجعة",
+    "submittedOn": "اتبعت يوم {date}",
+    "reason": "السبب: {reason}",
+    "status": {
+      "draft": "مسودة",
+      "submitted": "اتبعت",
+      "under_review": "بيتراجع",
+      "interview_required": "مطلوب مقابلة",
+      "approved": "اتقبل",
+      "rejected": "ماتقبلش"
+    },
+    "body": {
+      "draft": "الطلب لسه ماتبعتش.",
+      "submitted": "طلبك وصلنا وهيدخل المراجعة قريب.",
+      "under_review": "فريقنا بيراجع بياناتك ومستنداتك دلوقتي.",
+      "interview_required": "فريقنا هيتواصل معاك لتحديد ميعاد مقابلة.",
+      "approved": "حسابك اتفعّل. تقدر تضيف خدماتك وتستقبل طلبات.",
+      "rejected": "الطلب ماتقبلش المرة دي. عدّل وابعته تاني."
+    },
+    "track": {
+      "submitted": "اتبعت",
+      "under_review": "بيتراجع",
+      "interview": "مقابلة",
+      "approved": "اتفعّل"
+    }
+  },
+  "professions": {
+    "nurse": {
+      "title": "تمريض منزلي",
+      "hint": "حقن، جروح، رعاية مسنين ومتابعة"
+    },
+    "physio": {
+      "title": "علاج طبيعي",
+      "hint": "جلسات تأهيل وعلاج حركي في البيت"
+    }
+  },
+  "profileForm": {
+    "saved": "اتحفظت بياناتك",
+    "fullName": "الاسم بالكامل",
+    "fullNameHint": "زي ما هو في البطاقة، وده اللي هيظهر للمرضى.",
+    "profession": "مهنتك",
+    "professionHint": "تغيير المهنة بيغيّر المستندات المطلوبة.",
+    "years": "سنين الخبرة",
+    "bio": "نبذة عنك",
+    "bioHint": "اكتب خبرتك والحالات اللي بتتعامل معاها، بأسلوب بسيط.",
+    "photo": {
+      "add": "ضيف صورتك",
+      "change": "غيّر الصورة",
+      "hint": "صورة واضحة لوشك وخلفية فاتحة. هتظهر على بطاقتك.",
+      "pending": "الصورة هتترفع لما تحفظ.",
+      "unavailable": "اتحفظت بياناتك، بس رفع الصور لسه مش شغال.",
+      "failed": "اتحفظت بياناتك، بس الصورة ماترفعتش. جرّب تاني.",
+      "cancelSelection": "إلغاء الاختيار"
+    },
+    "education": {
+      "legend": "الشهادات والكورسات",
+      "optional": "اختياري",
+      "degree": "الشهادة",
+      "institution": "الجهة",
+      "year": "السنة",
+      "remove": "شيل الشهادة رقم {index}",
+      "add": "ضيف شهادة"
+    }
+  },
+  "areasForm": {
+    "saved": "اتحفظت المناطق",
+    "governorate": "المحافظة",
+    "districts": "أحياء {governorate}",
+    "cityLabel": "اسم المنطقة أو المدينة",
+    "cityPlaceholder": "مثلاً: المنصورة",
+    "add": "ضيف",
+    "selected": "المناطق اللي اخترتها ({count} من {max})",
+    "remove": "شيل {area}",
+    "none": "لسه مااخترتش مناطق."
+  },
+  "scheduleForm": {
+    "saved": "اتحفظت مواعيدك",
+    "copyToAll": "نفس المواعيد لكل الأيام",
+    "from": "من (يوم {day})",
+    "to": "لحد (يوم {day})",
+    "off": "إجازة",
+    "hint": "المواعيد بتوقيت القاهرة.",
+    "days": {
+      "saturday": "السبت",
+      "sunday": "الحد",
+      "monday": "الاتنين",
+      "tuesday": "التلات",
+      "wednesday": "الأربع",
+      "thursday": "الخميس",
+      "friday": "الجمعة"
+    }
+  },
+  "submitForm": {
+    "sent": "طلبك اتبعت للمراجعة",
+    "checklist": "قبل ما تبعت",
+    "finish": "كمّلها",
+    "incomplete": "كمّل الخطوات اللي فوق الأول، وبعدها تقدر تبعت الطلب.",
+    "licenseNumber": "رقم ترخيص مزاولة المهنة",
+    "licenseHint": "زي ما هو مكتوب في الترخيص.",
+    "licenseExpiry": "تاريخ انتهاء الترخيص",
+    "licensePrivacy": "رقم الترخيص بيشوفه فريق المراجعة بس. بطاقتك بتعرض آخر 4 أرقام ليك إنت بس.",
+    "confirm": "أقر إن كل البيانات والمستندات اللي قدمتها صحيحة وتخصني، وإني موافق على شروط مقدمي الخدمة.",
+    "submit": "ابعت للمراجعة"
+  },
+  "documents": {
+    "title": "<accent>مستنداتك</accent>",
+    "subtitle": "جدّد أو غيّر مستنداتك. أي مستند جديد بيتراجع قبل ما يتعتمد.",
+    "meter": "رفعت {sent} من {total} مستندات مطلوبة",
+    "privacy": "مستنداتك متشافة لفريق المراجعة بس، ومش بتظهر في ملفك العام.",
+    "takePhoto": "صوّر",
+    "upload": "ارفع ملف",
+    "replace": "غيّر الملف",
+    "optional": "اختياري",
+    "view": "اعرض",
+    "delete": "امسح",
+    "deleteTitle": "تمسح المستند؟",
+    "deleteBody": "هتمسح «{name}». هتحتاج ترفعه تاني قبل المراجعة.",
+    "deleted": "المستند اتمسح",
+    "uploaded": "اترفع «{name}»",
+    "uploading": "بيترفع «{name}»",
+    "uploadingPercent": "بيترفع… {percent}%",
+    "rejectedReason": "سبب الرفض: {reason}",
+    "status": {
+      "missing": "مش مرفوع",
+      "pending_review": "بيتراجع",
+      "approved": "اتقبل",
+      "rejected": "اترفض"
+    },
+    "types": {
+      "national_id_front": {
+        "label": "البطاقة (الوش)",
+        "hint": "صورة واضحة، والأربع أركان باينين."
+      },
+      "national_id_back": {
+        "label": "البطاقة (الضهر)",
+        "hint": "صورة واضحة، والأربع أركان باينين."
+      },
+      "professional_license": {
+        "label": "ترخيص مزاولة المهنة",
+        "hint": "ساري، والاسم ورقم الترخيص باينين."
+      },
+      "nursing_practice_license": {
+        "label": "ترخيص مزاولة مهنة التمريض",
+        "hint": "ترخيص ساري من وزارة الصحة، والاسم ورقم الترخيص باينين."
+      },
+      "pt_practice_license": {
+        "label": "ترخيص مزاولة العلاج الطبيعي",
+        "hint": "ترخيص ساري من وزارة الصحة، والاسم ورقم الترخيص باينين."
+      },
+      "syndicate_card": {
+        "label": "كارنيه النقابة",
+        "hint": "ساري ومن الوشين لو أمكن."
+      },
+      "nursing_syndicate_card": {
+        "label": "كارنيه نقابة التمريض",
+        "hint": "كارنيه ساري أو إثبات قيد في نقابة التمريض."
+      },
+      "pt_syndicate_card": {
+        "label": "كارنيه نقابة العلاج الطبيعي",
+        "hint": "كارنيه ساري أو إثبات قيد في النقابة العامة للعلاج الطبيعي."
+      },
+      "graduation_certificate": {
+        "label": "شهادة التخرج",
+        "hint": "صورة واضحة أو PDF."
+      },
+      "nursing_graduation_certificate": {
+        "label": "شهادة التخرج في التمريض",
+        "hint": "شهادة بكالوريوس التمريض أو المعهد الفني للتمريض."
+      },
+      "pt_graduation_certificate": {
+        "label": "شهادة بكالوريوس العلاج الطبيعي",
+        "hint": "شهادة التخرج الرسمية من كلية العلاج الطبيعي."
+      },
+      "internship_certificate": {
+        "label": "شهادة الامتياز",
+        "hint": "شهادة إتمام سنة الامتياز أو التدريب الإكلينيكي."
+      },
+      "nursing_internship_certificate": {
+        "label": "شهادة امتياز التمريض",
+        "hint": "شهادة إتمام الامتياز أو التدريب الإكلينيكي لو مطلوبة لمؤهلك."
+      },
+      "pt_internship_certificate": {
+        "label": "شهادة امتياز العلاج الطبيعي",
+        "hint": "شهادة إتمام سنة الامتياز الإلزامية من المستشفيات المعتمدة."
+      },
+      "bls_certificate": {
+        "label": "شهادة دعم الحياة الأساسي (BLS)",
+        "hint": "شهادة سارية في الإنعاش ودعم الحياة من جهة معتمدة."
+      },
+      "experience_certificate": {
+        "label": "شهادات الخبرة",
+        "hint": "شهادات الخبرة من المستشفيات أو المراكز الطبية السابقة."
+      },
+      "postgraduate_specialization_certificate": {
+        "label": "شهادات الدراسات العليا والتخصص",
+        "hint": "دبلومات، ماجستير، أو شهادات تخصص إكلينيكي معتمدة."
+      },
+      "additional_training_certificate": {
+        "label": "شهادات تدريب وكورسات إضافية",
+        "hint": "دورات تخصصية أو تدريبات إكلينيكية إضافية."
+      },
+      "criminal_record": {
+        "label": "فيش وتشبيه",
+        "hint": "ساري ومن آخر 6 شهور."
+      }
+    },
+    "registration": {
+      "formats": "الصيغ المقبولة: {formats} · حتى {size} ميجابايت",
+      "expiry": "تاريخ انتهاء المستند",
+      "expiryRequired": "مطلوب لهذا المستند",
+      "expiryError": "يجب إدخال تاريخ انتهاء صالح في المستقبل.",
+      "expiresOn": "ينتهي في {date}",
+      "noDocuments": "لا توجد مستندات تسجيل عامة محددة لنوع مقدم الخدمة الخاص بك."
+    }
+  },
+  "requests": {
+    "title": "<accent>الطلبات</accent>",
+    "subtitle": "طلبات المرضى اللي مستنية ردك. كل ما ترد أسرع، تقييمك يبقى أحسن.",
+    "tabsLabel": "نوع الطلبات",
+    "tabs": {
+      "new": "جديدة",
+      "closed": "اللي فاتت"
+    },
+    "empty": {
+      "title": "مفيش طلبات جديدة",
+      "body": "أول ما مريض يطلب خدمة من خدماتك هتلاقيه هنا."
+    },
+    "emptyClosed": {
+      "title": "مفيش طلبات قديمة",
+      "body": "الطلبات اللي اعتذرت عنها أو اتلغت هتظهر هنا."
+    },
+    "locked": {
+      "title": "الطلبات لسه مقفولة",
+      "body": "أول ما حسابك يتفعّل ويبقى عندك خدمة ظاهرة، الطلبات هتبدأ توصلك.",
+      "cta": "كمّل تجهيز حسابك"
+    },
+    "accept": "اقبل",
+    "declineAction": "اعتذر",
+    "acceptedToast": "قبلت الطلب. هتلاقيه في الزيارات.",
+    "declinedToast": "اعتذرت عن الطلب.",
+    "notes": "ملاحظات المريض",
+    "reason": "السبب: {reason}",
+    "decline": {
+      "title": "تعتذر عن الطلب؟",
+      "subtitle": "قولنا السبب عشان نوصّل الطلب لحد تاني بسرعة.",
+      "legend": "سبب الاعتذار",
+      "noteLabel": "اكتب السبب",
+      "notePlaceholder": "اكتب السبب باختصار",
+      "confirm": "اعتذر عن الطلب",
+      "reasons": {
+        "busy": "مش فاضي في الميعاد ده",
+        "far": "المكان بعيد عني",
+        "notSuitable": "الحالة محتاجة تخصص تاني",
+        "other": "سبب تاني"
+      }
+    }
+  },
+  "visits": {
+    "title": "<accent>زياراتك</accent>",
+    "subtitle": "الطلبات اللي قبلتها، بتوقيت القاهرة.",
+    "tabsLabel": "وقت الزيارات",
+    "tabs": {
+      "today": "النهارده",
+      "upcoming": "الجاية",
+      "past": "اللي فاتت"
+    },
+    "empty": {
+      "today": {
+        "title": "مفيش زيارات النهارده",
+        "body": "زيارات النهارده هتظهر هنا."
+      },
+      "upcoming": {
+        "title": "مفيش زيارات جاية",
+        "body": "أول ما تقبل طلب هيظهر هنا."
+      },
+      "past": {
+        "title": "مفيش زيارات قديمة",
+        "body": "الزيارات اللي خلصت هتتسجل هنا."
+      }
+    },
+    "locked": {
+      "title": "الزيارات لسه مقفولة",
+      "body": "أول ما حسابك يتفعّل وتقبل طلبات، زياراتك هتظهر هنا.",
+      "cta": "كمّل تجهيز حسابك"
+    },
+    "back": "الزيارات",
+    "detailTitle": "تفاصيل الزيارة",
+    "notFound": "الزيارة دي مش موجودة أو مش بتاعتك.",
+    "patient": "المريض",
+    "location": "العنوان",
+    "notes": "ملاحظات المريض",
+    "phoneHidden": "رقم المريض بيظهر قبل ميعاد الزيارة.",
+    "openMaps": "افتح في الخرايط",
+    "noAddress": "العنوان هيظهر بعد تأكيد الزيارة.",
+    "cancel": "إلغاء الزيارة",
+    "start": "ابدأ الزيارة",
+    "complete": "خلّصت الزيارة",
+    "startedToast": "الزيارة بدأت",
+    "completedToast": "الزيارة خلصت. شكراً ليك!",
+    "cancelledToast": "الزيارة اتلغت",
+    "steps": {
+      "label": "مراحل الزيارة",
+      "accepted": "اتقبلت",
+      "confirmed": "اتأكدت",
+      "in_progress": "بدأت",
+      "completed": "خلصت",
+      "provider_on_the_way": "في الطريق",
+      "arrived": "وصل"
+    },
+    "cancelSheet": {
+      "title": "تلغي الزيارة؟",
+      "subtitle": "أخبرنا بسبب إلغاء هذه الزيارة.",
+      "legend": "سبب الإلغاء",
+      "noteLabel": "اكتب السبب",
+      "notePlaceholder": "اكتب السبب باختصار",
+      "confirm": "ألغي الزيارة",
+      "reasons": {
+        "busy": "جالي ظرف ومش هقدر أروح",
+        "far": "مش هقدر أوصل المكان",
+        "notSuitable": "الحالة محتاجة تخصص تاني",
+        "other": "سبب تاني"
+      }
+    },
+    "travel": "أنا في الطريق",
+    "arrive": "وصلت إلى المريض",
+    "travelToast": "تم تحديث حالة الزيارة",
+    "arrivedToast": "تم تأكيد الوصول"
+  },
+  "services": {
+    "title": "<accent>خدماتك</accent>",
+    "subtitle": "الخدمات اللي المرضى يقدروا يطلبوها منك، بسعرك ومدتك.",
+    "new": "خدمة جديدة",
+    "newTitle": "خدمة <accent>جديدة</accent>",
+    "newSubtitle": "اكتبها بوضوح: المريض بيختار من الاسم والوصف والسعر.",
+    "editTitle": "تعديل <accent>الخدمة</accent>",
+    "back": "خدماتك",
+    "minutes": "{count, plural, one {دقيقة} two {دقيقتين} few {# دقايق} other {# دقيقة}}",
+    "edit": "عدّل",
+    "publish": "اعرضها",
+    "hide": "اخفيها",
+    "publishedToast": "الخدمة هتظهر للمرضى بعد الموافقة عليها",
+    "hiddenToast": "الخدمة مستخبية دلوقتي",
+    "reason": "ملاحظة المراجعة: {reason}",
+    "notFound": "الخدمة دي مش موجودة.",
+    "reReview": "أي تعديل في الاسم أو الوصف أو المدة أو المناطق بيرجّع الخدمة للمراجعة. تعديل السعر بس مش بيحتاج مراجعة.",
+    "reviewNote": "كل خدمة جديدة بتتراجع قبل ما تظهر للمرضى. عادةً خلال يوم.",
+    "saveChanges": "احفظ التعديلات",
+    "create": "ضيف الخدمة",
+    "createdToast": "الخدمة اتضافت وهتتراجع",
+    "updatedToast": "اتحفظت التعديلات",
+    "archive": "أرشف الخدمة",
+    "archivedToast": "الخدمة اتأرشفت",
+    "state": {
+      "archived": "متأرشفة",
+      "rejected": "اترفضت",
+      "suspended": "موقوفة",
+      "inReview": "بتتراجع",
+      "live": "ظاهرة للمرضى",
+      "hidden": "مستخبية",
+      "draft": "مسودة"
+    },
+    "locked": {
+      "title": "الخدمات بعد التفعيل",
+      "body": "هتقدر تضيف خدماتك وأسعارك أول ما حسابك يتفعّل.",
+      "cta": "كمّل تجهيز حسابك"
+    },
+    "empty": {
+      "title": "لسه مفيش خدمات",
+      "body": "ضيف أول خدمة بسعرها ومدتها، والطلبات هتبدأ توصلك بعد الموافقة عليها."
+    }
+  },
+  "serviceForm": {
+    "title": "اسم الخدمة",
+    "titleHint": "مثلاً: جلسة علاج طبيعي لخشونة الركبة",
+    "description": "الوصف",
+    "descriptionHint": "إيه اللي بتعمله في الجلسة، ولمين مناسبة، ولو في حاجة المريض يجهّزها.",
+    "price": "السعر",
+    "priceHint": "من {min} لـ {max} جنيه للجلسة.",
+    "currency": "ج.م",
+    "category": "القسم",
+    "categoryPlaceholder": "اختار القسم",
+    "duration": "مدة الجلسة",
+    "minutes": "{count, plural, one {دقيقة} two {دقيقتين} few {# دقايق} other {# دقيقة}}",
+    "areas": "المناطق",
+    "addAreas": "ضيف مناطق",
+    "noAreas": "لسه ماحددتش مناطق خدمة لحسابك.",
+    "publish": "اعرضها للمرضى بعد الموافقة",
+    "publishHint": "لو قفلتها، هتتحفظ كمسودة."
+  },
+  "profile": {
+    "title": "<accent>بطاقتك</accent> وملفك",
+    "subtitle": "بطاقتك والملف اللي المرضى بيشوفوه.",
+    "badgeHint": "اسحب البطاقة وسيبها تتمرجح، أو دوس عليها عشان تقلبها.",
+    "edit": "عدّل",
+    "about": "عنك",
+    "noBio": "لسه ماكتبتش نبذة.",
+    "experience": "الخبرة",
+    "years": "{count, plural, =0 {أقل من سنة} one {سنة} two {سنتين} few {# سنين} other {# سنة}}",
+    "education": "الشهادات",
+    "degrees": "{count, plural, =0 {مفيش} one {شهادة واحدة} two {شهادتين} few {# شهادات} other {# شهادة}}",
+    "areas": "مناطق الخدمة",
+    "noAreas": "لسه مااخترتش مناطق.",
+    "schedule": "مواعيد الشغل",
+    "noSchedule": "لسه ماحددتش مواعيد.",
+    "share": {
+      "copy": "انسخ الرابط",
+      "share": "شارك",
+      "open": "افتح ملفك العام",
+      "copied": "اتنسخ الرابط",
+      "copyFailed": "ماقدرناش ننسخ الرابط",
+      "shareText": "احجز زيارة منزلية مع {name} على طبيبي جو",
+      "notReady": "رابط ملفك العام هيشتغل بعد تفعيل حسابك."
+    },
+    "links": {
+      "label": "إعدادات الحساب",
+      "documents": {
+        "title": "المستندات",
+        "body": "جدّد الترخيص أو غيّر أي مستند"
+      },
+      "availability": {
+        "title": "المواعيد والمناطق",
+        "body": "أيام الشغل والأحياء اللي بتخدم فيها"
+      }
+    },
+    "photo": {
+      "title": "الصورة الشخصية",
+      "body": "تظهر صورتك للمرضى في ملفك وعروضك وحجوزاتك.",
+      "save": "حفظ الصورة",
+      "updated": "تم تحديث الصورة."
+    },
+    "registration": {
+      "contact": "بيانات التواصل",
+      "email": "البريد الإلكتروني",
+      "phone": "رقم الهاتف",
+      "contactNote": "بيانات الحساب للعرض فقط هنا. يمكنك تعديل مناطق تقديم الخدمة بشكل منفصل.",
+      "open": "التسجيل وحالة المراجعة",
+      "certifications": "الشهادات المهنية",
+      "noCertifications": "لم تُضف شهادات مهنية.",
+      "certificateName": "اسم الشهادة",
+      "issuer": "الجهة المانحة",
+      "addCertificate": "إضافة شهادة",
+      "removeCertificate": "حذف الشهادة"
+    }
+  },
+  "card": {
+    "brand": "طبيبي جو",
+    "role": "مقدم خدمة",
+    "verified": "موثّق",
+    "pending": "قيد التفعيل",
+    "scan": "امسح للتحقق",
+    "qrAlt": "كود QR لملف {name} على طبيبي جو",
+    "qrPending": "الكود هيظهر بعد تفعيل الحساب",
+    "serves": "بيخدم في",
+    "license": "ترخيص •••• {last4}",
+    "issued": "بطاقة رقمية من طبيبي جو",
+    "flip": "اقلب البطاقة",
+    "flipBack": "رجّع الوش",
+    "open": "افتح بطاقتك",
+    "roleDescription": "بطاقة",
+    "cardLabel": "بطاقة {name}",
+    "profession": {
+      "nurse": "تمريض منزلي",
+      "physio": "أخصائي علاج طبيعي",
+      "other": "مقدم رعاية صحية"
+    }
+  },
+  "public": {
+    "siteName": "طبيبي جو",
+    "egypt": "مصر",
+    "metaTitle": "{name} — {profession}",
+    "metaDescription": "احجز {profession} في البيت مع {name} في {areas}. مقدم خدمة موثّق على طبيبي جو.",
+    "verified": "مقدم خدمة موثّق",
+    "rating": "{value} من {count, plural, one {تقييم واحد} two {تقييمين} few {# تقييمات} other {# تقييم}}",
+    "noRating": "لسه مفيش تقييمات",
+    "years": "{count, plural, =0 {أقل من سنة خبرة} one {سنة خبرة} two {سنتين خبرة} few {# سنين خبرة} other {# سنة خبرة}}",
+    "areasCount": "{count, plural, one {منطقة واحدة} two {منطقتين} few {# مناطق} other {# منطقة}}",
+    "book": "احجز زيارة",
+    "areasTitle": "بيخدم في",
+    "servicesTitle": "الخدمات",
+    "trust": "كل مقدمي الخدمة على طبيبي جو بيتراجعوا قبل ما يظهروا: البطاقة، ترخيص مزاولة المهنة، وكارنيه النقابة. تقييمات المرضى بتظهر بعد زيارات حقيقية بس."
+  },
+  "assessments": {
+    "title": "مقابلتك",
+    "examTitle": "الامتحان العملي",
+    "online": "أونلاين",
+    "offline": "في مكان",
+    "join": "ادخل المقابلة",
+    "openMap": "افتح في الخرايط",
+    "noSchedule": "فريقنا هيحدد ميعاد المقابلة قريب، وهيظهرلك هنا.",
+    "status": {
+      "scheduled": "مجدولة",
+      "completed": "خلصت",
+      "cancelled": "اتلغت",
+      "rescheduled": "اتغيّر ميعادها",
+      "confirmed": "مؤكد",
+      "absent": "غائب"
+    },
+    "result": {
+      "pending": "النتيجة لسه",
+      "passed": "عدّيت",
+      "failed": "ماعدّتش",
+      "absent": "غائب"
+    },
+    "required": "المقابلة مطلوبة لنوع مقدم الخدمة الخاص بك.",
+    "notRequired": "المقابلة غير مطلوبة لنوع مقدم الخدمة الخاص بك.",
+    "duration": "المدة: {minutes} دقيقة",
+    "interviewer": "المحاور: {name}",
+    "confirm": "تأكيد الحضور",
+    "reschedule": "طلب موعد آخر",
+    "reason": "السبب (من 5 إلى 500 حرف)",
+    "preferredTimes": "المواعيد المفضلة (اختياري)",
+    "sendRequest": "إرسال طلب تغيير الموعد",
+    "saved": "تم حفظ ردك.",
+    "history": "المقابلات السابقة",
+    "rescheduleStatus": {
+      "pending": "طلب تغيير الموعد قيد المراجعة",
+      "approved": "تم قبول طلب تغيير الموعد",
+      "declined": "تم رفض طلب تغيير الموعد"
+    }
+  },
+  "applications": {
+    "title": "<accent>طلباتك</accent> للانضمام إلى الخدمات",
+    "subtitle": "تابع مراجعة طلبات الانضمام للخدمات والتقييمات الخاصة بها.",
+    "tabsLabel": "حالة الطلب",
+    "tabs": {
+      "all": "الكل",
+      "approved": "معتمدة",
+      "closed": "مغلقة",
+      "open": "مفتوحة"
+    },
+    "empty": {
+      "title": "لا توجد طلبات حتى الآن",
+      "body": "ستظهر طلبات الانضمام للخدمات هنا."
+    },
+    "applicationIdLabel": "رقم الطلب",
+    "approvedOn": "تم الاعتماد في {date}",
+    "assessmentTitle": "التقييم",
+    "back": "العودة إلى الطلبات",
+    "detailSubtitle": "تابع حالة الطلب والمستندات والتقييم.",
+    "docsSummary": "تم اعتماد {approved} من {total} مستندات مطلوبة",
+    "documentsTitle": "مستندات الطلب",
+    "examQuestions": "{count} سؤال",
+    "historyTitle": "سجل الطلب",
+    "infoRequestTitle": "مطلوب معلومات إضافية",
+    "needsAnswer": "مطلوب رد",
+    "notFound": "الطلب غير موجود",
+    "progressSteps": {
+      "assessment": "التقييم",
+      "decision": "القرار",
+      "review": "المراجعة",
+      "submitted": "الإرسال"
+    },
+    "rejectionReasonLabel": "سبب الرفض",
+    "rejectionTitle": "تم رفض الطلب",
+    "replacementSuccess": "تم رفع المستند البديل.",
+    "requestedOn": "تم تقديم الطلب في {date}",
+    "respond": "إرسال الرد",
+    "respondLabel": "ردك",
+    "respondPlaceholder": "أدخل المعلومات المطلوبة",
+    "responded": "تم إرسال الرد.",
+    "revocationTitle": "تم إلغاء الاعتماد",
+    "uploadReplacement": "رفع مستند بديل",
+    "versionHistoryTitle": "إصدارات المستند",
+    "versionLabel": "الإصدار {version}",
+    "view": "عرض الطلب",
+    "yourAnswer": "إجابتك",
+    "status": {
+      "draft": "مسودة",
+      "new": "جديد",
+      "submitted": "تم الإرسال",
+      "under_review": "قيد المراجعة",
+      "action_required": "مطلوب إجراء",
+      "resubmitted_pending_review": "أعيد الإرسال للمراجعة",
+      "requirements_incomplete": "المتطلبات غير مكتملة",
+      "assessment_pending": "التقييم قيد الانتظار",
+      "assessment_scheduled": "تم تحديد موعد التقييم",
+      "assessment_in_progress": "التقييم جارٍ",
+      "passed": "اجتاز التقييم",
+      "failed": "لم يجتز التقييم",
+      "approved": "معتمد",
+      "rejected": "مرفوض",
+      "revoked": "تم إلغاء الاعتماد",
+      "requested": "تم الإرسال",
+      "in_assessment": "تم تحديد موعد التقييم",
+      "not_requested": "لم يتم التقديم"
+    },
+    "assessment": {
+      "none": "لا يوجد تقييم",
+      "online": "تقييم عن بُعد",
+      "practical": "تقييم عملي"
+    },
+    "assessmentStatus": {
+      "pending": "قيد الانتظار",
+      "assigned": "تم التكليف",
+      "scheduled": "تم تحديد الموعد",
+      "in_progress": "جارٍ",
+      "completed": "مكتمل",
+      "passed": "اجتاز التقييم",
+      "failed": "لم يجتز التقييم",
+      "cancelled": "ملغي",
+      "confirmed": "مؤكد",
+      "rescheduled": "تم تغيير الموعد",
+      "absent": "غائب"
+    }
+  },
+  "catalog": {
+    "mandatoryBadge": "إلزامي",
+    "optionalBadge": "اختياري",
+    "replaceDoc": "استبدال المستند",
+    "documentState": {
+      "missing": "غير مرفق",
+      "pending": "قيد المراجعة",
+      "pending_review": "قيد المراجعة",
+      "resubmitted_pending_review": "أعيد الإرسال للمراجعة",
+      "approved": "معتمد",
+      "accepted": "مقبول",
+      "rejected": "مرفوض",
+      "replacement_required": "مطلوب مستند بديل"
+    },
+    "delivery": {
+      "home": "زيارة منزلية",
+      "clinic": "عيادة",
+      "online": "عن بُعد"
+    },
+    "assessment": {
+      "none": "لا يوجد تقييم",
+      "online": "عن بُعد",
+      "practical": "عملي"
+    },
+    "units": {
+      "visit": "زيارة",
+      "hour": "ساعة",
+      "session": "جلسة"
+    }
+  },
+  "assessmentsPage": {
+    "title": "<accent>تقييماتك</accent>",
+    "subtitle": "تابع تقييماتك والمواعيد المحددة.",
+    "applicationRef": "الطلب {ref}",
+    "emptyBody": "ستظهر تقييماتك المجدولة هنا.",
+    "emptyTitle": "لا توجد تقييمات حتى الآن",
+    "openApplication": "فتح الطلب",
+    "pendingSchedulingTitle": "بانتظار تحديد الموعد",
+    "practicalSectionTitle": "التقييمات العملية"
+  },
+  "exam": {
+    "allowedAttempts": "المحاولات المستخدمة: {used} من {max}",
+    "answered": "تمت الإجابة على {answered} من {total}",
+    "awaiting": "بانتظار النتيجة",
+    "backToApplication": "العودة إلى الطلب",
+    "confirmAndStart": "تأكيد وبدء الاختبار",
+    "confirmSubmit": "إرسال الاختبار",
+    "duration": "{count} دقيقة",
+    "essayPlaceholder": "اكتب إجابتك هنا",
+    "explanationsTitle": "شرح الإجابات",
+    "failed": "لم تجتز الاختبار",
+    "false": "خطأ",
+    "feedbackTitle": "الملاحظات",
+    "flagQuestion": "تحديد للمراجعة",
+    "flaggedQuestion": "محدد للمراجعة",
+    "flaggedWarning": "عدد الأسئلة المحددة للمراجعة: {count}",
+    "instructions": "التعليمات",
+    "instructionsConfirmLabel": "قرأت التعليمات وفهمتها.",
+    "instructionsTitle": "تعليمات الاختبار",
+    "multiSelectHint": "اختر كل الإجابات الصحيحة",
+    "nextQuestion": "السؤال التالي",
+    "noWindowLimit": "لا توجد فترة محددة",
+    "notRunning": "هذه المحاولة غير نشطة.",
+    "passed": "اجتزت الاختبار",
+    "passingScore": "درجة النجاح: {score}%",
+    "pointsBadge": "{points} درجة",
+    "previousQuestion": "السؤال السابق",
+    "questionNavigator": "التنقل بين الأسئلة",
+    "requiredBadge": "إلزامي",
+    "saveError": "تعذر حفظ التقدم. حاول مرة أخرى.",
+    "saveProgress": "حفظ التقدم",
+    "saved": "تم الحفظ",
+    "saving": "جارٍ الحفظ…",
+    "score": "الدرجة: {score}%",
+    "shortAnswerPlaceholder": "أدخل إجابتك",
+    "submit": "إرسال",
+    "submitBody": "أجبت على {answered} من {total} سؤال. راجع إجاباتك قبل الإرسال.",
+    "submitTitle": "هل تريد إرسال الاختبار؟",
+    "title": "الاختبار الإلكتروني",
+    "true": "صح",
+    "unansweredWarning": "عدد الأسئلة دون إجابة: {count}",
+    "unsaved": "تغييرات غير محفوظة",
+    "viewAll": "كل الأسئلة",
+    "viewSingle": "سؤال واحد في كل مرة",
+    "windowLabel": "الفترة المتاحة"
+  },
+  "practical": {
+    "confirm": "تأكيد الحضور",
+    "confirmed": "تم تأكيد الحضور.",
+    "criteria": "معايير التقييم",
+    "examiner": "المقيّم",
+    "feedbackLabel": "الملاحظات",
+    "instructionsLabel": "التعليمات",
+    "locationLabel": "المكان",
+    "meeting": "انضم إلى الاجتماع",
+    "offline": "حضوري",
+    "online": "عن بُعد",
+    "platformLabel": "المنصة",
+    "preferredPlaceholder": "أدخل التواريخ والأوقات المناسبة",
+    "preferredTimes": "الأوقات المفضلة",
+    "reason": "السبب",
+    "reasonPlaceholder": "وضح سبب طلب تغيير الموعد",
+    "reschedule": "طلب تغيير الموعد",
+    "rescheduleBody": "وضح سبب احتياجك إلى موعد آخر.",
+    "rescheduleHistoryTitle": "سجل تغيير المواعيد",
+    "reschedulePending": "طلب تغيير الموعد قيد المراجعة",
+    "rescheduleSent": "تم إرسال طلب تغيير الموعد.",
+    "rescheduleTitle": "طلب موعد جديد",
+    "rescheduledFrom": "تم تغيير الموعد من {when}",
+    "score": "الدرجة: {score}",
+    "sendReschedule": "إرسال الطلب",
+    "skills": "المهارات",
+    "title": "التقييم العملي",
+    "status": {
+      "scheduled": "تم تحديد الموعد",
+      "confirmed": "مؤكد",
+      "completed": "مكتمل",
+      "cancelled": "ملغي",
+      "rescheduled": "تم تغيير الموعد",
+      "absent": "غائب"
+    },
+    "result": {
+      "pending": "النتيجة قيد الانتظار",
+      "passed": "اجتاز التقييم",
+      "failed": "لم يجتز التقييم",
+      "absent": "غائب"
+    },
+    "onlineSession": "جلسة عن بُعد"
+  },
+  "schedule": {
+    "title": "جدول المواعيد",
+    "subtitle": "تابع طلبات المرضى الواردة والحجوزات المسندة إليك في مكان واحد.",
+    "rolling": "نظرة على ٣٠ يومًا",
+    "timezone": "جميع المواعيد بتوقيت القاهرة.",
+    "requests": "الطلبات الواردة",
+    "bookings": "الحجوزات",
+    "filter": "عرض",
+    "filters": {
+      "all": "كل الأنشطة",
+      "requests": "الطلبات الواردة",
+      "confirmed": "المؤكدة والنشطة",
+      "pending": "بانتظار الرد",
+      "upcoming": "القادمة",
+      "completed": "المكتملة",
+      "cancelled": "الملغاة والمرفوضة"
+    },
+    "previous": "الثلاثون يومًا السابقة",
+    "next": "الثلاثون يومًا التالية",
+    "today": "اليوم",
+    "refresh": "تحديث الجدول",
+    "calendar": "تقويم المواعيد",
+    "dayLabel": "{date}: {requests} طلبات، {bookings} حجوزات",
+    "requestCount": "{count} طلب",
+    "bookingCount": "{count} حجز",
+    "daySummary": "{requests} طلب وارد · {bookings} حجز",
+    "unscheduled": "طلبات بدون موعد محدد",
+    "unscheduledHelp": "الطلبات المتاحة لك التي لا تحتوي على موعد مفضل صالح.",
+    "openQueue": "عرض الطلبات ({count})",
+    "emptyRequests": "لا توجد طلبات واردة هنا.",
+    "emptyBookings": "لا توجد حجوزات في هذا اليوم.",
+    "marketplace": "سوق الطلبات",
+    "details": "عرض التفاصيل",
+    "backToDay": "العودة إلى الأنشطة",
+    "close": "إغلاق تفاصيل الجدول",
+    "reference": "الرقم المرجعي",
+    "preferred": "الموعد المفضل",
+    "received": "وقت الاستلام",
+    "location": "الموقع",
+    "budget": "الميزانية",
+    "deliveryLabel": "نوع تقديم الخدمة",
+    "delivery": {
+      "home_visit": "زيارة منزلية",
+      "clinic": "زيارة عيادة",
+      "online": "عن بُعد"
+    },
+    "offerCount": "العروض المستلمة",
+    "description": "وصف الطلب",
+    "notes": "ملاحظات",
+    "privacy": "هوية المريض وعنوانه الكامل خاصان قبل اختياره مقدم الخدمة.",
+    "alreadyApplied": "لقد أرسلت عرضًا بالفعل.",
+    "sendOffer": "إرسال عرض موعد",
+    "offerHelp": "أرسل عرضًا بالموعد المفضل أو موعد بديل يسمح به الطلب. يجب أن يختار المريض العرض؛ ولا يعد ذلك حجزًا مؤكدًا.",
+    "offerSent": "تم إرسال العرض. في انتظار اختيار المريض.",
+    "profileRequired": "أكمل ملف مقدم الخدمة للوصول إلى الجدول.",
+    "setup": "إعداد الحساب",
+    "previousPage": "السابق",
+    "nextPage": "التالي",
+    "history": "سجل الحالة",
+    "cancellationReason": "سبب الإلغاء",
+    "invalidResponse": "تعذر قراءة تفاصيل الطلب.",
+    "pendingActions": "إجراءات الحجز المعلق",
+    "proposeTime": "اقتراح موعد جديد",
+    "proposedTime": "الموعد المقترح",
+    "proposalHelp": "يظل موعد الحجز الحالي كما هو حتى يقبل المريض الاقتراح. اختر موعدًا بتوقيت القاهرة بعد ساعتين على الأقل.",
+    "proposalSent": "تم إرسال اقتراح الموعد إلى المريض.",
+    "date": "التاريخ",
+    "time": "الوقت (القاهرة)",
+    "invalidTime": "اختر وقتًا صالحًا وغير ملتبس بتوقيت القاهرة بعد ساعتين على الأقل.",
+    "offerErrors": {
+      "INVALID_PRICE": "أدخل سعرًا موجبًا.",
+      "PRICE_TOO_LOW": "السعر أقل من الحد الأدنى للطلب.",
+      "INVALID_TIME": "اختر موعدًا.",
+      "INVALID_TIME_FORMAT": "اختر موعدًا صالحًا.",
+      "TIME_TOO_SOON": "يجب أن يكون الموعد بعد ساعتين على الأقل.",
+      "INVALID_DURATION": "المدة يجب ألا تقل عن ١٥ دقيقة.",
+      "TIME_OUTSIDE_RANGE": "الموعد خارج الفترة المفضلة للمريض.",
+      "REQUEST_NOT_OPEN": "الطلب لم يعد مفتوحًا.",
+      "REQUEST_EXPIRED": "انتهت صلاحية الطلب.",
+      "NOT_ELIGIBLE": "أنت غير مؤهل لهذا الطلب أو الموعد.",
+      "APPLICATION_ALREADY_EXISTS": "سبق أن أرسلت عرضًا.",
+      "VALIDATION_ERROR": "راجع حقول العرض.",
+      "SERVICE_NOT_AUTHORIZED": "لم تتم الموافقة على تقديمك لهذه الخدمة.",
+      "PROVIDER_NOT_APPROVED": "حساب مقدم الخدمة غير نشط أو غير معتمد.",
+      "PROFILE_NOT_FOUND": "أكمل ملف مقدم الخدمة أولًا.",
+      "NOT_FOUND": "هذا الطلب أو العرض لم يعد متاحًا."
+    }
+  },
+  "marketplace": {
+    "eyebrow": "مساحة عمل مقدم الخدمة",
+    "title": "سوق طلبات المرضى",
+    "subtitle": "استعرض الطلبات المؤهلة، وأرسل عرضك وتابع اختيار المريض.",
+    "schedule": "الجدول",
+    "myApplications": "عروضي المقدمة",
+    "search": "البحث في الطلبات",
+    "searchHint": "الخدمة أو الوصف أو المدينة",
+    "location": "الموقع العام",
+    "allAreas": "كل المحافظات",
+    "applicationState": "حالة العرض",
+    "notApplied": "لم أقدم عرضًا",
+    "all": "الكل",
+    "alreadyApplied": "تم تقديم عرض",
+    "sort": "الترتيب حسب",
+    "newest": "الأحدث أولًا",
+    "appointmentOrder": "أقرب موعد",
+    "originalAppointment": "الموعد المفضل للمريض",
+    "proposedAppointment": "موعدك المقترح",
+    "clear": "مسح الفلاتر",
+    "refresh": "تحديث النتائج",
+    "resultCount": "{count, plural, zero {لا توجد نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+    "emptyFeed": "لا توجد طلبات مطابقة",
+    "emptyApplications": "لا توجد عروض مقدمة مطابقة",
+    "emptyHelp": "جرّب تغيير الفلاتر أو العودة لاحقًا.",
+    "details": "عرض التفاصيل",
+    "viewApplication": "عرضي المقدم",
+    "applicationDetails": "تفاصيل العرض",
+    "requestDetails": "تفاصيل الطلب",
+    "requestReference": "رقم الطلب",
+    "service": "الخدمة",
+    "received": "تاريخ الإنشاء",
+    "delivery": "نوع تقديم الخدمة",
+    "minimumPrice": "الحد الأدنى لسعر الطلب",
+    "estimatedDuration": "المدة التقديرية للخدمة",
+    "requirements": "متطلبات المريض",
+    "notes": "ملاحظات إضافية",
+    "privacy": "يتم عرض المعلومات المسموح بها لهذا الطلب فقط.",
+    "submittedOffer": "العرض المقدم",
+    "updated": "آخر تحديث",
+    "message": "الرسالة",
+    "noModification": "تعديل العرض المقدم أو سحبه غير متاح حاليًا.",
+    "createOffer": "إعداد عرضك",
+    "review": "مراجعة العرض",
+    "reviewHelp": "راجع عرضك قبل الإرسال. المريض هو من يقرر اختيار العرض.",
+    "editOffer": "تعديل العرض",
+    "usePreferred": "استخدام الموعد المفضل للمريض",
+    "alternative": "اقتراح موعد آخر",
+    "windowHelp": "يجب أن يكون الموعد المقترح بعد ساعتين على الأقل وضمن الفترة التي حددها المريض إن كان لها وقت انتهاء. الأوقات بتوقيت القاهرة.",
+    "submitted": "تم إرسال العرض. الرقم المرجعي: {id}",
+    "price": "السعر المقترح",
+    "allServices": "كل الخدمات المؤهلة",
+    "servicesError": "فلتر الخدمات غير متاح. يمكنك البحث في الطلبات.",
+    "bookingInbox": "صندوق الحجوزات الحالي",
+    "dashboardLink": "فتح سوق الطلبات",
+    "dashboardTitle": "فرص سوق الطلبات",
+    "dashboardCount": "{count, plural, zero {لا توجد طلبات مطابقة} one {طلب واحد مطابق} two {طلبان مطابقان} few {# طلبات مطابقة} many {# طلبًا مطابقًا} other {# طلب مطابق}}",
+    "dashboardHelp": "استعرض طلبات المرضى الجديدة قبل تقديم عرضك.",
+    "unavailable": "الطلب غير متاح الآن لتقديم عرض. حدّث التفاصيل أو افتح عروضك المقدمة.",
+    "noDate": "لا يوجد موعد مفضل"
+  },
+  "serviceWorkspace": {
+    "title": "دليل الخدمات",
+    "subtitle": "استعرض الخدمات المنشورة، وقدّم المستندات المطلوبة وتابع الموافقات.",
+    "applications": "طلبات الخدمات الخاصة بي",
+    "application": "عرض الطلب",
+    "available": "الخدمات المتاحة",
+    "approved": "الخدمات المعتمدة",
+    "assessments": "التقييمات العملية",
+    "profileRequired": "أكمل ملف مقدم الخدمة أولاً",
+    "registration": "التسجيل والتحقق",
+    "notVerified": "يجب اعتماد التسجيل العام قبل التقديم على الخدمات.",
+    "search": "البحث عن خدمة",
+    "category": "الفئة",
+    "allCategories": "جميع الفئات",
+    "empty": "لا توجد خدمات للعرض",
+    "emptyBody": "جرّب مرشحاً آخر أو عُد لاحقاً.",
+    "previous": "السابق",
+    "next": "التالي",
+    "page": "صفحة {page}",
+    "details": "تفاصيل الخدمة",
+    "missingCount": "المستندات المطلوبة الناقصة: {count}",
+    "documents": "مستندات الخدمة",
+    "documentsBody": "ارفع مستندات جديدة لهذه الخدمة فقط. مستندات التسجيل العام لا تُغني عنها.",
+    "noDocuments": "لا توجد مستندات مخصصة لهذه الخدمة.",
+    "fileRules": "الصيغ المقبولة: {formats}. الحد الأقصى {size} ميجابايت.",
+    "file": "اختيار ملف",
+    "expiryRequired": "تاريخ الانتهاء (إلزامي)",
+    "expiryOptional": "تاريخ الانتهاء (إن وجد)",
+    "upload": "رفع المستند",
+    "uploaded": "تم حفظ المستند.",
+    "download": "فتح الملف المرفوع",
+    "note": "ملاحظة اختيارية للطلب",
+    "review": "مراجعة الطلب",
+    "confirmBody": "هل تريد إرسال مستندات هذه الخدمة لمراجعة الإدارة؟",
+    "submit": "إرسال الطلب",
+    "edit": "العودة للتعديل",
+    "submitted": "تم إرسال طلب الخدمة للمراجعة.",
+    "experience": "الحد الأدنى للخبرة: {years} سنوات",
+    "assessmentNotRequired": "لا يلزم تقييم",
+    "requirements": {
+      "qualifications": "المؤهلات",
+      "skills": "المهارات",
+      "certificates": "الشهادات",
+      "additional": "المتطلبات الإضافية"
+    },
+    "validation": {
+      "fileType": "اختر ملفاً بالصيغة المسموح بها.",
+      "tooLarge": "حجم الملف يتجاوز الحد المسموح أو الملف فارغ.",
+      "expiry": "أدخل تاريخ انتهاء مستقبلياً صحيحاً."
+    },
+    "blockers": {
+      "not_verified": "أكمل التسجيل العام واحصل على الموافقة أولاً.",
+      "provider_type_not_eligible": "مهنتك غير مؤهلة لهذه الخدمة.",
+      "service_not_available": "هذه الخدمة غير متاحة حالياً.",
+      "experience_below": "يلزم خبرة لا تقل عن {value} سنوات.",
+      "document_missing": "مستند مطلوب ناقص أو غير صالح: {value}",
+      "rating_rule": "لم يتحقق شرط التقييم المحدد.",
+      "already_applied": "يوجد طلب قيد المراجعة بالفعل.",
+      "already_approved": "حصلت على اعتماد هذه الخدمة بالفعل.",
+      "application_failed": "إعادة التقديم بعد عدم اجتياز التقييم تتطلب إجراء من الإدارة.",
+      "invalid_status": "لا يمكن تقديم الطلب في حالته الحالية.",
+      "cooldown_until": "يمكن إعادة التقديم بعد {value}."
+    },
+    "minimumPrice": "الحد الأدنى للسعر: {price}",
+    "minimumRating": "الحد الأدنى للتقييم: {value}",
+    "maximumRating": "التقييم يجب أن يكون أقل من {value}",
+    "approvedNeeded": "يلزم اعتماد خدمة منشورة واحدة على الأقل لاستقبال الطلبات.",
+    "marketplace": "استعرض طلبات المرضى"
+  }
+}

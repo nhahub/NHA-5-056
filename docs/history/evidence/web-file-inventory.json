@@ -1,0 +1,28 @@
+{
+  "baseline": "tabibi-go-feature00-web.zip",
+  "baseline_sha256": "1ddd88234925c4721ade64cd5b7f910b036fa87b4b5cfc765334efd5ee019895",
+  "modified": [
+    "package.json",
+    "src/app/[locale]/(patient)/patient/layout.js",
+    "src/app/[locale]/(provider)/provider/layout.js",
+    "src/features/auth/hooks/useAuthMutations.js",
+    "src/features/auth/services/auth-api.js",
+    "src/lib/api/client.js",
+    "src/lib/api/session.mjs",
+    "src/lib/api/upload.js",
+    "src/messages/ar/common.json",
+    "src/messages/en/common.json",
+    "src/providers/AppProviders.jsx"
+  ],
+  "added": [
+    "src/lib/auth/SessionLifecycle.jsx",
+    "src/lib/auth/session-clock.mjs",
+    "src/lib/auth/session-coordinator.mjs",
+    "src/lib/auth/session-events.mjs",
+    "tests/session-coordinator.test.mjs"
+  ],
+  "removed": [],
+  "unchanged_count": 507,
+  "lockfile_unchanged": true,
+  "local_env_preserved": "not in baseline"
+}

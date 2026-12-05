@@ -1,0 +1,7 @@
+// Admin and Client have historically used different reference field names.
+const entityMap={patient_request:'request',service_request:'request',provider_application:'application',provider_document:'verification',patient_verification:'verification',bank_topup:'topup',service_access:'service_access',assessment:'assessment',interview:'interview',online_exam:'assessment',booking:'booking',offer:'offer',service:'service',report:'report',review:'review'};
+const categories={booking:['booking','payment','refund','time_proposal','time_proposed','new_booking','reschedule'],marketplace:['offer','request','counter_offer','direct_request'],chat:['chat'],account:['application','document','assessment','service','verification','info','online_exam','interview','patient_verification'],feedback:['review','report','rating'],finance:['balance','topup','withdrawal','top_up']};
+function categoryPattern(key){return typeof key==='string'&&Object.hasOwn(categories,key)?`^(?:${categories[key].join('|')})(?:_|$)`:null;}
+function shape(n){return {_id:n._id,type:n.type,title:n.title,body:n.body,titleEn:n.titleEn,bodyEn:n.bodyEn,referenceType:n.referenceType||(Object.hasOwn(entityMap,n.entityType)?entityMap[n.entityType]:null)||null,referenceId:n.referenceId||n.entityId||null,isRead:Boolean(n.isRead||n.readAt),readAt:n.readAt||null,createdAt:n.createdAt};}
+const unreadFilter={isRead:{$ne:true},readAt:null};
+module.exports={categoryPattern,shape,unreadFilter};

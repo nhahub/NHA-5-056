@@ -1,0 +1,99 @@
+/*
+ * animations.css
+ * ------------------------------------------------------------------
+ * Shared application-level animations and transitions for the
+ * Tabibi Go Admin Frontend.
+ *
+ * Responsibilities:
+ *  - Shared application-level animations
+ *  - Reusable transitions
+ *  - Global animation rules when needed
+ *
+ * NOTE: Animations provided by tw-animate-css are not duplicated
+ * here. Additional custom animations will be added as the design
+ * system requires them.
+ * ------------------------------------------------------------------
+ */
+
+/* ── Home → Dashboard entrance motion ───────────────────────────────────
+   Short, subtle entrances (150–400ms). The reduced-motion block at the bottom
+   of this file collapses them to an instant crossfade for users who ask for it.
+   ─────────────────────────────────────────────────────────────────────── */
+@layer utilities {
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes fade-in-soft {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-in-inline-start {
+    from {
+      opacity: 0;
+      transform: translateX(var(--slide-from, -24px));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Page-level entrance: content fades and slides up. */
+  .animate-rise-in {
+    animation: rise-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Cross-fade used for the Home ⇄ Dashboard swap. */
+  .animate-fade-in-soft {
+    animation: fade-in-soft 0.25s ease-out both;
+  }
+
+  /* Sidebar shell sliding in from the inline-start edge. */
+  .animate-slide-in-shell {
+    --slide-from: -24px;
+    animation: slide-in-inline-start 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Growth used by the chart bars (transform-only, no layout shift). */
+  @keyframes grow-y {
+    from {
+      transform: scaleY(0.06);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  .animate-grow-y {
+    transform-origin: bottom;
+    animation: grow-y 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────────
+   Respect the user's OS-level "reduce motion" preference. Motion must never
+   be required to understand or operate the interface (WCAG 2.3.3 / 2.2.2).
+   ─────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

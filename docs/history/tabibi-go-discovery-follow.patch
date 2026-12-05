@@ -1,0 +1,2094 @@
+diff --git a/api/package.json b/api/package.json
+index 79b7586..8340667 100644
+--- a/api/package.json
++++ b/api/package.json
+@@ -12,7 +12,8 @@
+     "test:m1:coverage": "jest --coverage __tests__/services/",
+     "test:m1:concurrency": "jest __tests__/services/marketplace.concurrency.test.js",
+     "test:m1:watch": "jest --watch __tests__/services/",
+-    "test:session": "node --test tests/session-policy.test.cjs"
++    "test:session": "node --test tests/session-policy.test.cjs",
++    "test:follow": "node --test tests/follow.test.cjs"
+   },
+   "keywords": [],
+   "author": "",
+diff --git a/api/src/controllers/follow.controller.js b/api/src/controllers/follow.controller.js
+new file mode 100644
+index 0000000..70447c6
+--- /dev/null
++++ b/api/src/controllers/follow.controller.js
+@@ -0,0 +1,16 @@
++const service = require('../services/follow.service');
++const { handle, httpError } = require('../utils/httpError');
++const privateResponse = res => res.set('Cache-Control', 'private, no-store');
++const states = handle(async (req, res) => {
++  privateResponse(res);
++  if (typeof req.query.ids !== 'string') throw httpError(400, 'Provider IDs required.', 'VALIDATION_ERROR');
++  res.json({ success: true, data: { states: await service.states(req.userId, req.query.ids.split(',')) } });
++});
++const follow = handle(async (req, res) => { privateResponse(res); res.json({ success: true, data: await service.follow(req.userId, req.params.providerId) }); });
++const unfollow = handle(async (req, res) => { privateResponse(res); res.json({ success: true, data: await service.unfollow(req.userId, req.params.providerId) }); });
++const following = handle(async (req, res) => {
++  privateResponse(res);
++  const { providers, total, page, limit } = await service.following(req.userId, req.query);
++  res.json({ success: true, data: { providers }, total, page, limit });
++});
++module.exports = { states, follow, unfollow, following };
+diff --git a/api/src/models/ProviderFollow.js b/api/src/models/ProviderFollow.js
+new file mode 100644
+index 0000000..d2ddc7c
+--- /dev/null
++++ b/api/src/models/ProviderFollow.js
+@@ -0,0 +1,9 @@
++const mongoose = require('mongoose');
++const schema = new mongoose.Schema({
++  patientId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
++  providerId: { type: mongoose.Schema.Types.ObjectId, ref: 'ProviderProfile', required: true },
++}, { timestamps: true });
++schema.index({ patientId: 1, providerId: 1 }, { unique: true });
++schema.index({ providerId: 1 });
++schema.index({ patientId: 1, createdAt: -1, _id: -1 });
++module.exports = mongoose.model('ProviderFollow', schema);
+diff --git a/api/src/routes/patient.routes.js b/api/src/routes/patient.routes.js
+index 6301658..ea44805 100644
+--- a/api/src/routes/patient.routes.js
++++ b/api/src/routes/patient.routes.js
+@@ -17,4 +17,10 @@ router.patch("/profile", updatePatientProfile);
+ router.get("/verification", getPatientVerifications);
+ router.post("/verification", submitPatientVerification);
+ 
++const follows = require('../controllers/follow.controller');
++router.get('/following', follows.following);
++router.get('/following/status', follows.states);
++router.put('/following/:providerId', follows.follow);
++router.delete('/following/:providerId', follows.unfollow);
++
+ module.exports = router;
+diff --git a/api/src/services/catalog.service.js b/api/src/services/catalog.service.js
+index fc5bf32..8483422 100644
+--- a/api/src/services/catalog.service.js
++++ b/api/src/services/catalog.service.js
+@@ -232,6 +232,8 @@ const providerSort = (sort) => {
+ 
+ // The cards of a page of providers, with their profession and their approved services (batched)
+ const cardsFor = async (providers) => {
++  if (!providers.length) return [];
++  const counts = await require("./follow.service").countsFor(providers.map(p => p._id));
+   const professionIds = [...new Set(providers.map((p) => p.professionId).filter(Boolean).map(String))];
+   const [professions, accesses] = await Promise.all([
+     Profession.find({ _id: { $in: professionIds } }).select("name nameAr nameEn").lean(),
+@@ -243,13 +245,13 @@ const cardsFor = async (providers) => {
+   const catalogOf = new Map(catalogs.filter((c) => isLiveOf(c)).map((c) => [String(c._id), c]));
+   const professionOf = new Map(professions.map((p) => [String(p._id), p]));
+   return providers.map((provider) =>
+-    shapeProviderCard(provider, {
++    ({ ...shapeProviderCard(provider, {
+       profession: professionOf.get(String(provider.professionId)),
+       approvedServices: accesses
+         .filter((a) => String(a.providerId) === String(provider._id))
+         .map((a) => catalogOf.get(String(a.catalogId)))
+         .filter(Boolean)
+-    })
++    }), followerCount: counts.get(String(provider._id)) || 0 })
+   );
+ };
+ 
+diff --git a/api/src/services/follow.service.js b/api/src/services/follow.service.js
+new file mode 100644
+index 0000000..4d8ad18
+--- /dev/null
++++ b/api/src/services/follow.service.js
+@@ -0,0 +1,62 @@
++const mongoose = require('mongoose');
++const Follow = require('../models/ProviderFollow');
++const Provider = require('../models/ProviderProfile');
++const { activeUserIds } = require('./providerEligibility.service');
++const { httpError, isObjectId, pageOf } = require('../utils/httpError');
++const id = value => {
++  if (!isObjectId(value)) throw httpError(400, 'Invalid provider ID.', 'VALIDATION_ERROR');
++  return new mongoose.Types.ObjectId(String(value));
++};
++let indexReady;
++// Explicitly ensure the unique constraint even when production disables autoIndex.
++function ensureIndexes() {
++  if (!indexReady) indexReady = Follow.createIndexes().catch(error => { indexReady = null; throw error; });
++  return indexReady;
++}
++async function countsFor(ids) {
++  if (!ids.length) return new Map();
++  const rows = await Follow.aggregate([{ $match: { providerId: { $in: ids.map(id) } } }, { $group: { _id: '$providerId', count: { $sum: 1 } } }]);
++  return new Map(rows.map(row => [String(row._id), row.count]));
++}
++async function states(patientId, ids) {
++  if (!Array.isArray(ids) || ids.length > 50) throw httpError(400, 'At most 50 provider IDs are allowed.', 'VALIDATION_ERROR');
++  const unique = [...new Set(ids.map(value => String(id(value))))];
++  const keys = unique.map(id);
++  const publicProviders = await Provider.find({ _id: { $in: keys }, isApproved: true }).select('userId').lean();
++  const active = await activeUserIds(publicProviders.map(provider => provider.userId));
++  const publicIds = publicProviders.filter(provider => active.has(String(provider.userId))).map(provider => String(provider._id));
++  const publicSet = new Set(publicIds);
++  const [counts, rows] = await Promise.all([countsFor(publicIds), Follow.find({ patientId, providerId: { $in: keys } }).select('providerId').lean()]);
++  const followed = new Set(rows.map(row => String(row.providerId)));
++  return unique.map(providerId => ({ providerId, isFollowing: followed.has(providerId), followerCount: publicSet.has(providerId) ? (counts.get(providerId) || 0) : null }));
++}
++async function follow(patientId, providerId) {
++  const key = id(providerId);
++  const provider = await Provider.findOne({ _id: key, isApproved: true, isAvailable: { $ne: false } }).select('userId').lean();
++  if (!provider || !(await activeUserIds([provider.userId])).has(String(provider.userId))) throw httpError(404, 'Provider unavailable.', 'PROVIDER_UNAVAILABLE');
++  await ensureIndexes();
++  try { await Follow.updateOne({ patientId, providerId: key }, { $setOnInsert: { patientId, providerId: key, createdAt: new Date(), updatedAt: new Date() } }, { upsert: true, timestamps: false, setDefaultsOnInsert: true }); }
++  catch (error) { if (error.code !== 11000) throw error; }
++  return (await states(patientId, [key]))[0];
++}
++async function unfollow(patientId, providerId) {
++  const key = id(providerId);
++  await Follow.deleteOne({ patientId, providerId: key });
++  return (await states(patientId, [key]))[0];
++}
++async function following(patientId, query) {
++  const { page, limit, skip } = pageOf(query);
++  // Page over the actual relationships (including now-hidden providers). Only expose public profile fields.
++  const [rows, total] = await Promise.all([
++    Follow.find({ patientId }).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).select('providerId').lean(),
++    Follow.countDocuments({ patientId }),
++  ]);
++  const profiles = await Provider.find({ _id: { $in: rows.map(row => row.providerId) }, isApproved: true }).lean();
++  const active = await activeUserIds(profiles.map(provider => provider.userId));
++  const { cardsFor } = require('./catalog.service');
++  const cards = await cardsFor(profiles.filter(provider => active.has(String(provider.userId))));
++  const cardOf = new Map(cards.map(card => [String(card.id), card]));
++  const providers = rows.map(row => cardOf.get(String(row.providerId)) || { id: String(row.providerId), hidden: true });
++  return { providers, total, page, limit };
++}
++module.exports = { countsFor, states, follow, unfollow, following };
+diff --git a/api/tests/follow-live.integration.cjs b/api/tests/follow-live.integration.cjs
+new file mode 100644
+index 0000000..469930a
+--- /dev/null
++++ b/api/tests/follow-live.integration.cjs
+@@ -0,0 +1,38 @@
++// Run ONLY against an isolated loopback development API/database and dedicated fixtures.
++// This test writes and removes only its two own test relationships. It never logs credentials.
++const assert = require('node:assert/strict');
++const {test} = require('node:test');
++const env=process.env;
++const base=env.TABIBI_TEST_API_URL;
++const providerId=env.TABIBI_TEST_FOLLOW_PROVIDER_ID;
++const a=env.TABIBI_TEST_PATIENT_A_TOKEN,b=env.TABIBI_TEST_PATIENT_B_TOKEN,p=env.TABIBI_TEST_PROVIDER_TOKEN;
++if(env.TABIBI_TEST_ISOLATED_DATABASE!=='yes' || !base || !a || !b || !p || !/^[a-f0-9]{24}$/i.test(providerId||'')) {
++  console.error('BLOCKED: configure an isolated development API, three dedicated access tokens and an eligible fixture provider ID.'); process.exit(2);
++}
++const url=new URL(base);
++if(!['127.0.0.1','localhost','[::1]'].includes(url.hostname)||!['http:','https:'].includes(url.protocol)||url.pathname.replace(/\/$/,'')!=='/api'||url.username||url.password||url.search||url.hash){console.error('BLOCKED: only a loopback Client API ending in /api is accepted.');process.exit(2);}
++const root=base.replace(/\/$/,'');
++async function request(path,token,method='GET'){
++ const res=await fetch(root+path,{method,headers:{accept:'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},signal:AbortSignal.timeout(8000),redirect:'error'});
++ let json;try{json=await res.json();}catch{throw Error(`Non-JSON response (${res.status})`)}
++ return {status:res.status,json};
++}
++const target=`/patient/following/${providerId}`;
++async function state(token){const r=await request(`/patient/following/status?ids=${providerId}`,token);assert.equal(r.status,200);return r.json.data.states[0];}
++test('real Client API: auth, persistent follow, concurrency, counts, private listing and cleanup',async()=>{
++ assert.equal((await request(target,null,'PUT')).status,401);
++ assert.equal((await request(target,p,'PUT')).status,403);
++ assert.equal((await request('/patient/following',p)).status,403);
++ assert.equal((await request('/patient/following/not-an-id',a,'PUT')).status,400);
++ const publicProfile=await request(`/providers/${providerId}`);assert.equal(publicProfile.status,200);assert.equal(publicProfile.json.data.provider.isAvailable,true);
++ const oldA=await state(a),oldB=await state(b);assert.equal(oldA.isFollowing,false,'Fixture A must not already follow');assert.equal(oldB.isFollowing,false,'Fixture B must not already follow');assert.equal(oldA.followerCount,oldB.followerCount);
++ try{
++  const results=await Promise.all(Array.from({length:8},()=>request(target,a,'PUT')));assert.ok(results.every(r=>r.status===200));
++  assert.equal((await state(a)).followerCount,oldA.followerCount+1);assert.equal((await state(b)).isFollowing,false);
++  assert.equal((await request(target,b,'PUT')).status,200);assert.equal((await state(a)).followerCount,oldA.followerCount+2);
++  const list=await request('/patient/following?page=1&limit=50',a);assert.equal(list.status,200);assert.ok(list.json.data.providers.some(item=>item.id===providerId));
++  const profile=await request(`/providers/${providerId}`);assert.equal(profile.json.data.provider.followerCount,oldA.followerCount+2);
++  assert.equal((await request(target,a,'DELETE')).status,200);assert.equal((await request(target,a,'DELETE')).status,200);assert.equal((await state(a)).isFollowing,false);assert.equal((await state(b)).isFollowing,true);assert.equal((await state(b)).followerCount,oldA.followerCount+1);
++ }finally{await Promise.all([request(target,a,'DELETE'),request(target,b,'DELETE')]);}
++ assert.equal((await state(a)).followerCount,oldA.followerCount);
++});
+diff --git a/api/tests/follow.test.cjs b/api/tests/follow.test.cjs
+new file mode 100644
+index 0000000..f684488
+--- /dev/null
++++ b/api/tests/follow.test.cjs
+@@ -0,0 +1,25 @@
++// Isolated tests of actual service/controller logic with in-memory Mongoose doubles.
++const {test}=require('node:test'); const assert=require('node:assert/strict'); const Module=require('node:module');const fs=require('node:fs');const path=require('node:path');
++const A='100000000000000000000001',B='100000000000000000000002',P='200000000000000000000001',Q='200000000000000000000002',R='200000000000000000000003';
++class ObjectId{constructor(value){this.value=String(value).toLowerCase();this._bsontype='ObjectId'}toString(){return this.value}}
++const same=(a,b)=>String(a)===String(b);
++function load(file,overrides){const full=path.resolve(__dirname,'../src',file);const mod=new Module(full,module);mod.filename=full;mod.paths=Module._nodeModulePaths(path.dirname(full));const original=mod.require.bind(mod);mod.require=name=>Object.hasOwn(overrides,name)?overrides[name]:original(name);mod._compile(fs.readFileSync(full,'utf8'),full);return mod.exports;}
++function harness(){
++ const rows=[], profiles=[{_id:P,userId:'p',isApproved:true,isAvailable:true,fullName:'Public'},{_id:Q,userId:'q',isApproved:true,isAvailable:false,fullName:'Unavailable'},{_id:R,userId:'r',isApproved:false,fullName:'Private'}];let indexCalls=0;let failIndexes=false;
++ function match(row,filter){return Object.entries(filter).every(([k,v])=>v&&'$in' in Object(v)?v.$in.some(x=>same(x,row[k])):v&&'$ne' in Object(v)?!same(row[k],v.$ne):same(row[k],v));}
++ function chain(items){let result=items;return {select(){return this},sort(){result=[...result].reverse();return this},skip(n){result=result.slice(n);return this},limit(n){result=result.slice(0,n);return this},async lean(){return result}};}
++ const Follow={async createIndexes(){indexCalls++;if(failIndexes)throw new Error('index failure')},async aggregate(pipeline){const map=new Map();for(const row of rows.filter(r=>match(r,pipeline[0].$match)))map.set(String(row.providerId),(map.get(String(row.providerId))||0)+1);return [...map].map(([_id,count])=>({_id,count}));},find(filter){return chain(rows.filter(r=>match(r,filter)))},async countDocuments(filter){return rows.filter(r=>match(r,filter)).length},async updateOne(filter,update,options){assert.equal(options.upsert,true);if(!rows.some(r=>match(r,filter)))rows.push({...update.$setOnInsert})},async deleteOne(filter){const i=rows.findIndex(r=>match(r,filter));if(i>=0)rows.splice(i,1)}};
++ const Provider={findOne(filter){return chain(profiles.filter(r=>match(r,filter))[0]||null)},find(filter){return chain(profiles.filter(r=>match(r,filter)))}};
++ const service=load('services/follow.service.js',{'mongoose':{Types:{ObjectId}},'../models/ProviderFollow':Follow,'../models/ProviderProfile':Provider,'./providerEligibility.service':{activeUserIds:async ids=>new Set(ids.filter(x=>x!=='inactive'))},'./catalog.service':{cardsFor:async ps=>ps.map(p=>({id:p._id,fullName:p.fullName}))}});
++ return {rows,profiles,service,indexCalls:()=>indexCalls,fail:()=>failIndexes=true};
++}
++test('actual service persists one relationship per user/provider in model double; duplicate concurrent calls are idempotent',async()=>{const h=harness();await Promise.all(Array.from({length:12},()=>h.service.follow(A,P)));assert.equal(h.rows.length,1);assert.equal(h.indexCalls(),1);assert.ok(h.rows[0].createdAt instanceof Date);assert.deepEqual(await h.service.states(A,[P]),[{providerId:P,isFollowing:true,followerCount:1}]);});
++test('independent patients share count but never their private state',async()=>{const h=harness();await h.service.follow(A,P);assert.deepEqual(await h.service.states(B,[P]),[{providerId:P,isFollowing:false,followerCount:1}]);await h.service.follow(B,P);await h.service.unfollow(A,P);assert.equal((await h.service.states(B,[P]))[0].followerCount,1);assert.equal((await h.service.states(B,[P]))[0].isFollowing,true);assert.equal((await h.service.following(A,{})).total,0);});
++test('invalid, unavailable, unapproved, inactive provider cannot be followed',async()=>{const h=harness();await assert.rejects(h.service.follow(A,'invalid'),{statusCode:400});for(const id of [Q,R])await assert.rejects(h.service.follow(A,id),{statusCode:404});h.profiles[0].userId='inactive';await assert.rejects(h.service.follow(A,P),{statusCode:404});assert.equal(h.rows.length,0);});
++test('hidden provider remains removable without exposing profile or count',async()=>{const h=harness();await h.service.follow(A,P);h.profiles[0].isApproved=false;assert.deepEqual((await h.service.following(A,{})).providers,[{id:P,hidden:true}]);assert.equal((await h.service.states(A,[P]))[0].followerCount,null);await h.service.unfollow(A,P);assert.equal(h.rows.length,0);});
++test('following pagination and stable counts; repeats of delete are safe',async()=>{const h=harness();h.profiles[1].isAvailable=true;await h.service.follow(A,P);await h.service.follow(A,Q);const page=await h.service.following(A,{page:2,limit:1});assert.equal(page.total,2);assert.equal(page.providers.length,1);await h.service.unfollow(A,P);await h.service.unfollow(A,P);assert.equal(h.rows.length,1);});
++test('writes fail closed if the unique index cannot be established',async()=>{const h=harness();h.fail();await assert.rejects(h.service.follow(A,P),/index failure/);assert.equal(h.rows.length,0);});
++test('status query validates IDs and maximum batch size',async()=>{const h=harness();await assert.rejects(h.service.states(A,['bad']),{statusCode:400});await assert.rejects(h.service.states(A,Array.from({length:51},(_,i)=>i.toString(16).padStart(24,'0'))),{statusCode:400});assert.equal((await h.service.states(A,[P,P])).length,1);});
++test('controller obtains identity from authenticated context not body, marks private response no-store',async()=>{const calls=[];const ctrl=load('controllers/follow.controller.js',{'../services/follow.service':{follow:async(...args)=>{calls.push(args);return {isFollowing:true}}}});const res={set(k,v){this[k]=v;return this},json(body){this.body=body;return this}};await ctrl.follow({userId:A,params:{providerId:P},body:{patientId:B}},res,error=>{throw error});assert.deepEqual(calls,[[A,P]]);assert.equal(res['Cache-Control'],'private, no-store');assert.equal(res.body.data.isFollowing,true);});
++test('model declares unique compound index and reverse count index',()=>{let indexes=[];class Schema{constructor(fields){assert.ok(fields.patientId.required);assert.ok(fields.providerId.required)}index(keys,options){indexes.push({keys,options})}};Schema.Types={ObjectId:class{}};load('models/ProviderFollow.js',{mongoose:{Schema,model:(name,schema)=>schema}});assert.ok(indexes.some(x=>x.options?.unique&&x.keys.patientId===1&&x.keys.providerId===1));assert.ok(indexes.some(x=>x.keys.providerId===1&&Object.keys(x.keys).length===1));});
++test('mounted route registrations run after patient-only auth middleware',()=>{const registrations=[];const router={use(...args){registrations.push(['use',...args])}};for(const method of ['get','post','patch','put','delete'])router[method]=(...args)=>registrations.push([method,...args]);const auth=()=>{},role=()=>{};load('routes/patient.routes.js',{express:{Router:()=>router},'../middleware/auth.middleware':{authenticate:auth,authorizeRoles:r=>{assert.equal(r,'patient');return role}},'../controllers/patient.controller':{},'../controllers/follow.controller':{}});assert.deepEqual(registrations[0],['use',auth,role]);for(const [method,url] of [['get','/following'],['get','/following/status'],['put','/following/:providerId'],['delete','/following/:providerId']])assert.ok(registrations.some(r=>r[0]===method&&r[1]===url));});
+diff --git a/web/package.json b/web/package.json
+index 75867cb..ebdb07b 100644
+--- a/web/package.json
++++ b/web/package.json
+@@ -11,7 +11,8 @@
+     "test:theme": "node --test tests/theme-runtime.test.mjs",
+     "test:infrastructure": "node --test tests/feature00-infrastructure.test.mjs",
+     "test:query-runtime": "node --test tests/feature00-query-runtime.test.mjs",
+-    "test:session": "node --test tests/session-coordinator.test.mjs"
++    "test:session": "node --test tests/session-coordinator.test.mjs",
++    "test:discovery": "node --test tests/discovery.test.mjs"
+   },
+   "dependencies": {
+     "@hookform/resolvers": "^7.0.10",
+diff --git a/web/src/app/(public)/providers/page.js b/web/src/app/(public)/providers/page.js
+deleted file mode 100644
+index b11d17e..0000000
+--- a/web/src/app/(public)/providers/page.js
++++ /dev/null
+@@ -1,36 +0,0 @@
+-import { getTranslations, setRequestLocale } from 'next-intl/server';
+-import { ProvidersSearchView } from '@/features/providers/components/ProvidersSearchView';
+-import { SiteFooter } from '@/features/site/components/SiteFooter';
+-
+-export async function generateMetadata({ params }) {
+-  const { locale } = await params || { locale: 'en' };
+-  return {
+-    title: 'Browse Providers | Tabibi Go',
+-    description: 'Find trusted healthcare professionals with real reviews and transparent pricing. All providers verified and approved.',
+-    openGraph: {
+-      title: 'Browse Verified Healthcare Providers',
+-      description: 'Find qualified nurses, therapists, and specialists for home care in Egypt',
+-      type: 'website',
+-    },
+-  };
+-}
+-
+-export default async function ProvidersPage({ params, searchParams }) {
+-  const { locale } = (await params) || { locale: 'en' };
+-  const resolved = await searchParams;
+-  if (locale) setRequestLocale(locale);
+-
+-  const initialProps = {
+-    initialQ: resolved?.q || '',
+-    initialGovernorate: resolved?.governorate || '',
+-    initialMinRating: resolved?.minRating || '',
+-    initialSort: resolved?.sort || 'rating',
+-  };
+-
+-  return (
+-    <>
+-      <ProvidersSearchView {...initialProps} />
+-      <SiteFooter locale={locale} />
+-    </>
+-  );
+-}
+diff --git a/web/src/app/[locale]/(patient)/patient/following/page.js b/web/src/app/[locale]/(patient)/patient/following/page.js
+new file mode 100644
+index 0000000..4abd938
+--- /dev/null
++++ b/web/src/app/[locale]/(patient)/patient/following/page.js
+@@ -0,0 +1,2 @@
++import { FollowingView } from '@/features/providers/components/FollowingView';
++export default function Page(){return <FollowingView/>;}
+diff --git a/web/src/app/[locale]/(public)/providers/page.js b/web/src/app/[locale]/(public)/providers/page.js
+new file mode 100644
+index 0000000..454fa41
+--- /dev/null
++++ b/web/src/app/[locale]/(public)/providers/page.js
+@@ -0,0 +1,37 @@
++import { getTranslations, setRequestLocale } from 'next-intl/server';
++import { ProvidersSearchView } from '@/features/providers/components/ProvidersSearchView';
++import { SiteFooter } from '@/features/site/components/SiteFooter';
++
++export async function generateMetadata({ params }) {
++  const { locale } = await params;
++  const t = await getTranslations({locale,namespace:'patient.discovery'});
++  return {
++    title: `${t('directoryTitle')} | Tabibi Go`,
++    description: t('directoryDescription'),
++    openGraph: {
++      title: t('directoryTitle'),
++      description: t('directoryDescription'),
++      type: 'website',
++    },
++  };
++}
++
++export default async function ProvidersPage({ params, searchParams }) {
++  const { locale } = (await params) || { locale: 'en' };
++  const resolved = await searchParams;
++  if (locale) setRequestLocale(locale);
++
++  const initialProps = {
++    initialQ: resolved?.q || '',
++    initialGovernorate: resolved?.governorate || '',
++    initialMinRating: resolved?.minRating || '',
++    initialSort: resolved?.sort || 'rating',
++  };
++
++  return (
++    <>
++      <ProvidersSearchView {...initialProps} />
++      <SiteFooter locale={locale} />
++    </>
++  );
++}
+diff --git a/web/src/app/[locale]/(public)/services/page.js b/web/src/app/[locale]/(public)/services/page.js
+index da7779b..b021223 100644
+--- a/web/src/app/[locale]/(public)/services/page.js
++++ b/web/src/app/[locale]/(public)/services/page.js
+@@ -11,13 +11,15 @@ export async function generateMetadata({ params }) {
+   };
+ }
+ 
+-export default async function PublicServicesPage({ params }) {
++export default async function PublicServicesPage({ params, searchParams }) {
+   const { locale } = await params;
+   setRequestLocale(locale);
++  const filters = await searchParams;
++  const text = value => typeof value === 'string' ? value : '';
+ 
+   return (
+     <>
+-      <ServicesCatalogView />
++      <ServicesCatalogView initialCategoryId={text(filters?.category)} initialGovernorate={text(filters?.governorate)} initialQ={text(filters?.q)}/>
+       <SiteFooter locale={locale} />
+     </>
+   );
+diff --git a/web/src/features/patient/components/shell/nav-items.js b/web/src/features/patient/components/shell/nav-items.js
+index 61c115d..774d854 100644
+--- a/web/src/features/patient/components/shell/nav-items.js
++++ b/web/src/features/patient/components/shell/nav-items.js
+@@ -1,4 +1,4 @@
+-import { Bell, CalendarCheck2, FileText, LayoutDashboard, UserRound } from 'lucide-react';
++import { Users, Bell, CalendarCheck2, FileText, LayoutDashboard, UserRound } from 'lucide-react';
+ import { PATIENT_ROUTES } from '../../constants/routes';
+ 
+ /**
+@@ -10,6 +10,7 @@ export const PATIENT_NAV = Object.freeze([
+   { key: 'requests', href: PATIENT_ROUTES.requests, icon: FileText },
+   { key: 'bookings', href: PATIENT_ROUTES.bookings, icon: CalendarCheck2 },
+   { key: 'notifications', href: PATIENT_ROUTES.notifications, icon: Bell, badge: 'unread' },
++  { key: 'following', href: PATIENT_ROUTES.following, icon: Users },
+   { key: 'profile', href: PATIENT_ROUTES.profile, icon: UserRound },
+ ]);
+ 
+diff --git a/web/src/features/patient/constants/routes.js b/web/src/features/patient/constants/routes.js
+index 4c024a4..1b07c2a 100644
+--- a/web/src/features/patient/constants/routes.js
++++ b/web/src/features/patient/constants/routes.js
+@@ -6,6 +6,7 @@ export const PATIENT_ROUTES = Object.freeze({
+   bookings: '/patient/bookings',
+   notifications: '/patient/notifications',
+   messages: '/patient/messages',
++  following: '/patient/following',
+   profile: '/patient/profile',
+   verification: '/patient/verification',
+   // Public services page (no sign-in needed). Its screen is not built yet.
+diff --git a/web/src/features/provider/api/adapters.js b/web/src/features/provider/api/adapters.js
+index 56e5686..03f9a29 100644
+--- a/web/src/features/provider/api/adapters.js
++++ b/web/src/features/provider/api/adapters.js
+@@ -186,8 +186,8 @@ export function adaptPublicProvider(json) {
+   const provider = adaptProviderProfile(rawProvider);
+   if (!provider?.id) return null;
+   return {
+-    provider: rawProvider?.isApproved === undefined ? { ...provider, isApproved: true } : provider,
+-    services: listFrom(data, 'services').map(adaptService),
++    provider: { ...provider, title: rawProvider.title ?? null, profession: rawProvider.title ? adaptProfession({name:rawProvider.title.nameEn || rawProvider.title.nameAr}) : provider.profession, isApproved: rawProvider.generallyVerified === true, generallyVerified: rawProvider.generallyVerified === true, coverage: rawProvider.coverage ?? [], certifications: rawProvider.certifications ?? [], followerCount: rawProvider.followerCount, ratingAvg: rawProvider.ratingAvg, createdAt: rawProvider.memberSince ?? provider.createdAt },
++    services: listFrom(data, 'approvedServices'),
+   };
+ }
+ 
+diff --git a/web/src/features/provider/components/public/PublicProfile.jsx b/web/src/features/provider/components/public/PublicProfile.jsx
+index f17cef9..6416f84 100644
+--- a/web/src/features/provider/components/public/PublicProfile.jsx
++++ b/web/src/features/provider/components/public/PublicProfile.jsx
+@@ -1,109 +1,30 @@
+-import { BriefcaseMedical, MapPin, ShieldCheck, Star } from 'lucide-react';
++import { ShieldCheck, Star, BriefcaseMedical, MapPin } from 'lucide-react';
+ import { getTranslations } from 'next-intl/server';
+-import { buttonVariants } from '@/components/ui/Button';
+-import { tokens } from '@/components/ui/tokens';
+-import { AUTH_ROUTES } from '@/features/auth/constants';
+ import { Link } from '@/i18n/navigation';
+-import { cn } from '@/lib/utils/cn';
+-import { areaLabel } from '../../constants/egypt-areas';
+-import { toCardModel } from '../../lib/card-model';
+-import { formatNumber } from '../../lib/format';
+-import { publicProfilePath } from '../../lib/slug';
+-import { ProviderBadge } from '../card/ProviderBadge';
+-import { badgeLabels } from '../card/badge-labels';
++import { ProviderAvatar } from '../common/ProviderAvatar';
++import { FollowControl } from '@/features/providers/components/FollowControl';
++import { formatClock,formatDate } from '../../lib/format';
++import { pickLocalized,coverageText } from '../../lib/catalog';
+ import { PublicHeader } from './PublicHeader';
+ import { PublicServices } from './PublicServices';
+ import { RatingsSection } from './RatingsSection';
+-
+-/**
+- * Public provider page (server-rendered, cached 5 min). Shows only public fields:
+- * name, photo, profession, bio, experience, areas, rating and published services.
+- */
+-export async function PublicProfile({ provider, services, locale }) {
+-  const t = await getTranslations({ locale, namespace: 'provider.public' });
+-  const tCard = await getTranslations({ locale, namespace: 'provider.card' });
+-  const model = toCardModel({ provider });
+-  const labels = badgeLabels(tCard, model, locale);
+-  const areas = provider.serviceArea.map((area) => areaLabel(area, locale));
+-  // Until patient booking ships, the CTA signs the patient in and brings them back here.
+-  const bookHref = { pathname: AUTH_ROUTES.entry, query: { returnTo: publicProfilePath(provider) } };
+-
+-  return (
+-    <>
+-      <PublicHeader />
+-      <main id="main" className="mx-auto w-full max-w-[1120px] px-4 pt-8 pb-20 sm:px-6 lg:pt-14">
+-        <section className="grid gap-10 md:grid-cols-[minmax(0,1fr)_340px] md:items-start lg:gap-16">
+-          <div className="min-w-0 md:pt-4">
+-            <p className={cn('inline-flex items-center gap-2 text-sm leading-5 font-semibold', tokens.textBrand)}>
+-              <ShieldCheck aria-hidden="true" className="size-4" strokeWidth={2} />
+-              {t('verified')}
+-            </p>
+-            <h1 className={cn('mt-3 text-[34px] leading-[1.2] font-semibold text-balance sm:text-[46px]', tokens.text)}>
+-              <span className="pv-accent">{provider.fullName}</span>
+-            </h1>
+-            <p className={cn('mt-2 text-lg leading-7', tokens.textSecondary)}>{labels.profession}</p>
+-
+-            <ul className={cn('mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm leading-5', tokens.textSecondary)}>
+-              <li className="inline-flex items-center gap-1.5">
+-                <Star aria-hidden="true" className="size-4" strokeWidth={1.75} />
+-                {provider.ratingCount
+-                  ? t('rating', {
+-                      value: formatNumber(provider.ratingAvg, locale, { maximumFractionDigits: 1 }),
+-                      count: provider.ratingCount,
+-                    })
+-                  : t('noRating')}
+-              </li>
+-              <li className="inline-flex items-center gap-1.5">
+-                <BriefcaseMedical aria-hidden="true" className="size-4" strokeWidth={1.75} />
+-                {t('years', { count: provider.yearsOfExperience })}
+-              </li>
+-              {areas.length ? (
+-                <li className="inline-flex items-center gap-1.5">
+-                  <MapPin aria-hidden="true" className="size-4" strokeWidth={1.75} />
+-                  {t('areasCount', { count: areas.length })}
+-                </li>
+-              ) : null}
+-            </ul>
+-
+-            {provider.bio ? (
+-              <p className={cn('mt-6 max-w-[62ch] text-base leading-7 whitespace-pre-line', tokens.text)}>{provider.bio}</p>
+-            ) : null}
+-
+-            <div className="mt-8 flex flex-wrap gap-3">
+-              <Link href={bookHref} className={buttonVariants({ variant: 'ink', size: 'md' })}>
+-                {t('book')}
+-              </Link>
+-            </div>
+-
+-            {areas.length ? (
+-              <section aria-labelledby="public-areas" className="mt-10">
+-                <h2 id="public-areas" className={cn('text-sm leading-5 font-semibold', tokens.text)}>
+-                  {t('areasTitle')}
+-                </h2>
+-                <ul className="mt-3 flex flex-wrap gap-2">
+-                  {areas.map((name) => (
+-                    <li key={name} className={cn('rounded-full border px-3 py-1 text-sm', tokens.border, tokens.textSecondary)}>
+-                      {name}
+-                    </li>
+-                  ))}
+-                </ul>
+-              </section>
+-            ) : null}
+-          </div>
+-
+-          <div className="pv-badge-panel">
+-            <ProviderBadge model={model} labels={labels} variant="public" flippable priority />
+-          </div>
+-        </section>
+-
+-        <PublicServices services={services} locale={locale} />
+-
+-        <RatingsSection providerId={provider._id || provider.id} />
+-
+-        <p className={cn('mt-12 max-w-[70ch] rounded-2xl p-5 text-sm leading-6', tokens.surfaceAlt, tokens.textSecondary)}>
+-          {t('trust')}
+-        </p>
+-      </main>
+-    </>
+-  );
++export async function PublicProfile({provider,services,locale}){
++ const t=await getTranslations({locale,namespace:'patient.discovery'});
++ return <><PublicHeader/><main id="main" className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6">
++ <Link href="/providers" className="text-sm font-medium text-primary">{t('directoryTitle')}</Link>
++ <section className="overflow-hidden rounded-3xl border border-line bg-surface"><div className="h-36 bg-primary-soft sm:h-48" aria-hidden="true"/><div className="px-5 pb-6 sm:px-8">
++ <div className="-mt-12 flex flex-wrap items-end justify-between gap-4"><ProviderAvatar name={provider.fullName} photoUrl={provider.photoUrl} size={104} priority className="ring-4 ring-surface"/><FollowControl provider={provider}/></div>
++ <h1 className="mt-4 text-3xl font-semibold text-content">{provider.fullName}</h1><p className="mt-1 text-lg text-content-secondary">{pickLocalized(provider.title?.nameAr,provider.title?.nameEn,locale)}</p>
++ <div className="mt-4 flex flex-wrap gap-4 text-sm text-content-secondary">{provider.generallyVerified&&<span className="inline-flex items-center gap-1 text-primary"><ShieldCheck className="size-4"/>{t('verified')}</span>}{provider.ratingCount>0&&provider.ratingAvg!=null&&<span className="inline-flex items-center gap-1"><Star className="size-4"/>{t('rating',{count:provider.ratingCount,value:provider.ratingAvg.toFixed(1)})}</span>}<span className="inline-flex items-center gap-1"><BriefcaseMedical className="size-4"/>{t('experience',{count:provider.yearsOfExperience})}</span>{provider.coverage?.length>0&&<span className="inline-flex items-center gap-1"><MapPin className="size-4"/>{coverageText(provider.coverage,locale)}</span>}</div>
++ {services?.length>0&&<a href="#approved-services" className="mt-4 inline-flex rounded-lg bg-content px-4 py-2 text-sm font-semibold text-background">{t('approvedServices')}</a>}
++ {typeof provider.isAvailable==='boolean'&&<p className="mt-3 text-sm text-content-secondary">{t(provider.isAvailable?'available':'unavailable')}</p>}
++ {provider.createdAt&&<p className="mt-2 text-sm text-content-secondary">{t('memberSince',{date:formatDate(provider.createdAt,locale,{year:'numeric',month:'long'})})}</p>}
++ </div></section>
++ <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]"><aside className="space-y-4">
++ {provider.bio&&<section className="rounded-2xl border border-line bg-surface p-5"><h2 className="text-lg font-semibold">{t('about')}</h2><p className="mt-3 whitespace-pre-line text-sm leading-7 text-content-secondary">{provider.bio}</p></section>}
++ {provider.education?.length>0&&<section className="rounded-2xl border border-line bg-surface p-5"><h2 className="text-lg font-semibold">{t('education')}</h2><ul className="mt-3 space-y-3">{provider.education.map((item,i)=><li key={i}><p className="font-medium">{item.degree}</p><p className="text-sm text-content-secondary">{[item.institution,item.year].filter(Boolean).join(' · ')}</p></li>)}</ul></section>}
++ {provider.certifications?.length>0&&<section className="rounded-2xl border border-line bg-surface p-5"><h2 className="text-lg font-semibold">{t('certifications')}</h2><ul className="mt-3 space-y-2">{provider.certifications.map((item,i)=><li key={i}>{[item.name,item.issuer].filter(Boolean).join(' · ')}</li>)}</ul></section>}
++ {provider.availability?.length>0&&<section className="rounded-2xl border border-line bg-surface p-5"><h2 className="text-lg font-semibold">{t('availability')}</h2><ul className="mt-3 space-y-2 text-sm text-content-secondary">{provider.availability.filter(slot=>['saturday','sunday','monday','tuesday','wednesday','thursday','friday'].includes(slot.day)&&slot.startTime&&slot.endTime).map((slot,i)=><li key={i} className="flex justify-between gap-2"><span>{t(`days.${slot.day}`)}</span><span dir="auto">{formatClock(slot.startTime,locale)} – {formatClock(slot.endTime,locale)}</span></li>)}</ul></section>}
++ </aside><div className="min-w-0 space-y-6"><PublicServices services={services} locale={locale}/><RatingsSection providerId={provider.id}/></div></div>
++ </main></>;
+ }
+diff --git a/web/src/features/provider/components/public/PublicServices.jsx b/web/src/features/provider/components/public/PublicServices.jsx
+index 2073122..82a9daa 100644
+--- a/web/src/features/provider/components/public/PublicServices.jsx
++++ b/web/src/features/provider/components/public/PublicServices.jsx
+@@ -1,37 +1,8 @@
+-import { Clock3 } from 'lucide-react';
+ import { getTranslations } from 'next-intl/server';
+-import { tokens } from '@/components/ui/tokens';
+-import { cn } from '@/lib/utils/cn';
+-import { formatMoney } from '../../lib/format';
+-
+-/** Published, approved services with price and duration (server component). */
+-export async function PublicServices({ services, locale }) {
+-  const t = await getTranslations({ locale, namespace: 'provider.public' });
+-  const ts = await getTranslations({ locale, namespace: 'provider.services' });
+-  if (!services.length) return null;
+-
+-  return (
+-    <section aria-labelledby="public-services" className="mt-12">
+-      <h2 id="public-services" className={cn('text-xl leading-8 font-semibold', tokens.text)}>
+-        {t('servicesTitle')}
+-      </h2>
+-      <ul className="mt-4 grid gap-4 md:grid-cols-2">
+-        {services.map((service) => (
+-          <li key={service.id} className={cn('flex flex-col gap-2 rounded-2xl border p-5', tokens.surface, tokens.border)}>
+-            <div className="flex items-start justify-between gap-3">
+-              <h3 className={cn('text-base leading-6 font-semibold', tokens.text)}>{service.title}</h3>
+-              <p className={cn('shrink-0 text-base leading-6 font-semibold tabular-nums', tokens.text)}>
+-                {formatMoney(service.price, locale, service.currency)}
+-              </p>
+-            </div>
+-            <p className={cn('text-sm leading-6', tokens.textSecondary)}>{service.description}</p>
+-            <p className={cn('mt-auto flex items-center gap-1.5 pt-1 text-sm', tokens.textMuted)}>
+-              <Clock3 aria-hidden="true" className="size-4" strokeWidth={1.75} />
+-              {ts('minutes', { count: service.durationMinutes })}
+-            </p>
+-          </li>
+-        ))}
+-      </ul>
+-    </section>
+-  );
++import { Link } from '@/i18n/navigation';
++import { serviceName,serviceShortDescription } from '../../lib/catalog';
++import { ServiceImage } from '@/features/service-catalog/components/ServiceImage';
++export async function PublicServices({services,locale}){
++ const t=await getTranslations({locale,namespace:'patient.discovery'});
++ return <section id="approved-services" className="rounded-2xl border border-line bg-surface p-5"><h2 className="text-lg font-semibold">{t('approvedServices')}</h2>{!services?.length?<p className="mt-3 text-sm text-content-secondary">{t('noServices')}</p>:<ul className="mt-4 space-y-3">{services.map(service=><li key={service.id} className="flex items-center gap-3 rounded-xl border border-line p-3"><ServiceImage url={service.imageUrl} className="size-16 shrink-0 rounded-lg"/><div className="min-w-0"><Link href={`/services/${service.id}`} className="font-medium text-primary hover:underline">{serviceName(service,locale)}</Link><p className="line-clamp-2 text-sm text-content-secondary">{serviceShortDescription(service,locale)}</p></div></li>)}</ul>}</section>;
+ }
+diff --git a/web/src/features/provider/components/public/RatingsSection.jsx b/web/src/features/provider/components/public/RatingsSection.jsx
+index 77ecff0..dea3d30 100644
+--- a/web/src/features/provider/components/public/RatingsSection.jsx
++++ b/web/src/features/provider/components/public/RatingsSection.jsx
+@@ -2,7 +2,7 @@
+ 
+ import { Star } from 'lucide-react';
+ import { useState } from 'react';
+-import { useTranslations } from 'next-intl';
++import { useLocale, useTranslations } from 'next-intl';
+ import { Alert } from '@/components/ui/Alert';
+ import { Button } from '@/components/ui/Button';
+ import { tokens } from '@/components/ui/tokens';
+@@ -18,7 +18,8 @@ const PAGE_SIZE = 5;
+  * No mock data - only displays reviews actually in the database.
+  */
+ export function RatingsSection({ providerId }) {
+-  const t = useTranslations('patient.serviceDetail');
++  const t = useTranslations('patient.discovery');
++  const locale = useLocale();
+   const [page, setPage] = useState(1);
+ 
+   const reviewsQuery = useProviderReviews(providerId, {
+@@ -34,7 +35,7 @@ export function RatingsSection({ providerId }) {
+ 
+   if (reviewsQuery.isLoading) {
+     return (
+-      <section className="rounded-2xl border p-6" style={{ borderColor: 'var(--border)' }}>
++      <section className="rounded-2xl border p-6" style={{ borderColor: 'var(--color-line)' }}>
+         <div className="space-y-4">
+           <div className="h-20 w-full animate-pulse rounded bg-line/40" />
+           <div className="h-32 w-full animate-pulse rounded bg-line/40" />
+@@ -45,24 +46,24 @@ export function RatingsSection({ providerId }) {
+ 
+   if (reviewsQuery.isError) {
+     return (
+-      <Alert tone="error" title="Could not load reviews">
++      <Alert tone="error" title={t('reviewsError')}>
+         <Button variant="secondary" size="sm" onClick={() => reviewsQuery.refetch()}>
+-          Try again
++          {t('retry')}
+         </Button>
+       </Alert>
+     );
+   }
+ 
+   return (
+-    <section className="rounded-2xl border p-6" style={{ borderColor: 'var(--border)' }}>
++    <section className="rounded-2xl border p-6" style={{ borderColor: 'var(--color-line)' }}>
+       {/* Header with rating summary */}
+       <header className="mb-6 flex items-center justify-between gap-4">
+         <div>
+-          <h2 className="text-lg font-semibold" style={{ color: 'var(--text)' }}>
+-            Provider Reviews
++          <h2 className="text-lg font-semibold" style={{ color: 'var(--color-content)' }}>
++            {t('reviews')}
+           </h2>
+-          <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
+-            Feedback from verified patients
++          <p className="mt-1 text-sm" style={{ color: 'var(--color-content-secondary)' }}>
++            {t('reviewsSubtitle')}
+           </p>
+         </div>
+ 
+@@ -77,7 +78,7 @@ export function RatingsSection({ providerId }) {
+                     className={cn(
+                       'size-5',
+                       i < Math.round(ratingAvg)
+-                        ? 'fill-yellow-400 text-yellow-400'
++                        ? 'fill-current text-primary'
+                         : 'text-line/40'
+                     )}
+                     strokeWidth={1.75}
+@@ -85,11 +86,11 @@ export function RatingsSection({ providerId }) {
+                 ))}
+               </div>
+               <div>
+-                <p className="text-xl font-bold" style={{ color: 'var(--text)' }}>
++                <p className="text-xl font-bold" style={{ color: 'var(--color-content)' }}>
+                   {ratingAvg.toFixed(1)}
+                 </p>
+-                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+-                  {ratingCount} review{ratingCount !== 1 ? 's' : ''}
++                <p className="text-xs" style={{ color: 'var(--color-content-secondary)' }}>
++                  {t('reviewCount',{count:ratingCount})}
+                 </p>
+               </div>
+             </div>
+@@ -100,8 +101,8 @@ export function RatingsSection({ providerId }) {
+       {/* Reviews list or empty state */}
+       {reviews.length === 0 ? (
+         <EmptyState
+-          title={t('noRatingYet')}
+-          description="No patient reviews yet. This provider's first review will appear here."
++          title={t('noReviews')}
++          description={t('noReviewsBody')}
+         />
+       ) : (
+         <>
+@@ -110,7 +111,7 @@ export function RatingsSection({ providerId }) {
+               <article
+                 key={review.id}
+                 className="rounded-lg border p-4"
+-                style={{ borderColor: 'var(--border)' }}
++                style={{ borderColor: 'var(--color-line)' }}
+               >
+                 <div className="mb-2 flex items-start justify-between gap-2">
+                   {/* Stars */}
+@@ -120,8 +121,8 @@ export function RatingsSection({ providerId }) {
+                         key={i}
+                         className={cn(
+                           'size-4',
+-                          i < (review.rating || 0)
+-                            ? 'fill-yellow-400 text-yellow-400'
++                          i < (review.stars || 0)
++                            ? 'fill-current text-primary'
+                             : 'text-line/40'
+                         )}
+                         strokeWidth={2}
+@@ -131,10 +132,10 @@ export function RatingsSection({ providerId }) {
+                   {/* Date */}
+                   <time
+                     className="text-xs"
+-                    style={{ color: 'var(--text-muted)' }}
++                    style={{ color: 'var(--color-content-muted)' }}
+                     dateTime={review.createdAt}
+                   >
+-                    {review.createdAt ? new Date(review.createdAt).toLocaleDateString() : ''}
++                    {review.createdAt ? new Date(review.createdAt).toLocaleDateString(locale,{timeZone:'Africa/Cairo'}) : ''}
+                   </time>
+                 </div>
+ 
+@@ -142,7 +143,7 @@ export function RatingsSection({ providerId }) {
+                 {review.comment ? (
+                   <p
+                     className="text-sm leading-6"
+-                    style={{ color: 'var(--text)' }}
++                    style={{ color: 'var(--color-content)' }}
+                   >
+                     {review.comment}
+                   </p>
+@@ -160,10 +161,10 @@ export function RatingsSection({ providerId }) {
+                 disabled={page <= 1}
+                 onClick={() => setPage(p => Math.max(1, p - 1))}
+               >
+-                Previous
++                {t('previous')}
+               </Button>
+-              <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+-                Page {page} of {totalPages}
++              <span className="text-sm" style={{ color: 'var(--color-content-secondary)' }}>
++                {t('page',{page,totalPages})}
+               </span>
+               <Button
+                 variant="ghost"
+@@ -171,7 +172,7 @@ export function RatingsSection({ providerId }) {
+                 disabled={page >= totalPages}
+                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+               >
+-                Next
++                {t('next')}
+               </Button>
+             </div>
+           ) : null}
+diff --git a/web/src/features/provider/lib/format.js b/web/src/features/provider/lib/format.js
+index aa4b79b..48473e5 100644
+--- a/web/src/features/provider/lib/format.js
++++ b/web/src/features/provider/lib/format.js
+@@ -91,10 +91,7 @@ export function firstName(fullName) {
+ }
+ 
+ export function initials(fullName) {
+-  const parts = fullName?.trim().split(/\s+/).filter(Boolean) ?? [];
+-  return parts
+-    .slice(0, 2)
+-    .map((part) => part[0])
+-    .join('')
+-    .toUpperCase();
++  const words = String(fullName ?? '').trim().split(/\s+/).filter(Boolean);
++  const chars = value => [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(value)].map(x => x.segment);
++  return (words.length > 1 ? words.slice(0, 2).map(word => chars(word)[0]).join('') : chars(words[0] || '').slice(0, 2).join('')).toUpperCase();
+ }
+diff --git a/web/src/features/providers/components/FollowControl.jsx b/web/src/features/providers/components/FollowControl.jsx
+new file mode 100644
+index 0000000..fad7ef4
+--- /dev/null
++++ b/web/src/features/providers/components/FollowControl.jsx
+@@ -0,0 +1,32 @@
++'use client';
++import { createContext, useContext } from 'react';
++import { useTranslations } from 'next-intl';
++import { UserPlus, UserCheck, Users } from 'lucide-react';
++import { toast } from 'sonner';
++import { Link, usePathname } from '@/i18n/navigation';
++import { Button, buttonVariants } from '@/components/ui/Button';
++import { useFollowStates, useToggleFollow } from '../hooks/useFollowing';
++const Context = createContext(null);
++export function FollowScope({providers,children}) {
++  const value = useFollowStates(providers);
++  return <Context.Provider value={value}>{children}</Context.Provider>;
++}
++export function FollowControl({provider}) {
++  const context = useContext(Context);
++  return context ? <Control provider={provider} context={context}/> : <FollowScope providers={[provider]}><ScopedControl provider={provider}/></FollowScope>;
++}
++function ScopedControl({provider}) { return <Control provider={provider} context={useContext(Context)}/>; }
++function Control({provider,context}) {
++  const t = useTranslations('patient.discovery');
++  const pathname = usePathname();
++  const {me,patient,query,states} = context;
++  const state = states[provider.id];
++  const action = useToggleFollow(provider.id,me.data?.id);
++  const count = state ? state.followerCount : provider.followerCount;
++  const following = state?.isFollowing === true;
++  async function toggle() { try { if(await action.toggle(following)) toast.success(t(following?'unfollowed':'followed')); } catch { toast.error(t('followError')); } }
++  return <div className="flex flex-wrap items-center gap-2">
++    {count != null && <span className="inline-flex items-center gap-1 text-xs text-content-secondary"><Users className="size-4" aria-hidden="true"/>{t('followers',{count})}</span>}
++    {me.isPending ? <span role="status" className="text-xs text-content-secondary">{t('loading')}</span> : me.isError ? <Button variant="secondary" size="sm" onClick={()=>me.refetch()}>{t('retry')}</Button> : !me.data ? <Link className={buttonVariants({variant:'secondary',size:'sm'})} href={{pathname:'/auth/login',query:{returnTo:pathname}}}>{t('follow')}</Link> : patient ? query.isError ? <Button variant="secondary" size="sm" onClick={()=>query.refetch()}>{t('retry')}</Button> : <Button variant="secondary" size="sm" disabled={!state || action.pending || (!following && (provider.isAvailable===false || provider.hidden))} loading={action.pending} aria-label={t(following?'unfollow':'follow')} aria-pressed={following} onClick={toggle}>{following?<UserCheck className="size-4"/>:<UserPlus className="size-4"/>}{t(following?(provider.hidden?'unfollow':'following'):'follow')}</Button> : null}
++  </div>;
++}
+diff --git a/web/src/features/providers/components/FollowingView.jsx b/web/src/features/providers/components/FollowingView.jsx
+new file mode 100644
+index 0000000..2dfaf81
+--- /dev/null
++++ b/web/src/features/providers/components/FollowingView.jsx
+@@ -0,0 +1,16 @@
++'use client';
++import { useState } from 'react';
++import { useLocale,useTranslations } from 'next-intl';
++import { Link } from '@/i18n/navigation';
++import { Button,buttonVariants } from '@/components/ui/Button';
++import { useFollowing } from '../hooks/useFollowing';
++import { ProviderCard } from './ProviderCard';
++import { FollowScope } from './FollowControl';
++export function FollowingView(){
++ const t=useTranslations('patient.discovery'),locale=useLocale();
++ const [page,setPage]=useState(1), q=useFollowing(page);
++ const providers=q.data?.data.providers||[],total=q.data?.total??0;
++ return <section className="mx-auto max-w-6xl space-y-5"><header><h1 className="text-3xl font-semibold text-content">{t('followingTitle')}</h1>{q.isSuccess&&<p className="text-content-secondary">{t('followingCount',{count:total})}</p>}</header>
++ {q.isPending?<div role="status" className="h-48 animate-pulse rounded-2xl bg-surface-secondary" aria-label={t('loading')}/>:q.isError?<div role="alert" className="rounded-xl border border-line p-5">{t('followError')} <Button onClick={()=>q.refetch()}>{t('retry')}</Button></div>:providers.length===0?<div className="rounded-2xl border border-line bg-surface p-8 text-center"><p>{t(total>0?'emptyPage':'followingEmpty')}</p><Link href="/services" className={`${buttonVariants({variant:'ink'})} mt-4`}>{t('browseServices')}</Link></div>:<FollowScope providers={providers}><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{providers.map(provider=><ProviderCard key={provider.id} provider={provider} locale={locale}/>)}</div></FollowScope>}
++ {(page>1||total>page*12)&&<div className="flex justify-center gap-3"><Button variant="secondary" disabled={page===1} onClick={()=>setPage(p=>p-1)}>{t('previous')}</Button><Button variant="secondary" disabled={page*12>=total} onClick={()=>setPage(p=>p+1)}>{t('next')}</Button></div>}</section>;
++}
+diff --git a/web/src/features/providers/components/ProviderCard.jsx b/web/src/features/providers/components/ProviderCard.jsx
+index 37abcf7..b8d5c38 100644
+--- a/web/src/features/providers/components/ProviderCard.jsx
++++ b/web/src/features/providers/components/ProviderCard.jsx
+@@ -1,406 +1,29 @@
+ 'use client';
+-
+-import { ArrowLeft, ArrowRight, MapPin, Calendar, Check } from 'lucide-react';
+-import { ProviderAvatar } from '@/features/provider/components/common/ProviderAvatar';
++import { ArrowLeft, ArrowRight, BriefcaseMedical, ShieldCheck, Star, MapPin } from 'lucide-react';
+ import { useTranslations } from 'next-intl';
+ import { Link } from '@/i18n/navigation';
+-
+-/**
+- * Compact provider card matching the reference design.
+- * Desktop: 76px × 76px image, 400px max width, compact auto height (~150-176px).
+- * Mobile: 64px × 64px image, 100% width.
+- * 
+- * Uses real data from backend provider endpoints only - no mock data.
+- * photoUrl comes from the ProviderProfile database field (R2 / public URL);
+- * initials are shown only as fallback. Includes staggered entrance animation.
+- */
+-export function ProviderCard({ provider, locale, index = 0 }) {
+-  const t = useTranslations('patient.serviceDetail');
+-  const ArrowIcon = locale === 'ar' ? ArrowLeft : ArrowRight;
+-
+-  // Get display name from API response
+-  const displayName = provider.fullName || t('providerFallback');
+-
+-  // Get profession label from title object
+-  const professionLabel = provider.title
+-    ? locale === 'ar' ? provider.title.nameAr : provider.title.nameEn
+-    : t('professionFallback');
+-
+-  // Get first coverage governorate for display
+-  const firstGovernorate = provider.coverage?.[0] || '';
+-
+-  // Get rating info - real data from database
+-  const averageRating = provider.ratingAvg ?? 0;
+-  const yearsExperience = provider.yearsOfExperience ?? 0;
+-
+-  return (
+-    <article
+-      className="card-container"
+-      style={{
+-        animation: `slideInUp 0.5s ease-out ${index * 0.08}s both`,
+-      }}
+-    >
+-      <Link
+-        href={`/providers/${provider.id}`}
+-        className="card-link"
+-      >
+-        <div className="card-wrapper">
+-          {/* Left: Profile Image Container */}
+-          <div className="image-container">
+-            <ProviderAvatar name={displayName} photoUrl={provider.photoUrl} size={76} className="!h-full !w-full !rounded-none" />
+-          </div>
+-
+-          {/* Right: Content Container */}
+-          <div className="content-container">
+-            {/* Top Row: Name + Rating Badge */}
+-            <div className="top-row">
+-              {/* Name with Verification */}
+-              <div className="name-section">
+-                <h3 className="provider-name">
+-                  {displayName}
+-                </h3>
+-                {provider.generallyVerified && (
+-                  <span className="verified-badge">
+-                    <Check size={11} strokeWidth={3.5} />
+-                    {t('verified')}
+-                  </span>
+-                )}
+-              </div>
+-
+-              {/* Rating Badge — only the real rating, never invented */}
+-              {averageRating > 0 && (
+-                <div className="rating-badge">
+-                  <svg
+-                    width="13"
+-                    height="13"
+-                    viewBox="0 0 24 24"
+-                    fill="#FFC107"
+-                  >
+-                    <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+-                  </svg>
+-                  <span className="rating-value">
+-                    {averageRating.toFixed(1)}
+-                  </span>
+-                </div>
+-              )}
+-            </div>
+-
+-            {/* Middle: Specialty */}
+-            <p className="specialty-text">
+-              {professionLabel}
+-            </p>
+-
+-            {/* Bottom: Experience and Location */}
+-            <div className="bottom-row">
+-              {/* Experience */}
+-              {yearsExperience > 0 && (
+-                <div className="info-section">
+-                  <Calendar size={12} className="info-icon" />
+-                  <span className="info-text">
+-                    {locale === 'ar'
+-                      ? `${yearsExperience} سنة`
+-                      : `${yearsExperience} yr${yearsExperience !== 1 ? 's' : ''}`}
+-                  </span>
+-                </div>
+-              )}
+-
+-              {/* Divider */}
+-              {yearsExperience > 0 && firstGovernorate && (
+-                <div className="divider" />
+-              )}
+-
+-              {/* Location */}
+-              {firstGovernorate && (
+-                <div className="info-section">
+-                  <MapPin size={12} className="info-icon" />
+-                  <span className="info-text">
+-                    {firstGovernorate}
+-                  </span>
+-                </div>
+-              )}
+-            </div>
+-          </div>
+-
+-          {/* Navigation Arrow Button */}
+-          <div className="arrow-button">
+-            <ArrowIcon size={16} />
+-          </div>
+-        </div>
+-      </Link>
+-
+-      <style jsx>{`
+-        .card-container {
+-          width: 100%;
+-          max-width: 400px;
+-          animation-fill-mode: both;
+-        }
+-
+-        .card-link {
+-          display: block;
+-          width: 100%;
+-          text-decoration: none;
+-          overflow: hidden;
+-        }
+-
+-        .card-wrapper {
+-          width: 100%;
+-          padding: 16px;
+-          box-sizing: border-box;
+-          background-color: #FFFFFF;
+-          border: 1px solid #E5EEF0;
+-          border-radius: 20px;
+-          box-shadow: 0 4px 16px rgba(20, 65, 75, 0.08);
+-          display: flex;
+-          gap: 12px;
+-          align-items: center;
+-          overflow: hidden;
+-          transition: all 0.3s ease;
+-        }
+-
+-        .card-link:hover .card-wrapper {
+-          box-shadow: 0 6px 24px rgba(20, 65, 75, 0.12);
+-          transform: translateY(-2px);
+-        }
+-
+-        /* Profile Image Container */
+-        .image-container {
+-          flex-shrink: 0;
+-          width: 76px;
+-          min-width: 76px;
+-          max-width: 76px;
+-          height: 76px;
+-          border-radius: 50%;
+-          overflow: hidden;
+-          position: relative;
+-        }
+-
+-        .provider-image {
+-          width: 76px;
+-          height: 76px;
+-          object-fit: cover;
+-          object-position: center;
+-          display: block;
+-        }
+-
+-        .image-fallback {
+-          width: 76px;
+-          height: 76px;
+-          display: flex;
+-          align-items: center;
+-          justify-content: center;
+-          font-size: 20px;
+-          font-weight: 600;
+-          background-color: #F0F6F8;
+-          color: #14414B;
+-        }
+-
+-        /* Content Container */
+-        .content-container {
+-          flex: 1;
+-          display: flex;
+-          flex-direction: column;
+-          justify-content: space-between;
+-          min-width: 0;
+-          gap: 4px;
+-        }
+-
+-        /* Top Row: Name + Rating */
+-        .top-row {
+-          display: flex;
+-          justify-content: space-between;
+-          align-items: flex-start;
+-          gap: 8px;
+-          min-width: 0;
+-        }
+-
+-        /* Name Section */
+-        .name-section {
+-          display: flex;
+-          align-items: center;
+-          gap: 4px;
+-          min-width: 0;
+-          flex: 1;
+-        }
+-
+-        .provider-name {
+-          font-size: 16px;
+-          font-weight: 700;
+-          line-height: 22px;
+-          margin: 0;
+-          color: #1F2937;
+-          overflow: hidden;
+-          text-overflow: ellipsis;
+-          white-space: nowrap;
+-          min-width: 0;
+-        }
+-
+-        /* Verified pill badge */
+-        .verified-badge {
+-          display: inline-flex;
+-          align-items: center;
+-          gap: 3px;
+-          flex-shrink: 0;
+-          padding: 2px 8px;
+-          border-radius: 20px;
+-          background-color: #E8F5F3;
+-          border: 1px solid #B2DFD8;
+-          font-size: 11px;
+-          font-weight: 600;
+-          line-height: 16px;
+-          color: #007B6E;
+-          white-space: nowrap;
+-        }
+-
+-        /* Rating Badge */
+-        .rating-badge {
+-          padding: 5px 10px;
+-          border-radius: 20px;
+-          background-color: #FFF9E6;
+-          border: 1px solid #FFE082;
+-          display: flex;
+-          align-items: center;
+-          gap: 4px;
+-          flex-shrink: 0;
+-          white-space: nowrap;
+-        }
+-
+-        .rating-value {
+-          font-size: 13px;
+-          font-weight: 600;
+-          line-height: 18px;
+-          color: #1F2937;
+-        }
+-
+-        /* Specialty Text */
+-        .specialty-text {
+-          font-size: 13px;
+-          font-weight: 400;
+-          line-height: 19px;
+-          margin: 0;
+-          color: #6B7280;
+-          overflow: hidden;
+-          text-overflow: ellipsis;
+-          white-space: nowrap;
+-          min-width: 0;
+-        }
+-
+-        /* Bottom Row: Experience + Location */
+-        .bottom-row {
+-          display: flex;
+-          align-items: center;
+-          gap: 8px;
+-          font-size: 12px;
+-          line-height: 18px;
+-          color: #6B7280;
+-          min-width: 0;
+-        }
+-
+-        .info-section {
+-          display: flex;
+-          align-items: center;
+-          gap: 3px;
+-          overflow: hidden;
+-          text-overflow: ellipsis;
+-          white-space: nowrap;
+-          min-width: 0;
+-        }
+-
+-        .info-icon {
+-          flex-shrink: 0;
+-          stroke-width: 1.5;
+-        }
+-
+-        .info-text {
+-          overflow: hidden;
+-          text-overflow: ellipsis;
+-          white-space: nowrap;
+-          min-width: 0;
+-        }
+-
+-        .divider {
+-          width: 1px;
+-          height: 14px;
+-          background-color: #D1D5DB;
+-          flex-shrink: 0;
+-        }
+-
+-        /* Arrow Button */
+-        .arrow-button {
+-          flex-shrink: 0;
+-          width: 38px;
+-          height: 38px;
+-          min-width: 38px;
+-          border-radius: 50%;
+-          background-color: #F3F4F6;
+-          border: 1px solid #E5E7EB;
+-          display: flex;
+-          align-items: center;
+-          justify-content: center;
+-          cursor: pointer;
+-          transition: all 0.2s ease;
+-          color: #374151;
+-          stroke-width: 2.5;
+-        }
+-
+-        .card-link:hover .arrow-button {
+-          background-color: #FFFFFF;
+-          box-shadow: 0 2px 8px rgba(20, 65, 75, 0.12);
+-          transform: scale(1.05);
+-        }
+-
+-        /* Staggered Animation */
+-        @keyframes slideInUp {
+-          from {
+-            opacity: 0;
+-            transform: translateY(12px);
+-          }
+-          to {
+-            opacity: 1;
+-            transform: translateY(0);
+-          }
+-        }
+-
+-        /* Mobile Responsive */
+-        @media (max-width: 640px) {
+-          .card-container {
+-            width: 100%;
+-            max-width: 100%;
+-          }
+-
+-          .card-wrapper {
+-            padding: 12px;
+-          }
+-
+-          .image-container {
+-            width: 64px;
+-            min-width: 64px;
+-            max-width: 64px;
+-            height: 64px;
+-          }
+-
+-          .provider-image {
+-            width: 64px;
+-            height: 64px;
+-          }
+-
+-          .image-fallback {
+-            width: 64px;
+-            height: 64px;
+-            font-size: 16px;
+-          }
+-
+-          .arrow-button {
+-            width: 36px;
+-            height: 36px;
+-            min-width: 36px;
+-          }
+-
+-          .arrow-button svg {
+-            width: 14px;
+-            height: 14px;
+-          }
+-        }
+-      `}</style>
+-    </article>
+-  );
++import { ProviderAvatar } from '@/features/provider/components/common/ProviderAvatar';
++import { pickLocalized, coverageText } from '@/features/provider/lib/catalog';
++import { publicProfilePath } from '@/features/provider/lib/slug';
++import { buttonVariants } from '@/components/ui/Button';
++import { FollowControl } from './FollowControl';
++export function ProviderCard({provider,locale}) {
++  const t=useTranslations('patient.discovery');
++  const Arrow=locale==='ar'?ArrowLeft:ArrowRight;
++  if(provider.hidden) return <article className="flex min-w-0 flex-col gap-4 rounded-2xl border border-line bg-surface p-5"><h3 className="font-semibold text-content">{t('hiddenProvider')}</h3><FollowControl provider={provider}/></article>;
++  return <article className="relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition-shadow hover:shadow-md">
++    <div aria-hidden="true" className="h-24 bg-primary-soft bg-[linear-gradient(135deg,var(--color-primary-soft),var(--color-surface-secondary))]" />
++    <div className="flex flex-1 flex-col gap-3 px-5 pb-5">
++      <div className="-mt-8 flex items-end justify-between gap-2"><ProviderAvatar name={provider.fullName} photoUrl={provider.photoUrl} size={68} className="ring-4 ring-surface"/><FollowControl provider={provider}/></div>
++      <div className="min-w-0"><h3 className="break-words text-lg font-semibold text-content">{provider.fullName}</h3><p className="text-sm text-content-secondary">{pickLocalized(provider.title?.nameAr,provider.title?.nameEn,locale)}</p>{provider.generallyVerified&&<span className="mt-1 inline-flex items-center gap-1 text-xs text-primary"><ShieldCheck className="size-4"/>{t('verified')}</span>}</div>
++      {typeof provider.isAvailable==='boolean'&&<p className="text-xs text-content-secondary">{t(provider.isAvailable?'available':'unavailable')}</p>}
++      <div className="flex flex-wrap gap-3 border-y border-line py-3 text-sm text-content-secondary">
++        {provider.ratingCount>0&&provider.ratingAvg!=null&&<span className="inline-flex items-center gap-1"><Star className="size-4"/>{t('rating',{value:provider.ratingAvg.toFixed(1),count:provider.ratingCount})}</span>}
++        {provider.yearsOfExperience!=null&&<span className="inline-flex items-center gap-1"><BriefcaseMedical className="size-4"/>{t('experience',{count:provider.yearsOfExperience})}</span>}
++      </div>
++      {provider.coverage?.length>0&&<p className="flex items-start gap-1 text-xs text-content-secondary"><MapPin className="size-4 shrink-0"/>{coverageText(provider.coverage,locale)}</p>}
++      {provider.approvedServices?.length>0&&<p className="line-clamp-2 text-sm text-content-secondary">{provider.approvedServices.map(s=>pickLocalized(s.nameAr,s.nameEn,locale)).join(locale==='ar'?'، ':', ')}</p>}
++      <Link href={publicProfilePath(provider)} className={`${buttonVariants({variant:'ink',size:'md'})} mt-auto w-full justify-between`}>{t('viewProfile')}<Arrow className="size-4"/></Link>
++    </div>
++  </article>;
+ }
+diff --git a/web/src/features/providers/components/ProvidersSearchView.jsx b/web/src/features/providers/components/ProvidersSearchView.jsx
+index 66c79d1..ab14b89 100644
+--- a/web/src/features/providers/components/ProvidersSearchView.jsx
++++ b/web/src/features/providers/components/ProvidersSearchView.jsx
+@@ -25,6 +25,7 @@ import { SiteHeader } from '@/features/site/components/SiteHeader';
+ import { Link } from '@/i18n/navigation';
+ import { cn } from '@/lib/utils/cn';
+ import { useProviders, useProviderReviews } from '../hooks/useProviders';
++import { FollowScope } from '@/features/providers/components/FollowControl';
+ import { ProviderCard } from './ProviderCard';
+ 
+ const PAGE_SIZE = 12;
+@@ -169,6 +170,7 @@ export function ProvidersSearchView({
+   initialSort = 'rating',
+ } = {}) {
+   const t = useTranslations('patient.serviceDetail');
++  const td = useTranslations('patient.discovery');
+   const locale = useLocale();
+   const router = useRouter();
+   const pathname = usePathname();
+@@ -230,10 +232,10 @@ export function ProvidersSearchView({
+   ];
+ 
+   const ratingOptions = [
+-    { value: '', label: 'All ratings' },
+-    { value: '5', label: '★★★★★ 5 stars' },
+-    { value: '4', label: '★★★★☆ 4+ stars' },
+-    { value: '3', label: '★★★☆☆ 3+ stars' },
++    { value: '', label: td('allRatings') },
++    { value: '5', label: td('minimumStars',{count:5}) },
++    { value: '4', label: td('minimumStars',{count:4}) },
++    { value: '3', label: td('minimumStars',{count:3}) },
+   ];
+ 
+   const sortOptions = [
+@@ -262,23 +264,23 @@ export function ProvidersSearchView({
+         <header className="flex flex-col gap-3">
+           <div className="flex flex-wrap items-center justify-between gap-2">
+             <p className={cn('text-sm font-semibold tracking-wide', tokens.textBrand)}>
+-              Find qualified healthcare providers
++              {td('directoryEyebrow')}
+             </p>
+             <Link href="/" className={cn('text-sm font-medium', tokens.quietLink)}>
+-              Back to home
++              {td('backHome')}
+             </Link>
+           </div>
+           <h1 className={cn('text-[28px] leading-9 font-semibold sm:text-[34px] sm:leading-10', tokens.text)}>
+-            Browse verified providers
++            {td('directoryTitle')}
+           </h1>
+           <p className={cn('max-w-[60ch] text-base leading-7', tokens.textSecondary)}>
+-            Find trusted healthcare professionals with real reviews and transparent pricing
++            {td('directoryDescription')}
+           </p>
+         </header>
+ 
+         {/* Search + Filters panel */}
+         <section
+-          aria-label="Provider filters"
++          aria-label={td('filters')}
+           className={cn('flex flex-col gap-4 rounded-2xl border p-4 sm:p-5', tokens.surface, tokens.border)}
+         >
+           <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
+@@ -296,8 +298,8 @@ export function ProvidersSearchView({
+                 type="search"
+                 value={searchText}
+                 onChange={(e) => setSearchText(e.target.value)}
+-                placeholder="Search by name or specialty..."
+-                aria-label="Search providers"
++                placeholder={td('searchProviders')}
++                aria-label={td('searchProviders')}
+                 className={cn(
+                   'h-10 w-full rounded-lg border ps-10 pe-4 text-sm outline-none transition-colors',
+                   tokens.border,
+@@ -320,7 +322,7 @@ export function ProvidersSearchView({
+               options={governorateOptions}
+             />
+             <Select
+-              aria-label="Minimum rating"
++              aria-label={td('allRatings')}
+               value={minRating}
+               onChange={(e) => setMinRating(e.target.value)}
+               options={ratingOptions}
+@@ -340,7 +342,7 @@ export function ProvidersSearchView({
+                 {t('clearFilters')}
+               </Button>
+               <span className={cn('text-xs', tokens.textMuted)}>
+-                {total} result{total !== 1 ? 's' : ''}
++                {td('results',{count:total})}
+               </span>
+             </div>
+           ) : null}
+@@ -356,7 +358,7 @@ export function ProvidersSearchView({
+         ) : providersQuery.isError ? (
+           <Alert tone="error" title={t('errorLoading')}>
+             <Button variant="secondary" size="sm" onClick={() => providersQuery.refetch()}>
+-              Try again
++              {td('retry')}
+             </Button>
+           </Alert>
+         ) : providers.length === 0 ? (
+@@ -366,18 +368,18 @@ export function ProvidersSearchView({
+             action={
+               hasActiveFilter ? (
+                 <Button variant="secondary" onClick={resetFilters}>
+-                  Clear filters
++                  {t('clearFilters')}
+                 </Button>
+               ) : null
+             }
+           />
+         ) : (
+           <section>
+-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
++            <FollowScope providers={providers}><div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+               {providers.map((provider, index) => (
+                 <ProviderCard key={provider.id} provider={provider} locale={locale} index={index} />
+               ))}
+-            </div>
++            </div></FollowScope>
+ 
+             {/* Pagination */}
+             {totalPages > 1 ? <Pagination page={page} totalPages={totalPages} onPage={setPage} locale={locale} /> : null}
+@@ -385,7 +387,7 @@ export function ProvidersSearchView({
+             {/* Results summary */}
+             {total > 0 ? (
+               <p className={cn('mt-6 text-center text-sm', tokens.textMuted)}>
+-                Showing {providers.length} of {total} provider{total !== 1 ? 's' : ''}
++                {td('showing',{shown:providers.length,total})}
+               </p>
+             ) : null}
+           </section>
+diff --git a/web/src/features/providers/hooks/useFollowing.js b/web/src/features/providers/hooks/useFollowing.js
+new file mode 100644
+index 0000000..8d98145
+--- /dev/null
++++ b/web/src/features/providers/hooks/useFollowing.js
+@@ -0,0 +1,32 @@
++'use client';
++import { useQuery, useMutation, useQueryClient, useIsMutating } from '@tanstack/react-query';
++import { useMe } from '@/features/auth/hooks/useMe';
++import { followApi } from '../services/follow-api';
++import { catalogKeys } from '@/features/service-catalog/hooks/usePublicCatalog';
++import { useRef } from 'react';
++export const followKeys = { all: ['patient-following'], list: (id,page) => ['patient-following',id,'list',page], states: (id,ids) => ['patient-following',id,'states',ids] };
++export function useFollowStates(providers) {
++  const me = useMe({staleTime:15_000});
++  const ids = [...new Set(providers.map(p => String(p.id)))].sort();
++  const patient = me.data?.role === 'patient';
++  const query = useQuery({ queryKey: followKeys.states(me.data?.id,ids), enabled: patient && ids.length > 0, queryFn: async ({signal}) => followApi.states(ids,{signal}), staleTime: 15_000 });
++  return { me, patient, query, states: Object.fromEntries((query.data || []).map(s => [s.providerId,s])) };
++}
++export function useFollowing(page) {
++  const me = useMe({staleTime:15_000});
++  return useQuery({ queryKey: followKeys.list(me.data?.id,page), enabled: me.data?.role === 'patient', queryFn: async ({signal}) => followApi.list(page,{signal}) });
++}
++export function useToggleFollow(providerId, patientId) {
++  const client = useQueryClient();
++  const key = ['toggle-follow',patientId,providerId];
++  const pending = useIsMutating({ mutationKey:key, exact:true });
++  const lock = useRef(false);
++  const mutation = useMutation({ mutationKey:key, retry:false, mutationFn: following => followApi.set(providerId,!following), onSuccess:async state => {
++    // No optimistic success. Only apply authoritative response to existing identity-scoped status caches.
++    await client.cancelQueries({queryKey:['patient-following',patientId,'states']});
++    client.setQueriesData({queryKey:['patient-following',patientId,'states']}, old => Array.isArray(old)?old.map(s => s.providerId===providerId?state:s):old);
++    await Promise.all([client.invalidateQueries({queryKey:followKeys.all}),client.invalidateQueries({queryKey:catalogKeys.all})]);
++  }});
++  async function toggle(following) { if(lock.current || client.isMutating({mutationKey:key,exact:true})) return false; lock.current=true; try {const state = await mutation.mutateAsync(following); return state.isFollowing === !following;} finally {lock.current=false;} }
++  return {toggle,pending:pending>0 || mutation.isPending};
++}
+diff --git a/web/src/features/providers/services/follow-api.js b/web/src/features/providers/services/follow-api.js
+new file mode 100644
+index 0000000..3941ee0
+--- /dev/null
++++ b/web/src/features/providers/services/follow-api.js
+@@ -0,0 +1,27 @@
++import { ApiError, apiRequest } from '@/lib/api/client';
++
++function invalid() {
++  return new ApiError({ status: 200, code: 'INVALID_RESPONSE', message: 'Invalid follow response.' });
++}
++function isState(value) {
++  return typeof value?.providerId === 'string' && typeof value.isFollowing === 'boolean' &&
++    (value.followerCount === null || (Number.isInteger(value.followerCount) && value.followerCount >= 0));
++}
++export const followApi = {
++  async states(ids, { signal } = {}) {
++    const res = await apiRequest('/patient/following/status', { query: { ids: ids.join(',') }, signal });
++    const states = res?.data?.states;
++    if (res?.success !== true || !Array.isArray(states) || !states.every(isState) || ids.some(id => !states.some(state => state.providerId === id))) throw invalid();
++    return states;
++  },
++  async list(page, { signal } = {}) {
++    const res = await apiRequest('/patient/following', { query: { page, limit: 12 }, signal });
++    if (res?.success !== true || !Array.isArray(res?.data?.providers) || !Number.isInteger(res.total) || res.total < 0) throw invalid();
++    return res;
++  },
++  async set(providerId, following) {
++    const res = await apiRequest(`/patient/following/${encodeURIComponent(providerId)}`, { method: following ? 'PUT' : 'DELETE' });
++    if (res?.success !== true || !isState(res?.data) || res.data.providerId !== providerId) throw invalid();
++    return res.data;
++  },
++};
+diff --git a/web/src/features/service-catalog/components/ServiceImage.jsx b/web/src/features/service-catalog/components/ServiceImage.jsx
+new file mode 100644
+index 0000000..f0e4c45
+--- /dev/null
++++ b/web/src/features/service-catalog/components/ServiceImage.jsx
+@@ -0,0 +1,11 @@
++'use client';
++import { useState } from 'react';
++import Image from 'next/image';
++import { Stethoscope } from 'lucide-react';
++import { photoSrc,canOptimizePhoto } from '@/features/provider/lib/photo';
++export function ServiceImage({url,className='',priority=false}){
++ const src=photoSrc(url); const [failed,setFailed]=useState(null);
++ return <div className={`relative overflow-hidden bg-primary-soft text-primary ${className}`}>
++ {src&&failed!==src?<Image src={src} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px" unoptimized={!canOptimizePhoto(src)} preload={priority} onError={()=>setFailed(src)} className="object-cover"/>:<div className="absolute inset-0 grid place-items-center" aria-hidden="true"><Stethoscope className="size-12" strokeWidth={1.5}/></div>}
++ </div>;
++}
+diff --git a/web/src/features/service-catalog/components/ServiceProvidersView.jsx b/web/src/features/service-catalog/components/ServiceProvidersView.jsx
+index b1d9043..283e89f 100644
+--- a/web/src/features/service-catalog/components/ServiceProvidersView.jsx
++++ b/web/src/features/service-catalog/components/ServiceProvidersView.jsx
+@@ -30,6 +30,7 @@ import { GOVERNORATES, governorateLabel } from '@/features/provider/constants/eg
+ import {
+   coverageText,
+   deliveryTypeKey,
++  pricingUnitKey,
+   pickLocalized,
+   serviceDescription,
+   serviceName,
+@@ -42,7 +43,9 @@ import {
+ import { SiteHeader } from '@/features/site/components/SiteHeader';
+ import { Link, usePathname } from '@/i18n/navigation';
+ import { cn } from '@/lib/utils/cn';
++import { FollowScope } from '@/features/providers/components/FollowControl';
+ import { ProviderCard } from '@/features/providers/components/ProviderCard';
++import { ServiceImage } from './ServiceImage';
+ import { usePublicService, useServiceApprovedProviders } from '../hooks/usePublicCatalog';
+ 
+ const PROVIDER_PAGE_SIZE = 10;
+@@ -79,13 +82,13 @@ function ProviderList({ providers, total, page, onPage, onRequest, locale, t })
+ 
+   return (
+     <div className="flex flex-col gap-4">
+-      <ul className="grid gap-4 md:grid-cols-2">
++      <FollowScope providers={providers}><ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+         {providers.map((provider, index) => (
+           <li key={provider.id}>
+             <ProviderCard provider={provider} locale={locale} index={index} />
+           </li>
+         ))}
+-      </ul>
++      </ul></FollowScope>
+ 
+       {totalPages > 1 ? (
+         <nav aria-label={t('paginationLabel')} className="flex items-center justify-between gap-3">
+@@ -131,6 +134,7 @@ function ProviderList({ providers, total, page, onPage, onRequest, locale, t })
+ export function ServiceProvidersView({ serviceId }) {
+   const t = useTranslations('patient.serviceDetail');
+   const tc = useTranslations('patient.catalog');
++  const td = useTranslations('patient.discovery');
+   const tf = useTranslations('patient.requestForm');
+   const te = useTranslations('patient.errors');
+   const locale = useLocale();
+@@ -333,6 +337,7 @@ export function ServiceProvidersView({ serviceId }) {
+               aria-labelledby="service-heading"
+               className={cn('rounded-2xl border p-6 sm:p-8', tokens.surface, tokens.border)}
+             >
++              <ServiceImage url={service.imageUrl} priority className="mb-6 aspect-[16/7] max-h-80 rounded-xl"/>
+               <div className="flex flex-wrap items-start justify-between gap-4">
+                 <div className="max-w-[68ch] space-y-2">
+                   <div className="flex flex-wrap items-center gap-2">
+@@ -370,12 +375,12 @@ export function ServiceProvidersView({ serviceId }) {
+ 
+               {/* Service meta */}
+               <dl className="mt-6 grid gap-4 border-t pt-5 sm:grid-cols-2 lg:grid-cols-4">
+-                <div>
++                {service.minPrice!=null && <div>
+                   <dt className={cn('text-xs font-medium', tokens.textMuted)}>{t('minPrice')}</dt>
+                   <dd className={cn('mt-1 text-base font-semibold tabular-nums', tokens.text)}>
+-                    {service.minPrice ?? 0} {service.currency || 'EGP'}
++                    {service.minPrice} {service.currency} <span className="text-sm font-normal text-content-secondary">{td(pricingUnitKey(service.pricingUnit))}</span>
+                   </dd>
+-                </div>
++                </div>}
+                 {service.estimatedDurationMinutes ? (
+                   <div>
+                     <dt className={cn('text-xs font-medium', tokens.textMuted)}>{t('estimatedDuration')}</dt>
+@@ -439,6 +444,9 @@ export function ServiceProvidersView({ serviceId }) {
+                 </div>
+               ) : null}
+ 
++              {service.requirements?.experienceYears != null && <p className="mt-5 text-sm text-content-secondary">{td('experienceRequirement',{count:service.requirements.experienceYears})}</p>}
++              {service.requirements?.additional?.length>0 && <section className="mt-5"><h2 className="font-semibold">{td('additionalRequirements')}</h2><ul className="list-disc ps-5">{service.requirements.additional.map((item,index)=><li key={index}>{pickLocalized(item.nameAr,item.nameEn,locale)}</li>)}</ul></section>}
++              {pickLocalized(service.coverageNotesAr,service.coverageNotesEn,locale)&&<p className="mt-4 text-sm text-content-secondary">{pickLocalized(service.coverageNotesAr,service.coverageNotesEn,locale)}</p>}
+               {/* Booking notes */}
+               {pickLocalized(service.bookingInstructionsAr, service.bookingInstructionsEn, locale) ? (
+                 <Alert tone="info" className="mt-5">
+diff --git a/web/src/features/service-catalog/components/ServicesCatalogView.jsx b/web/src/features/service-catalog/components/ServicesCatalogView.jsx
+index dafb9a8..4a0d188 100644
+--- a/web/src/features/service-catalog/components/ServicesCatalogView.jsx
++++ b/web/src/features/service-catalog/components/ServicesCatalogView.jsx
+@@ -27,6 +27,7 @@ import {
+   categoryName,
+   coverageText,
+   deliveryTypeKey,
++  pricingUnitKey,
+   pickLocalized,
+   serviceName,
+   serviceShortDescription,
+@@ -34,32 +35,10 @@ import {
+ import { SiteHeader } from '@/features/site/components/SiteHeader';
+ import { Link } from '@/i18n/navigation';
+ import { cn } from '@/lib/utils/cn';
++import { ServiceImage } from './ServiceImage';
+ import { usePublicCategories, usePublicServices } from '../hooks/usePublicCatalog';
+ 
+ /** Category color palette - stable by ID for consistent styling */
+-function getCategoryStyle(categoryId) {
+-  if (!categoryId) return {};
+-  const colorMap = {
+-    // Map category IDs to color tokens - using stable hash
+-    '': 'bg-transparent',
+-  };
+-  
+-  // Hash the ID to pick a consistent color
+-  const hash = Array.from(categoryId).reduce((acc, char) => acc + char.charCodeAt(0), 0);
+-  const colorIndex = hash % 6;
+-  
+-  const colors = [
+-    { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700', pill: 'bg-blue-100' },
+-    { bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-700', pill: 'bg-emerald-100' },
+-    { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-700', pill: 'bg-amber-100' },
+-    { bg: 'bg-pink-50', border: 'border-pink-200', text: 'text-pink-700', pill: 'bg-pink-100' },
+-    { bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-700', pill: 'bg-purple-100' },
+-    { bg: 'bg-cyan-50', border: 'border-cyan-200', text: 'text-cyan-700', pill: 'bg-cyan-100' },
+-  ];
+-  
+-  return colors[colorIndex];
+-}
+-
+ const PAGE_SIZE = 12;
+ const DEBOUNCE_MS = 350;
+ 
+@@ -98,6 +77,7 @@ function ServiceCardSkeleton() {
+ /** Individual service card — separated for reuse */
+ export function ServiceCard({ service, locale }) {
+   const t = useTranslations('patient.catalog');
++  const td = useTranslations('patient.discovery');
+   const ArrowIcon = locale === 'ar' ? ArrowLeft : ArrowRight;
+ 
+   const title = serviceName(service, locale);
+@@ -112,34 +92,15 @@ export function ServiceCard({ service, locale }) {
+   return (
+     <article
+       className={cn(
+-        'group flex flex-col justify-between gap-4 rounded-2xl border p-5 transition-shadow duration-200 hover:shadow-md',
++        'group flex h-full flex-col justify-between gap-4 rounded-2xl border p-4 transition-shadow duration-200 hover:shadow-md',
+         tokens.surface,
+         tokens.border,
+       )}
+     >
+       <div className="flex flex-col gap-3">
++        <ServiceImage url={service.imageUrl} className="aspect-[16/9] rounded-xl"/>
+         {/* Top row: icon + delivery type badge */}
+         <div className="flex items-start justify-between gap-2">
+-          {service.imageUrl ? (
+-            // eslint-disable-next-line @next/next/no-img-element
+-            <img
+-              src={service.imageUrl}
+-              alt=""
+-              aria-hidden="true"
+-              className="size-10 rounded-xl object-cover"
+-              loading="lazy"
+-            />
+-          ) : (
+-            <span
+-              className={cn(
+-                'flex size-10 shrink-0 items-center justify-center rounded-xl',
+-                tokens.fillBrandSoft,
+-                tokens.textBrand,
+-              )}
+-            >
+-              <Stethoscope aria-hidden="true" className="size-5" strokeWidth={1.75} />
+-            </span>
+-          )}
+           <StatusBadge tone="neutral" dot={false}>
+             {t(`delivery.${deliveryTypeKey(service.deliveryType)}`)}
+           </StatusBadge>
+@@ -160,7 +121,7 @@ export function ServiceCard({ service, locale }) {
+         <div className={cn('flex flex-wrap gap-x-4 gap-y-1 text-xs', tokens.textSecondary)}>
+           {service.minPrice != null ? (
+             <span className={cn('font-semibold tabular-nums', tokens.text)}>
+-              {t('fromPrice', { price: service.minPrice, currency: service.currency || 'EGP' })}
++              {t('fromPrice', { price: service.minPrice, currency: service.currency })} {td(pricingUnitKey(service.pricingUnit))}
+             </span>
+           ) : null}
+           {service.estimatedDurationMinutes ? (
+@@ -193,7 +154,7 @@ export function ServiceCard({ service, locale }) {
+         aria-label={t('viewProvidersAriaLabel', { service: title })}
+         className={cn(buttonVariants({ variant: 'ink', size: 'md' }), 'w-full justify-between')}
+       >
+-        <span>{t('viewProviders')}</span>
++        <span>{td('details')}</span>
+         <ArrowIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
+       </Link>
+     </article>
+@@ -276,6 +237,7 @@ function Pagination({ page, totalPages, onPage, locale }) {
+ 
+ export function ServicesCatalogView({ initialCategoryId = '', initialGovernorate = '', initialQ = '' } = {}) {
+   const t = useTranslations('patient.catalog');
++  const td = useTranslations('patient.discovery');
+   const locale = useLocale();
+   const router = useRouter();
+   const pathname = usePathname();
+@@ -357,6 +319,7 @@ export function ServicesCatalogView({ initialCategoryId = '', initialGovernorate
+             <Link href="/" className={cn('text-sm font-medium', tokens.quietLink)}>
+               {t('backHome')}
+             </Link>
++            <Link href="/providers" className="text-sm font-medium text-primary">{td('directoryTitle')}</Link>
+           </div>
+           <h1 className={cn('text-[28px] leading-9 font-semibold sm:text-[34px] sm:leading-10', tokens.text)}>
+             {t('title')}
+@@ -369,7 +332,7 @@ export function ServicesCatalogView({ initialCategoryId = '', initialGovernorate
+           aria-label={t('filtersLabel')}
+           className={cn(
+             'flex flex-col gap-4 rounded-2xl border p-4 sm:p-5',
+-            'bg-gradient-to-b from-[#ecf9f8] to-transparent',
++            tokens.surfaceAlt,
+             tokens.border,
+           )}
+         >
+@@ -397,7 +360,7 @@ export function ServicesCatalogView({ initialCategoryId = '', initialGovernorate
+                   tokens.text,
+                   tokens.fieldFocus,
+                   tokens.placeholder,
+-                  'bg-white',
++
+                 )}
+               />
+             </div>
+@@ -411,6 +374,7 @@ export function ServicesCatalogView({ initialCategoryId = '', initialGovernorate
+             />
+           </div>
+ 
++          {categoriesQuery.isError && <Alert tone="error"><Button variant="secondary" onClick={()=>categoriesQuery.refetch()}>{t('retry')}</Button>{t('errorLoading')}</Alert>}
+           {/* Category chips */}
+           {categories.length > 0 ? (
+             <div className="flex flex-wrap gap-2" role="group" aria-label={t('categoriesLabel')}>
+diff --git a/web/src/features/service-catalog/hooks/usePublicCatalog.js b/web/src/features/service-catalog/hooks/usePublicCatalog.js
+index 06e509b..3a3d00c 100644
+--- a/web/src/features/service-catalog/hooks/usePublicCatalog.js
++++ b/web/src/features/service-catalog/hooks/usePublicCatalog.js
+@@ -16,7 +16,7 @@ export const catalogKeys = {
+ export function usePublicCategories() {
+   return useQuery({
+     queryKey: catalogKeys.categories(),
+-    queryFn: () => catalogApi.listCategories(),
++    queryFn: ({signal}) => catalogApi.listCategories({signal}),
+     staleTime: 60_000,
+   });
+ }
+@@ -24,7 +24,7 @@ export function usePublicCategories() {
+ export function usePublicServices(filters = {}) {
+   return useQuery({
+     queryKey: catalogKeys.services(filters),
+-    queryFn: () => catalogApi.listServices(filters),
++    queryFn: ({signal}) => catalogApi.listServices(filters, {signal}),
+     staleTime: 30_000,
+   });
+ }
+@@ -32,7 +32,7 @@ export function usePublicServices(filters = {}) {
+ export function usePublicService(idOrCode) {
+   return useQuery({
+     queryKey: catalogKeys.service(idOrCode),
+-    queryFn: () => catalogApi.getService(idOrCode),
++    queryFn: ({signal}) => catalogApi.getService(idOrCode, {signal}),
+     enabled: Boolean(idOrCode),
+     staleTime: 30_000,
+   });
+@@ -41,7 +41,7 @@ export function usePublicService(idOrCode) {
+ export function useServiceApprovedProviders(idOrCode, filters = {}) {
+   return useQuery({
+     queryKey: catalogKeys.serviceProviders(idOrCode, filters),
+-    queryFn: () => catalogApi.listServiceProviders(idOrCode, filters),
++    queryFn: ({signal}) => catalogApi.listServiceProviders(idOrCode, filters, {signal}),
+     enabled: Boolean(idOrCode),
+     staleTime: 15_000,
+   });
+@@ -51,7 +51,7 @@ export function useServiceApprovedProviders(idOrCode, filters = {}) {
+ export function useProviderSearch(filters = {}) {
+   return useQuery({
+     queryKey: catalogKeys.providerSearch(filters),
+-    queryFn: () => catalogApi.searchProviders(filters),
++    queryFn: ({signal}) => catalogApi.searchProviders(filters, {signal}),
+     staleTime: 15_000,
+   });
+ }
+@@ -60,7 +60,7 @@ export function useProviderSearch(filters = {}) {
+ export function useProviderReviews(providerId, filters = {}) {
+   return useQuery({
+     queryKey: catalogKeys.providerReviews(providerId, filters),
+-    queryFn: () => catalogApi.getProviderReviews(providerId, filters),
++    queryFn: ({signal}) => catalogApi.getProviderReviews(providerId, filters, {signal}),
+     enabled: Boolean(providerId),
+     staleTime: 60_000,
+   });
+diff --git a/web/src/features/service-catalog/services/catalog-api.js b/web/src/features/service-catalog/services/catalog-api.js
+index 61cd1b9..2b2ee7c 100644
+--- a/web/src/features/service-catalog/services/catalog-api.js
++++ b/web/src/features/service-catalog/services/catalog-api.js
+@@ -1,4 +1,4 @@
+-import { apiRequest } from '@/lib/api/client';
++import { ApiError, apiRequest } from '@/lib/api/client';
+ 
+ function buildQuery(params = {}) {
+   const qs = new URLSearchParams();
+@@ -11,31 +11,36 @@ function buildQuery(params = {}) {
+   return text ? `?${text}` : '';
+ }
+ 
++function field(res, key, list = true) {
++  const value = res?.data?.[key];
++  if (res?.success !== true || (list ? !Array.isArray(value) : !value || typeof value !== 'object')) throw new ApiError({status:200,code:'INVALID_RESPONSE',message:'Invalid catalog response.'});
++  return value;
++}
+ export const catalogApi = {
+-  async listCategories() {
+-    const res = await apiRequest('/catalog/categories');
+-    return res?.data?.categories ?? [];
++  async listCategories({signal} = {}) {
++    const res = await apiRequest('/catalog/categories',{signal});
++    return field(res,'categories');
+   },
+ 
+-  async listServices(filters = {}) {
+-    const res = await apiRequest(`/catalog/services${buildQuery(filters)}`);
++  async listServices(filters = {}, {signal} = {}) {
++    const res = await apiRequest(`/catalog/services${buildQuery(filters)}`, {signal});
+     return {
+-      services: res?.data?.services ?? [],
++      services: field(res,'services'),
+       total: res?.total ?? 0,
+       page: res?.page ?? 1,
+       limit: res?.limit ?? 20,
+     };
+   },
+ 
+-  async getService(idOrCode) {
+-    const res = await apiRequest(`/catalog/services/${encodeURIComponent(idOrCode)}`);
+-    return res?.data?.service ?? null;
++  async getService(idOrCode, {signal} = {}) {
++    const res = await apiRequest(`/catalog/services/${encodeURIComponent(idOrCode)}`, {signal});
++    return field(res,'service',false);
+   },
+ 
+-  async listServiceProviders(idOrCode, filters = {}) {
+-    const res = await apiRequest(`/catalog/services/${encodeURIComponent(idOrCode)}/providers${buildQuery(filters)}`);
++  async listServiceProviders(idOrCode, filters = {}, {signal} = {}) {
++    const res = await apiRequest(`/catalog/services/${encodeURIComponent(idOrCode)}/providers${buildQuery(filters)}`, {signal});
+     return {
+-      providers: res?.data?.providers ?? [],
++      providers: field(res,'providers'),
+       total: res?.total ?? 0,
+       page: res?.page ?? 1,
+       limit: res?.limit ?? 20,
+@@ -43,10 +48,10 @@ export const catalogApi = {
+   },
+ 
+   /** GET /api/providers — search all approved providers across the platform */
+-  async searchProviders(filters = {}) {
+-    const res = await apiRequest(`/providers${buildQuery(filters)}`);
++  async searchProviders(filters = {}, {signal} = {}) {
++    const res = await apiRequest(`/providers${buildQuery(filters)}`, {signal});
+     return {
+-      providers: res?.data?.providers ?? [],
++      providers: field(res,'providers'),
+       total: res?.total ?? 0,
+       page: res?.page ?? 1,
+       limit: res?.limit ?? 20,
+@@ -54,10 +59,10 @@ export const catalogApi = {
+   },
+ 
+   /** GET /api/providers/:id/reviews — paginated public reviews for a provider */
+-  async getProviderReviews(providerId, filters = {}) {
+-    const res = await apiRequest(`/providers/${encodeURIComponent(providerId)}/reviews${buildQuery(filters)}`);
++  async getProviderReviews(providerId, filters = {}, {signal} = {}) {
++    const res = await apiRequest(`/providers/${encodeURIComponent(providerId)}/reviews${buildQuery(filters)}`, {signal});
+     return {
+-      reviews: res?.data?.reviews ?? [],
++      reviews: field(res,'reviews'),
+       ratingAvg: res?.data?.ratingAvg ?? null,
+       ratingCount: res?.data?.ratingCount ?? 0,
+       total: res?.total ?? 0,
+diff --git a/web/src/messages/ar/patient.json b/web/src/messages/ar/patient.json
+index 186c0b8..f5dbfbd 100644
+--- a/web/src/messages/ar/patient.json
++++ b/web/src/messages/ar/patient.json
+@@ -20,7 +20,8 @@
+       "requests": "طلباتي",
+       "bookings": "حجوزاتي",
+       "notifications": "الإشعارات",
+-      "profile": "حسابي"
++      "profile": "حسابي",
++      "following": "المتابَعون"
+     },
+     "brand": "Tabibi Go",
+     "main": "القايمة",
+@@ -38,7 +39,8 @@
+     },
+     "home": "الرئيسية",
+     "book": "احجز رعاية",
+-    "requests": "طلباتي"
++    "requests": "طلباتي",
++    "following": "المتابَعون"
+   },
+   "topbar": {
+     "searchLabel": "ابحث عن خدمة",
+@@ -444,5 +446,70 @@
+         "uploadFailed": "فشل الرفع. حاول مرة أخرى."
+       }
+     }
++  },
++  "discovery": {
++    "follow": "متابعة",
++    "following": "تتم المتابعة",
++    "unfollowed": "تم إلغاء متابعة مقدم الخدمة",
++    "followed": "تمت متابعة مقدم الخدمة",
++    "followError": "تعذر إتمام العملية. يرجى المحاولة مرة أخرى.",
++    "followers": "{count, number} متابع",
++    "retry": "حاول مرة أخرى",
++    "verified": "موثّق",
++    "rating": "{value} · {count, number} تقييم",
++    "experience": "{count, number} سنوات خبرة",
++    "viewProfile": "عرض الملف الشخصي",
++    "followingTitle": "مقدمو الخدمة الذين تتابعهم",
++    "followingCount": "تتابع {count, number} من مقدمي الخدمة",
++    "loading": "جارٍ التحميل",
++    "followingEmpty": "لا تتابع أي مقدم خدمة بعد.",
++    "browseServices": "تصفح الخدمات",
++    "previous": "السابق",
++    "next": "التالي",
++    "experienceRequirement": "خبرة مقدم الخدمة المطلوبة: {count, number} سنوات",
++    "additionalRequirements": "متطلبات إضافية",
++    "directoryTitle": "تصفح مقدمي الخدمة الموثّقين",
++    "directoryDescription": "تعرّف على مقدمي الرعاية الصحية الموثّقين وخدماتهم المعتمدة.",
++    "directoryEyebrow": "متخصصو الرعاية الصحية",
++    "backHome": "العودة للرئيسية",
++    "filters": "تصفية مقدمي الخدمة",
++    "searchProviders": "البحث باسم مقدم الخدمة",
++    "allRatings": "جميع التقييمات",
++    "minimumStars": "{count, number} نجوم فأكثر",
++    "results": "{count, number} نتيجة",
++    "showing": "عرض {shown, number} من أصل {total, number} مقدم خدمة",
++    "about": "نبذة عن مقدم الخدمة",
++    "education": "المؤهلات الدراسية",
++    "certifications": "الشهادات",
++    "approvedServices": "الخدمات المعتمدة",
++    "noServices": "لا توجد خدمات معتمدة متاحة للعرض.",
++    "reviewsError": "تعذر تحميل التقييمات",
++    "reviews": "التقييمات",
++    "reviewsSubtitle": "آراء المرضى",
++    "reviewCount": "{count, number} تقييم",
++    "noReviews": "لا توجد مراجعات مكتوبة بعد",
++    "noReviewsBody": "ستظهر آراء المرضى المكتوبة هنا عند توفرها.",
++    "page": "صفحة {page, number} من {totalPages, number}",
++    "hiddenProvider": "مقدم الخدمة لم يعد متاحًا للعرض العام",
++    "unfollow": "إلغاء المتابعة",
++    "available": "يستقبل الطلبات",
++    "unavailable": "لا يستقبل الطلبات",
++    "details": "عرض التفاصيل",
++    "pricingUnit": "وحدة التسعير",
++    "visit": "لكل زيارة",
++    "hour": "لكل ساعة",
++    "session": "لكل جلسة",
++    "emptyPage": "لا توجد نتائج في هذه الصفحة. ارجع للصفحة السابقة.",
++    "memberSince": "عضو منذ {date}",
++    "availability": "مواعيد التوفر",
++    "days": {
++      "saturday": "السبت",
++      "sunday": "الأحد",
++      "monday": "الاثنين",
++      "tuesday": "الثلاثاء",
++      "wednesday": "الأربعاء",
++      "thursday": "الخميس",
++      "friday": "الجمعة"
++    }
+   }
+ }
+diff --git a/web/src/messages/en/patient.json b/web/src/messages/en/patient.json
+index ce17c6a..245fba8 100644
+--- a/web/src/messages/en/patient.json
++++ b/web/src/messages/en/patient.json
+@@ -20,7 +20,8 @@
+       "requests": "Requests",
+       "bookings": "Bookings",
+       "notifications": "Alerts",
+-      "profile": "Profile"
++      "profile": "Profile",
++      "following": "Following"
+     },
+     "brand": "Tabibi Go",
+     "main": "Main",
+@@ -38,7 +39,8 @@
+     },
+     "home": "Home",
+     "book": "Book care",
+-    "requests": "My requests"
++    "requests": "My requests",
++    "following": "Following"
+   },
+   "topbar": {
+     "searchLabel": "Search for a service",
+@@ -444,5 +446,70 @@
+         "uploadFailed": "Upload failed. Please try again."
+       }
+     }
++  },
++  "discovery": {
++    "follow": "Follow",
++    "following": "Following",
++    "unfollowed": "Provider unfollowed",
++    "followed": "Provider followed",
++    "followError": "Could not complete this operation. Please try again.",
++    "followers": "{count, number} followers",
++    "retry": "Try again",
++    "verified": "Verified",
++    "rating": "{value} · {count, number} ratings",
++    "experience": "{count, number} years of experience",
++    "viewProfile": "View profile",
++    "followingTitle": "Following",
++    "followingCount": "Following {count, number} providers",
++    "loading": "Loading",
++    "followingEmpty": "You are not following any providers yet.",
++    "browseServices": "Browse services",
++    "previous": "Previous",
++    "next": "Next",
++    "experienceRequirement": "Required provider experience: {count, number} years",
++    "additionalRequirements": "Additional requirements",
++    "directoryTitle": "Explore verified providers",
++    "directoryDescription": "Discover verified healthcare professionals and their approved services.",
++    "directoryEyebrow": "Healthcare professionals",
++    "backHome": "Back to home",
++    "filters": "Provider filters",
++    "searchProviders": "Search by provider name",
++    "allRatings": "All ratings",
++    "minimumStars": "{count, number}+ stars",
++    "results": "{count, number} results",
++    "showing": "Showing {shown, number} of {total, number} providers",
++    "about": "About the provider",
++    "education": "Education",
++    "certifications": "Certifications",
++    "approvedServices": "Approved services",
++    "noServices": "No approved public services to display.",
++    "reviewsError": "Could not load reviews",
++    "reviews": "Reviews",
++    "reviewsSubtitle": "Patient feedback",
++    "reviewCount": "{count, number} ratings",
++    "noReviews": "No written reviews yet",
++    "noReviewsBody": "Written patient feedback will appear here when available.",
++    "page": "Page {page, number} of {totalPages, number}",
++    "hiddenProvider": "Provider no longer publicly available",
++    "unfollow": "Unfollow",
++    "available": "Accepting requests",
++    "unavailable": "Not accepting requests",
++    "details": "View details",
++    "pricingUnit": "Pricing unit",
++    "visit": "Per visit",
++    "hour": "Per hour",
++    "session": "Per session",
++    "emptyPage": "This page is empty. Return to the previous page.",
++    "memberSince": "Member since {date}",
++    "availability": "Availability",
++    "days": {
++      "saturday": "Saturday",
++      "sunday": "Sunday",
++      "monday": "Monday",
++      "tuesday": "Tuesday",
++      "wednesday": "Wednesday",
++      "thursday": "Thursday",
++      "friday": "Friday"
++    }
+   }
+ }
+diff --git a/web/tests/discovery.test.mjs b/web/tests/discovery.test.mjs
+new file mode 100644
+index 0000000..4a57ed5
+--- /dev/null
++++ b/web/tests/discovery.test.mjs
+@@ -0,0 +1,25 @@
++import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
++import {initials} from '../src/features/provider/lib/format.js';
++import {adaptPublicProvider} from '../src/features/provider/api/adapters.js';
++const id='123456789012345678901234';
++test('V3 public provider response retains title, approved services, follower count, public credentials and coverage',()=>{const raw={data:{provider:{id,fullName:'Sara Ali',title:{nameAr:'تمريض',nameEn:'Nurse'},generallyVerified:true,coverage:['cairo'],ratingCount:0,ratingAvg:null,followerCount:4,certifications:[{name:'Test'}]},approvedServices:[{id:'abc',nameAr:'خدمة',nameEn:'Service',minPrice:null}]}};const result=adaptPublicProvider(raw);assert.equal(result.provider.id,id);assert.equal(result.provider.generallyVerified,true);assert.equal(result.provider.followerCount,4);assert.equal(result.provider.ratingAvg,null);assert.equal(result.provider.profession.key,'nurse');assert.equal(result.provider.certifications.length,1);assert.equal(result.services[0].nameEn,'Service');assert.equal(result.services[0].minPrice,null);});
++test('initials support Arabic, English and multi-codepoint graphemes',()=>{assert.equal(initials('سارة إبراهيم'),'سإ');assert.equal(initials('Sara Ali'),'SA');assert.equal(initials('سارة'),'سا');assert.equal(initials('A\u0301na'),'A\u0301N');assert.equal(initials(''),'');});
++test('Arabic/English discovery namespaces have parity and all nav labels exist',()=>{const read=locale=>JSON.parse(fs.readFileSync(new URL(`../src/messages/${locale}/patient.json`,import.meta.url)));const ar=read('ar'),en=read('en');assert.deepEqual(Object.keys(ar.discovery).sort(),Object.keys(en.discovery).sort());assert.ok(ar.nav.items.following&&en.nav.items.following);function walk(a,b){assert.deepEqual(Object.keys(a).sort(),Object.keys(b).sort());for(const key of Object.keys(b)){if(typeof b[key]==='object')walk(a[key],b[key]);else{assert.ok(a[key].trim());assert.ok(b[key].trim());}}}walk(ar.discovery,en.discovery);});
++
++async function loadApi(relativePath, transport) {
++  // Import actual feature module with only the shared transport replaced by an isolated test double.
++  const file = fs.readFileSync(new URL(relativePath,import.meta.url),'utf8');
++  globalThis.__discoveryTransport=transport;
++  const source=file.replace("import { ApiError, apiRequest } from '@/lib/api/client';", "const apiRequest = globalThis.__discoveryTransport; class ApiError extends Error {constructor(options){super(options.message);Object.assign(this,options)}};");
++  return import(`data:text/javascript;base64,${Buffer.from(source+'\n// '+Math.random()).toString('base64')}`);
++}
++test('catalog client calls active service and service-provider routes, passes query and AbortSignal',async()=>{
++ const calls=[];const signal=new AbortController().signal;const {catalogApi}=await loadApi('../src/features/service-catalog/services/catalog-api.js',async(path,options)=>{calls.push([path,options]);return {success:true,data:{services:[],providers:[],service:{id}},total:0,page:2,limit:12}});
++ await catalogApi.listServices({q:'علاج منزلي',page:2},{signal});await catalogApi.getService(id,{signal});await catalogApi.listServiceProviders(id,{page:2},{signal});assert.equal(new URLSearchParams(calls[0][0].split('?')[1]).get('q'),'علاج منزلي');assert.equal(calls[1][0],`/catalog/services/${id}`);assert.equal(calls[2][0],`/catalog/services/${id}/providers?page=2`);assert.ok(calls.every(call=>call[1].signal===signal));
++});
++test('catalog rejects malformed successful response instead of presenting empty results',async()=>{const {catalogApi}=await loadApi('../src/features/service-catalog/services/catalog-api.js',async()=>({success:true,data:{}}));await assert.rejects(catalogApi.listServices(),{code:'INVALID_RESPONSE'});});
++test('follow client sends one batch status call, private paginated read and idempotent PUT/DELETE, no supplied patient ID',async()=>{
++ const calls=[];const state={providerId:id,isFollowing:true,followerCount:1};const {followApi}=await loadApi('../src/features/providers/services/follow-api.js',async(path,options)=>{calls.push([path,options]);return {success:true,data:path.endsWith('/status')?{states:[state]}:path==='/patient/following'?{providers:[]}:{...state,isFollowing:options.method==='PUT'},total:0};});
++ await followApi.states([id]);await followApi.list(3);await followApi.set(id,true);await followApi.set(id,false);assert.deepEqual(calls.map(c=>c[0]),['/patient/following/status','/patient/following',`/patient/following/${id}`,`/patient/following/${id}`]);assert.equal(calls[0][1].query.ids,id);assert.equal(calls[1][1].query.page,3);assert.deepEqual(calls.slice(2).map(c=>c[1].method),['PUT','DELETE']);assert.ok(calls.every(c=>!c[1].body));
++});
++test('follow client fails closed on invalid server state',async()=>{const {followApi}=await loadApi('../src/features/providers/services/follow-api.js',async()=>({success:true,data:{states:[]}}));await assert.rejects(followApi.states([id]),{code:'INVALID_RESPONSE'});});

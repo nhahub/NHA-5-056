@@ -1,0 +1,733 @@
+$ node --test tests/chat-feature10.test.mjs tests/discovery.test.mjs tests/feature00-infrastructure.test.mjs tests/feature00-query-runtime.test.mjs tests/feedback-feature12.test.mjs tests/localization.test.mjs tests/marketplace-feature04.test.mjs tests/notifications-feature11.test.mjs tests/patient-selection-feature08.test.mjs tests/photo-url.test.mjs tests/provider-registration.test.mjs tests/provider-schedule.test.mjs tests/provider-service-feature06.test.mjs tests/session-coordinator.test.mjs tests/theme-runtime.test.mjs
+TAP version 13
+# Subtest: history merges newest-first pages without duplicates, preserving message order
+ok 1 - history merges newest-first pages without duplicates, preserving message order
+  ---
+  duration_ms: 29.557828
+  type: 'test'
+  ...
+# Subtest: sent, delivered and read are derived only from server receipt timestamps
+ok 2 - sent, delivered and read are derived only from server receipt timestamps
+  ---
+  duration_ms: 0.309117
+  type: 'test'
+  ...
+# Subtest: receipt batches are bounded, unread keys share patient dashboard and provider caches
+ok 3 - receipt batches are bounded, unread keys share patient dashboard and provider caches
+  ---
+  duration_ms: 0.461642
+  type: 'test'
+  ...
+# Subtest: cryptographic retry UUID works with secure context fallback and fails closed otherwise
+ok 4 - cryptographic retry UUID works with secure context fallback and fails closed otherwise
+  ---
+  duration_ms: 0.543813
+  type: 'test'
+  ...
+# Subtest: both protected role workspaces load same chat component and link booking route
+ok 5 - both protected role workspaces load same chat component and link booking route
+  ---
+  duration_ms: 46.808893
+  type: 'test'
+  ...
+# Subtest: new chat keys have exact Arabic/English parity, role nav keys and actual booking statuses exist
+ok 6 - new chat keys have exact Arabic/English parity, role nav keys and actual booking statuses exist
+  ---
+  duration_ms: 49.187407
+  type: 'test'
+  ...
+# Subtest: shared API transport uses actual chat endpoint, credentials and server receipts (isolated adapter contract)
+ok 7 - shared API transport uses actual chat endpoint, credentials and server receipts (isolated adapter contract)
+  ---
+  duration_ms: 25.815128
+  type: 'test'
+  ...
+# (node:27632) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/final-staging/Tabibi-Go/apps/client/web/src/features/provider/api/adapters.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/final-staging/Tabibi-Go/apps/client/web/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: V3 public provider response retains title, approved services, follower count, public credentials and coverage
+ok 8 - V3 public provider response retains title, approved services, follower count, public credentials and coverage
+  ---
+  duration_ms: 1.531082
+  type: 'test'
+  ...
+# Subtest: initials support Arabic, English and multi-codepoint graphemes
+ok 9 - initials support Arabic, English and multi-codepoint graphemes
+  ---
+  duration_ms: 29.557177
+  type: 'test'
+  ...
+# Subtest: Arabic/English discovery namespaces have parity and all nav labels exist
+ok 10 - Arabic/English discovery namespaces have parity and all nav labels exist
+  ---
+  duration_ms: 44.230553
+  type: 'test'
+  ...
+# Subtest: catalog client calls active service and service-provider routes, passes query and AbortSignal
+ok 11 - catalog client calls active service and service-provider routes, passes query and AbortSignal
+  ---
+  duration_ms: 9.773669
+  type: 'test'
+  ...
+# Subtest: catalog rejects malformed successful response instead of presenting empty results
+ok 12 - catalog rejects malformed successful response instead of presenting empty results
+  ---
+  duration_ms: 12.080538
+  type: 'test'
+  ...
+# Subtest: follow client sends one batch status call, private paginated read and idempotent PUT/DELETE, no supplied patient ID
+ok 13 - follow client sends one batch status call, private paginated read and idempotent PUT/DELETE, no supplied patient ID
+  ---
+  duration_ms: 7.544917
+  type: 'test'
+  ...
+# Subtest: follow client fails closed on invalid server state
+ok 14 - follow client fails closed on invalid server state
+  ---
+  duration_ms: 1.081608
+  type: 'test'
+  ...
+# (node:27634) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/final-staging/Tabibi-Go/apps/client/web/src/lib/api/client.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/final-staging/Tabibi-Go/apps/client/web/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: dev fallback, production requirement and precedence match the rewrite contract
+ok 15 - dev fallback, production requirement and precedence match the rewrite contract
+  ---
+  duration_ms: 2.320759
+  type: 'test'
+  ...
+# Subtest: configuration rejects relative URLs, admin-like paths, credentials, query and fragments
+ok 16 - configuration rejects relative URLs, admin-like paths, credentials, query and fragments
+  ---
+  duration_ms: 3.016476
+  type: 'test'
+  ...
+# Subtest: canonical site origin recognizes legacy config and validates production
+ok 17 - canonical site origin recognizes legacy config and validates production
+  ---
+  duration_ms: 0.405559
+  type: 'test'
+  ...
+# Subtest: query serialization preserves existing query, arrays, false and zero
+ok 18 - query serialization preserves existing query, arrays, false and zero
+  ---
+  duration_ms: 0.769277
+  type: 'test'
+  ...
+# Subtest: rejects external destinations and dot traversal
+ok 19 - rejects external destinations and dot traversal
+  ---
+  duration_ms: 0.227887
+  type: 'test'
+  ...
+# Subtest: browser request uses same origin, cookie credentials, custom headers, method and JSON
+ok 20 - browser request uses same origin, cookie credentials, custom headers, method and JSON
+  ---
+  duration_ms: 8.844456
+  type: 'test'
+  ...
+# Subtest: HTTP methods and empty response do not invent a body
+ok 21 - HTTP methods and empty response do not invent a body
+  ---
+  duration_ms: 5.417524
+  type: 'test'
+  ...
+# Subtest: FormData is passed intact and multipart header is left to browser
+ok 22 - FormData is passed intact and multipart header is left to browser
+  ---
+  duration_ms: 1.372277
+  type: 'test'
+  ...
+# Subtest: raw JSON, arrays, text, empty and malformed JSON
+ok 23 - raw JSON, arrays, text, empty and malformed JSON
+  ---
+  duration_ms: 0.732582
+  type: 'test'
+  ...
+# Subtest: preserves status, validation details, conflict and nested error code; server text is safe
+ok 24 - preserves status, validation details, conflict and nested error code; server text is safe
+  ---
+  duration_ms: 38.330958
+  type: 'test'
+  ...
+# Subtest: Retry-After supports body, seconds, HTTP dates and missing values
+ok 25 - Retry-After supports body, seconds, HTTP dates and missing values
+  ---
+  duration_ms: 0.73737
+  type: 'test'
+  ...
+# Subtest: network, body-read and abort errors remain distinguishable
+ok 26 - network, body-read and abort errors remain distinguishable
+  ---
+  duration_ms: 1.237438
+  type: 'test'
+  ...
+# Subtest: server uses absolute base, explicit cookie, no cache; public requests may revalidate
+ok 27 - server uses absolute base, explicit cookie, no cache; public requests may revalidate
+  ---
+  duration_ms: 3.470968
+  type: 'test'
+  ...
+# Subtest: session only checks when cookie exists, and distinguishes auth denial and unavailable API
+ok 28 - session only checks when cookie exists, and distinguishes auth denial and unavailable API
+  ---
+  duration_ms: 0.735727
+  type: 'test'
+  ...
+# Subtest: session transient failure retries once without refresh or mutation
+ok 29 - session transient failure retries once without refresh or mutation
+  ---
+  duration_ms: 0.650821
+  type: 'test'
+  ...
+# Subtest: multipart fields preserve order and repeated entries, validation matches document limit
+ok 30 - multipart fields preserve order and repeated entries, validation matches document limit
+  ---
+  duration_ms: 0.707976
+  type: 'test'
+  ...
+# Subtest: multipart fetch path uses same client and credential contract
+ok 31 - multipart fetch path uses same client and credential contract
+  ---
+  duration_ms: 0.782255
+  type: 'test'
+  ...
+# Subtest: progress XHR branch handles success, status errors, cancellation and listener cleanup
+ok 32 - progress XHR branch handles success, status errors, cancellation and listener cleanup
+  ---
+  duration_ms: 6.592809
+  type: 'test'
+  ...
+# Subtest: query defaults and retry behavior do not repeat failed mutations
+ok 33 - query defaults and retry behavior do not repeat failed mutations
+  ---
+  duration_ms: 0.205724
+  type: 'test'
+  ...
+# Subtest: cache reset contract cancels before clearing and switches owner (test double)
+ok 34 - cache reset contract cancels before clearing and switches owner (test double)
+  ---
+  duration_ms: 0.661428
+  type: 'test'
+  ...
+# Subtest: native HTTP roundtrip against isolated test server (not Tabibi API)
+ok 35 - native HTTP roundtrip against isolated test server (not Tabibi API)
+  ---
+  duration_ms: 117.610201
+  type: 'test'
+  ...
+# (node:27759) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/final-staging/Tabibi-Go/apps/client/web/src/features/patient/api/query-keys.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/final-staging/Tabibi-Go/apps/client/web/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# node:internal/modules/esm/resolve:204
+#   const resolvedOption = FSLegacyMainResolve(pkgPath, packageConfig.main, baseStringified);
+#                          ^
+# Error: Cannot find package '/mnt/data/final-staging/Tabibi-Go/apps/client/web/node_modules/@tanstack/react-query/index.js' imported from /mnt/data/final-staging/Tabibi-Go/apps/client/web/src/lib/query/client.js
+#     at legacyMainResolve (node:internal/modules/esm/resolve:204:26)
+#     at packageResolve (node:internal/modules/esm/resolve:778:12)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: tests/feature00-query-runtime.test.mjs
+not ok 4 - tests/feature00-query-runtime.test.mjs
+  ---
+  duration_ms: 190.856701
+  type: 'test'
+  location: '/mnt/data/final-staging/Tabibi-Go/apps/client/web/tests/feature00-query-runtime.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: rating, report and reply adapters use actual paths, methods and multipart
+ok 37 - rating, report and reply adapters use actual paths, methods and multipart
+  ---
+  duration_ms: 32.608934
+  type: 'test'
+  ...
+# Subtest: failed or malformed response is not converted to success
+ok 38 - failed or malformed response is not converted to success
+  ---
+  duration_ms: 0.836996
+  type: 'test'
+  ...
+# Subtest: all new case dynamic status, category and public event labels exist in Arabic and English
+ok 39 - all new case dynamic status, category and public event labels exist in Arabic and English
+  ---
+  duration_ms: 22.091417
+  type: 'test'
+  ...
+# (node:27803) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/final-staging/Tabibi-Go/apps/client/web/src/i18n/pick-messages.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/final-staging/Tabibi-Go/apps/client/web/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ar: correct catalog delivery keys and existing aliases
+ok 40 - ar: correct catalog delivery keys and existing aliases
+  ---
+  duration_ms: 6.169654
+  type: 'test'
+  ...
+# Subtest: ar: scope selection and nested provider namespaces
+ok 41 - ar: scope selection and nested provider namespaces
+  ---
+  duration_ms: 4.162029
+  type: 'test'
+  ...
+# Subtest: ar: finite backend status contracts and navigation
+ok 42 - ar: finite backend status contracts and navigation
+  ---
+  duration_ms: 0.734896
+  type: 'test'
+  ...
+# Subtest: en: correct catalog delivery keys and existing aliases
+ok 43 - en: correct catalog delivery keys and existing aliases
+  ---
+  duration_ms: 0.234236
+  type: 'test'
+  ...
+# Subtest: en: scope selection and nested provider namespaces
+ok 44 - en: scope selection and nested provider namespaces
+  ---
+  duration_ms: 0.263049
+  type: 'test'
+  ...
+# Subtest: en: finite backend status contracts and navigation
+ok 45 - en: finite backend status contracts and navigation
+  ---
+  duration_ms: 5.729555
+  type: 'test'
+  ...
+# Subtest: preferred option keeps original exact UTC instant; price and duration numeric
+ok 46 - preferred option keeps original exact UTC instant; price and duration numeric
+  ---
+  duration_ms: 6.167972
+  type: 'test'
+  ...
+# Subtest: alternative appointment converts Cairo wall time to UTC and does not overwrite preference
+ok 47 - alternative appointment converts Cairo wall time to UTC and does not overwrite preference
+  ---
+  duration_ms: 0.592335
+  type: 'test'
+  ...
+# Subtest: rejects invalid price or below minimum, invalid duration and message length
+ok 48 - rejects invalid price or below minimum, invalid duration and message length
+  ---
+  duration_ms: 0.206936
+  type: 'test'
+  ...
+# Subtest: rejects past, too soon, impossible date and out-of-window alternative
+ok 49 - rejects past, too soon, impossible date and out-of-window alternative
+  ---
+  duration_ms: 31.804325
+  type: 'test'
+  ...
+# Subtest: no end time allows later proposal; no preferred date cannot be accepted
+ok 50 - no end time allows later proposal; no preferred date cannot be accepted
+  ---
+  duration_ms: 0.571324
+  type: 'test'
+  ...
+# Subtest: closed or expired request cannot submit from stale form
+ok 51 - closed or expired request cannot submit from stale form
+  ---
+  duration_ms: 0.215438
+  type: 'test'
+  ...
+# Subtest: backend offer enum, delivery map and all dynamic validation codes exist in both locales
+ok 52 - backend offer enum, delivery map and all dynamic validation codes exist in both locales
+  ---
+  duration_ms: 39.047339
+  type: 'test'
+  ...
+# Subtest: actual API adapter forwards application filters, abort signals and validates detail/submit envelopes
+ok 53 - actual API adapter forwards application filters, abort signals and validates detail/submit envelopes
+  ---
+  duration_ms: 1093.011105
+  type: 'test'
+  ...
+# Subtest: booking and chat navigation use only the current authenticated workspace
+ok 54 - booking and chat navigation use only the current authenticated workspace
+  ---
+  duration_ms: 1.107286
+  type: 'test'
+  ...
+# Subtest: registration, service applications, and report destinations map to existing routes
+ok 55 - registration, service applications, and report destinations map to existing routes
+  ---
+  duration_ms: 0.192434
+  type: 'test'
+  ...
+# Subtest: untrusted ids and external navigation references cannot escape the workspace
+ok 56 - untrusted ids and external navigation references cannot escape the workspace
+  ---
+  duration_ms: 0.143452
+  type: 'test'
+  ...
+# Subtest: selection action only available for a current server-authorized sent offer
+ok 57 - selection action only available for a current server-authorized sent offer
+  ---
+  duration_ms: 1.051984
+  type: 'test'
+  ...
+# Subtest: selected summary derives from server accepted offer
+ok 58 - selected summary derives from server accepted offer
+  ---
+  duration_ms: 0.227096
+  type: 'test'
+  ...
+# Subtest: actual currency formatted and missing quote stays missing
+ok 59 - actual currency formatted and missing quote stays missing
+  ---
+  duration_ms: 81.669322
+  type: 'test'
+  ...
+# Subtest: selection conflicts and network errors have localized key mapping
+ok 60 - selection conflicts and network errors have localized key mapping
+  ---
+  duration_ms: 0.353703
+  type: 'test'
+  ...
+# (node:27899) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/final-staging/Tabibi-Go/apps/client/web/src/features/provider/lib/photo.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/final-staging/Tabibi-Go/apps/client/web/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: canonical stored API URL uses the first-party proxy and preserves cache version
+ok 61 - canonical stored API URL uses the first-party proxy and preserves cache version
+  ---
+  duration_ms: 6.192479
+  type: 'test'
+  ...
+# Subtest: legacy uploads keep the dedicated path, external CDN remains external
+ok 62 - legacy uploads keep the dedicated path, external CDN remains external
+  ---
+  duration_ms: 0.383156
+  type: 'test'
+  ...
+# Subtest: rejects unknown relative URLs and unsafe schemes
+ok 63 - rejects unknown relative URLs and unsafe schemes
+  ---
+  duration_ms: 0.314915
+  type: 'test'
+  ...
+# Subtest: server photo URL resolves to configured API, not obsolete database host
+ok 64 - server photo URL resolves to configured API, not obsolete database host
+  ---
+  duration_ms: 0.371779
+  type: 'test'
+  ...
+# Subtest: registration requirements preserve admin-configured limits, expiry and file versions; service items excluded
+ok 65 - registration requirements preserve admin-configured limits, expiry and file versions; service items excluded
+  ---
+  duration_ms: 21.419757
+  type: 'test'
+  ...
+# Subtest: file validation rejects invalid extension, MIME and configured size, permits jpeg alias
+ok 66 - file validation rejects invalid extension, MIME and configured size, permits jpeg alias
+  ---
+  duration_ms: 0.339462
+  type: 'test'
+  ...
+# Subtest: expiry required, future accepted, expired and invalid blocked
+ok 67 - expiry required, future accepted, expired and invalid blocked
+  ---
+  duration_ms: 0.195639
+  type: 'test'
+  ...
+# Subtest: profile adapter preserves professional certificates, bilingual profession and read-only phone
+ok 68 - profile adapter preserves professional certificates, bilingual profession and read-only phone
+  ---
+  duration_ms: 0.308526
+  type: 'test'
+  ...
+# Subtest: initial assessments adapter excludes practical exams; rejection reason from Admin wins
+ok 69 - initial assessments adapter excludes practical exams; rejection reason from Admin wins
+  ---
+  duration_ms: 0.729608
+  type: 'test'
+  ...
+# Subtest: dynamic status domains have translations in both locales
+ok 70 - dynamic status domains have translations in both locales
+  ---
+  duration_ms: 15.407053
+  type: 'test'
+  ...
+# Subtest: 30 actual civil days, cross year, previous/next roundtrip and leap day
+ok 71 - 30 actual civil days, cross year, previous/next roundtrip and leap day
+  ---
+  duration_ms: 1.545794
+  type: 'test'
+  ...
+# Subtest: Cairo day mapping is independent of browser timezone and handles winter/summer boundaries
+ok 72 - Cairo day mapping is independent of browser timezone and handles winter/summer boundaries
+  ---
+  duration_ms: 0.522763
+  type: 'test'
+  ...
+# Subtest: preferred and scheduled times are authoritative, mixed and multiple activities grouped; no createdAt or proposed-time fallback
+ok 73 - preferred and scheduled times are authoritative, mixed and multiple activities grouped; no createdAt or proposed-time fallback
+  ---
+  duration_ms: 13.092013
+  type: 'test'
+  ...
+# Subtest: updated scheduledAt moves the booking; cancellation and completed filters use actual enums
+ok 74 - updated scheduledAt moves the booking; cancellation and completed filters use actual enums
+  ---
+  duration_ms: 0.77806
+  type: 'test'
+  ...
+# Subtest: upcoming filter excludes past dates and tentative pending bookings
+ok 75 - upcoming filter excludes past dates and tentative pending bookings
+  ---
+  duration_ms: 0.238292
+  type: 'test'
+  ...
+# Subtest: all bounded range pages collected and duplicate IDs not counted twice
+ok 76 - all bounded range pages collected and duplicate IDs not counted twice
+  ---
+  duration_ms: 0.371089
+  type: 'test'
+  ...
+# Subtest: malformed page, error on later page, and abort do not produce fake empty success
+ok 77 - malformed page, error on later page, and abort do not produce fake empty success
+  ---
+  duration_ms: 8.592035
+  type: 'test'
+  ...
+# Subtest: Cairo wall-time proposal conversion, rejects nonexistent and impossible times
+ok 78 - Cairo wall-time proposal conversion, rejects nonexistent and impossible times
+  ---
+  duration_ms: 0.880221
+  type: 'test'
+  ...
+# Subtest: schedule dynamic filters, delivery labels, offer errors, and booking statuses have locale parity
+ok 79 - schedule dynamic filters, delivery labels, offer errors, and booking statuses have locale parity
+  ---
+  duration_ms: 26.708181
+  type: 'test'
+  ...
+# Subtest: actual booking API functions send correct range, unscheduled, detail, offer and proposal contracts
+ok 80 - actual booking API functions send correct range, unscheduled, detail, offer and proposal contracts
+  ---
+  duration_ms: 1185.069767
+  type: 'test'
+  ...
+# Subtest: existing provider endpoint registry maps booking actions to actual mounted execution routes
+ok 81 - existing provider endpoint registry maps booking actions to actual mounted execution routes
+  ---
+  duration_ms: 55.40634
+  type: 'test'
+  ...
+# Subtest: actual service adapters use mounted V3 catalog and propagate signal/filter
+ok 82 - actual service adapters use mounted V3 catalog and propagate signal/filter
+  ---
+  duration_ms: 475.559994
+  type: 'test'
+  ...
+# Subtest: application submit, owned application and corrections use correct routes
+ok 83 - application submit, owned application and corrections use correct routes
+  ---
+  duration_ms: 308.588966
+  type: 'test'
+  ...
+# Subtest: uploads are scoped to service/application and retain expiry and file payload
+ok 84 - uploads are scoped to service/application and retain expiry and file payload
+  ---
+  duration_ms: 206.027876
+  type: 'test'
+  ...
+# Subtest: practical assessments use actual appointment APIs not retired online exam APIs
+ok 85 - practical assessments use actual appointment APIs not retired online exam APIs
+  ---
+  duration_ms: 115.401165
+  type: 'test'
+  ...
+# Subtest: false success or invalid response is rejected instead of rendering empty result
+ok 86 - false success or invalid response is rejected instead of rendering empty result
+  ---
+  duration_ms: 154.730658
+  type: 'test'
+  ...
+# Subtest: stable distinct query keys and shared approval gate
+ok 87 - stable distinct query keys and shared approval gate
+  ---
+  duration_ms: 8.282047
+  type: 'test'
+  ...
+# Subtest: localized service document states, application states and eligibility blockers
+ok 88 - localized service document states, application states and eligibility blockers
+  ---
+  duration_ms: 5.961398
+  type: 'test'
+  ...
+# Subtest: server-owned idle and credential deadlines; clock changes only prompt a check
+ok 89 - server-owned idle and credential deadlines; clock changes only prompt a check
+  ---
+  duration_ms: 1.796945
+  type: 'test'
+  ...
+# Subtest: only trusted discrete user events count; polling, visibility and repeated keys do not
+ok 90 - only trusted discrete user events count; polling, visibility and repeated keys do not
+  ---
+  duration_ms: 0.268386
+  type: 'test'
+  ...
+# Subtest: read-only status polling never slides idle; expires at 30 minutes simulated
+ok 91 - read-only status polling never slides idle; expires at 30 minutes simulated
+  ---
+  duration_ms: 15.638235
+  type: 'test'
+  ...
+# Subtest: active user slides beyond 30 min; trailing event is coalesced, then expires
+ok 92 - active user slides beyond 30 min; trailing event is coalesced, then expires
+  ---
+  duration_ms: 73.414571
+  type: 'test'
+  ...
+# Subtest: refresh/reopen reads original deadline and does not reset it
+ok 93 - refresh/reopen reads original deadline and does not reset it
+  ---
+  duration_ms: 4.537644
+  type: 'test'
+  ...
+# Subtest: suspended tab drops queued interaction, resume asks backend and rejects expired session
+ok 94 - suspended tab drops queued interaction, resume asks backend and rejects expired session
+  ---
+  duration_ms: 0.468342
+  type: 'test'
+  ...
+# Subtest: two tabs observe shared sliding deadline and revocation without resetting it
+ok 95 - two tabs observe shared sliding deadline and revocation without resetting it
+  ---
+  duration_ms: 2.05753
+  type: 'test'
+  ...
+# Subtest: offline at deadline fails closed; later server rejection ends session
+ok 96 - offline at deadline fails closed; later server rejection ends session
+  ---
+  duration_ms: 103.251805
+  type: 'test'
+  ...
+# Subtest: wall clock jump cannot itself log user out; server confirms original deadline
+ok 97 - wall clock jump cannot itself log user out; server confirms original deadline
+  ---
+  duration_ms: 0.630011
+  type: 'test'
+  ...
+# Subtest: session identity change signals reload, not a stale user action
+ok 98 - session identity change signals reload, not a stale user action
+  ---
+  duration_ms: 0.756067
+  type: 'test'
+  ...
+# Subtest: failed renewal does not loop or renew offline; guest after backend rejection
+ok 99 - failed renewal does not loop or renew offline; guest after backend rejection
+  ---
+  duration_ms: 0.330779
+  type: 'test'
+  ...
+# Subtest: logout cancels tracking and ordinary guest does not poll indefinitely
+ok 100 - logout cancels tracking and ordinary guest does not poll indefinitely
+  ---
+  duration_ms: 0.227156
+  type: 'test'
+  ...
+# Subtest: localized login destinations, provider intent, no auth redirect loop
+ok 101 - localized login destinations, provider intent, no auth redirect loop
+  ---
+  duration_ms: 0.570393
+  type: 'test'
+  ...
+# Subtest: server guard distinguishes verified expiration from transient failure
+ok 102 - server guard distinguishes verified expiration from transient failure
+  ---
+  duration_ms: 6.097679
+  type: 'test'
+  ...
+# Subtest: cross-tab signal has no credentials, expected-session header protects stale writes
+ok 103 - cross-tab signal has no credentials, expected-session header protects stale writes
+  ---
+  duration_ms: 81.567222
+  type: 'test'
+  ...
+# Subtest: cross-tab logout signal revalidates a hidden tab if JS can run, never renews
+ok 104 - cross-tab logout signal revalidates a hidden tab if JS can run, never renews
+  ---
+  duration_ms: 3.831271
+  type: 'test'
+  ...
+# Subtest: initial bootstrap: saved=null, OS dark=false
+ok 105 - initial bootstrap: saved=null, OS dark=false
+  ---
+  duration_ms: 8.03332
+  type: 'test'
+  ...
+# Subtest: initial bootstrap: saved=null, OS dark=true
+ok 106 - initial bootstrap: saved=null, OS dark=true
+  ---
+  duration_ms: 0.920309
+  type: 'test'
+  ...
+# Subtest: initial bootstrap: saved=light, OS dark=true
+ok 107 - initial bootstrap: saved=light, OS dark=true
+  ---
+  duration_ms: 0.64303
+  type: 'test'
+  ...
+# Subtest: initial bootstrap: saved=dark, OS dark=false
+ok 108 - initial bootstrap: saved=dark, OS dark=false
+  ---
+  duration_ms: 0.60261
+  type: 'test'
+  ...
+# Subtest: initial bootstrap: saved=system, OS dark=true
+ok 109 - initial bootstrap: saved=system, OS dark=true
+  ---
+  duration_ms: 0.523503
+  type: 'test'
+  ...
+# Subtest: initial bootstrap: saved=system, OS dark=false
+ok 110 - initial bootstrap: saved=system, OS dark=false
+  ---
+  duration_ms: 0.451757
+  type: 'test'
+  ...
+# Subtest: initial bootstrap: saved=invalid, OS dark=true
+ok 111 - initial bootstrap: saved=invalid, OS dark=true
+  ---
+  duration_ms: 0.438779
+  type: 'test'
+  ...
+# Subtest: bootstrap handles unavailable storage
+ok 112 - bootstrap handles unavailable storage
+  ---
+  duration_ms: 22.677144
+  type: 'test'
+  ...
+# Subtest: same runtime applies explicit and system selections
+ok 113 - same runtime applies explicit and system selections
+  ---
+  duration_ms: 2.407967
+  type: 'test'
+  ...
+1..113
+# tests 113
+# suites 0
+# pass 112
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3406.832444
+
+exit=1

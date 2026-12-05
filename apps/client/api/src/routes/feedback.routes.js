@@ -1,0 +1,35 @@
+const router=require('express').Router();
+const {authenticate,authorizeRoles}=require('../middleware/auth.middleware');
+const {handle,httpError,isObjectId,pageOf,readText}=require('../utils/httpError');
+const {categories,participant,userCase,canReply,visibility}=require('../utils/feedbackPolicy');
+const Report=require('../models/UserReport');
+const {notifyStaff}=require('../services/staffNotification.service');
+const {sendNotification}=require('../services/notification.service');
+async function reportAlert(c,event){await notifyStaff({permission:'feedback',type:'report_'+event.type,title:'Report requires attention',titleAr:'شكوى تحتاج إلى مراجعة',body:'A case has been updated.',bodyAr:'تم تحديث شكوى.',entityType:'report',entityId:c._id,link:`/complaints/${c._id}`,eventKey:`report:${c._id}:${event._id||c.events.length}`});}
+const Rating=require('../models/Rating');
+const {Booking}=require('../models/Booking');
+const Provider=require('../models/ProviderProfile');
+const Patient=require('../models/PatientProfile');
+const r2=require('../services/r2.service');
+const multer=require('multer');
+const {randomUUID}=require('node:crypto');
+const {MAX_FILE_SIZE,ALLOWED_MIME_EXT_MAP,validateFileBufferSignature}=require('../middleware/upload.middleware');
+const path=require('node:path');
+const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:MAX_FILE_SIZE,files:1,fields:4,fieldSize:16000}}).single('file');
+const ok=(res,data,status=200)=>res.status(status).json({success:true,data});
+const fail=(status,message)=>{throw httpError(status,message,status===404?'NOT_FOUND':status===409?'CASE_CONFLICT':'VALIDATION_ERROR');};
+const actor=u=>({actorId:u._id,actorRole:u.role});
+const accessFilter=u=>({$or:[{reporterUserId:u._id},{reportedUserId:u._id,reportedInvited:true}]});
+async function owned(u,id){if(!isObjectId(id))fail(404,'Report not found.');const c=await Report.findOne({_id:id,...accessFilter(u)});if(!c||!participant(c,u._id))fail(404,'Report not found.');return c;}
+const parseUpload=(req,res,next)=>upload(req,res,e=>e?next(httpError(400,'Invalid attachment.','VALIDATION_ERROR')):next());
+async function evidence(file,id){if(!file)return [];if(!ALLOWED_MIME_EXT_MAP[file.mimetype]?.includes(path.extname(file.originalname).toLowerCase())||!validateFileBufferSignature(file.buffer,file.mimetype))fail(400,'Invalid attachment.');const key=`reports/${id}/${randomUUID()}`;await r2.putObject({key,body:file.buffer,contentType:file.mimetype,contentLength:file.size});return [{key,name:path.basename(file.originalname).replace(/[\r\n"\\]/g,'_').slice(0,150),mime:file.mimetype,size:file.size}];}
+async function persist(c,files){try{await c.save();}catch(e){if(e.name==='VersionError'||e.name==='ValidationError')await Promise.allSettled(files.map(f=>r2.deleteObject(f.key)));if(e.name==='VersionError')fail(409,'Report changed; reload and retry.');throw e;}}
+router.use(authenticate,authorizeRoles('patient','provider'),(req,res,next)=>{res.set('Cache-Control','private, no-store');next();});
+router.get('/categories', (req,res)=>ok(res,categories));
+router.get('/my-reviews',authorizeRoles('provider'),handle(async(req,res)=>{const provider=await Provider.findOne({userId:req.user._id}).select('_id').lean();if(!provider)fail(404,'Provider not found.');const {page,limit,skip}=pageOf(req.query);const filter={providerProfileId:provider._id,...visibility};const [reviews,summary]=await Promise.all([Rating.find(filter).select('stars comment createdAt publishedAt bookingId patientUserId providerProfileId').sort({createdAt:-1,_id:-1}).skip(skip).limit(limit).lean(),require('../services/ratingSummary.service').getSummary(provider._id)]);ok(res,{reviews:await require('../services/ratingSummary.service').publicRows(reviews),...summary,page,limit,total:summary.ratingCount});}));
+router.get('/reports',handle(async(req,res)=>{const {page,limit,skip}=pageOf(req.query);const filter=accessFilter(req.user);const [items,total]=await Promise.all([Report.find(filter).select('-events').sort({createdAt:-1,_id:-1}).skip(skip).limit(limit).lean(),Report.countDocuments(filter)]);ok(res,{items:items.map(c=>userCase(c,req.user._id)),total,page,limit});}));
+router.post('/reports',parseUpload,handle(async(req,res)=>{const {bookingId,category}=req.body||{};const description=readText(req.body?.description,'description',{required:true,min:10,max:4000});if(!categories.includes(category)||!isObjectId(bookingId))fail(400,'Invalid booking or category.');const role=req.user.role;const booking=await Booking.findOne({_id:bookingId,[role==='patient'?'patientUserId':'providerUserId']:req.user._id}).lean();if(!booking)fail(404,'Booking not found.');const other=role==='patient'?'provider':'patient';const reported=booking[`${other}UserId`];if(!reported||String(reported)===String(req.user._id))fail(409,'Invalid participant.');const [p,v]=await Promise.all([Patient.findById(booking.patientId).select('fullName').lean(),Provider.findById(booking.providerId).select('fullName').lean()]);const c=new Report({bookingId,category,description,reporterUserId:req.user._id,reporterRole:role,reportedUserId:reported,reportedRole:other,reporterName:role==='patient'?p?.fullName:v?.fullName,reportedName:role==='patient'?v?.fullName:p?.fullName});const files=await evidence(req.file,c._id);c.events.push({type:'submitted',...actor(req.user),audience:'reporter',attachments:files});await persist(c,files);await reportAlert(c,c.events.at(-1));await sendNotification({userId:req.user._id,role:req.user.role,type:"report_submitted",title:"تم تقديم الشكوى",titleEn:"Report submitted",body:"يمكنك متابعة حالة الشكوى.",bodyEn:"You can track your report.",referenceType:"report",referenceId:c._id,eventKey:`report:${c._id}:submitted`});ok(res,userCase(c,req.user._id),201);}));
+router.get('/reports/:id',handle(async(req,res)=>ok(res,userCase(await owned(req.user,req.params.id),req.user._id))));
+router.post('/reports/:id/replies',parseUpload,handle(async(req,res)=>{const c=await owned(req.user,req.params.id);if(!canReply(c,req.user._id))fail(409,'No reply requested.');if(c.events.length>=300)fail(409,'Case history limit reached.');const text=readText(req.body?.text,'reply',{required:true,min:1,max:4000});const files=await evidence(req.file,c._id);const audience=String(c.reporterUserId)===String(req.user._id)?'reporter':'reported';c.events.push({type:'user_reply',...actor(req.user),audience,text,attachments:files,previous:c.status,next:'under_review'});c.status='under_review';c.awaitingUserId=undefined;await persist(c,files);await reportAlert(c,c.events.at(-1));ok(res,userCase(c,req.user._id));}));
+router.get('/reports/:id/evidence/:attachmentId',handle(async(req,res)=>{const c=await owned(req.user,req.params.id);const audience=String(c.reporterUserId)===String(req.user._id)?'reporter':'reported';const a=c.events.filter(e=>e.audience===audience).flatMap(e=>e.attachments||[]).find(a=>String(a._id)===req.params.attachmentId);if(!a)fail(404,'Evidence not found.');ok(res,{url:await r2.createDownloadUrl({key:a.key,contentType:'application/octet-stream',expiresIn:60})});}));
+module.exports=router;

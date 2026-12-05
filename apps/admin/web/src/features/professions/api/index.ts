@@ -1,0 +1,1 @@
+export { useGetProfessionsQuery } from './endpoints'

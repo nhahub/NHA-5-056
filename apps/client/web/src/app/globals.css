@@ -1,0 +1,356 @@
+@import "tailwindcss";
+
+/*
+ * Tailwind v4 dark: variant follows explicit [data-theme="dark"] and falls back
+ * to OS dark mode only when [data-theme="light"] is not set on :root.
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+/* ==========================================================================
+ * Tabibi Go Design Tokens – Single Source of Truth
+ * Official Brand Colors:
+ *   Light Gray: #F7F7F8 | Medium Teal: #39A8AD | Deep Teal: #00666B
+ *   Aqua: #73FFFF       | Dark Teal Black: #051B1D | Dark Cyan: #003339
+ *   Soft Orange: #F2A65A
+ * Raw HEX values are strictly confined to the Light and Dark token blocks below.
+ * ========================================================================== */
+
+:root,
+:root[data-theme="light"],
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --surface-sunken: #FBFBFC;
+  --background: #FBFBFC;
+  --surface: #FFFFFF;
+  --surface-secondary: #FBFBFC;
+  --surface-elevated: #FFFFFF;
+  --surface-brand: #EDF6F6;
+
+  /* Text */
+  --text-primary: #051B1D;
+  --text-secondary: #3E5759;
+  --text-muted: #617476;
+  --text-inverse: #FFFFFF;
+  --text-link: #00666B;
+
+  /* Borders & Focus */
+  --border: #EAEEEE;
+  --border-subtle: #F3F5F5;
+  --border-strong: #D3DBDC;
+  --border-input: #7E9193;
+  --border-focus: #00666B;
+  --focus-ring: #00666B;
+
+  /* Brand & Interactive */
+  --primary: #00666B;
+  --primary-hover: #00575B;
+  --primary-active: #004A4E;
+  --on-primary: #FFFFFF;
+  --primary-soft: #E6F2F2;
+  --secondary: #39A8AD;
+  --accent: #73FFFF; /* Reserved token: unused in Light Mode UI */
+  --accent-orange: #F2A65A;
+  --on-accent-orange: #051B1D;
+  --interactive-hover: #F6F9F9;
+  --interactive-selected: #EDF6F6;
+  --disabled-bg: #F3F5F5;
+  --disabled-text: #8A9A9C;
+  --overlay: rgb(5 27 29 / 45%);
+
+  /* Semantic Status Colors */
+  --status-success: #1E7A45;
+  --status-success-bg: #E8F5EC;
+  --status-warning: #8A6100;
+  --status-warning-bg: #FDF6DD;
+  --status-error: #C0352B;
+  --status-error-bg: #FDECEA;
+  --status-info: #2F5FD0;
+  --status-info-bg: #EAF0FD;
+  --status-inactive: #5B6B6D;
+  --status-inactive-bg: #EEF1F1;
+
+  /* Chart Series Order (Light: Deep Teal, Medium Teal, Soft Orange, Dark Teal Black) */
+  --chart-1: var(--primary);
+  --chart-2: var(--secondary);
+  --chart-3: var(--accent-orange);
+  --chart-4: var(--text-primary);
+
+  /* Effects */
+  --shadow-sm: 0 1px 2px 0 rgb(5 27 29 / 6%), 0 1px 3px 0 rgb(5 27 29 / 8%);
+  --shadow-md: 0 8px 24px -8px rgb(5 27 29 / 12%), 0 2px 6px -2px rgb(5 27 29 / 6%);
+  --shadow-lg: 0 16px 40px -12px rgb(5 27 29 / 16%), 0 4px 12px -4px rgb(5 27 29 / 8%);
+  --gradient-brand: linear-gradient(135deg, #00666B 0%, #003339 100%);
+  --gradient-glow: none;
+}
+
+/* Shared Dark Mode token block applied via explicit [data-theme="dark"] and OS fallback */
+@utility theme-dark-tokens {
+  color-scheme: dark;
+
+  /* Surfaces (deepest to highest) */
+  --surface-sunken: #020F11;
+  --background: #031416;
+  --surface: #071E21;
+  --surface-secondary: #0A2528;
+  --surface-elevated: #0E2D31;
+  --surface-brand: #002B30;
+
+  /* Text */
+  --text-primary: #E8F1F1;
+  --text-secondary: #A7BABB;
+  --text-muted: #7F9596;
+  --text-inverse: #051B1D;
+  --text-link: #39A8AD;
+
+  /* Borders & Focus */
+  --border: #133337;
+  --border-subtle: #0D2829;
+  --border-strong: #1E4145;
+  --border-input: #5A7A7D;
+  --border-focus: #73FFFF;
+  --focus-ring: #73FFFF;
+
+  /* Brand & Interactive */
+  --primary: #39A8AD;
+  --primary-hover: #5CC0C4;
+  --primary-active: #2E8F94;
+  --on-primary: #051B1D;
+  --primary-soft: rgb(57 168 173 / 14%);
+  --secondary: #00666B;
+  --accent: #73FFFF;
+  --accent-orange: #F2A65A;
+  --on-accent-orange: #051B1D;
+  --interactive-hover: #0A2528;
+  --interactive-selected: #002B30;
+  --disabled-bg: #0D2829;
+  --disabled-text: #4C6A6D;
+  --overlay: rgb(0 0 0 / 60%);
+
+  /* Semantic Status Colors */
+  --status-success: #6FD39A;
+  --status-success-bg: rgb(111 211 154 / 12%);
+  --status-warning: #F5C451;
+  --status-warning-bg: rgb(245 196 81 / 12%);
+  --status-error: #FF8A80;
+  --status-error-bg: rgb(255 138 128 / 12%);
+  --status-info: #8AB4FF;
+  --status-info-bg: rgb(138 180 255 / 12%);
+  --status-inactive: #A7BABB;
+  --status-inactive-bg: rgb(167 186 187 / 10%);
+
+  /* Chart Series Order (Dark: Medium Teal, Aqua, Soft Orange, Light Gray-Teal) */
+  --chart-1: var(--primary);
+  --chart-2: var(--accent);
+  --chart-3: var(--accent-orange);
+  --chart-4: var(--text-secondary);
+
+  /* Effects (darker shadow + 1px subtle top surface highlight) */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 35%), inset 0 1px 0 rgb(255 255 255 / 4%);
+  --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 50%), inset 0 1px 0 rgb(255 255 255 / 4%);
+  --shadow-lg: 0 16px 40px -12px rgb(0 0 0 / 65%), inset 0 1px 0 rgb(255 255 255 / 4%);
+  --gradient-glow: radial-gradient(60% 50% at 50% 0%, rgb(115 255 255 / 8%), transparent 70%);
+}
+
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  @apply theme-dark-tokens;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    @apply theme-dark-tokens;
+  }
+}
+
+@theme inline {
+  /* Surfaces */
+  --color-surface-sunken: var(--surface-sunken);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-brand: var(--surface-brand);
+
+  /* Text / Content */
+  --color-content: var(--text-primary);
+  --color-content-secondary: var(--text-secondary);
+  --color-content-muted: var(--text-muted);
+  --color-content-inverse: var(--text-inverse);
+  --color-link: var(--text-link);
+  --color-foreground: var(--text-primary);
+
+  /* Borders & Focus */
+  --color-line: var(--border);
+  --color-line-subtle: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-line-input: var(--border-input);
+  --color-line-focus: var(--border-focus);
+  --color-focus-ring: var(--focus-ring);
+
+  /* Brand & Interactive */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-accent-orange: var(--accent-orange);
+  --color-on-accent-orange: var(--on-accent-orange);
+  --color-interactive-hover: var(--interactive-hover);
+  --color-interactive-selected: var(--interactive-selected);
+  --color-disabled-bg: var(--disabled-bg);
+  --color-disabled-text: var(--disabled-text);
+  --color-overlay: var(--overlay);
+
+  /* Status */
+  --color-status-success: var(--status-success);
+  --color-status-success-bg: var(--status-success-bg);
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-error: var(--status-error);
+  --color-status-error-bg: var(--status-error-bg);
+  --color-status-info: var(--status-info);
+  --color-status-info-bg: var(--status-info-bg);
+  --color-status-inactive: var(--status-inactive);
+  --color-status-inactive-bg: var(--status-inactive-bg);
+
+  /* Charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+
+  /* Effects */
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --background-image-gradient-brand: var(--gradient-brand);
+  --background-image-gradient-glow: var(--gradient-glow);
+
+  /* Typography */
+  --font-sans: var(--font-plex);
+  --font-mono: var(--font-geist-mono);
+}
+
+@layer base {
+  html {
+    background-color: var(--background);
+    color: var(--text-primary);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--text-primary);
+    font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* ============================================================
+   Auth mosaic tokens (Feature 01: Auth)
+   Soft tints of the brand palette for the photo mosaic tiles;
+   HEX values live here only.
+   ============================================================ */
+:root {
+  --mosaic-mist: #eef1f2;
+  --mosaic-teal: #d3e9ea;
+  --mosaic-teal-deep: #b9dbdc;
+  --mosaic-peach: #f9dcc2;
+}
+
+[data-theme='dark'] {
+  --mosaic-mist: #0c272a;
+  --mosaic-teal: #10383b;
+  --mosaic-teal-deep: #154649;
+  --mosaic-peach: #3a312b;
+}
+
+/* ============================================================
+   Provider area tokens (Feature 02: Provider workspace)
+   HEX values live here only; components and CSS files use the
+   variables. The badge is a physical object, so it keeps its
+   colors in both themes (only the shadows and hero deepen in dark mode).
+   ============================================================ */
+:root {
+  /* Hero band on the provider home */
+  --hero-bg: #075458;
+  --hero-bg-2: #032d30;
+  --hero-fg: #ffffff;
+  --hero-muted: #b3d8d9;
+  --hero-accent: #a6e5e4;
+  --hero-glow: rgb(57 168 173 / 0.45);
+  --hero-line: rgb(255 255 255 / 0.05);
+  --hero-shape: rgb(255 255 255 / 0.05);
+  --hero-pill: rgb(255 255 255 / 0.08);
+  --hero-pill-solid: rgb(0 0 0 / 0.32);
+  --hero-pill-border: rgb(255 255 255 / 0.26);
+  --hero-switch-on: #7fd3d6;
+
+  /* Hanging badge (الكارنيه) */
+  --badge-bg: #0b6064;
+  --badge-bg-2: #053a3d;
+  --badge-fg: #ffffff;
+  --badge-muted: #aad4d5;
+  --badge-accent: #8fdcdc;
+  --badge-ring: #e9f5f5;
+  --badge-photo-bg: #0f7075;
+  --badge-slot: #032326;
+  --badge-slot-shadow: rgb(0 0 0 / 0.5);
+  --badge-chip-bg: #d6efef;
+  --badge-chip-fg: #053b3e;
+  --badge-band: rgb(0 0 0 / 0.22);
+  --badge-shape-1: rgb(255 255 255 / 0.07);
+  --badge-shape-2: rgb(143 220 220 / 0.18);
+  --badge-sticker: #ffffff;
+  --badge-sticker-fg: #3b5153;
+  --badge-sheen: rgb(255 255 255 / 0.2);
+  --badge-edge: rgb(255 255 255 / 0.16);
+  --badge-shadow: rgb(4 32 34 / 0.34);
+
+  /* Lanyard */
+  --lanyard-strap: #0e3134;
+  --lanyard-strap-edge: #081f21;
+  --lanyard-stitch: rgb(255 255 255 / 0.22);
+  --lanyard-text: rgb(255 255 255 / 0.62);
+  --lanyard-metal: #cfd8da;
+  --lanyard-metal-shade: #8d9a9d;
+
+  /* Collapsed-sidebar tooltip */
+  --pv-tip-bg: #051b1d;
+  --pv-tip-fg: #ffffff;
+}
+
+[data-theme='dark'] {
+  --hero-bg: #063c40;
+  --hero-bg-2: #021a1c;
+  --hero-glow: rgb(57 168 173 / 0.3);
+  --badge-shadow: rgb(0 0 0 / 0.55);
+  --badge-edge: rgb(255 255 255 / 0.12);
+  --pv-tip-bg: #eaf4f4;
+  --pv-tip-fg: #051b1d;
+}
+
+/* Official brand artwork: alpha masks retain original proportions and transparency. */
+.tg-brand-logo { --tg-brand-ink: #004b46; display:inline-block; flex-shrink:0; max-width:100%; height:var(--tg-logo-height, 28px); background-color:var(--tg-brand-ink); -webkit-mask:var(--tg-logo-asset) center / contain no-repeat; mask:var(--tg-logo-asset) center / contain no-repeat; transition:background-color 180ms ease; }
+.tg-brand-wordmark { --tg-logo-asset:url('/images/brand/wordmark.png'); aspect-ratio:228 / 56; }
+.tg-brand-icon { --tg-logo-asset:url('/images/brand/icon.png'); aspect-ratio:805 / 688; }
+[data-theme='dark'] .tg-brand-logo, .tg-brand-logo.tg-brand-on-dark { --tg-brand-ink:#6eebb6; }
+@media(prefers-reduced-motion:reduce) { .tg-brand-logo { transition:none; } }
+
+@media(max-width: 360px) { .tg-brand-wordmark { --tg-logo-height: 22px; } }

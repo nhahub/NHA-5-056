@@ -1,0 +1,92 @@
+{
+  "api": {
+    "baseline": "tabibi-go-feature05-registration.zip",
+    "modified": [
+      ".env.example",
+      "package.json",
+      "src/models/ServiceCatalog.js",
+      "src/services/document.service.js",
+      "src/services/documentUpload.service.js",
+      "src/services/marketplace.service.js",
+      "src/services/providerDocument.service.js",
+      "src/services/serviceApplication.service.js",
+      "src/services/verification.service.js",
+      "tests/marketplace-feature04.test.cjs",
+      "tests/provider-schedule.test.cjs"
+    ],
+    "added": [
+      "tests/admin-service-contract-feature06.test.cjs",
+      "tests/provider-service-feature06.test.cjs"
+    ],
+    "removed": [],
+    "unchanged": 158,
+    "lockfile_unchanged": true,
+    "included": 171
+  },
+  "web": {
+    "baseline": "tabibi-go-feature05-registration.zip",
+    "modified": [
+      "package.json",
+      "src/app/[locale]/(provider)/provider/services/[id]/page.js",
+      "src/features/booking/components/ProviderMarketplace.jsx",
+      "src/features/provider/api/provider-api.js",
+      "src/features/provider/api/provider-endpoints.js",
+      "src/features/provider/api/query-keys.js",
+      "src/features/provider/components/applications/ApplicationDetailView.jsx",
+      "src/features/provider/components/applications/ApplicationsView.jsx",
+      "src/features/provider/components/applications/status.js",
+      "src/features/provider/components/home/HomeView.jsx",
+      "src/features/provider/components/services/ServiceCard.jsx",
+      "src/features/provider/components/services/ServiceEditor.jsx",
+      "src/features/provider/components/services/ServicesView.jsx",
+      "src/features/provider/components/shell/nav-items.js",
+      "src/features/provider/constants/routes.js",
+      "src/features/provider/hooks/useOnlineExams.js",
+      "src/features/provider/hooks/useProviderProfile.js",
+      "src/features/provider/hooks/useServiceCatalog.js",
+      "src/messages/ar/provider.json",
+      "src/messages/en/provider.json"
+    ],
+    "added": [
+      "src/features/provider/components/services/ServiceDocumentUpload.jsx",
+      "tests/provider-service-feature06.test.mjs"
+    ],
+    "removed": [
+      "src/features/provider/components/applications/OnlineExamInstructionsSheet.jsx",
+      "src/features/provider/components/applications/OnlineExamRunner.jsx",
+      "src/features/provider/components/services/PublicationActions.jsx",
+      "src/features/provider/components/services/ServiceForm.jsx",
+      "src/features/provider/components/services/ServiceStatus.jsx",
+      "src/features/provider/hooks/useServices.js"
+    ],
+    "unchanged": 517,
+    "lockfile_unchanged": true,
+    "included": 539
+  },
+  "adminapi": {
+    "baseline": "adminapi.zip",
+    "modified": [
+      ".env.example",
+      "src/models/serviceCatalogModel.js",
+      "src/services/providerApplicationService.js",
+      "src/services/serviceApplicationService.js",
+      "src/services/verificationService.js"
+    ],
+    "added": [],
+    "removed": [],
+    "unchanged": 174,
+    "lockfile_unchanged": true,
+    "included": 179
+  },
+  "adminweb": {
+    "baseline": "adminweb.zip",
+    "modified": [
+      ".env.example"
+    ],
+    "added": [],
+    "removed": [],
+    "unchanged": 250,
+    "lockfile_unchanged": true,
+    "included": 251
+  }
+}

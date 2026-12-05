@@ -1,0 +1,50 @@
+{
+  "name": "tabibigo_backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js",
+    "test": "node test_suite.js",
+    "test:r2": "node --test \"tests/*.test.js\"",
+    "test:m1": "jest __tests__/services/",
+    "test:m1:coverage": "jest --coverage __tests__/services/",
+    "test:m1:concurrency": "jest __tests__/services/marketplace.concurrency.test.js",
+    "test:m1:watch": "jest --watch __tests__/services/",
+    "test:session": "node --test tests/session-policy.test.cjs",
+    "test:follow": "node --test tests/follow.test.cjs",
+    "test:schedule": "node --test tests/provider-schedule.test.cjs",
+    "test:marketplace": "node --test tests/marketplace-feature04.test.cjs",
+    "test:registration": "node --test tests/provider-registration.test.cjs",
+    "test:service-applications": "node --test tests/provider-service-feature06.test.cjs",
+    "test:selection": "node --test tests/patient-selection-feature08.test.cjs",
+    "test:chat": "node --test tests/chat-feature10.test.cjs",
+    "test:feedback": "node --test tests/feedback*-feature12.test.cjs",
+    "test:payment": "node --test tests/payment-simulation.test.cjs",
+    "test:notifications": "node --test tests/notifications-feature11.test.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@aws-sdk/s3-request-presigner": "^3.0.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0",
+    "express-validator": "^7.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.11.4",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.3.1",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "jest": "^30.5.2",
+    "nodemon": "^3.1.14"
+  }
+}

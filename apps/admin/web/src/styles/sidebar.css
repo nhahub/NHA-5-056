@@ -1,0 +1,352 @@
+/*
+ * src/styles/sidebar.css
+ * ------------------------------------------------------------------
+ * Console navigation rail — "curved active navigation".
+ *
+ * The active item is a soft capsule whose leading corners dissolve into the
+ * rail through two concave shoulders: a rail-coloured arc curves back around
+ * the pill instead of ending in a hard rectangular corner. The active icon
+ * sits in a circular well, so the highlight reads at a glance without growing
+ * in size.
+ *
+ * The tokens live on the rail root (.app-sidebar) so the header, the module
+ * list and the footer actions all share one definition; every colour derives
+ * from the existing --sidebar-* tokens, so both themes stay on brand: in light
+ * mode the capsule is a mint wash with a teal well, in dark mode (deep teal
+ * rail) it becomes a light overlay with an inverted, luminous well.
+ *
+ * These are deliberately *unlayered* component classes rather than Tailwind
+ * utilities: unlayered rules always beat the @layer utilities that the shared
+ * <Button> applies, so the shape lives in exactly one place and never depends
+ * on class-merge order.
+ *
+ * Geometry uses logical properties (inset-inline-*, border-*-*-radius,
+ * padding-inline) so the rail mirrors correctly in RTL.
+ * ------------------------------------------------------------------
+ */
+
+.app-sidebar {
+  /* ── Shape ──────────────────────────────────────────────────────── */
+  --nav-radius: 9999px;      /* full capsule (the item is 2.75rem tall) */
+  --nav-item-height: 2.75rem;
+  --nav-icon-well: 1.875rem;
+  /* Must exceed half the item height, otherwise the arc never reaches the
+     capsule and the shoulder renders no concave bite at all. */
+  --nav-fillet: 1.875rem;
+
+  /* ── Surfaces ───────────────────────────────────────────────────── */
+  --nav-pill-active: color-mix(in srgb, var(--sidebar-accent) 62%, transparent);
+  --nav-pill-hover: color-mix(in srgb, var(--sidebar-accent) 32%, transparent);
+  --nav-icon-bg: var(--sidebar-primary);
+  --nav-icon-fg: var(--sidebar-primary-foreground);
+  --nav-icon-hover: color-mix(in srgb, var(--sidebar-foreground) 7%, transparent);
+  --nav-shoulder: var(--sidebar); /* painted in the rail colour */
+
+  /* ── Type ───────────────────────────────────────────────────────── */
+  --nav-label: color-mix(in srgb, var(--sidebar-foreground) 74%, transparent);
+  --nav-label-hover: color-mix(in srgb, var(--sidebar-foreground) 94%, transparent);
+  --nav-label-active: var(--sidebar-accent-foreground);
+}
+
+/* The dark rail is near-black, so the highlight becomes a light overlay and the
+   active icon sits in a brand-teal well that reads on the graphite surface. */
+.dark .app-sidebar {
+  --nav-pill-active: color-mix(in srgb, var(--sidebar-foreground) 12%, transparent);
+  --nav-pill-hover: color-mix(in srgb, var(--sidebar-foreground) 7%, transparent);
+  --nav-icon-bg: var(--sidebar-primary);
+  --nav-icon-fg: var(--sidebar-primary-foreground);
+  --nav-icon-hover: color-mix(in srgb, var(--sidebar-foreground) 8%, transparent);
+  --nav-label-active: var(--sidebar-foreground);
+}
+
+/* ── Module list (and the footer action list) ──────────────────────── */
+.app-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 0.875rem 0.75rem 1rem;
+  /* No horizontal overflow ever — the rail only scrolls vertically. */
+  overflow-x: hidden;
+  /* Hide the native scrollbar tracks for a cleaner rail, while keeping the
+     area fully scrollable (wheel, touch, keyboard and focus scrolling all
+     keep working). */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior: contain;
+}
+
+.app-nav::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.app-nav--collapsed {
+  align-items: center;
+}
+
+.app-nav__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  inline-size: 100%;
+}
+
+.app-nav__group-label {
+  margin: 0;
+  padding-inline: 0.625rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--sidebar-foreground) 52%, transparent);
+}
+
+.app-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-nav__item {
+  position: relative;
+}
+
+/* ── The navigation link ───────────────────────────────────────────── */
+.app-nav__link {
+  position: relative;
+  /* Own stacking context: lets the pill sit at z-index -1 (above the link's
+     background, below its icon/label) without escaping behind the rail. */
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-block-size: var(--nav-item-height);
+  padding-inline: 0.4375rem 1rem;
+  border-radius: var(--nav-radius);
+  /* Defeats the ghost <Button> hover utility: the capsule is the only
+     background an active/hovered row may show. */
+  background-color: transparent;
+  color: var(--nav-label);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-nav__link--collapsed {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+/* ── Highlight capsule ─────────────────────────────────────────────── */
+.app-nav__pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--nav-radius);
+  background-color: var(--nav-pill-active);
+  opacity: 0;
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease;
+}
+
+/* Concave shoulders. Each is a rail-coloured square with the corner facing the
+   capsule interior rounded away, so the rail appears to curve back around the
+   leading edge of the highlight. */
+.app-nav__pill::before,
+.app-nav__pill::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inline-size: var(--nav-fillet);
+  block-size: var(--nav-fillet);
+  background-color: var(--nav-shoulder);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-nav__pill::before {
+  inset-block-start: 0;
+  border-end-end-radius: var(--nav-fillet);
+}
+
+.app-nav__pill::after {
+  inset-block-end: 0;
+  border-start-end-radius: var(--nav-fillet);
+}
+
+/* Hover — a quiet tint, no shoulders. */
+.app-nav__link:hover {
+  color: var(--nav-label-hover);
+}
+
+.app-nav__link:hover .app-nav__pill {
+  background-color: var(--nav-pill-hover);
+  opacity: 1;
+}
+
+/* Active — declared after :hover so hovering an active item keeps the stronger
+   capsule. Driven by the aria-current attribute NavLink already maintains. */
+.app-nav__link[aria-current='page'] {
+  color: var(--nav-label-active);
+}
+
+.app-nav__link[aria-current='page'] .app-nav__pill {
+  background-color: var(--nav-pill-active);
+  opacity: 1;
+}
+
+.app-nav__link[aria-current='page'] .app-nav__pill::before,
+.app-nav__link[aria-current='page'] .app-nav__pill::after {
+  opacity: 1;
+}
+
+/* Collapsed rail: the capsule is a clean rounded square centred on the icon —
+   the concave shoulders are suppressed so they can never bleed past the edge
+   and leave a clipped artefact. */
+.app-nav--collapsed .app-nav__link {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.app-nav--collapsed .app-nav__pill {
+  border-radius: 0.875rem;
+}
+
+.app-nav--collapsed .app-nav__pill::before,
+.app-nav--collapsed .app-nav__pill::after {
+  display: none;
+}
+
+.app-nav--collapsed .app-nav__item {
+  inline-size: 100%;
+}
+
+/* ── Icon ──────────────────────────────────────────────────────────── */
+.app-nav__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--nav-icon-well);
+  block-size: var(--nav-icon-well);
+  flex: none;
+  border-radius: 9999px;
+  transition:
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Physical + logical: keeps the glyph 16px square even inside a <Button>,
+   whose [&_svg]:min-width utility would otherwise stretch it. */
+.app-nav__icon svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+  width: 1rem;
+  height: 1rem;
+  min-inline-size: 0;
+  min-block-size: 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.app-nav__link:hover .app-nav__icon {
+  background-color: var(--nav-icon-hover);
+}
+
+.app-nav__link[aria-current='page'] .app-nav__icon {
+  background-color: var(--nav-icon-bg);
+  color: var(--nav-icon-fg);
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--nav-icon-bg) 75%, transparent);
+}
+
+/* The collapsed rail is narrower than the glow, so drop it there to keep the
+   active well's edges perfectly clean. */
+.app-nav--collapsed .app-nav__link[aria-current='page'] .app-nav__icon {
+  box-shadow: none;
+}
+
+/* ── Label ─────────────────────────────────────────────────────────── */
+.app-nav__label {
+  min-inline-size: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.app-nav__link[aria-current='page'] .app-nav__label {
+  font-weight: 600;
+}
+
+.app-nav__count {
+  flex: none;
+}
+
+/* ── Split icon rail + expandable navigation panel ─────────────────── */
+.app-sidebar {
+  overflow: hidden;
+}
+
+.sidebar-rail {
+  inline-size: 4rem;
+}
+
+.sidebar-panel {
+  inline-size: 14rem;
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  opacity: 1;
+}
+
+.sidebar-panel--collapsed {
+  inline-size: 0 !important;
+  flex-basis: 0 !important;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sidebar-panel__nav {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 28%, transparent) transparent;
+  overscroll-behavior: contain;
+}
+
+.sidebar-panel__link[aria-current='page'] {
+  color: var(--foreground);
+}
+
+.sidebar-panel__link[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.5rem;
+  inset-inline-start: -0.625rem;
+  inline-size: 2px;
+  border-radius: 9999px;
+  background: var(--primary);
+}
+
+.sidebar-panel__link[aria-current='page'] .sidebar-panel__icon {
+  color: var(--primary);
+}
+
+.sidebar-group__items {
+  transition: opacity 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-panel,
+  .sidebar-group__items {
+    transition: none;
+  }
+}

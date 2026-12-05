@@ -1,0 +1,85 @@
+{
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "how": "How it works",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "signIn": "Sign in",
+    "join": "Create account",
+    "joinProvider": "Join as a provider",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "hero": {
+    "eyebrow": "Medical care at home",
+    "title": "Care that <accent>comes to you</accent>",
+    "body": "Physiotherapy, nursing and home check-ups across Egypt — booked with licensed providers you can trust.",
+    "primary": "Book care",
+    "secondary": "I'm a provider"
+  },
+  "about": {
+    "title": "About Tabibi Go",
+    "body": "We connect patients with verified nurses and physiotherapists for visits at home. Every provider completes identity, license and professional checks before they appear here."
+  },
+  "services": {
+    "title": "Our services",
+    "nursing": {
+      "title": "Home nursing",
+      "body": "Wound care, injections, vitals and follow-up visits with licensed nurses."
+    },
+    "physio": {
+      "title": "Physiotherapy",
+      "body": "Recovery sessions at home after injury, surgery or chronic pain."
+    },
+    "checkup": {
+      "title": "Home check-ups",
+      "body": "Scheduled visits so you or your family get care without the trip to a clinic."
+    }
+  },
+  "how": {
+    "title": "How it works",
+    "step1": {
+      "title": "Tell us what you need",
+      "body": "Create an account and describe the care, area and preferred time."
+    },
+    "step2": {
+      "title": "Choose a provider",
+      "body": "See licensed professionals, reviews and a clear price before you confirm."
+    },
+    "step3": {
+      "title": "Care at your door",
+      "body": "The provider arrives at the agreed time. You can follow the visit in your account."
+    }
+  },
+  "faq": {
+    "title": "Questions",
+    "q1": {
+      "q": "Are providers verified?",
+      "a": "Yes. Identity documents, professional licenses and our review team sit behind every public profile."
+    },
+    "q2": {
+      "q": "Where do you operate?",
+      "a": "We serve homes across Egypt. Each provider lists the governorates and districts they cover."
+    },
+    "q3": {
+      "q": "How do I pay?",
+      "a": "Prices are shown in Egyptian pounds on the service. Payment details are confirmed with the booking."
+    },
+    "q4": {
+      "q": "Can I use the app in English or Arabic?",
+      "a": "Yes. Switch language any time from the header. Your session and bookings stay as they are."
+    }
+  },
+  "contact": {
+    "title": "Contact",
+    "body": "For account help, write to us. We reply in Arabic or English.",
+    "emailLabel": "Email"
+  },
+  "footer": {
+    "tagline": "Medical care at home.",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "rights": "© {year} Tabibi Go"
+  }
+}

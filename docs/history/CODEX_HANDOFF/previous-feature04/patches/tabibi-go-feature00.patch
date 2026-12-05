@@ -1,0 +1,1258 @@
+diff --git a/.env.example b/.env.example
+index f87e474..6b282dc 100644
+--- a/.env.example
++++ b/.env.example
+@@ -1,8 +1,14 @@
+-# Copy to .env.local and supply development configuration. No secrets in this file.
++# Copy to .env.local. Keep the actual environment file out of source control and delivery archives.
++# Required in production (dev defaults to http://localhost:5000/api).
++# Must point to the CLIENT API, not the Admin API; include /api exactly once.
+ CLIENT_API_URL=http://localhost:5000/api
+-NEXT_PUBLIC_CLIENT_API_URL=http://localhost:5000/api
++# Optional legacy/public URL hint (same upstream if used); no credentials or secrets.
++# NEXT_PUBLIC_CLIENT_API_URL=http://localhost:5000/api
++# Required in production; legacy NEXT_PUBLIC_APP_URL is accepted for existing deployments.
+ NEXT_PUBLIC_SITE_URL=http://localhost:3000
+-# Match the Client API cookie configuration if customized.
+-# SESSION_COOKIE_NAME=
++# Match the Client API cookie configuration if customized. Default: jwt.
++# SESSION_COOKIE_NAME=jwt
++# Optional, public Google OAuth client ID (not a client secret).
+ # NEXT_PUBLIC_GOOGLE_CLIENT_ID=
++# Optional, comma-separated HTTPS image optimizer hostnames.
+ # NEXT_PUBLIC_PHOTO_HOSTS=
+diff --git a/next.config.mjs b/next.config.mjs
+index 5f1aadc..0152fa4 100644
+--- a/next.config.mjs
++++ b/next.config.mjs
+@@ -2,7 +2,7 @@ import createNextIntlPlugin from 'next-intl/plugin';
+ 
+ const withNextIntl = createNextIntlPlugin('./src/i18n/request.js');
+ 
+-const DEFAULT_CLIENT_API_URL = 'http://localhost:5000/api';
++import { API_PROXY_PATH, resolveApiConfig } from './src/lib/api/config.mjs';
+ 
+ /** @type {import('next').NextConfig} */
+ const nextConfig = {
+@@ -24,18 +24,10 @@ const nextConfig = {
+   // The browser only talks to /api/v1 on our own origin. Next forwards it to the Client API,
+   // so the session cookie stays first-party and no CORS is needed.
+   async rewrites() {
+-    const apiUrl = (
+-      process.env.CLIENT_API_URL ||
+-      process.env.NEXT_PUBLIC_CLIENT_API_URL ||
+-      DEFAULT_CLIENT_API_URL
+-    ).replace(/\/+$/, '');
+-
+-    // The API origin (strip the trailing /api) — used to serve its local /uploads files
+-    // (legacy provider photos and documents) without exposing a second origin to the browser.
+-    const apiOrigin = apiUrl.replace(/\/api$/, '');
++    const { baseUrl: apiUrl, origin: apiOrigin } = resolveApiConfig(process.env);
+ 
+     return [
+-      { source: '/api/v1/:path*', destination: `${apiUrl}/:path*` },
++      { source: `${API_PROXY_PATH}/:path*`, destination: `${apiUrl}/:path*` },
+       { source: '/uploads/:path*', destination: `${apiOrigin}/uploads/:path*` },
+     ];
+   },
+diff --git a/package.json b/package.json
+index efa858e..bc06827 100644
+--- a/package.json
++++ b/package.json
+@@ -8,7 +8,9 @@
+     "start": "next start",
+     "lint": "eslint",
+     "test:localization": "node scripts/check-localization.cjs && node --test tests/localization.test.mjs",
+-    "test:theme": "node --test tests/theme-runtime.test.mjs"
++    "test:theme": "node --test tests/theme-runtime.test.mjs",
++    "test:infrastructure": "node --test tests/feature00-infrastructure.test.mjs",
++    "test:query-runtime": "node --test tests/feature00-query-runtime.test.mjs"
+   },
+   "dependencies": {
+     "@hookform/resolvers": "^7.0.10",
+diff --git a/src/app/[locale]/(patient)/patient/layout.js b/src/app/[locale]/(patient)/patient/layout.js
+index d72f5d8..cae1e9e 100644
+--- a/src/app/[locale]/(patient)/patient/layout.js
++++ b/src/app/[locale]/(patient)/patient/layout.js
+@@ -1,3 +1,4 @@
++import { SessionQueryBoundary } from '@/lib/query/SessionQueryBoundary';
+ import { getMessages, setRequestLocale } from 'next-intl/server';
+ import { pickMessages } from '@/i18n/pick-messages';
+ import { routing } from '@/i18n/routing';
+@@ -41,12 +42,14 @@ export default async function PatientLayout({ children, params }) {
+   ])));
+ 
+   return (
+-    <PatientShell
+-      user={{ id: user.id, fullName: user.fullName, email: user.email }}
+-      initialLocale={locale}
+-      bundles={bundles}
+-    >
+-      {children}
+-    </PatientShell>
++    <SessionQueryBoundary key={user.id} scope={`patient:${user.id}`}>
++      <PatientShell
++        user={{ id: user.id, fullName: user.fullName, email: user.email }}
++        initialLocale={locale}
++        bundles={bundles}
++      >
++        {children}
++      </PatientShell>
++    </SessionQueryBoundary>
+   );
+ }
+diff --git a/src/app/[locale]/(provider)/provider/layout.js b/src/app/[locale]/(provider)/provider/layout.js
+index a18806a..61a9ea5 100644
+--- a/src/app/[locale]/(provider)/provider/layout.js
++++ b/src/app/[locale]/(provider)/provider/layout.js
+@@ -1,3 +1,4 @@
++import { SessionQueryBoundary } from '@/lib/query/SessionQueryBoundary';
+ import '@/features/provider/styles/provider.css';
+ import { cookies } from 'next/headers';
+ import { NextIntlClientProvider } from 'next-intl';
+@@ -44,12 +45,14 @@ export default async function ProviderLayout({ children, params }) {
+     // The accent fonts are loaded for the provider pages only (as in the auth layout).
+     <div className={cn(accentArabic.variable, accentLatin.variable)}>
+       <NextIntlClientProvider messages={pickMessages(messages, ['common', 'provider'])}>
+-        <ProviderShell
+-          user={{ id: user.id, fullName: user.fullName, email: user.email }}
+-          initialCollapsed={sidebarCollapsed}
+-        >
+-          {children}
+-        </ProviderShell>
++        <SessionQueryBoundary key={user.id} scope={`provider:${user.id}`}>
++          <ProviderShell
++            user={{ id: user.id, fullName: user.fullName, email: user.email }}
++            initialCollapsed={sidebarCollapsed}
++          >
++            {children}
++          </ProviderShell>
++        </SessionQueryBoundary>
+       </NextIntlClientProvider>
+     </div>
+   );
+diff --git a/src/app/[locale]/(public)/services/[id]/page.js b/src/app/[locale]/(public)/services/[id]/page.js
+index 72f3169..de05385 100644
+--- a/src/app/[locale]/(public)/services/[id]/page.js
++++ b/src/app/[locale]/(public)/services/[id]/page.js
+@@ -1,7 +1,7 @@
+ import { getTranslations, setRequestLocale } from 'next-intl/server';
+ import { ServiceProvidersView } from '@/features/service-catalog/components/ServiceProvidersView';
+ import { SiteFooter } from '@/features/site/components/SiteFooter';
+-import { apiRequest } from '@/lib/api/client';
++import { serverApiRequest } from '@/lib/api/server';
+ import { SITE_URL } from '@/lib/site';
+ import { getPathname } from '@/i18n/navigation';
+ 
+@@ -16,7 +16,7 @@ export async function generateMetadata({ params }) {
+   let url = `${SITE_URL}${getPathname({ href: `/services/${id}`, locale })}`;
+ 
+   try {
+-    const res = await apiRequest(`/catalog/services/${encodeURIComponent(id)}`);
++    const res = await serverApiRequest(`/catalog/services/${encodeURIComponent(id)}`, { next: { revalidate: 60 } });
+     const service = res?.data?.service;
+     if (service) {
+       const name = locale === 'ar' ? service.nameAr : service.nameEn;
+diff --git a/src/app/sitemap.js b/src/app/sitemap.js
+index 1d7df97..ed18bd2 100644
+--- a/src/app/sitemap.js
++++ b/src/app/sitemap.js
+@@ -3,7 +3,8 @@ import { publicProfilePath } from '@/features/provider/lib/slug';
+ import { getPathname } from '@/i18n/navigation';
+ import { routing } from '@/i18n/routing';
+ import { SITE_URL } from '@/lib/site';
+-import { apiRequest } from '@/lib/api/client';
++import { serverApiRequest } from '@/lib/api/server';
++import { ApiError } from '@/lib/api/client';
+ 
+ export const revalidate = 3600;
+ 
+@@ -11,11 +12,14 @@ const absolute = (path) => `${SITE_URL}${encodeURI(path)}`;
+ 
+ /** Fetch published services from the catalog API */
+ async function getPublishedServices() {
+-  try {
+-    const res = await apiRequest('/catalog/services?limit=10000');
+-    return res?.data?.services ?? [];
+-  } catch {
+-    return [];
++  const services = [];
++  for (let page = 1; ; page += 1) {
++    const res = await serverApiRequest('/catalog/services', { query: { page, limit: 50 }, next: { revalidate: 3600 } });
++    if (!Array.isArray(res?.data?.services) || !Number.isFinite(res.total) || res.page !== page || !Number.isInteger(res.limit) || res.limit < 1) {
++      throw new ApiError({ status: 200, code: 'INVALID_RESPONSE', message: 'Invalid catalog pagination response.' });
++    }
++    services.push(...res.data.services);
++    if (page * res.limit >= res.total) return services;
+   }
+ }
+ 
+diff --git a/src/features/auth/hooks/useAuthMutations.js b/src/features/auth/hooks/useAuthMutations.js
+index 20ea2a5..e7aac20 100644
+--- a/src/features/auth/hooks/useAuthMutations.js
++++ b/src/features/auth/hooks/useAuthMutations.js
+@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
+ import { useRouter } from '@/i18n/navigation';
+ import { AUTH_ROUTES } from '../constants';
+ import { authApi } from '../services/auth-api';
++import { resetSessionCache } from '@/lib/query/policy.mjs';
+ import { flowStore } from '../store/flow-store';
+ 
+ export const useRegister = () => useMutation({ mutationFn: authApi.register });
+@@ -20,8 +21,8 @@ export function useLogout() {
+   const router = useRouter();
+   return useMutation({
+     mutationFn: authApi.logout,
+-    onSettled: () => {
+-      queryClient.clear();
++    onSettled: async () => {
++      await resetSessionCache(queryClient);
+       flowStore.reset();
+       router.replace(AUTH_ROUTES.login);
+       router.refresh();
+diff --git a/src/features/auth/hooks/useFinishAuth.js b/src/features/auth/hooks/useFinishAuth.js
+index 61ab371..3e409b3 100644
+--- a/src/features/auth/hooks/useFinishAuth.js
++++ b/src/features/auth/hooks/useFinishAuth.js
+@@ -4,6 +4,7 @@ import { useCallback } from 'react';
+ import { useQueryClient } from '@tanstack/react-query';
+ import { useTranslations } from 'next-intl';
+ import { toast } from 'sonner';
++import { resetSessionCache } from '@/lib/query/policy.mjs';
+ import { ApiError } from '@/lib/api/client';
+ import { useRouter } from '@/i18n/navigation';
+ import { AUTH_ROUTES, INTENT_PROVIDER, ROLES } from '../constants';
+@@ -24,7 +25,8 @@ export function useFinishAuth() {
+   const t = useTranslations('auth');
+ 
+   return useCallback(async () => {
+-    const user = await queryClient.fetchQuery({ queryKey: ME_QUERY_KEY, queryFn: authApi.getMe, staleTime: 0 });
++    await resetSessionCache(queryClient);
++    const user = await queryClient.fetchQuery({ queryKey: ME_QUERY_KEY, queryFn: authApi.getMe, staleTime: 0, retry: false });
+     if (!user) throw new ApiError({ status: 401, code: 'SESSION_NOT_ESTABLISHED' });
+ 
+     if (intent === INTENT_PROVIDER && user.role === ROLES.PATIENT) {
+diff --git a/src/features/auth/hooks/useMe.js b/src/features/auth/hooks/useMe.js
+index fbe3f7d..76034c7 100644
+--- a/src/features/auth/hooks/useMe.js
++++ b/src/features/auth/hooks/useMe.js
+@@ -10,8 +10,8 @@ export function useMe(options = {}) {
+   return useQuery({
+     queryKey: ME_QUERY_KEY,
+     queryFn: authApi.getMe,
+-    staleTime: 5 * 60_000,
+-    refetchOnWindowFocus: false,
++    staleTime: 0,
++    refetchOnWindowFocus: true,
+     retry: false,
+     ...options,
+   });
+diff --git a/src/features/auth/services/auth-api.js b/src/features/auth/services/auth-api.js
+index 1150691..7467285 100644
+--- a/src/features/auth/services/auth-api.js
++++ b/src/features/auth/services/auth-api.js
+@@ -1,10 +1,11 @@
+-import { apiRequest } from '@/lib/api/client';
++import { ApiError, apiRequest } from '@/lib/api/client';
+ import { AUTH_ENDPOINTS, adaptGoogle, adaptResetVerified, adaptUser } from './auth-endpoints';
+ 
+-function call(operation, input = {}) {
++function call(operation, input = {}, { signal } = {}) {
+   const endpoint = AUTH_ENDPOINTS[operation];
+   return apiRequest(endpoint.path, {
+     method: endpoint.method,
++    signal,
+     body: endpoint.body ? endpoint.body(input) : undefined,
+   });
+ }
+@@ -20,9 +21,11 @@ export const authApi = {
+   logout: () => call('logout'),
+   requestOtp: (input) => call('requestOtp', input),
+   verifyEmail: (input) => call('verifyEmail', input),
+-  getMe: async () => {
++  getMe: async ({ signal } = {}) => {
+     try {
+-      return adaptUser(await call('getMe'));
++      const user = adaptUser(await call('getMe', {}, { signal }));
++      if (!user) throw new ApiError({ status: 200, code: 'INVALID_RESPONSE', message: 'Invalid session response.' });
++      return user;
+     } catch (error) {
+       if (error?.status === 401 || error?.status === 403) return null;
+       throw error;
+diff --git a/src/features/auth/services/auth-server.js b/src/features/auth/services/auth-server.js
+index 58cab82..39be763 100644
+--- a/src/features/auth/services/auth-server.js
++++ b/src/features/auth/services/auth-server.js
+@@ -1,71 +1,22 @@
+ import 'server-only';
+-import { cookies } from 'next/headers';
++import { getSessionCookieHeader, serverApiRequest } from '@/lib/api/server';
++import { checkSession } from '@/lib/api/session.mjs';
+ import { redirect } from '@/i18n/navigation';
+ import { AUTH_ROUTES } from '../constants';
+ import { NEEDS_PROVIDER_ROLE, resolveRedirect } from '../utils/resolve-redirect';
+ import { AUTH_ENDPOINTS, adaptUser } from './auth-endpoints';
+ 
+-const DEFAULT_CLIENT_API_URL = 'http://localhost:5000/api';
+-
+-/** Reads the current user on the server by forwarding the request cookies to the Client API. */
+-export async function getServerUser() {
+-  const baseUrl = (
+-    process.env.CLIENT_API_URL ||
+-    process.env.NEXT_PUBLIC_CLIENT_API_URL ||
+-    DEFAULT_CLIENT_API_URL
+-  ).replace(/\/+$/, '');
+-  const cookieHeader = (await cookies()).toString();
+-  if (!cookieHeader) return null;
+-
+-  try {
+-    const response = await fetch(`${baseUrl}${AUTH_ENDPOINTS.getMe.path}`, {
+-      headers: { cookie: cookieHeader, accept: 'application/json' },
+-      cache: 'no-store',
+-    });
+-    if (!response.ok) return null;
+-    return adaptUser(await response.json());
+-  } catch {
+-    return null;
+-  }
+-}
+-
+-const SESSION_CHECK_TIMEOUT_MS = 8000;
+-
+-/**
+- * Like getServerUser, but tells "signed out" apart from "could not check".
+- * state 'ok'          the API answered 200 with a user
+- * state 'guest'       no cookie, or the API said 401/403 (the session is really gone)
+- * state 'unavailable' timeout, network error, 429 or 5xx: the session may be fine, so do NOT send the person to sign-in
+- * One retry for a failed first attempt. Nothing is rendered for 'unavailable' except a retry screen.
+- */
++/** Read the cookie-backed session. Network/contract failures are not a guest session. */
+ export async function getServerSession() {
+-  const baseUrl = (
+-    process.env.CLIENT_API_URL ||
+-    process.env.NEXT_PUBLIC_CLIENT_API_URL ||
+-    DEFAULT_CLIENT_API_URL
+-  ).replace(/\/+$/, '');
+-  const cookieHeader = (await cookies()).toString();
+-  if (!cookieHeader) return { state: 'guest', user: null };
++  return checkSession({
++    cookieHeader: await getSessionCookieHeader(),
++    readUser: async options => adaptUser(await serverApiRequest(AUTH_ENDPOINTS.getMe.path, options)),
++  });
++}
+ 
+-  for (let attempt = 0; attempt < 2; attempt += 1) {
+-    try {
+-      const response = await fetch(`${baseUrl}${AUTH_ENDPOINTS.getMe.path}`, {
+-        headers: { cookie: cookieHeader, accept: 'application/json' },
+-        cache: 'no-store',
+-        signal: AbortSignal.timeout(SESSION_CHECK_TIMEOUT_MS),
+-      });
+-      if (response.status === 401 || response.status === 403) return { state: 'guest', user: null };
+-      if (response.ok) {
+-        const user = adaptUser(await response.json());
+-        return user ? { state: 'ok', user } : { state: 'guest', user: null };
+-      }
+-      // 429 / 5xx / anything else: try once more, then report unavailable
+-    } catch {
+-      // timeout or network error: try once more, then report unavailable
+-    }
+-    if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 400));
+-  }
+-  return { state: 'unavailable', user: null };
++/** Existing optional-user callers retain their user/null interface. */
++export async function getServerUser() {
++  return (await getServerSession()).user;
+ }
+ 
+ /** Signed-in users never see the auth forms: send them where they belong (no flash of the form). */
+diff --git a/src/features/provider/api/provider-server.js b/src/features/provider/api/provider-server.js
+index 69bdd11..bbf1590 100644
+--- a/src/features/provider/api/provider-server.js
++++ b/src/features/provider/api/provider-server.js
+@@ -1,39 +1,26 @@
+ import 'server-only';
+ import { cache } from 'react';
++import { serverApiRequest } from '@/lib/api/server';
+ import { adaptPublicProvider, adaptPublicProviders } from './adapters';
+ import { PROVIDER_ENDPOINTS as E } from './provider-endpoints';
+ 
+ /** Public profiles are cached for 5 minutes and tagged, so the API side can revalidate on edits. */
+ const REVALIDATE_SECONDS = 300;
+ 
+-function apiUrl(path) {
+-  const base = process.env.CLIENT_API_URL?.replace(/\/$/, '');
+-  return base ? `${base}${path}` : null;
+-}
+-
+ export const getPublicProvider = cache(async (id) => {
+-  const url = apiUrl(E.publicProvider.path(id));
+-  if (!url) return null;
+-  const response = await fetch(url, {
+-    headers: { accept: 'application/json' },
+-    next: { revalidate: REVALIDATE_SECONDS, tags: [`provider:${id}`] },
+-  });
+-  if (response.status === 404) return null;
+-  if (!response.ok) throw new Error(`Public provider request failed (${response.status})`);
+-  return adaptPublicProvider(await response.json());
++  try {
++    return adaptPublicProvider(await serverApiRequest(E.publicProvider.path(id), {
++      next: { revalidate: REVALIDATE_SECONDS, tags: [`provider:${id}`] },
++    }));
++  } catch (error) {
++    if (error?.status === 404) return null;
++    throw error;
++  }
+ });
+ 
+-/** For the sitemap; an empty list if the endpoint doesn't exist yet. */
++/** Active public sitemap endpoint; transport and contract errors propagate. */
+ export async function getPublicProviders() {
+-  const url = apiUrl(E.publicProviders.path());
+-  if (!url) return [];
+-  try {
+-    const response = await fetch(url, {
+-      headers: { accept: 'application/json' },
+-      next: { revalidate: 3600, tags: ['providers'] },
+-    });
+-    return response.ok ? adaptPublicProviders(await response.json()) : [];
+-  } catch {
+-    return [];
+-  }
++  return adaptPublicProviders(await serverApiRequest(E.publicProviders.path(), {
++    next: { revalidate: 3600, tags: ['providers'] },
++  }));
+ }
+diff --git a/src/features/provider/api/upload.js b/src/features/provider/api/upload.js
+index 9d600c1..10d7e0a 100644
+--- a/src/features/provider/api/upload.js
++++ b/src/features/provider/api/upload.js
+@@ -1,41 +1,2 @@
+-import { ApiError } from '@/lib/api/client';
+-
+-const BASE_PATH = '/api/v1';
+-
+-/**
+- * multipart/form-data upload with progress (fetch can't report upload progress).
+- * Text fields go first: multer reads them before the file.
+- */
+-export function uploadMultipart(path, fields, { onProgress, signal } = {}) {
+-  return new Promise((resolve, reject) => {
+-    const form = new FormData();
+-    for (const [name, value] of Object.entries(fields)) form.append(name, value);
+-
+-    const xhr = new XMLHttpRequest();
+-    xhr.open('POST', `${BASE_PATH}${path}`);
+-    xhr.withCredentials = true;
+-    xhr.setRequestHeader('Accept', 'application/json');
+-
+-    xhr.upload.onprogress = (event) => {
+-      if (event.lengthComputable) onProgress?.(Math.round((event.loaded / event.total) * 100));
+-    };
+-    xhr.onload = () => {
+-      let json = null;
+-      try {
+-        json = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+-      } catch {
+-        json = null;
+-      }
+-      if (xhr.status >= 200 && xhr.status < 300) resolve(json);
+-      else reject(new ApiError({ status: xhr.status, code: json?.code ?? null, message: json?.message, details: json }));
+-    };
+-    xhr.onerror = () => reject(new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'Network error' }));
+-    xhr.onabort = () => reject(new DOMException('Aborted', 'AbortError'));
+-
+-    if (signal) {
+-      if (signal.aborted) return xhr.abort();
+-      signal.addEventListener('abort', () => xhr.abort(), { once: true });
+-    }
+-    xhr.send(form);
+-  });
+-}
++// Preserve the existing Provider import contract. Transport lives in shared infrastructure.
++export { uploadMultipart } from '@/lib/api/upload';
+diff --git a/src/features/provider/lib/photo.js b/src/features/provider/lib/photo.js
+index d8cd988..4135959 100644
+--- a/src/features/provider/lib/photo.js
++++ b/src/features/provider/lib/photo.js
+@@ -1,3 +1,5 @@
++import { DEFAULT_DEV_API_URL, resolveApiConfig } from '../../../lib/api/config.mjs';
++
+ /**
+  * Provider photos come from the Client API: either an absolute URL (e.g. a CDN) or a path relative to the API
+  * (e.g. "/uploads/avatars/x.webp"), which the browser reaches through the same-origin /api/v1 rewrite.
+@@ -16,7 +18,7 @@ export function photoSrc(url) {
+     if (!['http:', 'https:'].includes(parsed.protocol) || value.startsWith('//')) return null;
+     if (/^\/api\/profiles\/photo\/[a-f0-9]{24}$/i.test(parsed.pathname)) return `/api/v1${parsed.pathname.slice(4)}${parsed.search}`;
+     if (/^\/profiles\/photo\/[a-f0-9]{24}$/i.test(parsed.pathname)) return `/api/v1${parsed.pathname}${parsed.search}`;
+-    const apiHost = (() => { try { return new URL(process.env.NEXT_PUBLIC_CLIENT_API_URL || 'http://localhost:5000/api').hostname; } catch { return 'localhost'; } })();
++    const apiHost = (() => { try { return new URL(process.env.NEXT_PUBLIC_CLIENT_API_URL || DEFAULT_DEV_API_URL).hostname; } catch { return 'localhost'; } })();
+     if (parsed.pathname.startsWith('/uploads/') && (!/^https?:\/\//i.test(value) || ['localhost', '127.0.0.1', apiHost].includes(parsed.hostname))) return `${parsed.pathname}${parsed.search}`;
+     if (/^https?:\/\//i.test(value)) return value;
+     if (/^\/api\/v1\/profiles\/photo\/[a-f0-9]{24}$/i.test(parsed.pathname)) return value;
+@@ -43,7 +45,7 @@ export function absolutePhotoUrl(url) {
+   const src = photoSrc(url);
+   if (!src) return null;
+   if (/^https?:\/\//i.test(src)) return src;
+-  const base = (process.env.CLIENT_API_URL || process.env.NEXT_PUBLIC_CLIENT_API_URL || 'http://localhost:5000/api').replace(/\/$/, '');
++  const base = resolveApiConfig(process.env).baseUrl;
+   if (src.startsWith('/api/v1/')) return `${base}${src.slice(7)}`;
+   if (src.startsWith('/uploads/')) return `${base.replace(/\/api$/, '')}${src}`;
+   return null;
+diff --git a/src/lib/api/client.js b/src/lib/api/client.js
+index 741fd58..17df96e 100644
+--- a/src/lib/api/client.js
++++ b/src/lib/api/client.js
+@@ -1,6 +1,8 @@
++import { API_PROXY_PATH, buildApiUrl } from './config.mjs';
++
+ export class ApiError extends Error {
+   constructor({ status, code, message, retryAfter, details } = {}) {
+-    super(message || `Request failed with status ${status}`);
++    super(message || `Request failed with status ${status ?? 0}`);
+     this.name = 'ApiError';
+     this.status = status ?? 0;
+     this.code = code ?? null;
+@@ -9,53 +11,74 @@ export class ApiError extends Error {
+   }
+ }
+ 
+-// Same-origin base path. next.config rewrites it to CLIENT_API_URL.
+-const BASE_PATH = '/api/v1';
+-
+-function parseRetryAfter(json, response) {
+-  if (json?.retryAfter) return Number(json.retryAfter);
+-  const header = Number(response.headers.get('retry-after'));
+-  return Number.isFinite(header) && header > 0 ? header : null;
++function retryAfter(details, header) {
++  const value = details?.retryAfter ?? header;
++  if (value == null || value === '') return null;
++  const seconds = Number(value);
++  if (Number.isFinite(seconds) && seconds >= 0) return seconds;
++  const date = Date.parse(value);
++  return Number.isFinite(date) ? Math.max(0, Math.ceil((date - Date.now()) / 1000)) : null;
+ }
+ 
+-export async function apiRequest(path, { method = 'GET', body, signal, headers } = {}) {
+-  let response;
+-  try {
+-    response = await fetch(`${BASE_PATH}${path}`, {
+-      method,
+-      signal,
+-      credentials: 'include',
+-      headers: {
+-        Accept: 'application/json',
+-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+-        ...headers,
+-      },
+-      body: body !== undefined ? JSON.stringify(body) : undefined,
+-    });
+-  } catch (error) {
+-    if (error?.name === 'AbortError') throw error;
+-    throw new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'Network error' });
+-  }
+-
+-  const text = await response.text();
+-  let json = null;
++/** Shared response decoder for fetch and progress-enabled XHR. No envelope assumptions. */
++export function decodeApiResponse({ status, text, contentType = '', retryAfterHeader }) {
++  let data = null;
++  const jsonType = /(?:\/json|\+json)(?:\s*;|\s*$)/i.test(contentType);
+   if (text) {
+-    try {
+-      json = JSON.parse(text);
+-    } catch {
+-      json = null;
+-    }
++    if (jsonType || (!contentType && /^[\s]*[\[{]/.test(text))) {
++      try { data = JSON.parse(text); }
++      catch {
++        if (status >= 200 && status < 300 && jsonType) {
++          throw new ApiError({ status, code: 'INVALID_RESPONSE', message: 'Invalid API response.' });
++        }
++        data = text;
++      }
++    } else data = text;
++  }
++  if (status >= 200 && status < 300) {
++    if (/^text\/html(?:;|$)/i.test(contentType)) throw new ApiError({ status, code: 'INVALID_RESPONSE', message: 'Unexpected HTML API response.' });
++    return data;
+   }
++  const details = data && typeof data === 'object' ? data : null;
++  const backendMessage = details?.message ?? details?.error?.message;
++  throw new ApiError({
++    status,
++    code: details?.code ?? details?.errorCode ?? details?.error?.code,
++    message: status < 500 && typeof backendMessage === 'string' ? backendMessage : undefined,
++    retryAfter: retryAfter(details, retryAfterHeader),
++    details: data,
++  });
++}
++
++export function networkError(error, signal) {
++  if (signal?.aborted) return signal.reason ?? new DOMException('Aborted', 'AbortError');
++  if (error?.name === 'AbortError' || error?.name === 'TimeoutError') return error;
++  return new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'Network error' });
++}
+ 
+-  if (!response.ok) {
+-    throw new ApiError({
+-      status: response.status,
+-      code: json?.code ?? json?.errorCode ?? json?.error?.code ?? null,
+-      message: json?.message ?? json?.error?.message,
+-      retryAfter: parseRetryAfter(json, response),
+-      details: json,
++/** Single transport used by browser and server wrappers. Explicit server base supplied by server-only module. */
++export async function requestApi(base, path, { method = 'GET', body, signal, headers, query, cache = 'no-store', next, credentials = 'include' } = {}) {
++  if (signal?.aborted) throw networkError(null, signal);
++  const url = buildApiUrl(base, path, query);
++  const requestHeaders = new Headers(headers);
++  if (!requestHeaders.has('accept')) requestHeaders.set('Accept', 'application/json');
++  const multipart = typeof FormData !== 'undefined' && body instanceof FormData;
++  if (multipart) requestHeaders.delete('Content-Type');
++  else if (body !== undefined && !requestHeaders.has('content-type')) requestHeaders.set('Content-Type', 'application/json');
++  const payload = body === undefined || multipart ? body : JSON.stringify(body);
++  let response, text;
++  try {
++    response = await fetch(url, {
++      method, signal, credentials, headers: requestHeaders, body: payload,
++      ...(next ? { next } : { cache }),
++      redirect: 'error',
+     });
+-  }
++    text = await response.text();
++  } catch (error) { throw networkError(error, signal); }
++  return decodeApiResponse({ status: response.status, text, contentType: response.headers.get('content-type') ?? '', retryAfterHeader: response.headers.get('retry-after') });
++}
+ 
+-  return json;
++/** Browser calls always use the same-origin rewrite. No bearer tokens stored here. */
++export function apiRequest(path, options) {
++  return requestApi(API_PROXY_PATH, path, options);
+ }
+diff --git a/src/lib/api/config.mjs b/src/lib/api/config.mjs
+new file mode 100644
+index 0000000..5aae476
+--- /dev/null
++++ b/src/lib/api/config.mjs
+@@ -0,0 +1,55 @@
++/** Shared URL contract: the browser never reads the private upstream URL. */
++export const API_PROXY_PATH = '/api/v1';
++export const DEFAULT_DEV_API_URL = 'http://localhost:5000/api';
++
++export function resolveApiConfig(env) {
++  const configured = env.CLIENT_API_URL?.trim() || env.NEXT_PUBLIC_CLIENT_API_URL?.trim();
++  const raw = configured || (env.NODE_ENV === 'production' ? null : DEFAULT_DEV_API_URL);
++  if (!raw) throw new Error('CLIENT_API_URL is required in production (absolute Client API URL ending in /api).');
++  let url;
++  try { url = new URL(raw); } catch { throw new Error('Invalid Client API URL: expected an absolute HTTP(S) URL ending in /api.'); }
++  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash || url.pathname.replace(/\/+$/, '') !== '/api') {
++    throw new Error('Invalid Client API URL: expected an HTTP(S) origin followed by /api, without credentials, query or fragment.');
++  }
++  return { baseUrl: `${url.origin}/api`, origin: url.origin };
++}
++
++export function sessionCookieName(env) {
++  const name = env.SESSION_COOKIE_NAME || 'jwt';
++  if (!/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/.test(name)) throw new Error('Invalid SESSION_COOKIE_NAME.');
++  return name;
++}
++
++export function buildApiUrl(base, path, query) {
++  if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//') || /[\\#\r\n]/.test(path)) {
++    throw new Error('API path must be a relative endpoint beginning with one slash.');
++  }
++  const pathname = path.split('?')[0];
++  if (pathname.split('/').some(segment => /^(?:\.|%2e){1,2}$/i.test(segment))) throw new Error('API path must not contain traversal segments.');
++  const separator = path.indexOf('?');
++  if (query == null) return `${base}${path}`;
++  const params = new URLSearchParams(separator < 0 ? '' : path.slice(separator + 1));
++  const entries = query instanceof URLSearchParams ? query.entries() : Object.entries(query);
++  if (query instanceof URLSearchParams) {
++    for (const key of new Set(query.keys())) params.delete(key);
++  }
++  for (const [key, value] of entries) {
++    if (!(query instanceof URLSearchParams)) params.delete(key);
++    for (const item of Array.isArray(value) ? value : [value]) {
++      if (item !== null && item !== undefined) params.append(key, String(item));
++    }
++  }
++  return `${base}${pathname}${params.size ? `?${params}` : ''}`;
++}
++
++/** Canonical web origin, never used for the private Client API upstream. */
++export function resolveSiteUrl(siteUrl, legacyUrl, nodeEnv) {
++  const raw = siteUrl?.trim() || legacyUrl?.trim() || (nodeEnv === 'production' ? null : 'http://localhost:3000');
++  if (!raw) throw new Error('NEXT_PUBLIC_SITE_URL (or legacy NEXT_PUBLIC_APP_URL) is required in production.');
++  let url;
++  try { url = new URL(raw); } catch { throw new Error('Invalid site URL: expected an absolute HTTP(S) origin.'); }
++  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash || url.pathname.replace(/\/+$/, '')) {
++    throw new Error('Invalid site URL: expected an HTTP(S) origin without credentials, path, query or fragment.');
++  }
++  return url.origin;
++}
+diff --git a/src/lib/api/documents.js b/src/lib/api/documents.js
+index e90f5f9..ed299bd 100644
+--- a/src/lib/api/documents.js
++++ b/src/lib/api/documents.js
+@@ -7,7 +7,8 @@
+  * when the browser attempts to PUT directly to the R2 presigned URL.
+  */
+ 
+-import { apiRequest } from './client';
++import { apiRequest, ApiError } from './client';
++import { uploadMultipart, validateDocumentFile } from './upload';
+ 
+ const DOCUMENTS_BASE = '/documents';
+ 
+@@ -19,55 +20,15 @@ const DOCUMENTS_BASE = '/documents';
+  * @param {File} file - The file to upload
+  * @param {{ documentType: string, onProgress?: (percent: number) => void }} options
+  */
+-export async function uploadDocument(file, { documentType, onProgress } = {}) {
+-  if (!file) throw new Error('No file provided.');
+-
+-  const formData = new FormData();
+-  formData.append('file', file);
+-  formData.append('documentType', documentType || 'general');
+-
+-  // Use XMLHttpRequest for progress tracking
+-  const data = await new Promise((resolve, reject) => {
+-    const xhr = new XMLHttpRequest();
+-
+-    if (onProgress) {
+-      xhr.upload.addEventListener('progress', (e) => {
+-        if (e.lengthComputable) {
+-          onProgress(Math.round((e.loaded * 100) / e.total));
+-        }
+-      });
+-    }
+-
+-    xhr.addEventListener('load', () => {
+-      let parsed;
+-      try {
+-        parsed = JSON.parse(xhr.responseText);
+-      } catch {
+-        reject(new Error(`Upload failed: unexpected response (HTTP ${xhr.status})`));
+-        return;
+-      }
+-      if (xhr.status >= 200 && xhr.status < 300 && parsed.success) {
+-        resolve(parsed);
+-      } else {
+-        reject(new Error(parsed.message || `Upload failed with status ${xhr.status}`));
+-      }
+-    });
+-
+-    xhr.addEventListener('error', () => reject(new Error('Network error during upload')));
+-    xhr.addEventListener('abort', () => reject(new Error('Upload aborted')));
+-
+-    // The API base URL (/api/v1) is rewritten by Next.js to the backend
+-    xhr.open('POST', '/api/v1/documents/proxy-upload');
+-
+-    // Include credentials (session cookies) so the backend authenticate middleware accepts the request
+-    xhr.withCredentials = true;
+-
+-    // Do NOT set Content-Type — the browser sets it automatically with the correct boundary for multipart
+-    xhr.send(formData);
+-  });
+-
+-  const doc = data.data?.document;
+-  if (!doc) throw new Error('Upload succeeded but no document record was returned.');
++export async function uploadDocument(file, { documentType, onProgress, signal } = {}) {
++  validateDocumentFile(file);
++  const data = await uploadMultipart(`${DOCUMENTS_BASE}/proxy-upload`, {
++    documentType: documentType || 'general', file,
++  }, { onProgress, signal });
++  const doc = data?.data?.document;
++  if (!data?.success || !(doc?.id || doc?._id)) {
++    throw new ApiError({ status: 201, code: 'INVALID_RESPONSE', message: 'Upload succeeded but no document record was returned.' });
++  }
+ 
+   return {
+     documentId: doc.id || doc._id,
+diff --git a/src/lib/api/server-options.mjs b/src/lib/api/server-options.mjs
+new file mode 100644
+index 0000000..310e808
+--- /dev/null
++++ b/src/lib/api/server-options.mjs
+@@ -0,0 +1,10 @@
++export function serializeSessionCookie(name, value) {
++  return value ? `${name}=${encodeURIComponent(value)}` : null;
++}
++
++export function serverRequestOptions({ cookieHeader, headers, next, ...options } = {}) {
++  const requestHeaders = new Headers(headers);
++  if (cookieHeader) requestHeaders.set('cookie', cookieHeader);
++  const authenticated = requestHeaders.has('cookie') || requestHeaders.has('authorization');
++  return { ...options, headers: requestHeaders, credentials: 'omit', ...(authenticated ? { cache: 'no-store' } : { next }) };
++}
+diff --git a/src/lib/api/server.js b/src/lib/api/server.js
+new file mode 100644
+index 0000000..22ea206
+--- /dev/null
++++ b/src/lib/api/server.js
+@@ -0,0 +1,17 @@
++import 'server-only';
++import { cookies } from 'next/headers';
++import { requestApi } from './client.js';
++import { resolveApiConfig, sessionCookieName } from './config.mjs';
++import { serializeSessionCookie, serverRequestOptions } from './server-options.mjs';
++
++/** Forward only the actual Client session cookie, not unrelated site cookies. */
++export async function getSessionCookieHeader() {
++  const name = sessionCookieName(process.env);
++  const cookie = (await cookies()).get(name);
++  return serializeSessionCookie(name, cookie?.value);
++}
++
++export function serverApiRequest(path, options) {
++  const { baseUrl } = resolveApiConfig(process.env);
++  return requestApi(baseUrl, path, serverRequestOptions(options));
++}
+diff --git a/src/lib/api/session.mjs b/src/lib/api/session.mjs
+new file mode 100644
+index 0000000..f0d2361
+--- /dev/null
++++ b/src/lib/api/session.mjs
+@@ -0,0 +1,16 @@
++/** Cookie session check shared by the server guard. Never retry a mutation or invent a refresh flow. */
++export async function checkSession({ cookieHeader, readUser, wait = ms => new Promise(resolve => setTimeout(resolve, ms)), timeoutMs = 8000 }) {
++  if (!cookieHeader) return { state: 'guest', user: null };
++  for (let attempt = 0; attempt < 2; attempt += 1) {
++    try {
++      const user = await readUser({ cookieHeader, signal: AbortSignal.timeout(timeoutMs) });
++      return user ? { state: 'ok', user } : { state: 'unavailable', user: null };
++    } catch (error) {
++      if (error?.status === 401 || error?.status === 403) return { state: 'guest', user: null };
++      const transient = error?.code === 'NETWORK_ERROR' || [502, 503, 504].includes(error?.status) || error?.name === 'TimeoutError';
++      if (!transient || attempt === 1) break;
++      await wait(400);
++    }
++  }
++  return { state: 'unavailable', user: null };
++}
+diff --git a/src/lib/api/upload.js b/src/lib/api/upload.js
+new file mode 100644
+index 0000000..cf0d62c
+--- /dev/null
++++ b/src/lib/api/upload.js
+@@ -0,0 +1,64 @@
++import { ApiError, decodeApiResponse, networkError, apiRequest } from './client.js';
++import { API_PROXY_PATH, buildApiUrl } from './config.mjs';
++
++/** Preserve field order; arrays emit repeated fields for endpoints that support them. */
++export function makeMultipart(fields) {
++  if (fields instanceof FormData) return fields;
++  const form = new FormData();
++  for (const [name, value] of Object.entries(fields)) {
++    for (const item of Array.isArray(value) ? value : [value]) {
++      if (item != null) form.append(name, item);
++    }
++  }
++  return form;
++}
++
++/** Client validation is convenience only; the API still validates file signatures, size and authorization. */
++export function validateDocumentFile(file, { maxBytes = 5 * 1024 * 1024, allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] } = {}) {
++  if (!file || typeof file.size !== 'number') throw new ApiError({ status: 400, code: 'FILE_REQUIRED', message: 'No file provided.' });
++  if (file.size > maxBytes) throw new ApiError({ status: 400, code: 'FILE_TOO_LARGE', message: 'File exceeds maximum allowed size.' });
++  if (!allowedTypes.includes(file.type)) throw new ApiError({ status: 400, code: 'INVALID_FILE_TYPE', message: 'File type is not allowed.' });
++}
++
++/** Use fetch when progress is not needed; XHR is the progress-capable transport, with the same URL and decoder. */
++export async function uploadMultipart(path, fields, { onProgress, signal, method = 'POST', headers } = {}) {
++  if (signal?.aborted) throw networkError(null, signal);
++  const form = makeMultipart(fields);
++  if (!onProgress) return apiRequest(path, { method, body: form, signal, headers });
++  const url = buildApiUrl(API_PROXY_PATH, path);
++  return new Promise((resolve, reject) => {
++    const xhr = new XMLHttpRequest();
++    const abort = () => xhr.abort();
++    let settled = false;
++    function finish(fn, value) {
++      if (settled) return;
++      settled = true;
++      signal?.removeEventListener('abort', abort);
++      xhr.onload = xhr.onerror = xhr.onabort = xhr.ontimeout = null;
++      xhr.upload.onprogress = null;
++      fn(value);
++    }
++    try {
++      xhr.open(method, url);
++      xhr.withCredentials = true;
++      const requestHeaders = new Headers(headers);
++      if (!requestHeaders.has('accept')) requestHeaders.set('Accept', 'application/json');
++      requestHeaders.delete('Content-Type');
++      requestHeaders.forEach((value, key) => xhr.setRequestHeader(key, value));
++      xhr.upload.onprogress = event => {
++        if (event.lengthComputable && event.total > 0) onProgress(Math.round(event.loaded * 100 / event.total));
++      };
++      xhr.onload = () => {
++        try {
++          finish(resolve, decodeApiResponse({ status: xhr.status, text: xhr.responseText, contentType: xhr.getResponseHeader('content-type') || '', retryAfterHeader: xhr.getResponseHeader('retry-after') }));
++        } catch (error) { finish(reject, error); }
++      };
++      xhr.onerror = () => finish(reject, networkError(null, signal));
++      xhr.ontimeout = () => finish(reject, new DOMException('Upload timed out', 'TimeoutError'));
++      xhr.onabort = () => finish(reject, networkError(new DOMException('Aborted', 'AbortError'), signal));
++      signal?.addEventListener('abort', abort, { once: true });
++      if (signal?.aborted) { finish(reject, networkError(null, signal)); return; }
++      xhr.send(form);
++    } catch (error) { finish(reject, error); }
++  });
++}
+diff --git a/src/lib/query/SessionQueryBoundary.jsx b/src/lib/query/SessionQueryBoundary.jsx
+new file mode 100644
+index 0000000..1144c3b
+--- /dev/null
++++ b/src/lib/query/SessionQueryBoundary.jsx
+@@ -0,0 +1,20 @@
++'use client';
++
++import { useEffect, useState } from 'react';
++import { useTranslations } from 'next-intl';
++import { useQueryClient } from '@tanstack/react-query';
++import { currentQueryScope, resetSessionCache } from './policy.mjs';
++
++/** Mount workspace queries only after the cache belongs to the server-confirmed identity. */
++export function SessionQueryBoundary({ scope, children }) {
++  const client = useQueryClient();
++  const t = useTranslations('common');
++  const [readyScope, setReadyScope] = useState(() => currentQueryScope(client) === scope ? scope : null);
++  useEffect(() => {
++    let active = true;
++    const prepare = currentQueryScope(client) === scope ? Promise.resolve() : resetSessionCache(client, scope);
++    prepare.then(() => { if (active) setReadyScope(scope); });
++    return () => { active = false; };
++  }, [client, scope]);
++  return readyScope === scope ? children : <div role="status" aria-busy="true" className="p-4">{t('loading')}</div>;
++}
+diff --git a/src/lib/query/client.js b/src/lib/query/client.js
+new file mode 100644
+index 0000000..f75036e
+--- /dev/null
++++ b/src/lib/query/client.js
+@@ -0,0 +1,6 @@
++import { QueryClient } from '@tanstack/react-query';
++import { queryDefaults } from './policy.mjs';
++
++export function makeQueryClient() {
++  return new QueryClient({ defaultOptions: queryDefaults });
++}
+diff --git a/src/lib/query/policy.mjs b/src/lib/query/policy.mjs
+new file mode 100644
+index 0000000..c294030
+--- /dev/null
++++ b/src/lib/query/policy.mjs
+@@ -0,0 +1,19 @@
++/** No retry for 4xx, malformed responses, cancelled requests or mutations. */
++export function retryQuery(failureCount, error) {
++  if (failureCount >= 1 || ['AbortError', 'TimeoutError'].includes(error?.name)) return false;
++  return error?.code === 'NETWORK_ERROR' || [502, 503, 504].includes(error?.status);
++}
++
++export const queryDefaults = {
++  queries: { staleTime: 30_000, retry: retryQuery, refetchOnWindowFocus: false },
++  mutations: { retry: 0 },
++};
++
++const scopes = new WeakMap();
++export function currentQueryScope(client) { return scopes.get(client); }
++export async function resetSessionCache(client, scope) {
++  await client.cancelQueries();
++  client.clear();
++  if (scope === undefined) scopes.delete(client);
++  else scopes.set(client, scope);
++}
+diff --git a/src/lib/site.js b/src/lib/site.js
+index d677dc6..79e95b8 100644
+--- a/src/lib/site.js
++++ b/src/lib/site.js
+@@ -1,2 +1,4 @@
+-/** Public origin of the web app (canonical URLs, sitemap, QR codes). Set NEXT_PUBLIC_SITE_URL in each environment. */
+-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
++/** Public canonical origin. Keep compatibility with the existing deployment's legacy variable name. */
++import { resolveSiteUrl } from './api/config.mjs';
++
++export const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL, process.env.NEXT_PUBLIC_APP_URL, process.env.NODE_ENV);
+diff --git a/src/providers/AppProviders.jsx b/src/providers/AppProviders.jsx
+index a9e430d..046212c 100644
+--- a/src/providers/AppProviders.jsx
++++ b/src/providers/AppProviders.jsx
+@@ -1,21 +1,13 @@
+ 'use client';
+ 
+ import { useState } from 'react';
+-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
++import { QueryClientProvider } from '@tanstack/react-query';
++import { makeQueryClient } from '@/lib/query/client';
+ import { ThemeProvider } from '@/providers/theme/ThemeProvider';
+ import { Direction } from 'radix-ui';
+ import { Toaster } from 'sonner';
+ import { tokens } from '@/components/ui/tokens';
+ 
+-function makeQueryClient() {
+-  return new QueryClient({
+-    defaultOptions: {
+-      queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false },
+-      mutations: { retry: 0 },
+-    },
+-  });
+-}
+-
+ export default function AppProviders({ children, dir }) {
+   const [queryClient] = useState(makeQueryClient);
+ 
+diff --git a/src/proxy.js b/src/proxy.js
+index 5742541..30946fb 100644
+--- a/src/proxy.js
++++ b/src/proxy.js
+@@ -1,11 +1,12 @@
+ import createIntlMiddleware from 'next-intl/middleware';
+ import { NextResponse } from 'next/server';
++import { sessionCookieName } from './lib/api/config.mjs';
+ import { routing } from './i18n/routing';
+ 
+ const handleI18n = createIntlMiddleware(routing);
+ 
+ // Name of the session cookie set by the Client API.
+-const SESSION_COOKIE = process.env.SESSION_COOKIE_NAME || 'jwt';
++const SESSION_COOKIE = sessionCookieName(process.env);
+ const PROTECTED_PATH = /^\/(provider|patient)(\/|$)/;
+ const LOCALE_PREFIX = new RegExp(`^/(${routing.locales.join('|')})(?=/|$)`);
+ 
+diff --git a/tests/feature00-infrastructure.test.mjs b/tests/feature00-infrastructure.test.mjs
+new file mode 100644
+index 0000000..fe7e6ae
+--- /dev/null
++++ b/tests/feature00-infrastructure.test.mjs
+@@ -0,0 +1,189 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { createServer } from 'node:http';
++import { once } from 'node:events';
++import { API_PROXY_PATH, resolveApiConfig, resolveSiteUrl, buildApiUrl, sessionCookieName } from '../src/lib/api/config.mjs';
++import { apiRequest, requestApi, decodeApiResponse, ApiError } from '../src/lib/api/client.js';
++import { makeMultipart, uploadMultipart, validateDocumentFile } from '../src/lib/api/upload.js';
++import { serverRequestOptions, serializeSessionCookie } from '../src/lib/api/server-options.mjs';
++import { checkSession } from '../src/lib/api/session.mjs';
++import { queryDefaults, retryQuery, resetSessionCache, currentQueryScope } from '../src/lib/query/policy.mjs';
++
++const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
++const mockFetch = (t, fn) => t.mock.method(globalThis, 'fetch', fn);
++
++test('dev fallback, production requirement and precedence match the rewrite contract', () => {
++  assert.equal(API_PROXY_PATH, '/api/v1');
++  assert.equal(resolveApiConfig({ NODE_ENV: 'development' }).baseUrl, 'http://localhost:5000/api');
++  assert.throws(() => resolveApiConfig({ NODE_ENV: 'production' }), /CLIENT_API_URL is required/);
++  assert.deepEqual(resolveApiConfig({ NODE_ENV: 'production', CLIENT_API_URL: 'https://client.example/api///', NEXT_PUBLIC_CLIENT_API_URL: 'https://ignored.example/api' }), { baseUrl: 'https://client.example/api', origin: 'https://client.example' });
++  assert.equal(resolveApiConfig({ NEXT_PUBLIC_CLIENT_API_URL: 'https://fallback.example/api' }).baseUrl, 'https://fallback.example/api');
++});
++test('configuration rejects relative URLs, admin-like paths, credentials, query and fragments', () => {
++  for (const value of ['/api', 'ftp://host/api', 'https://host/admin/api', 'https://u:p@host/api', 'https://host/api?x=1', 'https://host/api#x']) {
++    assert.throws(() => resolveApiConfig({ CLIENT_API_URL: value }), /Invalid Client API URL/);
++  }
++  assert.equal(sessionCookieName({}), 'jwt');
++  assert.equal(sessionCookieName({ SESSION_COOKIE_NAME: 'client_session' }), 'client_session');
++  assert.throws(() => sessionCookieName({ SESSION_COOKIE_NAME: 'bad;name' }));
++});
++test('canonical site origin recognizes legacy config and validates production', () => {
++  assert.equal(resolveSiteUrl(undefined, 'https://web.example/', 'production'), 'https://web.example');
++  assert.equal(resolveSiteUrl('https://primary.example', 'https://legacy.example', 'production'), 'https://primary.example');
++  assert.equal(resolveSiteUrl(undefined, undefined, 'development'), 'http://localhost:3000');
++  assert.throws(() => resolveSiteUrl(undefined, undefined, 'production'), /NEXT_PUBLIC_SITE_URL/);
++  assert.throws(() => resolveSiteUrl('https://web.example/path', undefined, 'production'), /Invalid site URL/);
++});
++test('query serialization preserves existing query, arrays, false and zero', () => {
++  const url = buildApiUrl('/api/v1', '/catalog/services?keep=1&page=9', { page: 2, q: 'رعاية منزلية', types: ['a', 'b'], flag: false, zero: 0, ignore: null });
++  const params = new URL(url, 'http://test').searchParams;
++  assert.equal(params.get('keep'), '1'); assert.equal(params.get('page'), '2'); assert.equal(params.get('q'), 'رعاية منزلية');
++  assert.deepEqual(params.getAll('types'), ['a', 'b']); assert.equal(params.get('flag'), 'false'); assert.equal(params.get('zero'), '0'); assert.equal(params.has('ignore'), false);
++  assert.equal(buildApiUrl('/api/v1', '/a?x=1', new URLSearchParams('x=2&x=3')), '/api/v1/a?x=2&x=3');
++});
++test('rejects external destinations and dot traversal', () => {
++  for (const path of ['https://host/api', '//host/api', '/a/../b', '/%2e%2e/b', '/a\\b', '/a#b']) assert.throws(() => buildApiUrl('/api/v1', path));
++});
++test('browser request uses same origin, cookie credentials, custom headers, method and JSON', async t => {
++  const fetch = mockFetch(t, async () => json({ data: { id: 3 } }, 201));
++  const signal = new AbortController().signal;
++  assert.deepEqual(await apiRequest('/requests', { method: 'POST', body: { n: 1 }, signal, headers: { 'X-Test': 'yes' }, query: { page: 1 } }), { data: { id: 3 } });
++  const [url, options] = fetch.mock.calls[0].arguments;
++  assert.equal(url, '/api/v1/requests?page=1'); assert.equal(options.method, 'POST'); assert.equal(options.credentials, 'include'); assert.equal(options.cache, 'no-store');
++  assert.equal(options.headers.get('content-type'), 'application/json'); assert.equal(options.headers.get('x-test'), 'yes'); assert.equal(options.body, '{"n":1}'); assert.equal(options.signal, signal); assert.equal(options.redirect, 'error');
++});
++test('HTTP methods and empty response do not invent a body', async t => {
++  const fetch = mockFetch(t, async () => new Response(null, { status: 204 }));
++  for (const method of ['GET', 'PATCH', 'PUT', 'DELETE']) assert.equal(await apiRequest('/x', { method }), null);
++  assert.deepEqual(fetch.mock.calls.map(c => c.arguments[1].method), ['GET','PATCH','PUT','DELETE']);
++  for (const call of fetch.mock.calls) { assert.equal(call.arguments[1].body, undefined); assert.equal(call.arguments[1].headers.has('content-type'), false); }
++});
++test('FormData is passed intact and multipart header is left to browser', async t => {
++  const form = new FormData(); form.append('file', new Blob(['bytes'], { type: 'application/pdf' }), 'document.pdf');
++  const fetch = mockFetch(t, async () => json({ uploaded: true }));
++  await apiRequest('/documents/upload', { method: 'POST', body: form, headers: { 'Content-Type': 'multipart/form-data' } });
++  assert.equal(fetch.mock.calls[0].arguments[1].body, form);
++  assert.equal(fetch.mock.calls[0].arguments[1].headers.has('content-type'), false);
++});
++test('raw JSON, arrays, text, empty and malformed JSON', () => {
++  assert.deepEqual(decodeApiResponse({ status: 200, text: '[1,2]', contentType: 'application/json' }), [1,2]);
++  assert.equal(decodeApiResponse({ status: 200, text: '"value"', contentType: 'application/json; charset=utf-8' }), 'value');
++  assert.equal(decodeApiResponse({ status: 200, text: '{plain}', contentType: 'text/plain' }), '{plain}');
++  assert.equal(decodeApiResponse({ status: 204, text: '' }), null);
++  assert.throws(() => decodeApiResponse({ status: 200, text: '{bad', contentType: 'application/json' }), { code: 'INVALID_RESPONSE', status: 200 });
++  assert.throws(() => decodeApiResponse({ status: 200, text: '<html>', contentType: 'text/html' }), { code: 'INVALID_RESPONSE' });
++});
++test('preserves status, validation details, conflict and nested error code; server text is safe', async t => {
++  mockFetch(t, async (_url, options) => json({ code: 'VALIDATION_ERROR', message: 'Bad field', errors: [{ field: 'email' }] }, Number(options.headers.get('x-status'))));
++  for (const status of [400,401,403,404,409,410,422,429,500,503]) {
++    await assert.rejects(apiRequest('/x', { headers: { 'X-Status': String(status) } }), error => error instanceof ApiError && error.status === status && error.code === 'VALIDATION_ERROR' && error.details.errors[0].field === 'email' && (status < 500 ? error.message === 'Bad field' : error.message !== 'Bad field'));
++  }
++  assert.throws(() => decodeApiResponse({ status: 409, text: '{"error":{"code":"CONFLICT","message":"Exists"}}', contentType: 'application/problem+json' }), { code: 'CONFLICT', message: 'Exists', status: 409 });
++  assert.throws(() => decodeApiResponse({ status: 502, text: 'internal upstream', contentType: 'text/plain' }), { details: 'internal upstream', message: 'Request failed with status 502' });
++});
++test('Retry-After supports body, seconds, HTTP dates and missing values', () => {
++  for (const [text, header, expected] of [['{"retryAfter":0}','30',0],['{}','15',15],['{}',null,null],['{}',new Date(0).toUTCString(),0]]) {
++    assert.throws(() => decodeApiResponse({ status: 429, text, contentType: 'application/json', retryAfterHeader: header }), { retryAfter: expected });
++  }
++});
++test('network, body-read and abort errors remain distinguishable', async t => {
++  const fetch = mockFetch(t, async () => { throw new TypeError('network details not exposed'); });
++  await assert.rejects(apiRequest('/x'), { status: 0, code: 'NETWORK_ERROR', message: 'Network error' });
++  fetch.mock.mockImplementation(async () => ({ text: async () => { throw new Error('stream closed'); } }));
++  await assert.rejects(apiRequest('/x'), { code: 'NETWORK_ERROR' });
++  const controller = new AbortController(); controller.abort();
++  await assert.rejects(apiRequest('/x', { signal: controller.signal }), { name: 'AbortError' });
++  const running = new AbortController();
++  fetch.mock.mockImplementation(async (_url, opts) => new Promise((_resolve, reject) => opts.signal.addEventListener('abort', () => reject(opts.signal.reason), { once: true })));
++  const pending = apiRequest('/x', { signal: running.signal }); running.abort(); await assert.rejects(pending, { name: 'AbortError' });
++});
++test('server uses absolute base, explicit cookie, no cache; public requests may revalidate', async t => {
++  const fetch = mockFetch(t, async () => json({ success: true }));
++  assert.equal(serializeSessionCookie('jwt', 'test;value'), 'jwt=test%3Bvalue');
++  assert.equal(serializeSessionCookie('jwt', null), null);
++  const auth = serverRequestOptions({ cookieHeader: 'jwt=fake', next: { revalidate: 60 } });
++  await requestApi('https://client.example/api', '/auth/me', auth);
++  let [url, options] = fetch.mock.calls[0].arguments;
++  assert.equal(url, 'https://client.example/api/auth/me'); assert.equal(options.headers.get('cookie'), 'jwt=fake'); assert.equal(options.credentials, 'omit'); assert.equal(options.cache, 'no-store'); assert.equal(options.next, undefined);
++  await requestApi('https://client.example/api', '/catalog/categories', serverRequestOptions({ next: { revalidate: 60 } }));
++  options = fetch.mock.calls[1].arguments[1]; assert.equal(options.headers.has('cookie'), false); assert.equal(options.cache, undefined); assert.equal(options.next.revalidate, 60);
++  assert.equal(serverRequestOptions({ headers: { Authorization: 'Bearer fake' }, next: { revalidate: 60 } }).next, undefined);
++});
++test('session only checks when cookie exists, and distinguishes auth denial and unavailable API', async () => {
++  let calls = 0;
++  const readUser = async () => { calls++; return { id: 'fake-user' }; };
++  assert.equal((await checkSession({ cookieHeader: null, readUser })).state, 'guest'); assert.equal(calls, 0);
++  assert.equal((await checkSession({ cookieHeader: 'jwt=fake', readUser })).state, 'ok'); assert.equal(calls, 1);
++  for (const status of [401,403,429,500]) {
++    let n = 0;
++    const result = await checkSession({ cookieHeader: 'jwt=fake', readUser: async () => { n++; throw new ApiError({ status }); }, wait: async () => {} });
++    assert.equal(result.state, status <= 403 ? 'guest' : 'unavailable'); assert.equal(n, 1);
++  }
++  assert.equal((await checkSession({ cookieHeader: 'jwt=fake', readUser: async () => null })).state, 'unavailable');
++});
++test('session transient failure retries once without refresh or mutation', async () => {
++  let n = 0, waits = 0;
++  const result = await checkSession({ cookieHeader: 'jwt=fake', readUser: async ({ signal }) => { assert.ok(signal instanceof AbortSignal); if (++n === 1) throw new ApiError({ status: 503 }); return { id: 'u' }; }, wait: async () => { waits++; } });
++  assert.equal(result.state, 'ok'); assert.equal(n, 2); assert.equal(waits, 1);
++  n = 0;
++  assert.equal((await checkSession({ cookieHeader: 'jwt=fake', readUser: async () => { n++; throw new ApiError({ status: 0, code: 'NETWORK_ERROR' }); }, wait: async () => {} })).state, 'unavailable'); assert.equal(n, 2);
++});
++test('multipart fields preserve order and repeated entries, validation matches document limit', () => {
++  const file = new File(['bytes'], 'file.pdf', { type: 'application/pdf' });
++  const form = makeMultipart({ documentType: 'identity', files: [file, file], skip: null });
++  assert.deepEqual([...form.keys()], ['documentType','files','files']); assert.equal(form.getAll('files').length, 2);
++  assert.doesNotThrow(() => validateDocumentFile(file)); assert.throws(() => validateDocumentFile(null), { code: 'FILE_REQUIRED' });
++  assert.throws(() => validateDocumentFile({ size: 5 * 1024 * 1024 + 1, type: 'application/pdf' }), { code: 'FILE_TOO_LARGE' });
++  assert.throws(() => validateDocumentFile({ size: 10, type: 'application/exe' }), { code: 'INVALID_FILE_TYPE' });
++});
++test('multipart fetch path uses same client and credential contract', async t => {
++  const fetch = mockFetch(t, async () => json({ success: true }, 201));
++  const result = await uploadMultipart('/documents/proxy-upload', { documentType: 'identity', file: new File(['data'], 'fake.pdf', { type: 'application/pdf' }) });
++  assert.equal(result.success, true); assert.equal(fetch.mock.calls[0].arguments[0], '/api/v1/documents/proxy-upload');
++  assert.equal(fetch.mock.calls[0].arguments[1].credentials, 'include'); assert.equal(fetch.mock.calls[0].arguments[1].body.get('documentType'), 'identity');
++});
++test('progress XHR branch handles success, status errors, cancellation and listener cleanup', async t => {
++  let xhr;
++  class MockXHR {
++    constructor() { xhr = this; this.upload = {}; this.headers = {}; }
++    open(method, url) { this.method = method; this.url = url; }
++    setRequestHeader(key,value) { this.headers[key] = value; }
++    getResponseHeader(name) { return name === 'content-type' ? 'application/json' : null; }
++    send(form) { this.body = form; this.upload.onprogress?.({ lengthComputable: true, loaded: 1, total: 2 }); }
++    abort() { this.aborted = true; this.onabort?.(); }
++    reply(status, body) { this.status = status; this.responseText = JSON.stringify(body); this.onload?.(); }
++  }
++  const prior = globalThis.XMLHttpRequest; globalThis.XMLHttpRequest = MockXHR; t.after(() => { if (prior) globalThis.XMLHttpRequest = prior; else delete globalThis.XMLHttpRequest; });
++  const signal = new AbortController(); let progress;
++  let pending = uploadMultipart('/documents/upload', { type: 'a' }, { onProgress: p => { progress = p; }, signal: signal.signal });
++  assert.equal(xhr.url, '/api/v1/documents/upload'); assert.equal(xhr.withCredentials, true); assert.equal(progress, 50); assert.equal(xhr.headers['content-type'], undefined);
++  xhr.reply(201, { data: { id: 'fake' } }); assert.deepEqual(await pending, { data: { id: 'fake' } }); assert.equal(xhr.onload, null);
++  signal.abort(); assert.equal(xhr.aborted, undefined);
++  pending = uploadMultipart('/documents/upload', {}, { onProgress() {} }); xhr.reply(403, { code: 'FORBIDDEN' }); await assert.rejects(pending, { status: 403, code: 'FORBIDDEN' });
++  const cancel = new AbortController(); pending = uploadMultipart('/documents/upload', {}, { onProgress() {}, signal: cancel.signal }); cancel.abort(); await assert.rejects(pending, { name: 'AbortError' });
++  await assert.rejects(uploadMultipart('/documents/upload', {}, { onProgress() {}, signal: cancel.signal }), { name: 'AbortError' });
++});
++test('query defaults and retry behavior do not repeat failed mutations', () => {
++  assert.equal(queryDefaults.mutations.retry, 0); assert.equal(queryDefaults.queries.staleTime, 30000); assert.equal(queryDefaults.queries.refetchOnWindowFocus, false);
++  assert.equal(retryQuery(0, { status: 503 }), true); assert.equal(retryQuery(1, { status: 503 }), false);
++  assert.equal(retryQuery(0, { code: 'NETWORK_ERROR' }), true);
++  for (const status of [400,401,403,404,409,410,429,500]) assert.equal(retryQuery(0, { status }), false);
++  assert.equal(retryQuery(0, { name: 'AbortError', code: 'NETWORK_ERROR' }), false);
++});
++test('cache reset contract cancels before clearing and switches owner (test double)', async () => {
++  const calls = []; const cache = new Map([['private','old']]);
++  const client = { async cancelQueries() { calls.push('cancel'); }, clear() { calls.push('clear'); cache.clear(); } };
++  await resetSessionCache(client, 'patient:a'); assert.deepEqual(calls, ['cancel','clear']); assert.equal(currentQueryScope(client), 'patient:a'); assert.equal(cache.size, 0);
++  cache.set('private','patient a'); await resetSessionCache(client, 'provider:b'); assert.equal(currentQueryScope(client), 'provider:b'); assert.equal(cache.size,0);
++  await resetSessionCache(client); assert.equal(currentQueryScope(client), undefined);
++});
++test('native HTTP roundtrip against isolated test server (not Tabibi API)', async t => {
++  const server = createServer(async (req,res) => {
++    let body = ''; for await (const chunk of req) body += chunk;
++    res.writeHead(201, { 'content-type': 'application/json' }); res.end(JSON.stringify({ path: req.url, method: req.method, cookie: req.headers.cookie, body: JSON.parse(body) }));
++  });
++  server.listen(0,'127.0.0.1'); await once(server,'listening'); t.after(() => server.close());
++  const { port } = server.address();
++  const result = await requestApi(`http://127.0.0.1:${port}/api`, '/test', { method: 'POST', body: { a: 1 }, query: { page: 2 }, ...serverRequestOptions({ cookieHeader: 'jwt=fake' }) });
++  assert.deepEqual(result, { path: '/api/test?page=2', method: 'POST', cookie: 'jwt=fake', body: { a: 1 } });
++});
+diff --git a/tests/feature00-query-runtime.test.mjs b/tests/feature00-query-runtime.test.mjs
+new file mode 100644
+index 0000000..0a34ab8
+--- /dev/null
++++ b/tests/feature00-query-runtime.test.mjs
+@@ -0,0 +1,34 @@
++// Uses the real installed TanStack Query library, not a fake implementation.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { makeQueryClient } from '../src/lib/query/client.js';
++import { resetSessionCache } from '../src/lib/query/policy.mjs';
++import { patientKeys } from '../src/features/patient/api/query-keys.js';
++import { providerKeys } from '../src/features/provider/api/query-keys.js';
++
++test('real QueryClient defaults, independent clients and stable factories', async () => {
++  const a = makeQueryClient(), b = makeQueryClient();
++  try {
++    assert.equal(a.getDefaultOptions().mutations.retry, 0);
++    assert.deepEqual(patientKeys.bookings(), patientKeys.bookings());
++    assert.notDeepEqual(providerKeys.request('a'), providerKeys.request('b'));
++    a.setQueryData(patientKeys.bookings(), ['private']); assert.equal(b.getQueryData(patientKeys.bookings()), undefined);
++    await resetSessionCache(a, 'provider:other'); assert.equal(a.getQueryData(patientKeys.bookings()), undefined);
++  } finally { a.clear(); b.clear(); }
++});
++test('real QueryClient deduplication, invalidation, cancellation, and non-retrying mutation', async () => {
++  const client = makeQueryClient();
++  try {
++    let reads = 0;
++    const query = { queryKey: patientKeys.bookings(), queryFn: async () => { reads++; return ['booking']; } };
++    await Promise.all([client.fetchQuery(query), client.fetchQuery(query)]); assert.equal(reads, 1);
++    await client.invalidateQueries({ queryKey: patientKeys.all, refetchType: 'none' });
++    assert.equal(client.getQueryState(query.queryKey).isInvalidated, true);
++    let attempts = 0;
++    const mutation = client.getMutationCache().build(client, { mutationFn: async () => { attempts++; throw new Error('fail'); } });
++    await assert.rejects(mutation.execute()); assert.equal(attempts, 1);
++    let aborted = false;
++    const inflight = client.fetchQuery({ queryKey: ['test','abort'], queryFn: ({ signal }) => new Promise((_resolve, reject) => signal.addEventListener('abort', () => { aborted = true; reject(signal.reason); }, { once: true })) });
++    const observed = inflight.catch(() => {}); await resetSessionCache(client); await observed; assert.equal(aborted, true);
++  } finally { client.clear(); }
++});

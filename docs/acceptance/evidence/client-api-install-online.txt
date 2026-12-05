@@ -1,0 +1,5 @@
+$ npm ci --no-audit --no-fund --ignore-scripts --fetch-retries=0 --fetch-timeout=5000
+
+TIMEOUT
+
+exit=124

@@ -1,0 +1,574 @@
+{
+  "meta": {
+    "dashboard": "لوحة التحكم"
+  },
+  "account": {
+    "open": "قايمة الحساب",
+    "title": "حسابك",
+    "role": "الاسم",
+    "email": "البريد الإلكتروني",
+    "phone": "رقم الموبايل"
+  },
+  "nav": {
+    "label": "التنقل الرئيسي",
+    "skip": "روح للمحتوى",
+    "menu": "فتح القائمة",
+    "close": "إغلاق القائمة",
+    "unread": "{count, plural, one {إشعار واحد جديد} two {إشعاران جدد} few {# إشعارات جديدة} many {# إشعارًا جديدًا} other {# إشعار جديد}}",
+    "items": {
+      "dashboard": "الرئيسية",
+      "requests": "طلباتي",
+      "bookings": "حجوزاتي",
+      "notifications": "الإشعارات",
+      "profile": "حسابي",
+      "following": "المتابَعون",
+      "messages": "الرسائل"
+    },
+    "brand": "Tabibi Go",
+    "main": "القايمة",
+    "tagline": "رعاية منزلية · مصر",
+    "expand": "توسيع القائمة",
+    "collapse": "طي القائمة",
+    "language": "اللغة",
+    "theme": "المظهر",
+    "sub": {
+      "open": "الطلبات المفتوحة",
+      "offers": "العروض",
+      "past": "الطلبات السابقة",
+      "upcoming": "القادمة",
+      "completed": "المكتملة"
+    },
+    "home": "الرئيسية",
+    "book": "احجز رعاية",
+    "requests": "طلباتي",
+    "following": "المتابَعون"
+  },
+  "topbar": {
+    "searchLabel": "ابحث عن خدمة",
+    "searchPlaceholder": "ابحث عن خدمة أو مقدم رعاية",
+    "postRequest": "انشر طلب رعاية"
+  },
+  "home": {
+    "title": "أهلًا بك",
+    "greeting": "مرحبًا، {name}",
+    "subtitle": "تصفح مقدمي الرعاية الموثقين واحجز زيارات منزلية في مصر.",
+    "guestName": "بك",
+    "bookCta": "تصفح الخدمات",
+    "requestsCta": "طلباتي",
+    "providerCta": "انضم كمقدم رعاية",
+    "signOut": "تسجيل الخروج"
+  },
+  "overview": {
+    "label": "ملخص حسابك",
+    "unavailable": "مش متاح دلوقتي",
+    "openRequests": {
+      "title": "طلبات مفتوحة",
+      "sub": "نشط: {count}"
+    },
+    "newOffers": {
+      "title": "عروض جديدة",
+      "sub": "بانتظارك: {count}"
+    },
+    "upcomingVisits": {
+      "title": "زيارات جاية",
+      "next": "الجاية: {date}",
+      "none": "مفيش زيارات قريبة"
+    },
+    "unreadMessages": {
+      "title": "رسائل غير مقروءة",
+      "sub": "غير مقروءة: {count}"
+    }
+  },
+  "hero": {
+    "label": "اكتشف الخدمات",
+    "title": "رعايتك المنزلية، منظمة",
+    "body": "تصفح ممرضين وأخصائيي علاج طبيعي موثقين، وقارن عروضًا بأسعار واضحة بالجنيه، واحجز زيارات منزلية موثوقة.",
+    "cta": "تصفح الخدمات",
+    "from": "من {price}"
+  },
+  "activity": {
+    "title": "آخر النشاطات",
+    "hint": "أحدث التحديثات",
+    "empty": "مفيش نشاط لسه. أول ما يوصلك عرض أو يتأكد حجز هتلاقيه هنا."
+  },
+  "visits": {
+    "title": "زياراتك السابقة",
+    "hint": "الزيارات اللي خلصت",
+    "empty": "لسه ماخدتش أي زيارة. بعد أول زيارة هتظهر هنا.",
+    "providerFallback": "مقدم رعاية",
+    "serviceFallback": "خدمة",
+    "viewDetails": "عرض التفاصيل",
+    "bookAgain": "احجز تاني"
+  },
+  "bookings": {
+    "emptyTitle": "مفيش حجوزات لسه",
+    "emptyBody": "لما مقدم رعاية يقبل طلبك، الحجز هيظهر هنا."
+  },
+  "messages": {
+    "emptyTitle": "مفيش رسائل لسه",
+    "emptyBody": "الشات بيفتح تلقائيًا لما يتأكد الحجز."
+  },
+  "notifications": {
+    "emptyTitle": "مفيش إشعارات لسه",
+    "emptyBody": "هتوصلك تحديثات عن طلباتك وحجوزاتك هنا."
+  },
+  "profile": {
+    "title": "بياناتك الشخصية",
+    "subtitle": "أكمل معلوماتك الشخصية وتحقق من هويتك عشان تقدر تحجز الخدمات.",
+    "profileLocked": "بياناتك اتقفلت لأن هويتك اتتحقق منها. ما تقدرش تغير اسمك أو تاريخ ميلادك.",
+    "verificationCard": {
+      "title": "التحقق من الهوية",
+      "verified": "تم التحقق من هويتك",
+      "pending": "الهوية بانتظار المراجعة",
+      "rejected": "تم رفض التحقق من الهوية",
+      "notStarted": "أكمل التحقق لحجز الخدمات"
+    },
+    "sections": {
+      "personalInfo": "المعلومات الشخصية"
+    },
+    "fields": {
+      "fullName": "الاسم كاملا",
+      "dateOfBirth": "تاريخ الميلاد",
+      "gender": "النوع",
+      "governorate": "المحافظة",
+      "city": "المدينة",
+      "address": "العنوان"
+    },
+    "placeholders": {
+      "fullName": "اكتب اسمك كاملا",
+      "address": "اكتب عنوانك"
+    },
+    "selectGender": "اختار النوع",
+    "noCitiesAvailable": "مفيش مدن متاحة للمحافظة المختارة.",
+    "genders": {
+      "male": "ذكر",
+      "female": "أنثى"
+    },
+    "actions": {
+      "saveProfile": "احفظ البيانات",
+      "cancel": "إلغاء",
+      "backToProfile": "رجوع للملف الشخصي"
+    },
+    "completeness": {
+      "title": "اكتمال البيانات",
+      "complete": "مكتملة",
+      "missing": "بيانات ناقصة"
+    },
+    "identity": {
+      "verified": "الهوية متحقق منها",
+      "pending": "الهوية بانتظار المراجعة",
+      "rejected": "الهوية مرفوضة"
+    },
+    "messages": {
+      "profileUpdated": "تم تحديث بياناتك بنجاح.",
+      "updateError": "فشل تحديث البيانات. جرب تاني.",
+      "profileIncomplete": "أكمل بياناتك الشخصية (الاسم وتاريخ الميلاد) الأول قبل إرسال التحقق من الهوية.",
+      "verificationSubmitted": "تم إرسال طلب التحقق من هويتك. سنراجعه قريبًا.",
+      "verificationError": "فشل إرسال التحقق من هويتك. جرب تاني.",
+      "notEligible": "بياناتك ناقصة. أكمل كل الحقول المطلوبة عشان تقدر تحجز الخدمات.",
+      "eligibleToBook": "بياناتك كاملة وهويتك متحقق منها. تقدر تحجز الخدمات."
+    },
+    "body": "أدر بياناتك الشخصية وتحقق من هويتك."
+  },
+  "errors": {
+    "load": "معرفناش نحمّل البيانات.",
+    "retry": "حاول تاني",
+    "fallback": "حصلت مشكلة. جرّب تاني.",
+    "BUDGET_BELOW_MINIMUM": "الميزانية أقل من الحد الأدنى لسعر الخدمة دي.",
+    "SERVICE_NOT_IN_AREA": "الخدمة دي مش متاحة في محافظتك.",
+    "SERVICE_NOT_AVAILABLE": "الخدمة دي مش متاحة دلوقتي.",
+    "PROVIDER_NOT_APPROVED_FOR_SERVICE": "المقدم ده مش معتمد لخدمة دي.",
+    "PROVIDER_NOT_IN_AREA": "المقدم ده مش بيغطي محافظتك.",
+    "PROVIDER_UNAVAILABLE": "المقدم ده مش بيقبل طلبات جديدة دلوقتي.",
+    "DUPLICATE_REQUEST": "عندك طلب مفتوح بالفعل لنفس المقدم والخدمة دي.",
+    "TOO_SOON": "الوقت المفضل لازم يكون بعد ساعتين على الأقل.",
+    "TOO_FAR": "الوقت المفضل لازم يكون خلال الستين يوم الجاية.",
+    "PROFILE_INCOMPLETE": "أكمل بياناتك الشخصية الأول عشان تبعت طلب.",
+    "IDENTITY_NOT_VERIFIED": "لازم تتحقق من هويتك الأول قبل ما تقدر تبعت طلبات خدمة.",
+    "VALIDATION_ERROR": "في بيانات ناقصة أو غلط. راجع الفورم وجرب تاني.",
+    "SLOT_TAKEN": "المقدم ده عنده حجز تاني في نفس الوقت ده.",
+    "INSUFFICIENT_BALANCE": "المقدم ده مش قادر يقبل حجوزات دلوقتي. اختار مقدم تاني.",
+    "REQUEST_CLOSED": "الطلب ده مش مفتوح تاني.",
+    "OFFER_UNAVAILABLE": "العرض ده مش متاح تاني."
+  },
+  "catalog": {
+    "eyebrow": "رعاية صحية منزلية في مصر",
+    "title": "الخدمات المتاحة قريب منك",
+    "subtitle": "تصفح خدمات زيارات منزلية موثقة. أسعار واضحة بالجنيه المصري.",
+    "allGovernorates": "كل المحافظات",
+    "allCategories": "كل الأقسام",
+    "searchPlaceholder": "ابحث عن خدمة…",
+    "searchLabel": "ابحث عن خدمة",
+    "emptyTitle": "مفيش خدمات",
+    "emptyBody": "جرب بحث أو فلتر تاني.",
+    "retry": "جرب تاني",
+    "errorLoading": "معرفناش نحمّل الخدمات.",
+    "viewProviders": "عرض المقدمين",
+    "fromPrice": "من {price} {currency}",
+    "duration": "{count} دقيقة",
+    "backHome": "رجوع للرئيسية",
+    "loginRequiredTitle": "سجل الدخول عشان تبعت طلب",
+    "loginRequiredBody": "محتاج حساب مريض عشان تبعت طلب رعاية.",
+    "filtersLabel": "فلاتر الخدمات",
+    "categoriesLabel": "أقسام الخدمات",
+    "resultsCount": "{count, plural, one {وجد # خدمة} other {وجد # خدمات}}",
+    "clearFilters": "مسح الفلاتر",
+    "loading": "جاري تحميل الخدمات...",
+    "viewProvidersAriaLabel": "عرض المقدمين المؤهلين لخدمة {service}",
+    "showingOf": "يظهر {shown} من {total}",
+    "paginationLabel": "صفحات الخدمات",
+    "prevPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية",
+    "delivery": {
+      "home_visit": "زيارة منزلية",
+      "clinic": "عيادة",
+      "online": "أونلاين",
+      "home": "زيارة منزلية"
+    },
+    "emptyFilterBody": "لا توجد خدمات مطابقة للفلاتر. جرّب تعديلها.",
+    "providersCount": "{count} مقدم خدمة"
+  },
+  "serviceDetail": {
+    "backToCatalog": "رجوع للخدمات",
+    "approvedCount": "{count, plural, =0 {مفيش مقدمين معتمدين} one {مقدم معتمد واحد} two {مقدمان معتمدان} few {# مقدمين معتمدين} other {# مقدم معتمد}}",
+    "providersCount": "{count} مقدمين معتمدين",
+    "requestOpenCta": "انشر طلب مفتوح",
+    "minPrice": "بداية من",
+    "estimatedDuration": "المدة التقريبية",
+    "deliveryType": "نوع التقديم",
+    "coverage": "التغطية الجغرافية",
+    "qualifications": "المؤهلات",
+    "skills": "المهارات",
+    "certificates": "الشهادات",
+    "bookingNotes": "ملاحظات الحجز",
+    "providersHeading": "المقدمون المعتمدون",
+    "providersSubtitle": "بيتعرض بس المقدمين اللي اجتازوا التقييم لخدمة دي.",
+    "filterGovernorate": "فلتر بالمحافظة",
+    "sortLabel": "ترتيب حسب",
+    "sortRating": "الأعلى تقييمًا",
+    "sortExperience": "الأكثر خبرة",
+    "sortReviews": "الأكثر تقييمات",
+    "noProvidersTitle": "مفيش مقدمين متاحين",
+    "noProvidersBody": "مفيش مقدمين معتمدين لخدمة دي في منطقتك دلوقتي. انشر طلب مفتوح وهتوصلك إشعار لما يتوفر مقدم.",
+    "availableNow": "متاح",
+    "unavailableNow": "غير متاح",
+    "noRatingYet": "لم يتم تقييمه بعد",
+    "reviewsCount": "{count, plural, =0 {مفيش تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} other {# تقييم}}",
+    "yearsExp": "{count, plural, =0 {لا توجد خبرة} one {سنة خبرة} two {سنتان خبرة} few {# سنوات خبرة} other {# سنة خبرة}}",
+    "viewProfile": "عرض الملف",
+    "directRequestCta": "طلب مباشر",
+    "loading": "جاري تحميل المقدمين...",
+    "paginationLabel": "صفحات المقدمين",
+    "prevPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية",
+    "providerPage": "الصفحة {page} من {totalPages}",
+    "verifiedBadgeLabel": "مقدم معتمد",
+    "loginRequiredTitle": "سجل الدخول عشان تبعت طلب",
+    "loginRequiredBody": "محتاج حساب مريض عشان تبعت طلب رعاية.",
+    "clearFilters": "مسح الفلاتر",
+    "errorLoading": "تعذر تحميل مقدمي الخدمة.",
+    "providerFallback": "مقدم الخدمة",
+    "professionFallback": "متخصص رعاية صحية",
+    "verified": "موثّق"
+  },
+  "requestForm": {
+    "openTitle": "انشر طلب مفتوح",
+    "directTitle": "طلب مباشر لـ {provider}",
+    "serviceLabel": "الخدمة",
+    "cancel": "إلغاء",
+    "viewMyRequests": "عرض طلباتي",
+    "signInToSubmit": "سجل الدخول للإرسال",
+    "submitOpen": "انشر الطلب",
+    "submitDirect": "ابعت الطلب",
+    "successOpen": "تم نشر طلبك. المقدمين هيبعتوا لك عروض.",
+    "successDirect": "تم إرسال طلبك للمقدم.",
+    "budget": "ميزانيتك (بالجنيه)",
+    "budgetHint": "الحد الأدنى {min} {currency}",
+    "preferredDate": "التاريخ المفضل",
+    "preferredTime": "الوقت المفضل",
+    "governorate": "المحافظة",
+    "selectGovernorate": "اختار المحافظة",
+    "city": "المدينة / المنطقة",
+    "cityPlaceholder": "مثال: المعادي",
+    "street": "الشارع",
+    "streetPlaceholder": "اسم الشارع والرقم",
+    "buildingNumber": "رقم المبنى",
+    "apartmentNumber": "رقم الشقة",
+    "description": "وصف الرعاية المطلوبة",
+    "descriptionPlaceholder": "اوصف الرعاية اللي محتاجها (على الأقل 10 حروف)",
+    "notes": "ملاحظات إضافية",
+    "notesPlaceholder": "أي تفاصيل إضافية للمقدم",
+    "validationBudget": "الميزانية لازم تكون على الأقل {min} جنيه",
+    "validationRequired": "من فضلك املا كل الحقول المطلوبة (العنوان والتاريخ والوقت).",
+    "validationDescription": "من فضلك اوصف الرعاية المطلوبة (على الأقل 10 حروف).",
+    "directUnavailable": "الطلب المباشر غير متاح في هذه النسخة. يمكنك إرسال طلب عام."
+  },
+  "requests": {
+    "title": "طلبات الرعاية",
+    "subtitle": "تابع طلباتك المفتوحة والسابقة.",
+    "browseCta": "تصفح الخدمات",
+    "all": "الكل",
+    "open": "مفتوحة",
+    "closed": "مغلقة",
+    "emptyTitle": "مفيش طلبات لسه",
+    "emptyBody": "انشر طلب واستقبل عروض من مقدمين موثقين.",
+    "cancelAction": "إلغاء",
+    "cancelledToast": "تم إلغاء الطلب.",
+    "directBadge": "مباشر",
+    "publicBadge": "مفتوح",
+    "preferredAt": "الوقت المفضل",
+    "budget": "الميزانية",
+    "offersCount": "{count, plural, =0 {مفيش عروض لسه} one {عرض واحد} two {عرضان} few {# عروض} other {# عرض}}",
+    "targetProvider": "المقدم",
+    "status": {
+      "open": "مفتوح",
+      "assigned": "معيّن",
+      "completed": "مكتمل",
+      "cancelled": "ملغي",
+      "expired": "منتهي",
+      "rejected": "مرفوض",
+      "declined": "مرفوض"
+    },
+    "viewBooking": "عرض الحجز",
+    "previous": "السابق",
+    "next": "التالي",
+    "cancelReasonHint": "اذكر سبب الإلغاء (٥ أحرف على الأقل).",
+    "close": "إغلاق",
+    "cancelReason": "سبب الإلغاء"
+  },
+  "verification": {
+    "title": "التحقق من الهوية",
+    "subtitle": "تحقق من هويتك للحصول على وصول كامل لحجز الخدمات.",
+    "submissionInfo": "من فضلك أرسل صور واضحة من بطاقة هويتك والقومية وصورة سيلفي.",
+    "submittedOn": "تم الإرسال في",
+    "fields": {
+      "idDocumentUrl": "رابط صورة بطاقة الهوية والقومية",
+      "selfieUrl": "رابط صورة السيلفي",
+      "idDocument": "صورة بطاقة الهوية",
+      "selfie": "صورة سيلفي"
+    },
+    "hints": {
+      "idDocumentUrl": "الصق رابط صورة واضحة من بطاقتك",
+      "selfieUrl": "الصق رابط سيلفي يطابق صورتك في البطاقة",
+      "idDocument": "ارفع صورة واضحة من بطاقة الهوية أو جواز السفر",
+      "selfie": "ارفع صورة سيلفي تظهر وجهك بوضوح"
+    },
+    "actions": {
+      "submit": "أرسل التحقق",
+      "resubmit": "أرسل التحقق من تاني",
+      "cancel": "إلغاء",
+      "next": "التالي",
+      "previous": "السابق",
+      "startVerification": "ابدأ التحقق",
+      "backToProfile": "رجوع للملف الشخصي"
+    },
+    "currentStatus": {
+      "title": "الحالة الحالية"
+    },
+    "status": {
+      "none": {
+        "title": "لم يتم الإرسال",
+        "description": "لم ترسل التحقق من هويتك بعد. أكمل بياناتك وأرسل مستنداتك للتحقق."
+      },
+      "pending": {
+        "title": "بانتظار المراجعة",
+        "description": "يتم مراجعة التحقق من هويتك من قبل فريقنا. عادة يستغرق هذا 1-2 يوم عمل."
+      },
+      "verified": {
+        "title": "تم التحقق",
+        "description": "تم التحقق من هويتك بنجاح. يمكنك الآن حجز الخدمات بدون قيود."
+      },
+      "rejected": {
+        "title": "تم رفض التحقق",
+        "description": "تم رفض التحقق من هويتك. راجع السبب أدناه وأعد الإرسال بالمستندات الصحيحة."
+      }
+    },
+    "submitVerification": "إرسال التحقق من الهوية",
+    "resubmitVerification": "إعادة إرسال التحقق من الهوية",
+    "requirements": {
+      "title": "ما تحتاجه",
+      "idDocument": "وثيقة هوية سارية",
+      "idDocumentDesc": "صورة واضحة من بطاقة الهوية أو جواز السفر أو رخصة القيادة. تأكد من وضوح جميع النصوص وصورتك.",
+      "selfie": "صورة سيلفي",
+      "selfieDesc": "صورة سيلفي حديثة تُظهر وجهك بوضوح. سيتم مقارنتها بالصورة في وثيقة الهوية.",
+      "review": "مراجعة الإدارة",
+      "reviewDesc": "سيراجع فريقنا مستنداتك خلال 1-2 يوم عمل وسيُخطرك بالنتيجة."
+    },
+    "help": {
+      "title": "الأسئلة الشائعة",
+      "whyVerify": {
+        "question": "لماذا أحتاج للتحقق من هويتي؟",
+        "answer": "التحقق من الهوية يساعدنا على ضمان سلامة وأمان جميع المستخدمين على منصتنا. يمنع الاحتيال ويبني الثقة بين المرضى ومقدمي الرعاية الصحية."
+      },
+      "howLong": {
+        "question": "كم من الوقت يستغرق التحقق؟",
+        "answer": "معظم عمليات التحقق تكتمل خلال 1-2 يوم عمل. ستتلقى إشعارًا بمجرد مراجعة التحقق."
+      },
+      "whatHappens": {
+        "question": "ماذا يحدث بعد التحقق؟",
+        "answer": "بمجرد التحقق، ستحصل على وصول كامل لحجز الخدمات وطلب المواعيد والتواصل مع مقدمي الرعاية الصحية بدون أي قيود."
+      }
+    },
+    "rejectionReason": "سبب الرفض",
+    "history": {
+      "title": "سجل الإرسالات",
+      "latest": "الأحدث",
+      "status": {
+        "pending": "بانتظار المراجعة",
+        "verified": "متحقق منها",
+        "rejected": "مرفوضة"
+      }
+    },
+    "steps": {
+      "idDocument": "بطاقة الهوية",
+      "selfie": "صورة سيلفي",
+      "review": "مراجعة",
+      "idDocumentInfo": "ارفع صورة واضحة من بطاقة الهوية أو جواز السفر أو رخصة القيادة. تأكد من وضوح جميع النصوص.",
+      "selfieInfo": "التقط صورة سيلفي تُظهر وجهك بوضوح. تأكد من مطابقتها للصورة في بطاقة الهوية.",
+      "reviewInfo": "من فضلك راجع مستنداتك قبل الإرسال. بمجرد الإرسال، لن تتمكن من تغييرها حتى تكتمل المراجعة.",
+      "submissionWarning": "بالإرسال، أنت تؤكد أن المعلومات المقدمة دقيقة وتخصك."
+    },
+    "errors": {
+      "documentsRequired": "من فضلك ارفع بطاقة الهوية والسيلفي قبل الإرسال.",
+      "idDocumentRequired": "من فضلك ارفع بطاقة الهوية للمتابعة.",
+      "selfieRequired": "من فضلك ارفع صورة السيلفي للمتابعة."
+    },
+    "upload": {
+      "selectFile": "اضغط لاختيار ملف",
+      "acceptedTypes": "JPG أو PNG أو WEBP أو PDF",
+      "maxSize": "حد أقصى {max}ميجابايت",
+      "uploading": "جاري الرفع",
+      "success": "تم رفع الملف بنجاح",
+      "documentUploaded": "تم رفع المستند",
+      "uploadButton": "رفع الملف",
+      "errors": {
+        "invalidType": "نوع الملف غير صالح. اختر صورة أو ملف PDF.",
+        "tooLarge": "الملف كبير جدًا. الحد الأقصى {max}ميجابايت.",
+        "uploadFailed": "فشل الرفع. حاول مرة أخرى."
+      }
+    }
+  },
+  "discovery": {
+    "follow": "متابعة",
+    "following": "تتم المتابعة",
+    "unfollowed": "تم إلغاء متابعة مقدم الخدمة",
+    "followed": "تمت متابعة مقدم الخدمة",
+    "followError": "تعذر إتمام العملية. يرجى المحاولة مرة أخرى.",
+    "followers": "{count, number} متابع",
+    "retry": "حاول مرة أخرى",
+    "verified": "موثّق",
+    "rating": "{value} · {count, number} تقييم",
+    "experience": "{count, number} سنوات خبرة",
+    "viewProfile": "عرض الملف الشخصي",
+    "followingTitle": "مقدمو الخدمة الذين تتابعهم",
+    "followingCount": "تتابع {count, number} من مقدمي الخدمة",
+    "loading": "جارٍ التحميل",
+    "followingEmpty": "لا تتابع أي مقدم خدمة بعد.",
+    "browseServices": "تصفح الخدمات",
+    "previous": "السابق",
+    "next": "التالي",
+    "experienceRequirement": "خبرة مقدم الخدمة المطلوبة: {count, number} سنوات",
+    "additionalRequirements": "متطلبات إضافية",
+    "directoryTitle": "تصفح مقدمي الخدمة الموثّقين",
+    "directoryDescription": "تعرّف على مقدمي الرعاية الصحية الموثّقين وخدماتهم المعتمدة.",
+    "directoryEyebrow": "متخصصو الرعاية الصحية",
+    "backHome": "العودة للرئيسية",
+    "filters": "تصفية مقدمي الخدمة",
+    "searchProviders": "البحث باسم مقدم الخدمة",
+    "allRatings": "جميع التقييمات",
+    "minimumStars": "{count, number} نجوم فأكثر",
+    "results": "{count, number} نتيجة",
+    "showing": "عرض {shown, number} من أصل {total, number} مقدم خدمة",
+    "about": "نبذة عن مقدم الخدمة",
+    "education": "المؤهلات الدراسية",
+    "certifications": "الشهادات",
+    "approvedServices": "الخدمات المعتمدة",
+    "noServices": "لا توجد خدمات معتمدة متاحة للعرض.",
+    "reviewsError": "تعذر تحميل التقييمات",
+    "reviews": "التقييمات",
+    "reviewsSubtitle": "آراء المرضى",
+    "reviewCount": "{count, number} تقييم",
+    "noReviews": "لا توجد مراجعات مكتوبة بعد",
+    "noReviewsBody": "ستظهر آراء المرضى المكتوبة هنا عند توفرها.",
+    "page": "صفحة {page, number} من {totalPages, number}",
+    "hiddenProvider": "مقدم الخدمة لم يعد متاحًا للعرض العام",
+    "unfollow": "إلغاء المتابعة",
+    "available": "يستقبل الطلبات",
+    "unavailable": "لا يستقبل الطلبات",
+    "details": "عرض التفاصيل",
+    "pricingUnit": "وحدة التسعير",
+    "visit": "لكل زيارة",
+    "hour": "لكل ساعة",
+    "session": "لكل جلسة",
+    "emptyPage": "لا توجد نتائج في هذه الصفحة. ارجع للصفحة السابقة.",
+    "memberSince": "عضو منذ {date}",
+    "availability": "مواعيد التوفر",
+    "days": {
+      "saturday": "السبت",
+      "sunday": "الأحد",
+      "monday": "الاثنين",
+      "tuesday": "الثلاثاء",
+      "wednesday": "الأربعاء",
+      "thursday": "الخميس",
+      "friday": "الجمعة"
+    }
+  },
+  "offers": {
+    "viewRequest": "عرض الطلب والعروض",
+    "requestDetails": "تفاصيل طلب الخدمة",
+    "backToRequests": "العودة إلى طلباتي",
+    "refresh": "تحديث",
+    "retry": "إعادة المحاولة",
+    "originalSchedule": "موعدك المفضل · توقيت القاهرة",
+    "proposedSchedule": "الموعد المقترح · توقيت القاهرة",
+    "submittedAt": "تاريخ الإرسال",
+    "budget": "ميزانيتك",
+    "location": "عنوان الخدمة",
+    "expiresAt": "انتهاء صلاحية الطلب",
+    "requestDescription": "طلبك",
+    "providerUnavailable": "معلومات مقدم الخدمة غير متاحة",
+    "price": "السعر المعروض",
+    "duration": "المدة",
+    "experience": "الخبرة",
+    "minutes": "{count, number} دقيقة",
+    "years": "{count, number} سنة",
+    "rating": "تقييم المرضى",
+    "reviews": "{count, number} مراجعة",
+    "noRating": "لا يوجد تقييم منشور",
+    "approvedService": "الخدمة المعتمدة حاليًا",
+    "qualifications": "المؤهلات",
+    "notProvided": "غير متاح",
+    "message": "رسالة مقدم الخدمة",
+    "noMessage": "لا توجد رسالة إضافية",
+    "viewProfile": "عرض الملف الشخصي العام",
+    "offersReceived": "العروض الواردة",
+    "compareDescription": "راجع مقدمي الخدمة والمواعيد والأسعار المقترحة قبل الاختيار.",
+    "selectionConfirmed": "تم تأكيد اختيار مقدم الخدمة",
+    "selectionNext": "تم تسجيل اختيارك وإغلاق العروض الأخرى المعلقة. أكمل الدفع التجريبي لتأكيد الحجز.",
+    "selectedProvider": "مقدم الخدمة المختار",
+    "viewBooking": "عرض الحجز",
+    "totalOffers": "الواردة: {count, number}",
+    "availableOffers": "المتاحة للاختيار: {count, number}",
+    "acceptingOffers": "يقبل العروض",
+    "notAcceptingOffers": "لا يقبل عروضًا جديدة",
+    "emptyOffers": "لا توجد عروض حتى الآن",
+    "emptyHelp": "ستظهر هنا العروض المقدمة لهذا الطلب.",
+    "compareSelected": "مقارنة المحدد ({count, number})",
+    "showAll": "عرض جميع العروض",
+    "clearComparison": "إلغاء المقارنة",
+    "includeComparison": "إضافة إلى المقارنة",
+    "offerDetails": "تفاصيل العرض",
+    "selectProvider": "اختيار مقدم الخدمة",
+    "offerUnavailable": "هذا العرض غير متاح للاختيار حاليًا.",
+    "confirmSelection": "تأكيد اختيار مقدم الخدمة",
+    "confirmWarning": "أكد الاختيار فقط إذا وافقت على هذا العرض وموعده المقترح. سيتم إنشاء حجز وإغلاق العروض الأخرى المعلقة.",
+    "detailDescription": "راجع طلبك الأصلي والعرض المقترح.",
+    "close": "إغلاق",
+    "backToOffer": "العودة إلى العرض",
+    "confirmAction": "تأكيد الاختيار",
+    "accessError": "لم تعد لديك صلاحية لتنفيذ هذا الإجراء.",
+    "selectionChanged": "تغيرت حالة الطلب أو العرض. راجع أحدث المعلومات قبل المحاولة مرة أخرى.",
+    "networkError": "انقطع الاتصال. حدّث الصفحة للتحقق من حفظ الاختيار قبل إعادة المحاولة.",
+    "operationError": "تعذر إكمال العملية. حدّث الصفحة وحاول مرة أخرى."
+  }
+}

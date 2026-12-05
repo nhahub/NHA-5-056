@@ -1,0 +1,40 @@
+/*
+ * src/styles/dashboard-tokens.css
+ * ------------------------------------------------------------------
+ * Dashboard-only ALIASES for the Home page / console shell.
+ *
+ * This file declares NO new colour values. Every alias below points at a token
+ * that already exists in colors.css (which is loaded first) or derives one from
+ * it with color-mix(). It exists so the "dark hero banner" and the frosted glass
+ * surfaces can be written once and stay correct in BOTH themes:
+ *
+ *   light theme  -> hero is the dark brand colour, text is the light background
+ *   dark theme   -> hero is the (already dark) background, text is the foreground
+ *
+ * Loaded in index.css right after colors.css.
+ * ------------------------------------------------------------------
+ */
+
+:root {
+  /* ── Dark hero banner (dark in BOTH themes) ───────────────────────── */
+  --hero-bg: var(--foreground);
+  --hero-fg: var(--background);
+  --hero-muted: color-mix(in srgb, var(--background) 72%, transparent);
+  --hero-border: color-mix(in srgb, var(--background) 18%, transparent);
+
+  /* ── Frosted glass surfaces (used on top of the hero) ─────────────── */
+  --glass: color-mix(in srgb, var(--background) 14%, transparent);
+  --glass-strong: color-mix(in srgb, var(--background) 24%, transparent);
+  --glass-border: color-mix(in srgb, var(--background) 22%, transparent);
+}
+
+.dark {
+  --hero-bg: var(--background);
+  --hero-fg: var(--foreground);
+  --hero-muted: color-mix(in srgb, var(--foreground) 72%, transparent);
+  --hero-border: color-mix(in srgb, var(--foreground) 18%, transparent);
+
+  --glass: color-mix(in srgb, var(--foreground) 12%, transparent);
+  --glass-strong: color-mix(in srgb, var(--foreground) 20%, transparent);
+  --glass-border: color-mix(in srgb, var(--foreground) 20%, transparent);
+}

@@ -1,0 +1,418 @@
+# TABIBI GO — FEATURE 01
+# PATIENT PROFILE & IDENTITY VERIFICATION
+
+## MISSION
+
+Implement a complete, professional, production-quality Patient Profile and Identity Verification experience for Tabibi Go.
+
+This is a complete feature implementation, not a UI-only redesign.
+
+Every supported operation must be connected to the actual Client Backend, and every user action must produce the correct backend request and handle its real response.
+
+The final experience must be polished, responsive, secure, performant, and fully localized in Arabic and English.
+
+## 1. INSPECT BEFORE IMPLEMENTING
+
+Inspect the existing:
+
+- Patient Profile pages.
+- Patient Profile components.
+- Patient Profile API services.
+- Profile hooks and query keys.
+- Identity Verification pages.
+- Document upload components.
+- Document upload APIs.
+- Relevant Client Backend routes.
+- Controllers.
+- Services.
+- Patient and document models.
+- Validation rules.
+- Authorization middleware.
+- Storage integration.
+
+The previous audit identified existing Patient Profile and Identity Verification implementations.
+
+Reuse and improve existing functionality wherever appropriate.
+
+Do not create duplicate pages, components, API clients, or workflows.
+
+The registered Client Backend routes, actual controllers, models, and validation rules are the source of truth.
+
+Do not assume an endpoint is active simply because a backend source file exists.
+
+## 2. PATIENT PROFILE OVERVIEW
+
+Build a professional Patient Profile experience.
+
+The page should display all relevant personal information returned by the backend.
+
+Where supported, include:
+
+- Profile photo.
+- Full name.
+- Contact information.
+- Personal information.
+- Address.
+- Identity verification status.
+- Profile completion status.
+- Relevant account information.
+
+Provide clear navigation to edit personal information and identity verification.
+
+Do not display fabricated profile data.
+
+Do not invent profile completion percentages or verification states if the backend does not provide the necessary information.
+
+## 3. PERSONAL INFORMATION MANAGEMENT
+
+Implement the complete supported editing workflow.
+
+Requirements:
+
+- Load the current patient's actual information.
+- Display existing values.
+- Allow editing supported fields.
+- Validate fields correctly.
+- Submit changes to the correct backend endpoint.
+- Handle successful responses.
+- Refresh the relevant profile queries.
+- Display meaningful validation errors.
+- Preserve user input when a request fails.
+- Prevent duplicate submissions.
+- Display loading and success states.
+
+Inspect the actual Patient model and update validation before implementing fields.
+
+Do not introduce unsupported database fields.
+
+Do not allow users to modify protected identity or account fields unless the backend explicitly supports it.
+
+Do not modify email, password, login, OTP, or authentication workflows.
+
+## 4. IDENTITY VERIFICATION
+
+Build a complete identity verification interface.
+
+Inspect the actual backend verification workflow first.
+
+Implement all supported functionality, including:
+
+- Verification overview.
+- Required document list.
+- Document upload.
+- File selection.
+- File validation.
+- Upload progress.
+- Submission.
+- Existing document display.
+- Document status.
+- Document replacement where supported.
+- Verification review status.
+- Rejection reasons or reviewer feedback where returned by the backend.
+- Resubmission where supported.
+
+Requirements:
+
+1. Display only documents required by the actual backend.
+2. Follow actual file type and size restrictions.
+3. Use the existing storage and upload infrastructure.
+4. Submit files through the correct backend contract.
+5. Handle multipart FormData correctly.
+6. Display the actual backend response.
+7. Refresh verification information after successful submission.
+8. Prevent unsupported document operations.
+9. Handle failed uploads without losing the user's progress.
+
+Do not create fake document links or verification results.
+
+Do not treat a successful file upload as approved identity verification.
+
+Document submission and document approval are separate states when the backend defines them as such.
+
+## 5. VERIFICATION STATUS EXPERIENCE
+
+Build a clear and professional status experience.
+
+Inspect the actual backend enums and response fields.
+
+Display the real supported statuses, such as pending or approved, only where those states actually exist.
+
+If rejection, missing documents, or additional-information requests are supported, provide clear instructions to the patient.
+
+Do not invent statuses or allow the frontend to change a backend-controlled verification status.
+
+The status must always reflect the latest server response.
+
+## 6. API INTEGRATION
+
+For each operation, document and verify:
+
+- Exact HTTP method.
+- Exact active registered route.
+- Authentication requirements.
+- Patient ownership validation.
+- Request parameters.
+- Request body.
+- Response structure.
+- Success status.
+- Error status.
+- Validation rules.
+
+Trace every operation through:
+
+Page → Component → Hook → API Function → API Client → Backend Route → Controller → Service → Database.
+
+Fix missing or incorrect frontend integrations within this feature's scope.
+
+Use existing API infrastructure and query management.
+
+Use correct cache invalidation and refetching.
+
+Do not create new backend endpoints simply because a frontend screen needs one.
+
+If a required backend operation is missing, report the exact gap instead of implementing a fake frontend operation.
+
+## 7. SECURITY AND DATA OWNERSHIP
+
+Patient information and identity documents are sensitive.
+
+Verify:
+
+- Patients can access only their own profile.
+- Patients cannot access another patient's documents.
+- Update operations enforce ownership in the backend.
+- Upload permissions are enforced.
+- File types and sizes are validated.
+- Unauthorized requests are rejected.
+- Protected document URLs are handled according to existing backend access controls.
+- No sensitive information or document contents are written to logs.
+
+Do not weaken existing authorization.
+
+Do not expose private document URLs unnecessarily.
+
+Do not change authentication architecture.
+
+## 8. PREMIUM UI/UX REQUIREMENTS
+
+This must look and feel like a professional healthcare platform.
+
+Design a consistent experience with:
+
+- Clear information hierarchy.
+- Clean profile sections.
+- Professional forms.
+- Proper input labels.
+- Helpful validation messages.
+- Modern document upload areas.
+- Clear verification status indicators.
+- Well-designed confirmation dialogs.
+- Loading skeletons.
+- Empty states.
+- Error states.
+- Success feedback.
+- Responsive navigation.
+- Consistent spacing and typography.
+
+Avoid overcrowded layouts.
+
+Avoid unnecessary cards and decorative elements.
+
+Make the information easy for ordinary patients to understand.
+
+All buttons and actions must perform real operations.
+
+No placeholder interactions.
+
+No fake success messages.
+
+## 9. ARABIC AND ENGLISH
+
+Implement complete localization for every visible element.
+
+Arabic:
+- Correct RTL layout.
+- Correct alignment and spacing.
+- Proper Arabic validation messages.
+- Appropriate icon directions.
+- Correct form navigation.
+
+English:
+- Correct LTR layout.
+- Natural labels and validation messages.
+
+Localize:
+
+- Page titles.
+- Section titles.
+- Form labels.
+- Placeholders.
+- Helper text.
+- Upload instructions.
+- Document statuses.
+- Validation errors.
+- API errors.
+- Success messages.
+- Dialogs.
+- Empty states.
+
+Use the existing localization architecture.
+
+Do not introduce duplicate translation systems.
+
+## 10. RESPONSIVENESS AND PERFORMANCE
+
+Verify Desktop, Tablet, and Mobile.
+
+Optimize:
+
+- Profile data fetching.
+- Query caching.
+- Form rendering.
+- Document previews.
+- Image loading.
+- File upload handling.
+- Unnecessary rerenders.
+- Duplicate requests.
+
+Avoid loading large document previews unless necessary.
+
+Use existing image optimization and storage patterns.
+
+Measure actual performance when runtime access is available.
+
+## 11. TESTING
+
+Test the complete feature using a dedicated development Patient account and a non-production database.
+
+### Profile Tests
+
+- Load profile.
+- Display actual data.
+- Edit supported fields.
+- Submit changes.
+- Verify server response.
+- Refresh the page.
+- Confirm persisted values.
+- Test invalid fields.
+- Test server errors.
+
+### Identity Verification Tests
+
+- Load required documents.
+- Select valid files.
+- Reject invalid file formats.
+- Reject oversized files.
+- Upload valid documents.
+- Verify upload responses.
+- Refresh the page.
+- Confirm persisted document status.
+- Replace documents where supported.
+- Verify rejection and resubmission behavior where supported.
+- Test unauthorized document access.
+
+### UI Tests
+
+- All buttons.
+- All forms.
+- Loading states.
+- Empty states.
+- Error states.
+- Success states.
+- Arabic RTL.
+- English LTR.
+- Desktop.
+- Mobile.
+
+Do not use production accounts or real patient documents.
+
+Do not perform destructive database operations.
+
+Clearly distinguish mocked unit tests from real backend integration tests.
+
+## 12. STRICT SCOPE PROTECTION
+
+This feature is limited to Patient Profile and Identity Verification.
+
+Do not modify:
+
+- Registration.
+- Login.
+- OTP.
+- Password reset.
+- Existing authentication architecture.
+- Session timeout implementation, except using the already approved 30-minute policy.
+- Provider Profile.
+- Provider Registration.
+- Service Catalog.
+- Service Requests.
+- Booking workflows.
+- Chat.
+- Financial functionality.
+- Admin application.
+- Database schemas unless an essential missing contract is identified and separately approved.
+
+Preserve all existing working functionality.
+
+## 13. DEFINITION OF DONE
+
+The feature is complete only when:
+
+- Patient Profile displays actual backend data.
+- Supported profile changes persist.
+- Identity documents can be submitted through real APIs.
+- Verification statuses reflect actual backend state.
+- Ownership and authorization are respected.
+- All supported requests and responses are verified.
+- Errors are handled correctly.
+- Loading and empty states are implemented.
+- Arabic and English work correctly.
+- RTL and LTR work correctly.
+- Desktop and mobile layouts are verified.
+- Automated tests pass.
+- Real integration tests pass where the environment permits.
+
+## 14. FINAL DELIVERY REPORT
+
+Provide:
+
+1. Feature Overview.
+2. Backend Contract Mapping.
+3. Profile Implementation.
+4. Identity Verification Implementation.
+5. API Functions and Hooks.
+6. Pages and Components.
+7. Files Modified and Added.
+8. Request and Response Examples using sanitized test data.
+9. Automated Test Results.
+10. Real Backend Integration Results.
+11. Database Persistence Verification.
+12. Security and Ownership Verification.
+13. Arabic and English Results.
+14. Responsive Testing Results.
+15. Performance Findings.
+16. Remaining Backend Gaps.
+17. Remaining Bugs.
+18. Feature Acceptance Matrix.
+
+Use these statuses:
+
+- NOT STARTED.
+- IN PROGRESS.
+- BLOCKED.
+- IMPLEMENTED — NOT VERIFIED.
+- VERIFIED — PASSED.
+
+Do not claim success without actual evidence.
+
+## FINAL STOP CONDITION
+
+Complete Patient Profile & Identity Verification only.
+
+Do not start Services Catalog or any subsequent feature.
+
+Preserve existing Authentication and Account Management functionality.
+
+Deliver the implementation and its evidence-based report.
+
+Stop and wait for our review and explicit authorization before proceeding to Feature 02.

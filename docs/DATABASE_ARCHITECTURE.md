@@ -1,0 +1,7 @@
+# Shared database
+
+Use one intended database for both backends. `MONGO_URI` selects the cluster and `MONGO_DB_NAME` selects the database explicitly on both sides (default `tabibi_go`; example isolated development `tabibi_go_dev`). MongoDB transactions require a replica set or sharded deployment. Never copy production secrets into the project archive.
+
+See model/declared-reference/index inventory in [source-audit.json](acceptance/source-audit.json). Shared records include users, patient/provider profiles, general and service documents, provider applications/interviews, service access/catalog, patient requests, offers, bookings, notifications, ratings and complaints. Client chat records reference bookings. The simulated settlement journal `simulationtransactions` is separate from the legacy commission-credit ledger; do not mix their totals. Both apps share R2 document keys with separate permissions.
+
+No database migration, connection, index creation or data modification occurred in this acceptance run. Admin booking read model now recognizes the Client's `cancellationReason` and `cancelledAt` fields and includes travel/arrival states in enum filters. Historical `rated` remains supported by Admin. All these changes are read-compatible; no destructive migration is required. Compare actual collection validators, stored records, indexes and orphan counts in the isolated replica set before release. Historical schema documentation may refer to external files not present in this snapshot; the source inventory is not proof of persisted schema validity.

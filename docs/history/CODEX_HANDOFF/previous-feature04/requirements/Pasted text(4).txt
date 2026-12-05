@@ -1,0 +1,992 @@
+# TABIBI GO — ADVANCED SERVICES CATALOG, SERVICE DETAILS, PROVIDER PROFILES & PATIENT FOLLOW SYSTEM
+
+## PROJECT MISSION
+
+Build a complete, premium-quality, fully functional Services Catalog and Provider Discovery experience for Tabibi Go.
+
+This feature must include:
+
+1. Advanced Services Catalog.
+2. Detailed Service Pages.
+3. Service-Specific Provider Listings.
+4. Advanced Provider Cards.
+5. Complete Public Provider Profiles.
+6. Patient Follow/Unfollow System.
+7. Patient Following List.
+8. Backend and Database Integration for Follow functionality if missing.
+
+This is a full-stack feature implementation.
+
+We do not want a UI-only redesign.
+
+Every displayed piece of dynamic information must come from the actual backend and database. Every supported button and user action must work correctly.
+
+Use your strongest capabilities in frontend engineering, backend integration, database design, UI/UX, performance, accessibility, and testing.
+
+Choose the best technical implementation for the existing Tabibi Go architecture.
+
+---
+
+# 1. FIRST: INSPECT THE EXISTING IMPLEMENTATION
+
+Before coding, inspect the complete existing implementation.
+
+Review:
+
+- Current Services Catalog pages.
+- Existing service cards.
+- Existing Service Details pages.
+- Existing Provider cards.
+- Existing ProviderCard component.
+- Existing Provider Profiles pages.
+- Existing provider search and discovery pages.
+- Existing API clients.
+- API hooks.
+- Query-key factories.
+- Backend routes.
+- Controllers.
+- Services.
+- Models.
+- Database relationships.
+- Provider eligibility logic.
+- Public provider information.
+- Ratings and reviews.
+- Image and document storage.
+- Authentication and authorization.
+
+Identify all currently working functionality.
+
+Do not replace existing working functionality without a concrete reason.
+
+Do not create duplicate implementations.
+
+The actual registered Client API routes, controllers, services, and models are the source of truth.
+
+Do not use deprecated or unmounted endpoints.
+
+## Important: Preserve the existing Provider Card
+
+We already have an existing Provider Card component.
+
+Inspect it carefully.
+
+If it is suitable, KEEP IT and improve it.
+
+Do not discard it just to create another card component.
+
+Preserve its existing useful functionality and integrate the new design, backend information, Follow button, and interactions.
+
+If a structural improvement is necessary, refactor the existing component carefully and maintain backward compatibility with its existing consumers.
+
+Avoid duplicate Provider Card implementations.
+
+---
+
+# 2. UI/UX REFERENCE IMAGES — VERY IMPORTANT
+
+I will provide additional UI/UX reference screenshots alongside this task.
+
+I will also provide a fixed background image reference:
+
+https://i.pinimg.com/736x/f4/4a/f2/f44af21f48f2eab020c74f22d4da5c33.jpg
+
+You MUST analyze the attached reference images carefully before designing the cards and pages.
+
+Use the reference images as inspiration for the visual design only.
+
+## What to take from the references
+
+Study and adapt:
+
+- Overall card composition.
+- Card proportions.
+- Cover/background placement.
+- Image treatment.
+- Typography hierarchy.
+- Spacing.
+- Rounded corners.
+- Visual hierarchy.
+- Buttons.
+- Badges.
+- Icons.
+- Follow button placement.
+- Information density.
+- Shadows.
+- Gradients and overlays.
+- Hover interactions.
+- Responsive behavior.
+
+Do not blindly copy an external design.
+
+## Preserve Tabibi Go identity
+
+STRICTLY preserve the existing Tabibi Go brand colors and design identity.
+
+Inspect the current design tokens, CSS variables, and theme configuration.
+
+Do not copy colors from the reference images.
+
+Do not replace the existing brand palette.
+
+Keep the existing light and dark theme conventions.
+
+The final result must look like a premium Tabibi Go experience, inspired by the supplied references.
+
+## Fixed card background image
+
+Use the supplied Pinterest image as a fixed decorative background/cover for the upper portion of the relevant Provider Cards, following the reference design.
+
+Important:
+
+- This is a shared decorative card background.
+- It must remain visually consistent across Provider Cards.
+- Do not use it as the Provider's personal profile photograph.
+- Do not store it as user profile data.
+- Do not randomly change it for each Provider.
+- Prefer downloading and maintaining it as a local static asset in the appropriate project assets directory rather than depending on an external hotlink.
+- Keep a suitable background fallback if the source cannot be accessed.
+- Use correct positioning, cover behavior, and an overlay where necessary to maintain text readability.
+
+Apply the same design language to Service Cards where appropriate, but do not replace real service-specific images with the decorative Provider Card background.
+
+I will provide additional images showing the desired card appearance. Treat those as visual references for the final card composition.
+
+---
+
+# 3. SERVICES CATALOG — COMPLETE IMPLEMENTATION
+
+Create a professional Services Catalog experience using actual backend catalog data.
+
+## 3.1 Services Listing Page
+
+Implement:
+
+- Service listing.
+- Service categories where supported.
+- Search.
+- Filters.
+- Sorting where supported.
+- Pagination or infinite scrolling where appropriate.
+- Loading skeletons.
+- Empty results.
+- Error states.
+- Refresh and retry.
+- Service availability indicators based on actual backend data.
+
+All service cards must display real data.
+
+Do not hardcode service names, prices, availability, or statistics when the backend provides those values.
+
+## 3.2 Advanced Service Cards
+
+Design premium Service Cards with:
+
+- Service image.
+- Service name.
+- Short description.
+- Delivery type.
+- Price or pricing information where supported.
+- Relevant category.
+- Availability or publication status where appropriate.
+- Clear details action.
+- Consistent visual hierarchy.
+
+The card must communicate what the service provides without overcrowding.
+
+Images must load reliably.
+
+Use the actual image URL returned from the backend.
+
+Handle missing or broken images with an appropriate branded fallback.
+
+Do not show fabricated images as real service images.
+
+Make the entire interaction clear and accessible.
+
+Do not nest interactive buttons inside another clickable element in a way that breaks keyboard or pointer behavior.
+
+## 3.3 Search and Filtering
+
+Inspect the existing backend catalog contracts.
+
+Implement supported search and filtering functionality.
+
+Use backend query parameters when available.
+
+Support:
+
+- Service name search.
+- Category filters.
+- Delivery type filters.
+- Availability filters where supported.
+- Sorting where supported.
+
+Do not invent unsupported filters.
+
+Do not download the entire catalog unnecessarily if the API supports pagination and filtering.
+
+Use debouncing where appropriate.
+
+Ensure query parameters produce the correct backend requests.
+
+## 3.4 Individual Service Details Page
+
+Every service must have its own clear and comprehensive details page.
+
+Do not make users depend on limited information inside the card.
+
+Design a complete page that presents the actual service information in organized sections.
+
+Where returned by the backend, display:
+
+- Service title.
+- Full description.
+- Service image.
+- Service category.
+- Delivery type.
+- Pricing details.
+- Duration.
+- Requirements.
+- What is included.
+- What the patient should prepare.
+- Required information.
+- Service-specific requirements.
+- Eligible Provider count.
+- Related information.
+
+Only display fields that exist and are permitted by the backend.
+
+Do not invent pricing, durations, benefits, or medical instructions.
+
+If the backend has a structured field for a specific detail, display it in the correct section.
+
+Provide clear navigation back to the catalog.
+
+Provide an appropriate action to continue to the existing supported service request flow, without implementing the full Service Request feature in this task.
+
+---
+
+# 4. SERVICE-SPECIFIC PROVIDER LISTINGS
+
+A key requirement is the relationship between services and providers.
+
+The experience must have two distinct levels:
+
+LEVEL 1:
+The Patient browses the main Services Catalog and sees Service Cards.
+
+LEVEL 2:
+When the Patient opens a specific service, the Service Details page displays the Providers eligible to provide that particular service.
+
+These Provider Cards belong to that service context.
+
+Requirements:
+
+- Load providers eligible for the selected service.
+- Use the correct actual backend filtering and eligibility logic.
+- Do not show providers who are not approved or authorized to provide that service.
+- Display only publicly permitted information.
+- Show appropriate Provider Cards.
+- Allow opening a Provider's public profile.
+- Allow following the Provider.
+- Display real follower counts.
+- Display real review/rating data when supported.
+
+Do not use a general Provider directory as a substitute for service-specific eligibility.
+
+Do not fabricate an eligible Provider list.
+
+If the backend returns no eligible providers, show a professional empty state.
+
+---
+
+# 5. ADVANCED PROVIDER CARDS
+
+This is one of the most important visual parts of the feature.
+
+Reuse and enhance the existing ProviderCard component.
+
+The design should follow the supplied reference screenshots.
+
+## 5.1 Card Visual Structure
+
+Design a polished Provider Card with an appropriate hierarchy.
+
+The upper section should use the supplied fixed decorative background.
+
+The profile avatar should be positioned appropriately over the cover/background.
+
+Display the following only when supported by real backend data:
+
+- Provider profile image.
+- Provider name.
+- Professional title.
+- Specialty.
+- Verification status.
+- Rating.
+- Review count.
+- Experience.
+- Relevant qualifications.
+- Services provided.
+- Follower count.
+- Availability indicators when actually supported.
+
+Keep the information organized and readable.
+
+Do not overload the card.
+
+## 5.2 Provider Profile Images
+
+The Provider Card image must be connected to the actual Provider profile data returned by the backend and stored through the existing project storage system.
+
+Do not use a static image in place of a real Provider profile photograph.
+
+Image behavior:
+
+1. If a valid profile photo exists, load and display it.
+2. If no profile photo exists, show the first two appropriate characters from the Provider's actual name.
+3. Handle broken image URLs.
+4. Handle failed image loading.
+5. Avoid layout shifts.
+6. Preserve image aspect ratio.
+7. Use appropriate image optimization.
+8. Keep the avatar consistent across the card and Provider Profile.
+
+The initials fallback must support Arabic and English names correctly.
+
+Use safe Unicode-aware character handling rather than assuming every character is a single JavaScript string index.
+
+Do not show broken-image icons.
+
+## 5.3 Provider Card Actions
+
+Integrate the relevant actions into the existing card.
+
+Where supported:
+
+- Open Provider Profile.
+- Follow / Following.
+- View Services.
+- View Ratings.
+- Any existing appropriate navigation.
+
+The Follow button must be a real backend-connected action.
+
+Do not make the entire card unusable because it contains independent action buttons.
+
+Ensure proper event propagation and accessible interactions.
+
+---
+
+# 6. PUBLIC PROVIDER PROFILE — COMPLETE EXPERIENCE
+
+Implement a detailed, polished Public Provider Profile page.
+
+This page must be more informative than a simple card.
+
+Inspect the actual Provider model and public backend contract.
+
+Display available information in organized sections.
+
+## Profile Header
+
+Where supported:
+
+- Profile photo.
+- Full professional name.
+- Professional title.
+- Specialty.
+- Verification status.
+- Rating and number of reviews.
+- Follower count.
+- Follow / Following button.
+
+## Professional Information
+
+Where returned and permitted:
+
+- About the Provider.
+- Professional biography.
+- Qualifications.
+- Education.
+- Experience.
+- Certifications.
+- Specialties.
+- Languages.
+- Related healthcare services.
+
+Do not expose private registration information or internal review documents.
+
+## Services Provided
+
+Show the actual approved services the Provider is authorized to deliver.
+
+Each service item should link to its real Service Details page.
+
+Do not display merely applied-for or rejected services as approved services.
+
+## Reviews and Ratings
+
+If the backend supports reviews:
+
+- Load real ratings.
+- Display actual review count.
+- Display permitted review content.
+- Display rating distribution where sufficient data exists.
+- Handle empty reviews.
+- Handle loading and errors.
+
+Do not fabricate reviews or ratings.
+
+## Follow Interaction
+
+The Follow button must remain clearly accessible on the profile page.
+
+Its state must match the actual backend relationship.
+
+Do not show contradictory Follow states between the card and profile page.
+
+---
+
+# 7. NEW FEATURE: PATIENT FOLLOW / UNFOLLOW SYSTEM
+
+This is an essential part of this implementation.
+
+The Patient must be able to follow Providers and manage the Providers they follow.
+
+The current backend may not support this functionality.
+
+You are explicitly authorized to implement the missing Follow functionality across the Client Backend, database, and Client Frontend if it does not already exist.
+
+First inspect the backend to verify whether any follow functionality exists.
+
+Reuse existing supported functionality if available.
+
+If it does not exist, implement it properly end-to-end.
+
+## 7.1 Business Rules
+
+- Only authenticated Patients can follow Providers.
+- Patients can follow eligible public Providers.
+- Patients can unfollow Providers they previously followed.
+- A Patient cannot create duplicate follow relationships.
+- A Patient cannot follow an invalid or unavailable Provider.
+- Provider follower counts must remain accurate.
+- Follow relationships must survive page refreshes and new sessions.
+- The relationship must be stored persistently in the actual database.
+- A Provider cannot perform the Patient follow action through a manipulated client request.
+- The backend must determine the acting Patient from the authenticated session.
+- Never trust a patientId supplied by the browser.
+
+## 7.2 Database Design
+
+Inspect the existing database architecture first.
+
+If following is not implemented, introduce a suitable persistent relationship model.
+
+Prefer a dedicated Follow relationship collection or equivalent structure instead of embedding unbounded follower arrays inside Provider documents.
+
+For a MongoDB implementation, use the repository's existing conventions and an appropriate unique compound index for the Patient/Provider relationship.
+
+The data structure should support:
+
+- Patient ID.
+- Provider ID.
+- Created/followed timestamp.
+
+Avoid duplicate relationships.
+
+Ensure concurrent requests cannot inflate follower counts.
+
+Use atomic operations and appropriate unique constraints.
+
+Do not introduce unnecessary counters that can become inconsistent.
+
+Choose a scalable approach that works with the existing database architecture.
+
+Do not modify unrelated database models or business rules.
+
+## 7.3 Backend APIs
+
+Inspect existing backend route conventions first.
+
+If the required endpoints do not exist, implement the appropriate authenticated API operations.
+
+Required capabilities:
+
+- Follow a Provider.
+- Unfollow a Provider.
+- Determine whether the current Patient follows a Provider.
+- Return Provider follower count.
+- Return the authenticated Patient's followed Providers.
+- Support pagination for the Patient's following list.
+- Return enough data to display the followed Provider Cards.
+- Efficiently include follower count and current Patient follow status in relevant Provider list/profile responses.
+
+Avoid N+1 API requests for Provider Cards.
+
+Do not require one separate HTTP request per Provider to determine the Follow button state.
+
+Use an efficient backend response design.
+
+The exact URL structure should follow existing Client API naming conventions.
+
+Document the actual request and response contracts.
+
+## 7.4 Patient Following Experience
+
+Add a clear Following section or page within the existing Patient experience.
+
+This section should allow Patients to:
+
+- View Providers they currently follow.
+- See the total number of Providers they follow.
+- Open a Provider Profile.
+- Unfollow a Provider.
+- See an empty state when they follow nobody.
+- Navigate back to Service discovery.
+
+Use the existing Patient navigation architecture.
+
+Do not create a duplicate Patient dashboard or alter unrelated account functionality.
+
+## 7.5 Provider Follower Information
+
+Display the real follower count on:
+
+- Provider Cards.
+- Public Provider Profiles.
+- Relevant following-related screens.
+
+Keep the count synchronized after Follow and Unfollow.
+
+Terminology must be accurate:
+
+- Followers = Patients following a Provider.
+- Following = Providers followed by the current Patient.
+
+Do not confuse the two concepts.
+
+The requested Patient experience should make follower information visible.
+
+However, do not expose the identities or private details of other Patients who follow a Provider unless an explicit existing privacy policy authorizes a public follower list.
+
+Showing the real follower count and the current Patient's own Following list is the default privacy-safe behavior.
+
+Do not invent follower identities.
+
+## 7.6 Frontend Follow Behavior
+
+Implement:
+
+- Follow button.
+- Following state.
+- Unfollow action.
+- Clear success/error feedback.
+- Loading state.
+- Disabled state during requests.
+- Correct initial state after refresh.
+- Correct state after navigation.
+- Consistent state between Provider Cards and Provider Profiles.
+
+Use optimistic UI only if correctly implemented with rollback when the API fails.
+
+Never show a permanent successful Follow state if the backend request failed.
+
+Prevent duplicate clicks and repeated concurrent operations.
+
+Invalidate or update all affected query caches correctly.
+
+If a Patient is not authenticated, use the existing Login route and preserve the intended destination where supported.
+
+Do not rebuild Authentication.
+
+---
+
+# 8. API INTEGRATION — EVERY REQUEST AND RESPONSE
+
+For every Service and Provider operation, verify:
+
+- HTTP method.
+- Exact active endpoint.
+- Query parameters.
+- Path parameters.
+- Request body.
+- Authentication.
+- Authorization.
+- Response structure.
+- Success status.
+- Error statuses.
+- Validation behavior.
+- Database persistence.
+
+Trace the entire path:
+
+Page → Component → Hook → API Function → API Client → Backend Route → Controller → Service → Database.
+
+Then trace the actual response back into the rendered UI.
+
+Fix missing or disconnected API methods within this feature's scope.
+
+Use the current shared API infrastructure and query-management conventions.
+
+Do not call retired or unmounted endpoints.
+
+Do not create fake data.
+
+Do not mark a feature as integrated just because an API function exists.
+
+---
+
+# 9. DATA AND IMAGE RELIABILITY
+
+All dynamic images must use the actual backend data and existing project storage infrastructure.
+
+Inspect how Provider and Service images are currently uploaded and stored.
+
+Do not change storage providers or introduce a new image hosting service unnecessarily.
+
+For every image:
+
+- Use the correct real backend URL.
+- Handle loading.
+- Handle failures.
+- Maintain the intended aspect ratio.
+- Prevent layout shifts.
+- Use optimized image delivery.
+- Provide appropriate fallback behavior.
+- Ensure the correct remote image configuration for the existing Next.js version.
+
+The fixed decorative Provider Card background is separate from Provider profile photos.
+
+It must not replace actual profile images.
+
+---
+
+# 10. UI/UX QUALITY REQUIREMENTS
+
+Use the provided visual references as the primary inspiration for the Services and Provider Cards.
+
+The final interface must feel premium, modern, professional, and consistent.
+
+Focus particularly on:
+
+- Service Card design.
+- Provider Card design.
+- Provider Card cover/background.
+- Avatar placement.
+- Follow button design.
+- Follower count presentation.
+- Clear typography.
+- Visual hierarchy.
+- Service Details layout.
+- Provider Profile layout.
+- Responsive grids.
+- Loading skeletons.
+- Smooth interactions.
+- Clear feedback.
+
+Keep information easy to scan.
+
+Avoid overcrowded cards.
+
+Do not create generic CRUD pages.
+
+Make the interaction between Services and their Providers intuitive.
+
+The Patient should understand this journey:
+
+Browse Services → Open Service Details → Explore Eligible Providers → View Provider Profile → Follow Provider or continue to the existing booking/request entry point.
+
+Do not implement the entire Service Request or Booking workflow here.
+
+---
+
+# 11. ARABIC AND ENGLISH
+
+Implement complete localization.
+
+Arabic:
+- Full RTL layout.
+- Correct card alignment.
+- Appropriate icon direction.
+- Correct text hierarchy.
+- Proper Arabic initials.
+- Localized buttons.
+- Localized statuses.
+- Localized errors.
+
+English:
+- Correct LTR layout.
+- Consistent spacing.
+- Proper typography.
+
+Localize every visible string:
+
+- Service information.
+- Provider information.
+- Follow.
+- Following.
+- Followers.
+- Follower count.
+- Empty states.
+- API errors.
+- Confirmations.
+- Reviews.
+- Filters.
+- Search.
+- Service Details.
+
+Use the existing translation system.
+
+Do not add a second localization system.
+
+Ensure switching locale does not reset Follow relationships or lose the current page context.
+
+---
+
+# 12. PERFORMANCE AND RESPONSIVENESS
+
+Optimize the entire feature.
+
+Inspect and improve:
+
+- Catalog loading.
+- Search and filtering.
+- Provider list loading.
+- Query caching.
+- Pagination.
+- Image loading.
+- Avatar rendering.
+- Large Provider lists.
+- Follow state synchronization.
+- Database indexes.
+- Avoiding N+1 queries.
+- Unnecessary rerenders.
+- API request duplication.
+- Bundle size.
+
+Verify:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+Avoid horizontal overflow.
+
+Make cards readable and usable on small screens.
+
+Ensure Follow buttons are easy to use on touch devices.
+
+Measure actual performance when the environment allows.
+
+Do not claim performance improvements without evidence.
+
+---
+
+# 13. TESTING REQUIREMENTS
+
+Use a dedicated development database and test accounts.
+
+Never use production Patient or Provider records.
+
+## Services Tests
+
+- Load catalog.
+- Search services.
+- Apply supported filters.
+- Open service details.
+- Verify real service information.
+- Load eligible Providers.
+- Handle empty results.
+- Handle backend errors.
+- Verify service navigation.
+
+## Provider Profile Tests
+
+- Load Provider Card.
+- Load actual profile image.
+- Test missing image fallback.
+- Test broken image fallback.
+- Verify Arabic initials.
+- Open public Provider Profile.
+- Verify professional information.
+- Verify approved services.
+- Verify reviews where supported.
+- Verify public/private information boundaries.
+
+## Follow System Tests
+
+1. Patient follows an eligible Provider.
+2. Backend creates a persistent relationship.
+3. Follower count increases correctly.
+4. Following state changes to Following.
+5. Refresh preserves the relationship.
+6. Patient navigates to another page and returns; state remains correct.
+7. Patient unfollows the Provider.
+8. Follower count decreases correctly.
+9. Following list updates.
+10. Duplicate Follow requests do not create duplicate records.
+11. Concurrent Follow requests do not inflate counts.
+12. Non-Patient accounts cannot follow.
+13. Unauthenticated users cannot perform Follow operations.
+14. Unauthorized users cannot inspect another Patient's private Following list.
+15. A deleted, rejected, or unavailable Provider cannot be followed contrary to backend rules.
+16. Follow state remains correct across Arabic and English.
+17. Follow and Unfollow work from both Provider Cards and Provider Profiles.
+
+Verify actual database persistence.
+
+Verify actual server responses.
+
+## UI Tests
+
+- All buttons.
+- All navigation.
+- Loading states.
+- Empty states.
+- Error states.
+- Success feedback.
+- Card interactions.
+- Search.
+- Filters.
+- Follow.
+- Unfollow.
+- Mobile touch interactions.
+- RTL/LTR.
+
+Distinguish unit tests from genuine backend integration and browser E2E tests.
+
+Never fabricate test results.
+
+---
+
+# 14. SCOPE AND BUSINESS RULE PROTECTION
+
+This feature authorizes backend implementation specifically for the Follow System if it is missing.
+
+Backend changes for Follow must be complete, secure, documented, and tested.
+
+Do not modify unrelated backend functionality.
+
+Do not change:
+
+- Authentication or registration workflows.
+- OTP.
+- Existing 30-minute session policy.
+- Booking business rules.
+- Service Request business rules.
+- Provider approval rules.
+- Provider assessment rules.
+- Financial rules.
+- Wallet.
+- Tokens.
+- Commissions.
+- Payment gateways.
+- Admin application.
+- Unrelated database models.
+
+Do not create new actions simply because they look attractive in a reference screenshot.
+
+Only implement features and actions that belong to the existing Tabibi Go product or are explicitly requested in this task.
+
+If another backend capability required for Service or Provider browsing is genuinely missing, document the exact contract gap instead of silently inventing an endpoint.
+
+Preserve all working functionality.
+
+---
+
+# 15. DEFINITION OF DONE
+
+This feature is complete only when:
+
+- Services Catalog is fully functional.
+- Every Service has a working Details page.
+- Service-specific Provider listings display eligible Providers only.
+- Existing ProviderCard is preserved and properly enhanced.
+- Provider public profiles are complete.
+- Real images load from the backend.
+- Missing profile photos show the correct initials fallback.
+- The supplied decorative card background is integrated consistently.
+- Follow and Unfollow work through the actual backend.
+- Follow relationships persist in the database.
+- Follower counts are accurate.
+- Patient Following list works.
+- Follow status is consistent across all components.
+- Privacy and role permissions are enforced.
+- Every Request and Response is verified.
+- Arabic and English work.
+- RTL and LTR work.
+- Desktop and mobile work.
+- Performance is tested.
+- Automated tests pass.
+- Real backend integration tests pass where the environment permits.
+
+---
+
+# 16. REQUIRED DELIVERY REPORT
+
+Deliver a complete report containing:
+
+1. Existing Architecture Findings.
+2. Services Catalog Implementation.
+3. Service Details Implementation.
+4. Provider Eligibility Integration.
+5. Existing ProviderCard Analysis.
+6. Provider Card Design Improvements.
+7. Provider Profile Implementation.
+8. Fixed Background Image Integration.
+9. Provider Image and Initials Fallback.
+10. Follow System Backend Architecture.
+11. Follow Database Model and Indexes.
+12. Follow API Contracts.
+13. Patient Following Page/Section.
+14. Follower Counts and State Synchronization.
+15. Role and Privacy Verification.
+16. Files Added and Modified.
+17. Backend Changes.
+18. Frontend Changes.
+19. Database Changes.
+20. API Request/Response Evidence.
+21. Automated Test Results.
+22. Real Integration Test Results.
+23. Database Persistence Results.
+24. Browser and Responsive Results.
+25. Arabic and English Results.
+26. Performance Findings.
+27. Remaining Bugs and Blockers.
+
+Use these statuses:
+
+- NOT STARTED.
+- IN PROGRESS.
+- BLOCKED.
+- IMPLEMENTED — NOT VERIFIED.
+- VERIFIED — PASSED.
+
+Provide actual evidence for each important operation.
+
+Do not report success when only static code inspection has been performed.
+
+---
+
+# FINAL EXECUTION REQUIREMENTS
+
+Use your strongest engineering and design capabilities.
+
+Pay attention to every implementation detail.
+
+Choose the best architecture for the existing Tabibi Go project rather than blindly following a generic template.
+
+Preserve the existing Provider Card when suitable.
+
+Create a seamless relationship between the Services Catalog, individual Service Details, Provider Cards, Provider Profiles, and Follow functionality.
+
+The result must be a complete, polished, high-performance, real-world feature — not just attractive screens.
+
+Complete this feature thoroughly.
+
+Do not start Patient Service Requests or any subsequent feature.
+
+Stop after implementation and delivery of the complete evidence-based acceptance report so we can review and approve this feature.

@@ -1,0 +1,928 @@
+$ node --test tests/admin-service-contract-feature06.test.cjs tests/avatar-image.test.cjs tests/booking-helpers.test.cjs tests/chat-feature10.test.cjs tests/feedback-feature12.test.cjs tests/feedback-routes-feature12.test.cjs tests/follow.test.cjs tests/marketplace-feature04.test.cjs tests/notifications-feature11.test.cjs tests/patient-selection-feature08.test.cjs tests/payment-simulation.test.cjs tests/provider-registration.test.cjs tests/provider-schedule.test.cjs tests/provider-service-feature06.test.cjs tests/r2.config.test.js tests/session-policy.test.cjs
+TAP version 13
+# Subtest: Admin derives service exam from explicit catalog configuration or saved Admin override
+ok 1 - Admin derives service exam from explicit catalog configuration or saved Admin override
+  ---
+  duration_ms: 1.048259
+  type: 'test'
+  ...
+# Subtest: Admin only reviews the current service access and active document version
+ok 2 - Admin only reviews the current service access and active document version
+  ---
+  duration_ms: 0.591493
+  type: 'test'
+  ...
+# Subtest: Admin does not approve expired documents or require optional documents
+ok 3 - Admin does not approve expired documents or require optional documents
+  ---
+  duration_ms: 0.465598
+  type: 'test'
+  ...
+# Subtest: decodes PNG, bounds dimensions, re-encodes to WebP
+ok 4 - decodes PNG, bounds dimensions, re-encodes to WebP
+  ---
+  duration_ms: 254.812124
+  type: 'test'
+  ...
+# Subtest: decodes JPEG and WebP
+ok 5 - decodes JPEG and WebP
+  ---
+  duration_ms: 167.29121
+  type: 'test'
+  ...
+# Subtest: rejects spoofed MIME type and mismatched extension
+ok 6 - rejects spoofed MIME type and mismatched extension
+  ---
+  duration_ms: 65.763583
+  type: 'test'
+  ...
+# Subtest: rejects PNG magic bytes without a valid image, truncated JPEG and nonimage data
+ok 7 - rejects PNG magic bytes without a valid image, truncated JPEG and nonimage data
+  ---
+  duration_ms: 130.364437
+  type: 'test'
+  ...
+# Subtest: rejects empty, oversized and missing file
+ok 8 - rejects empty, oversized and missing file
+  ---
+  duration_ms: 0.772411
+  type: 'test'
+  ...
+# Subtest: rejects excessive pixel dimensions even with compressed input
+ok 9 - rejects excessive pixel dimensions even with compressed input
+  ---
+  duration_ms: 675.455875
+  type: 'test'
+  ...
+# Subtest: Cairo local appointment round-trips in winter and summer
+ok 10 - Cairo local appointment round-trips in winter and summer
+  ---
+  duration_ms: 7.739915
+  type: 'test'
+  ...
+# Subtest: Impossible appointment dates and times are rejected
+ok 11 - Impossible appointment dates and times are rejected
+  ---
+  duration_ms: 0.282778
+  type: 'test'
+  ...
+# Subtest: Pagination is bounded; invalid IDs rejected
+ok 12 - Pagination is bounded; invalid IDs rejected
+  ---
+  duration_ms: 2.224807
+  type: 'test'
+  ...
+# Subtest: Coverage uses canonical governorate keys
+ok 13 - Coverage uses canonical governorate keys
+  ---
+  duration_ms: 2.978521
+  type: 'test'
+  ...
+# Subtest: booking status is sole lifecycle authority; proposals do not change active state
+ok 14 - booking status is sole lifecycle authority; proposals do not change active state
+  ---
+  duration_ms: 1.228145
+  type: 'test'
+  ...
+# Subtest: both conversation and booking must have exact authenticated participants
+ok 15 - both conversation and booking must have exact authenticated participants
+  ---
+  duration_ms: 18.075184
+  type: 'test'
+  ...
+# Subtest: lazy conversation creation is idempotent; pre-confirmation never creates chat
+ok 16 - lazy conversation creation is idempotent; pre-confirmation never creates chat
+  ---
+  duration_ms: 1.846889
+  type: 'test'
+  ...
+# Subtest: actual send service persists one message, counter, ordinal and recipient notice; retry idempotent
+ok 17 - actual send service persists one message, counter, ordinal and recipient notice; retry idempotent
+  ---
+  duration_ms: 10.191837
+  type: 'test'
+  ...
+# Subtest: serialized duplicate submissions and two participants do not overwrite messages
+ok 18 - serialized duplicate submissions and two participants do not overwrite messages
+  ---
+  duration_ms: 1.518032
+  type: 'test'
+  ...
+# Subtest: send validates body, participant, inactive booking, and rejects unsupported transaction deployment
+ok 19 - send validates body, participant, inactive booking, and rejects unsupported transaction deployment
+  ---
+  duration_ms: 6.110447
+  type: 'test'
+  ...
+# Subtest: transaction double rolls back message, booking fence, conversation and notification on failure
+ok 20 - transaction double rolls back message, booking fence, conversation and notification on failure
+  ---
+  duration_ms: 0.889725
+  type: 'test'
+  ...
+# Subtest: recipient delivery/read receipts are distinct, idempotent and scoped to exact message IDs
+ok 21 - recipient delivery/read receipts are distinct, idempotent and scoped to exact message IDs
+  ---
+  duration_ms: 7.855506
+  type: 'test'
+  ...
+# Subtest: closed booking retains history and permits receipt acknowledgement but never new send
+ok 22 - closed booking retains history and permits receipt acknowledgement but never new send
+  ---
+  duration_ms: 7.191054
+  type: 'test'
+  ...
+# Subtest: cursor pagination includes old messages, stable ordinal and exact conversation-bound cursor
+ok 23 - cursor pagination includes old messages, stable ordinal and exact conversation-bound cursor
+  ---
+  duration_ms: 7.273906
+  type: 'test'
+  ...
+# Subtest: inbox and unread use exact booking owner in aggregate; shape omits private profile contact
+ok 24 - inbox and unread use exact booking owner in aggregate; shape omits private profile contact
+  ---
+  duration_ms: 1.699951
+  type: 'test'
+  ...
+# Subtest: receipt and client ID inputs are bounded; cursor filter handles legacy and modern records
+ok 25 - receipt and client ID inputs are bounded; cursor filter handles legacy and modern records
+  ---
+  duration_ms: 0.321164
+  type: 'test'
+  ...
+# Subtest: long poll wakes only affected participant and supports bounded fallback/abort
+ok 26 - long poll wakes only affected participant and supports bounded fallback/abort
+  ---
+  duration_ms: 131.030657
+  type: 'test'
+  ...
+# Subtest: HTTP route wiring protects all chat operations and reauthenticates after waiting
+ok 27 - HTTP route wiring protects all chat operations and reauthenticates after waiting
+  ---
+  duration_ms: 0.654828
+  type: 'test'
+  ...
+# Subtest: strict rating integer validation
+ok 28 - strict rating integer validation
+  ---
+  duration_ms: 1.29956
+  type: 'test'
+  ...
+# Subtest: aggregate all published ratings including rating-only reviews
+ok 29 - aggregate all published ratings including rating-only reviews
+  ---
+  duration_ms: 0.894702
+  type: 'test'
+  ...
+# Subtest: real rateBooking service uses booking ownership and completed state
+ok 30 - real rateBooking service uses booking ownership and completed state
+  ---
+  duration_ms: 51.982565
+  type: 'test'
+  ...
+# Subtest: real rateBooking service validates comment and ignores caller-supplied provider
+ok 31 - real rateBooking service validates comment and ignores caller-supplied provider
+  ---
+  duration_ms: 1.138061
+  type: 'test'
+  ...
+# Subtest: serialized transaction double rejects duplicate submissions
+ok 32 - serialized transaction double rejects duplicate submissions
+  ---
+  duration_ms: 3.649381
+  type: 'test'
+  ...
+# Subtest: aggregate write failure rolls back rating and booking reference in transaction double
+ok 33 - aggregate write failure rolls back rating and booking reference in transaction double
+  ---
+  duration_ms: 0.492117
+  type: 'test'
+  ...
+# Subtest: only reporter or specifically invited party may access case
+ok 34 - only reporter or specifically invited party may access case
+  ---
+  duration_ms: 0.177452
+  type: 'test'
+  ...
+# Subtest: case projection excludes private notes, R2 keys, staff IDs and opposite-party communication
+ok 35 - case projection excludes private notes, R2 keys, staff IDs and opposite-party communication
+  ---
+  duration_ms: 3.400423
+  type: 'test'
+  ...
+# Subtest: only requested participant can reply in waiting state
+ok 36 - only requested participant can reply in waiting state
+  ---
+  duration_ms: 0.356557
+  type: 'test'
+  ...
+# Subtest: client and admin case and rating contracts are byte-identical and terminal transitions are restricted
+ok 37 - client and admin case and rating contracts are byte-identical and terminal transitions are restricted
+  ---
+  duration_ms: 1.728914
+  type: 'test'
+  ...
+# Subtest: real report route derives both participant roles from the owned booking
+ok 38 - real report route derives both participant roles from the owned booking
+  ---
+  duration_ms: 22.639305
+  type: 'test'
+  ...
+# Subtest: real report route denies unrelated booking and case access
+ok 39 - real report route denies unrelated booking and case access
+  ---
+  duration_ms: 2.559161
+  type: 'test'
+  ...
+# Subtest: real Admin action handler and Client reply enforce audience and state
+ok 40 - real Admin action handler and Client reply enforce audience and state
+  ---
+  duration_ms: 13.032965
+  type: 'test'
+  ...
+# Subtest: evidence handler only signs attachments visible to the authorized audience
+ok 41 - evidence handler only signs attachments visible to the authorized audience
+  ---
+  duration_ms: 4.557533
+  type: 'test'
+  ...
+# Subtest: review moderation updates aggregates and audit while preserving original content
+ok 42 - review moderation updates aggregates and audit while preserving original content
+  ---
+  duration_ms: 1.298068
+  type: 'test'
+  ...
+# Subtest: Admin permission middleware denies staff without feedback permission
+ok 43 - Admin permission middleware denies staff without feedback permission
+  ---
+  duration_ms: 0.662008
+  type: 'test'
+  ...
+# Subtest: verified badge checks booking relationships and only returns public service names
+ok 44 - verified badge checks booking relationships and only returns public service names
+  ---
+  duration_ms: 0.875023
+  type: 'test'
+  ...
+# Subtest: actual service persists one relationship per user/provider in model double; duplicate concurrent calls are idempotent
+ok 45 - actual service persists one relationship per user/provider in model double; duplicate concurrent calls are idempotent
+  ---
+  duration_ms: 23.824677
+  type: 'test'
+  ...
+# Subtest: independent patients share count but never their private state
+ok 46 - independent patients share count but never their private state
+  ---
+  duration_ms: 1.048129
+  type: 'test'
+  ...
+# Subtest: invalid, unavailable, unapproved, inactive provider cannot be followed
+ok 47 - invalid, unavailable, unapproved, inactive provider cannot be followed
+  ---
+  duration_ms: 4.215908
+  type: 'test'
+  ...
+# Subtest: hidden provider remains removable without exposing profile or count
+ok 48 - hidden provider remains removable without exposing profile or count
+  ---
+  duration_ms: 0.616992
+  type: 'test'
+  ...
+# Subtest: following pagination and stable counts; repeats of delete are safe
+ok 49 - following pagination and stable counts; repeats of delete are safe
+  ---
+  duration_ms: 0.695417
+  type: 'test'
+  ...
+# Subtest: writes fail closed if the unique index cannot be established
+ok 50 - writes fail closed if the unique index cannot be established
+  ---
+  duration_ms: 0.464025
+  type: 'test'
+  ...
+# Subtest: status query validates IDs and maximum batch size
+ok 51 - status query validates IDs and maximum batch size
+  ---
+  duration_ms: 0.488712
+  type: 'test'
+  ...
+# Subtest: controller obtains identity from authenticated context not body, marks private response no-store
+ok 52 - controller obtains identity from authenticated context not body, marks private response no-store
+  ---
+  duration_ms: 0.589761
+  type: 'test'
+  ...
+# Subtest: model declares unique compound index and reverse count index
+ok 53 - model declares unique compound index and reverse count index
+  ---
+  duration_ms: 0.892429
+  type: 'test'
+  ...
+# Subtest: mounted route registrations run after patient-only auth middleware
+ok 54 - mounted route registrations run after patient-only auth middleware
+  ---
+  duration_ms: 0.620236
+  type: 'test'
+  ...
+# Subtest: actual apply service stores separate offers for three providers; no booking; patient can read all
+ok 55 - actual apply service stores separate offers for three providers; no booking; patient can read all
+  ---
+  duration_ms: 49.987849
+  type: 'test'
+  ...
+# Subtest: own detail and list scope, historical request and other provider blocked
+ok 56 - own detail and list scope, historical request and other provider blocked
+  ---
+  duration_ms: 31.706775
+  type: 'test'
+  ...
+# Subtest: duplicate submissions do not notify or increment counts; unique-index error rolls back transaction double
+ok 57 - duplicate submissions do not notify or increment counts; unique-index error rolls back transaction double
+  ---
+  duration_ms: 1.259391
+  type: 'test'
+  ...
+# Subtest: request closed between read and transaction is rejected without offer
+ok 58 - request closed between read and transaction is rejected without offer
+  ---
+  duration_ms: 5.754632
+  type: 'test'
+  ...
+# Subtest: backend validation rejects invalid price, duration, time, message and minimum
+ok 59 - backend validation rejects invalid price, duration, time, message and minimum
+  ---
+  duration_ms: 13.121476
+  type: 'test'
+  ...
+# Subtest: backend rejects ineligible, inactive, uncovered, unavailable and expired requests
+ok 60 - backend rejects ineligible, inactive, uncovered, unavailable and expired requests
+  ---
+  duration_ms: 12.788864
+  type: 'test'
+  ...
+# Subtest: marketplace search is literal, paginated and constrained to eligible open public requests
+ok 61 - marketplace search is literal, paginated and constrained to eligible open public requests
+  ---
+  duration_ms: 2.408909
+  type: 'test'
+  ...
+# Subtest: schedule all returns only current provider application metadata; applied filter is scoped
+ok 62 - schedule all returns only current provider application metadata; applied filter is scoped
+  ---
+  duration_ms: 1.585923
+  type: 'test'
+  ...
+# Subtest: application filters reject invalid statuses; range maps to proposed appointment not request creation
+ok 63 - application filters reject invalid statuses; range maps to proposed appointment not request creation
+  ---
+  duration_ms: 10.316091
+  type: 'test'
+  ...
+# Subtest: route registrations use provider authentication and new detail controller uses trusted identity
+ok 64 - route registrations use provider authentication and new detail controller uses trusted identity
+  ---
+  duration_ms: 1.292669
+  type: 'test'
+  ...
+# Subtest: service publication is checked at feed, detail and offer boundaries
+ok 65 - service publication is checked at feed, detail and offer boundaries
+  ---
+  duration_ms: 10.01103
+  type: 'test'
+  ...
+# Subtest: shared Admin notifications retain references and read state without private payloads
+ok 66 - shared Admin notifications retain references and read state without private payloads
+  ---
+  duration_ms: 1.368321
+  type: 'test'
+  ...
+# Subtest: Client references remain authoritative; known categories include time proposals and verification
+ok 67 - Client references remain authoritative; known categories include time proposals and verification
+  ---
+  duration_ms: 12.181017
+  type: 'test'
+  ...
+# Subtest: Admin visibility requires both recipient and permission, including super-admin without grants
+ok 68 - Admin visibility requires both recipient and permission, including super-admin without grants
+  ---
+  duration_ms: 0.73085
+  type: 'test'
+  ...
+# Subtest: reading shared alert as staff A never marks it read for staff B
+ok 69 - reading shared alert as staff A never marks it read for staff B
+  ---
+  duration_ms: 0.341936
+  type: 'test'
+  ...
+# Subtest: Client read, list and dedup writes use recipient-scoped database filters
+ok 70 - Client read, list and dedup writes use recipient-scoped database filters
+  ---
+  duration_ms: 32.979836
+  type: 'test'
+  ...
+# Subtest: Admin read updates use permission and target scope and only add staff read receipt
+ok 71 - Admin read updates use permission and target scope and only add staff read receipt
+  ---
+  duration_ms: 7.136804
+  type: 'test'
+  ...
+# Subtest: long-poll revision detects changes and releases wait on abort
+ok 72 - long-poll revision detects changes and releases wait on abort
+  ---
+  duration_ms: 16.764809
+  type: 'test'
+  ...
+# Subtest: owned request offers are privacy-shaped, comparable and correctly scoped
+ok 73 - owned request offers are privacy-shaped, comparable and correctly scoped
+  ---
+  duration_ms: 87.616469
+  type: 'test'
+  ...
+# Subtest: selection closes competitors, creates one linked booking and correct notifications; replay is idempotent
+ok 74 - selection closes competitors, creates one linked booking and correct notifications; replay is idempotent
+  ---
+  duration_ms: 12.294154
+  type: 'test'
+  ...
+# Subtest: serialized transaction double: two competing selection calls only produce one result
+ok 75 - serialized transaction double: two competing selection calls only produce one result
+  ---
+  duration_ms: 1.598351
+  type: 'test'
+  ...
+# Subtest: notification write failure rolls back all selection changes in transaction double
+ok 76 - notification write failure rolls back all selection changes in transaction double
+  ---
+  duration_ms: 1.033157
+  type: 'test'
+  ...
+# Subtest: standalone database is rejected rather than using unsafe writes
+ok 77 - standalone database is rejected rather than using unsafe writes
+  ---
+  duration_ms: 4.902944
+  type: 'test'
+  ...
+# Subtest: invalid owner, cross-request offer, expired offer, closed request and unavailable service cannot select
+ok 78 - invalid owner, cross-request offer, expired offer, closed request and unavailable service cannot select
+  ---
+  duration_ms: 4.544956
+  type: 'test'
+  ...
+# Subtest: revoked approval and inactive provider disable selection at both read and write
+ok 79 - revoked approval and inactive provider disable selection at both read and write
+  ---
+  duration_ms: 1.873307
+  type: 'test'
+  ...
+# Subtest: batch availability counts keep approval scoped to each provider-service pair
+ok 80 - batch availability counts keep approval scoped to each provider-service pair
+  ---
+  duration_ms: 4.841924
+  type: 'test'
+  ...
+# Subtest: mounted request router enforces patient authentication and forwards only authenticated identity to offer endpoints
+ok 81 - mounted request router enforces patient authentication and forwards only authenticated identity to offer endpoints
+  ---
+  duration_ms: 5.015059
+  type: 'test'
+  ...
+# Subtest: notification service uses supplied transaction session and does not swallow transactional write failures
+ok 82 - notification service uses supplied transaction session and does not swallow transactional write failures
+  ---
+  duration_ms: 9.881841
+  type: 'test'
+  ...
+# Subtest: three dedicated cards have deterministic distinct outcomes
+ok 83 - three dedicated cards have deterministic distinct outcomes
+  ---
+  duration_ms: 13.749414
+  type: 'test'
+  ...
+# Subtest: expiry validation uses calendar boundary, not a special card number
+ok 84 - expiry validation uses calendar boundary, not a special card number
+  ---
+  duration_ms: 0.951606
+  type: 'test'
+  ...
+# Subtest: arbitrary card, wrong holder, CVV and nonstandard future expiry rejected; forced success ignored
+ok 85 - arbitrary card, wrong holder, CVV and nonstandard future expiry rejected; forced success ignored
+  ---
+  duration_ms: 0.29068
+  type: 'test'
+  ...
+# Subtest: money calculations use integer piastres and rate snapshots, including 0 and 100 percent
+ok 86 - money calculations use integer piastres and rate snapshots, including 0 and 100 percent
+  ---
+  duration_ms: 18.185097
+  type: 'test'
+  ...
+# Subtest: declined attempt persists safe metadata without confirming or crediting
+ok 87 - declined attempt persists safe metadata without confirming or crediting
+  ---
+  duration_ms: 6.365835
+  type: 'test'
+  ...
+# Subtest: successful payment confirms and credits pending only; replay and competing attempt are harmless
+ok 88 - successful payment confirms and credits pending only; replay and competing attempt are harmless
+  ---
+  duration_ms: 10.064069
+  type: 'test'
+  ...
+# Subtest: booking ownership, feature flag and appointment collision fail closed
+ok 89 - booking ownership, feature flag and appointment collision fail closed
+  ---
+  duration_ms: 1.42801
+  type: 'test'
+  ...
+# Subtest: notification failure rolls back journal and booking in transaction double
+ok 90 - notification failure rolls back journal and booking in transaction double
+  ---
+  duration_ms: 16.793292
+  type: 'test'
+  ...
+# Subtest: completion uses original rate, withdrawal uses available only and is idempotent
+ok 91 - completion uses original rate, withdrawal uses available only and is idempotent
+  ---
+  duration_ms: 36.105644
+  type: 'test'
+  ...
+# Subtest: full refund reverses pending net and commission without altering original transaction
+ok 92 - full refund reverses pending net and commission without altering original transaction
+  ---
+  duration_ms: 1.695805
+  type: 'test'
+  ...
+# Subtest: draft and rejected applications reuse the same record; pending docs can be submitted
+ok 93 - draft and rejected applications reuse the same record; pending docs can be submitted
+  ---
+  duration_ms: 24.405718
+  type: 'test'
+  ...
+# Subtest: general readiness ignores service scoped requirements and permits no configured mandatory docs
+ok 94 - general readiness ignores service scoped requirements and permits no configured mandatory docs
+  ---
+  duration_ms: 0.50763
+  type: 'test'
+  ...
+# Subtest: missing, rejected and expired required docs block before writes
+ok 95 - missing, rejected and expired required docs block before writes
+  ---
+  duration_ms: 2.148504
+  type: 'test'
+  ...
+# Subtest: invalid license, missing profile, approved provider and active application are rejected
+ok 96 - invalid license, missing profile, approved provider and active application are rejected
+  ---
+  duration_ms: 12.52132
+  type: 'test'
+  ...
+# Subtest: bridge failure does not submit; compare-and-set conflict does not report success
+ok 97 - bridge failure does not submit; compare-and-set conflict does not report success
+  ---
+  duration_ms: 0.863525
+  type: 'test'
+  ...
+# Subtest: shared Admin decision overrides local pending status and multi-file rejection is preserved
+ok 98 - shared Admin decision overrides local pending status and multi-file rejection is preserved
+  ---
+  duration_ms: 38.927398
+  type: 'test'
+  ...
+# Subtest: approved shared document cannot be deleted or replaced even if local status is pending
+ok 99 - approved shared document cannot be deleted or replaced even if local status is pending
+  ---
+  duration_ms: 1.097261
+  type: 'test'
+  ...
+# Subtest: explicit replacement is ownership scoped, invalid ids are not silently inserted
+ok 100 - explicit replacement is ownership scoped, invalid ids are not silently inserted
+  ---
+  duration_ms: 0.475262
+  type: 'test'
+  ...
+# Subtest: service-specific documents cannot be submitted as unscoped general uploads
+ok 101 - service-specific documents cannot be submitted as unscoped general uploads
+  ---
+  duration_ms: 0.618604
+  type: 'test'
+  ...
+# Subtest: Admin approval uses approved general requirements and the shared interview, never a practical exam
+ok 102 - Admin approval uses approved general requirements and the shared interview, never a practical exam
+  ---
+  duration_ms: 14.315991
+  type: 'test'
+  ...
+# Subtest: Admin approval rejects missing or pending docs, failed interview and non-submitted applications
+ok 103 - Admin approval rejects missing or pending docs, failed interview and non-submitted applications
+  ---
+  duration_ms: 11.923577
+  type: 'test'
+  ...
+# Subtest: existing Admin review API writes the authoritative shared general document decision without changing its references
+ok 104 - existing Admin review API writes the authoritative shared general document decision without changing its references
+  ---
+  duration_ms: 0.780553
+  type: 'test'
+  ...
+# Subtest: Admin cannot review a superseded shared version; existing R2 download helper is reused
+ok 105 - Admin cannot review a superseded shared version; existing R2 download helper is reused
+  ---
+  duration_ms: 0.565986
+  type: 'test'
+  ...
+# Subtest: general document bridge writes only allowed active versions and leaves Admin decisions untouched on retries
+ok 106 - general document bridge writes only allowed active versions and leaves Admin decisions untouched on retries
+  ---
+  duration_ms: 10.970938
+  type: 'test'
+  ...
+# Subtest: Admin service authentication requires configured credentials and rejects replay
+ok 107 - Admin service authentication requires configured credentials and rejects replay
+  ---
+  duration_ms: 9.742114
+  type: 'test'
+  ...
+# Subtest: Cairo winter boundaries, exclusive upper bound and exact 30 days
+ok 108 - Cairo winter boundaries, exclusive upper bound and exact 30 days
+  ---
+  duration_ms: 16.898177
+  type: 'test'
+  ...
+# Subtest: DST shift, leap day and first actual instant of skipped midnight
+ok 109 - DST shift, leap day and first actual instant of skipped midnight
+  ---
+  duration_ms: 1.357576
+  type: 'test'
+  ...
+# Subtest: invalid, missing, reversed, oversized and operator-object dates rejected
+ok 110 - invalid, missing, reversed, oversized and operator-object dates rejected
+  ---
+  duration_ms: 0.77105
+  type: 'test'
+  ...
+# Subtest: unscheduled is request-only and mutually exclusive with range; unfiltered callers unchanged
+ok 111 - unscheduled is request-only and mutually exclusive with range; unfiltered callers unchanged
+  ---
+  duration_ms: 0.69009
+  type: 'test'
+  ...
+# Subtest: actual marketplace service adds date predicate without removing eligibility, privacy, expiry or prior-offer exclusion
+ok 112 - actual marketplace service adds date predicate without removing eligibility, privacy, expiry or prior-offer exclusion
+  ---
+  duration_ms: 58.75001
+  type: 'test'
+  ...
+# Subtest: unscheduled query uses same eligibility and missing date filter; unapproved or unavailable returns empty
+ok 113 - unscheduled query uses same eligibility and missing date filter; unapproved or unavailable returns empty
+  ---
+  duration_ms: 18.175954
+  type: 'test'
+  ...
+# Subtest: actual booking service uses authenticated owner, range, stable sort and bounded paging (model doubles)
+ok 114 - actual booking service uses authenticated owner, range, stable sort and bounded paging (model doubles)
+  ---
+  duration_ms: 2.556097
+  type: 'test'
+  ...
+# Subtest: provider bookings without date filters keep legacy contract; detail rejects unrelated user
+ok 115 - provider bookings without date filters keep legacy contract; detail rejects unrelated user
+  ---
+  duration_ms: 6.698697
+  type: 'test'
+  ...
+# Subtest: staging reads only own catalog and unbound uploads, not general documents
+ok 116 - staging reads only own catalog and unbound uploads, not general documents
+  ---
+  duration_ms: 14.629455
+  type: 'test'
+  ...
+# Subtest: application reads only its own Admin review rows and latest active decision
+ok 117 - application reads only its own Admin review rows and latest active decision
+  ---
+  duration_ms: 0.874402
+  type: 'test'
+  ...
+# Subtest: superseded and expired documents do not satisfy requirements
+ok 118 - superseded and expired documents do not satisfy requirements
+  ---
+  duration_ms: 1.861581
+  type: 'test'
+  ...
+# Subtest: general approval, profession, published catalog, rating and independent docs gate application
+ok 119 - general approval, profession, published catalog, rating and independent docs gate application
+  ---
+  duration_ms: 0.611514
+  type: 'test'
+  ...
+# Subtest: duplicate application and cooldown checks preserve existing lifecycle
+ok 120 - duplicate application and cooldown checks preserve existing lifecycle
+  ---
+  duration_ms: 0.435594
+  type: 'test'
+  ...
+# Subtest: application ownership denial and approved status replacement gate occur before storage
+ok 121 - application ownership denial and approved status replacement gate occur before storage
+  ---
+  duration_ms: 25.935975
+  type: 'test'
+  ...
+# Subtest: bridge binds fresh upload and creates review row in same transaction
+ok 122 - bridge binds fresh upload and creates review row in same transaction
+  ---
+  duration_ms: 1.392047
+  type: 'test'
+  ...
+# Subtest: bridge refuses missing/expired required docs without writing substitute
+ok 123 - bridge refuses missing/expired required docs without writing substitute
+  ---
+  duration_ms: 0.494721
+  type: 'test'
+  ...
+# Subtest: generic multipart and direct-upload completion cannot attach general documents to a service application
+ok 124 - generic multipart and direct-upload completion cannot attach general documents to a service application
+  ---
+  duration_ms: 10.020695
+  type: 'test'
+  ...
+# Subtest: isR2Configured is true when every required variable is present
+ok 125 - isR2Configured is true when every required variable is present
+  ---
+  duration_ms: 16.579786
+  type: 'test'
+  ...
+# Subtest: r2EnvProblems reports the missing variable NAMES only
+ok 126 - r2EnvProblems reports the missing variable NAMES only
+  ---
+  duration_ms: 1.716576
+  type: 'test'
+  ...
+# Subtest: isAllowedMime accepts only the four permitted types
+ok 127 - isAllowedMime accepts only the four permitted types
+  ---
+  duration_ms: 0.263099
+  type: 'test'
+  ...
+# Subtest: extensionMatchesMime enforces the extension <-> MIME pairing
+ok 128 - extensionMatchesMime enforces the extension <-> MIME pairing
+  ---
+  duration_ms: 0.178704
+  type: 'test'
+  ...
+# Subtest: extensionForMime maps each allowed MIME to its default extension
+ok 129 - extensionForMime maps each allowed MIME to its default extension
+  ---
+  duration_ms: 0.165815
+  type: 'test'
+  ...
+# Subtest: MAX_FILE_SIZE is 5 MB
+ok 130 - MAX_FILE_SIZE is 5 MB
+  ---
+  duration_ms: 0.163602
+  type: 'test'
+  ...
+# Subtest: buildObjectKey is server-controlled, well-formed and unpredictable
+ok 131 - buildObjectKey is server-controlled, well-formed and unpredictable
+  ---
+  duration_ms: 0.71106
+  type: 'test'
+  ...
+# Subtest: buildObjectKey strips path-traversal characters from the document type
+ok 132 - buildObjectKey strips path-traversal characters from the document type
+  ---
+  duration_ms: 0.316307
+  type: 'test'
+  ...
+# Subtest: upload token round-trips and preserves the owner binding
+ok 133 - upload token round-trips and preserves the owner binding
+  ---
+  duration_ms: 9.426377
+  type: 'test'
+  ...
+# Subtest: upload token rejects a tampered signature
+ok 134 - upload token rejects a tampered signature
+  ---
+  duration_ms: 1.004454
+  type: 'test'
+  ...
+# Subtest: upload token rejects a tampered payload
+ok 135 - upload token rejects a tampered payload
+  ---
+  duration_ms: 0.419389
+  type: 'test'
+  ...
+# Subtest: upload token rejects an expired token
+ok 136 - upload token rejects an expired token
+  ---
+  duration_ms: 0.276088
+  type: 'test'
+  ...
+# Subtest: upload token rejects missing or malformed input
+ok 137 - upload token rejects missing or malformed input
+  ---
+  duration_ms: 0.210922
+  type: 'test'
+  ...
+# Subtest: the R2 service module loads without the AWS SDK (lazy loading contract)
+ok 138 - the R2 service module loads without the AWS SDK (lazy loading contract)
+  ---
+  duration_ms: 1.166673
+  type: 'test'
+  ...
+# Session tests: in-memory Mongo model; HS256 test double (jsonwebtoken dependency unavailable). No live API/DB.
+# (node:28088) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 30 minute policy and accelerated configuration are validated; deadline bounded by credential expiry
+ok 139 - 30 minute policy and accelerated configuration are validated; deadline bounded by credential expiry
+  ---
+  duration_ms: 2.894256
+  type: 'test'
+  ...
+# Subtest: Patient and Provider independently receive one anchored session; access JWT and cookie purposes differ
+ok 140 - Patient and Provider independently receive one anchored session; access JWT and cookie purposes differ
+  ---
+  duration_ms: 22.659048
+  type: 'test'
+  ...
+# Subtest: ordinary authenticated reads do not renew idle; protected operations denied at exact deadline for both roles
+ok 141 - ordinary authenticated reads do not renew idle; protected operations denied at exact deadline for both roles
+  ---
+  duration_ms: 32.783095
+  type: 'test'
+  ...
+# Subtest: browser renewals slide beyond 30 minutes without minting new records or ordinary response cookies
+ok 142 - browser renewals slide beyond 30 minutes without minting new records or ordinary response cookies
+  ---
+  duration_ms: 15.206978
+  type: 'test'
+  ...
+# Subtest: parallel browser activity updates same row; late activity cannot revive expired or revoked session
+ok 143 - parallel browser activity updates same row; late activity cannot revive expired or revoked session
+  ---
+  duration_ms: 1.693452
+  type: 'test'
+  ...
+# Subtest: legacy body-token rotation is atomic: one winner, same record, passive refresh never slides idle
+ok 144 - legacy body-token rotation is atomic: one winner, same record, passive refresh never slides idle
+  ---
+  duration_ms: 2.208363
+  type: 'test'
+  ...
+# Subtest: explicit non-browser activity can extend idle while preserving legacy token response
+ok 145 - explicit non-browser activity can extend idle while preserving legacy token response
+  ---
+  duration_ms: 1.159443
+  type: 'test'
+  ...
+# Subtest: browser credential reissues near its rolling credential expiry without making a new session
+ok 146 - browser credential reissues near its rolling credential expiry without making a new session
+  ---
+  duration_ms: 14.141333
+  type: 'test'
+  ...
+# Subtest: cookie login response is persistent, secure in production, and excludes all token material for web
+ok 147 - cookie login response is persistent, secure in production, and excludes all token material for web
+  ---
+  duration_ms: 11.209281
+  type: 'test'
+  ...
+# Subtest: browser sign-in replaces the prior browser session, not another device session
+ok 148 - browser sign-in replaces the prior browser session, not another device session
+  ---
+  duration_ms: 1.726421
+  type: 'test'
+  ...
+# Subtest: logout invalidates copied cookie and access/refresh credentials; other independent sessions survive
+ok 149 - logout invalidates copied cookie and access/refresh credentials; other independent sessions survive
+  ---
+  duration_ms: 1.595687
+  type: 'test'
+  ...
+# Subtest: same-site/cross-site renewal and logout rejected; wrong session id cannot mutate another session
+ok 150 - same-site/cross-site renewal and logout rejected; wrong session id cannot mutate another session
+  ---
+  duration_ms: 1.128597
+  type: 'test'
+  ...
+# Subtest: legacy unanchored access/refresh records and invalid signatures fail closed
+ok 151 - legacy unanchored access/refresh records and invalid signatures fail closed
+  ---
+  duration_ms: 1.041889
+  type: 'test'
+  ...
+# Subtest: role authorization remains separate after session check
+ok 152 - role authorization remains separate after session check
+  ---
+  duration_ms: 5.006647
+  type: 'test'
+  ...
+1..152
+# tests 152
+# suites 0
+# pass 152
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2298.095815
+
+exit=0

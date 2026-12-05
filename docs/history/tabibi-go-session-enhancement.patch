@@ -1,0 +1,1641 @@
+diff --git a/web/package.json b/web/package.json
+--- a/web/package.json
++++ b/web/package.json
+@@ -10,7 +10,8 @@
+     "test:localization": "node scripts/check-localization.cjs && node --test tests/localization.test.mjs",
+     "test:theme": "node --test tests/theme-runtime.test.mjs",
+     "test:infrastructure": "node --test tests/feature00-infrastructure.test.mjs",
+-    "test:query-runtime": "node --test tests/feature00-query-runtime.test.mjs"
++    "test:query-runtime": "node --test tests/feature00-query-runtime.test.mjs",
++    "test:session": "node --test tests/session-coordinator.test.mjs"
+   },
+   "dependencies": {
+     "@hookform/resolvers": "^7.0.10",
+diff --git a/web/src/app/[locale]/(patient)/patient/layout.js b/web/src/app/[locale]/(patient)/patient/layout.js
+--- a/web/src/app/[locale]/(patient)/patient/layout.js
++++ b/web/src/app/[locale]/(patient)/patient/layout.js
+@@ -29,7 +29,7 @@
+   // The API could not be reached (timeout, 429, 5xx): the session may be fine, so show a retry screen, not sign-in.
+   if (state === 'unavailable') return <SessionUnavailable locale={locale} />;
+   if (!user) {
+-    redirect({ href: { pathname: AUTH_ROUTES.login, query: { returnTo: PATIENT_ROUTES.dashboard } }, locale });
++    redirect({ href: { pathname: AUTH_ROUTES.login, query: { returnTo: PATIENT_ROUTES.dashboard, ...(state === "expired" ? { session: "expired" } : {}) } }, locale });
+   }
+   if (user.role !== ROLES.PATIENT) {
+     redirect({ href: user.role ? HOME_ROUTES.providerDashboard : AUTH_ROUTES.role, locale });
+diff --git a/web/src/app/[locale]/(provider)/provider/layout.js b/web/src/app/[locale]/(provider)/provider/layout.js
+--- a/web/src/app/[locale]/(provider)/provider/layout.js
++++ b/web/src/app/[locale]/(provider)/provider/layout.js
+@@ -29,7 +29,7 @@
+   const { state, user } = await getServerSession();
+   if (state === 'unavailable') return <SessionUnavailable locale={locale} />;
+   if (!user) {
+-    redirect({ href: { pathname: AUTH_ROUTES.login, query: { returnTo: PROVIDER_ROUTES.home } }, locale });
++    redirect({ href: { pathname: AUTH_ROUTES.login, query: { returnTo: PROVIDER_ROUTES.home, ...(state === "expired" ? { session: "expired" } : {}), intent: INTENT_PROVIDER } }, locale });
+   }
+   if (user.role !== ROLES.PROVIDER) {
+     redirect({
+diff --git a/web/src/features/auth/hooks/useAuthMutations.js b/web/src/features/auth/hooks/useAuthMutations.js
+--- a/web/src/features/auth/hooks/useAuthMutations.js
++++ b/web/src/features/auth/hooks/useAuthMutations.js
+@@ -1,6 +1,8 @@
+ 'use client';
+ 
+ import { useMutation, useQueryClient } from '@tanstack/react-query';
++import { useTranslations } from 'next-intl';
++import { toast } from 'sonner';
+ import { useRouter } from '@/i18n/navigation';
+ import { AUTH_ROUTES } from '../constants';
+ import { authApi } from '../services/auth-api';
+@@ -19,9 +21,11 @@
+ export function useLogout() {
+   const queryClient = useQueryClient();
+   const router = useRouter();
++  const t = useTranslations("common.session");
+   return useMutation({
+     mutationFn: authApi.logout,
+-    onSettled: async () => {
++    onError: () => toast.error(t("logoutFailed")),
++    onSuccess: async () => {
+       await resetSessionCache(queryClient);
+       flowStore.reset();
+       router.replace(AUTH_ROUTES.login);
+diff --git a/web/src/features/auth/services/auth-api.js b/web/src/features/auth/services/auth-api.js
+--- a/web/src/features/auth/services/auth-api.js
++++ b/web/src/features/auth/services/auth-api.js
+@@ -5,6 +5,7 @@
+   const endpoint = AUTH_ENDPOINTS[operation];
+   return apiRequest(endpoint.path, {
+     method: endpoint.method,
++    headers: { "X-Tabibi-Client": "web" },
+     signal,
+     body: endpoint.body ? endpoint.body(input) : undefined,
+   });
+diff --git a/web/src/lib/api/client.js b/web/src/lib/api/client.js
+--- a/web/src/lib/api/client.js
++++ b/web/src/lib/api/client.js
+@@ -1,3 +1,4 @@
++import { observeSessionSuccess, observeSessionError, browserSessionHeaders, isSessionCookieWrite, withSessionLock } from '../auth/session-events.mjs';
+ import { API_PROXY_PATH, buildApiUrl } from './config.mjs';
+ 
+ export class ApiError extends Error {
+@@ -79,6 +80,14 @@
+ }
+ 
+ /** Browser calls always use the same-origin rewrite. No bearer tokens stored here. */
+-export function apiRequest(path, options) {
+-  return requestApi(API_PROXY_PATH, path, options);
++export async function apiRequest(path, options) {
++  try {
++    const perform = () => requestApi(API_PROXY_PATH, path, { ...options, headers: browserSessionHeaders(path, options?.headers) });
++    const response = isSessionCookieWrite(path) ? await withSessionLock(perform, options?.signal) : await perform();
++    observeSessionSuccess(path, response);
++    return response;
++  } catch (error) {
++    observeSessionError(error);
++    throw error;
++  }
+ }
+diff --git a/web/src/lib/api/session.mjs b/web/src/lib/api/session.mjs
+--- a/web/src/lib/api/session.mjs
++++ b/web/src/lib/api/session.mjs
+@@ -6,7 +6,7 @@
+       const user = await readUser({ cookieHeader, signal: AbortSignal.timeout(timeoutMs) });
+       return user ? { state: 'ok', user } : { state: 'unavailable', user: null };
+     } catch (error) {
+-      if (error?.status === 401 || error?.status === 403) return { state: 'guest', user: null };
++      if (error?.status === 401 || error?.status === 403) return { state: ['SESSION_EXPIRED', 'SESSION_ENDED'].includes(error.code) ? 'expired' : 'guest', user: null };
+       const transient = error?.code === 'NETWORK_ERROR' || [502, 503, 504].includes(error?.status) || error?.name === 'TimeoutError';
+       if (!transient || attempt === 1) break;
+       await wait(400);
+diff --git a/web/src/lib/api/upload.js b/web/src/lib/api/upload.js
+--- a/web/src/lib/api/upload.js
++++ b/web/src/lib/api/upload.js
+@@ -1,3 +1,4 @@
++import { observeSessionError, browserSessionHeaders } from '../auth/session-events.mjs';
+ import { ApiError, decodeApiResponse, networkError, apiRequest } from './client.js';
+ import { API_PROXY_PATH, buildApiUrl } from './config.mjs';
+ 
+@@ -41,7 +42,7 @@
+     try {
+       xhr.open(method, url);
+       xhr.withCredentials = true;
+-      const requestHeaders = new Headers(headers);
++      const requestHeaders = browserSessionHeaders(path, headers);
+       if (!requestHeaders.has('accept')) requestHeaders.set('Accept', 'application/json');
+       requestHeaders.delete('Content-Type');
+       requestHeaders.forEach((value, key) => xhr.setRequestHeader(key, value));
+@@ -51,7 +52,7 @@
+       xhr.onload = () => {
+         try {
+           finish(resolve, decodeApiResponse({ status: xhr.status, text: xhr.responseText, contentType: xhr.getResponseHeader('content-type') || '', retryAfterHeader: xhr.getResponseHeader('retry-after') }));
+-        } catch (error) { finish(reject, error); }
++        } catch (error) { observeSessionError(error); finish(reject, error); }
+       };
+       xhr.onerror = () => finish(reject, networkError(null, signal));
+       xhr.ontimeout = () => finish(reject, new DOMException('Upload timed out', 'TimeoutError'));
+diff --git a/web/src/messages/ar/common.json b/web/src/messages/ar/common.json
+--- a/web/src/messages/ar/common.json
++++ b/web/src/messages/ar/common.json
+@@ -21,7 +21,14 @@
+       "none": "لسه مااخترتش نوع الحساب"
+     },
+     "logout": "خروج",
+-    "signIn": "ادخل"
++    "signIn": "ادخل",
++    "expired": "انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى.",
++    "ended": "انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.",
++    "checking": "جارٍ التحقق من جلستك…",
++    "unavailableTitle": "تعذر التحقق من جلستك",
++    "unavailableBody": "تحقق من اتصالك وحاول مرة أخرى قبل المتابعة. ربما انتهت صلاحية جلستك.",
++    "retry": "إعادة المحاولة",
++    "logoutFailed": "تعذر تأكيد تسجيل الخروج. يرجى المحاولة مرة أخرى."
+   },
+   "placeholder": {
+     "home": "الصفحة الرئيسية",
+diff --git a/web/src/messages/en/common.json b/web/src/messages/en/common.json
+--- a/web/src/messages/en/common.json
++++ b/web/src/messages/en/common.json
+@@ -21,7 +21,14 @@
+       "none": "No account type yet"
+     },
+     "logout": "Sign out",
+-    "signIn": "Sign in"
++    "signIn": "Sign in",
++    "expired": "Your session expired. Please sign in again.",
++    "ended": "Your session ended. Please sign in again.",
++    "checking": "Checking your session…",
++    "unavailableTitle": "We could not confirm your session",
++    "unavailableBody": "Reconnect and try again before continuing. Your session may have expired.",
++    "retry": "Try again",
++    "logoutFailed": "Sign out could not be confirmed. Please try again."
+   },
+   "placeholder": {
+     "home": "Home",
+diff --git a/web/src/providers/AppProviders.jsx b/web/src/providers/AppProviders.jsx
+--- a/web/src/providers/AppProviders.jsx
++++ b/web/src/providers/AppProviders.jsx
+@@ -7,6 +7,7 @@
+ import { Direction } from 'radix-ui';
+ import { Toaster } from 'sonner';
+ import { tokens } from '@/components/ui/tokens';
++import { SessionLifecycle } from '@/lib/auth/SessionLifecycle';
+ 
+ export default function AppProviders({ children, dir }) {
+   const [queryClient] = useState(makeQueryClient);
+@@ -15,7 +16,7 @@
+     <ThemeProvider>
+       <QueryClientProvider client={queryClient}>
+         <Direction.Provider dir={dir}>
+-          {children}
++          <SessionLifecycle>{children}</SessionLifecycle>
+           <Toaster
+             position="top-center"
+             dir={dir}
+diff --git a/web/src/lib/auth/SessionLifecycle.jsx b/web/src/lib/auth/SessionLifecycle.jsx
+new file mode 100644
+--- /dev/null
++++ b/web/src/lib/auth/SessionLifecycle.jsx
+@@ -0,0 +1,130 @@
++'use client';
++
++import { useEffect, useRef, useState } from 'react';
++import { usePathname } from 'next/navigation';
++import { useTranslations } from 'next-intl';
++import { useQueryClient } from '@tanstack/react-query';
++import { toast } from 'sonner';
++import { requestApi } from '@/lib/api/client';
++import { API_PROXY_PATH } from '@/lib/api/config.mjs';
++import { resetSessionCache } from '@/lib/query/policy.mjs';
++import { tokens } from '@/components/ui/tokens';
++import { createSessionCoordinator } from './session-coordinator.mjs';
++import { isMeaningfulActivity, sessionLoginUrl } from './session-clock.mjs';
++import { SESSION_SIGNAL_KEY, subscribeSessionEvents, notifyOtherTabs, setCurrentSessionId, withSessionLock } from './session-events.mjs';
++
++const webHeaders = { 'X-Tabibi-Client': 'web' };
++// AbortSignal.any/timeout are unavailable in older mobile Safari. Use the baseline AbortController.
++async function withDeadline(signal, fn) {
++  const controller = new AbortController();
++  const abort = () => controller.abort(signal?.reason);
++  signal?.addEventListener('abort', abort, { once: true });
++  const timer = setTimeout(() => controller.abort(new DOMException('Session check timed out', 'TimeoutError')), 8_000);
++  try { if (signal?.aborted) abort(); return await fn(controller.signal); }
++  finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); }
++}
++const isWorkspace = path => /^\/(?:(?:ar|en)\/)?(?:patient|provider)(?:\/|$)/.test(path);
++
++export function SessionLifecycle({ children }) {
++  const client = useQueryClient();
++  const t = useTranslations('common.session');
++  const pathname = usePathname();
++  const coordinator = useRef(null);
++  const [blocked, setBlocked] = useState(false);
++  const [ending, setEnding] = useState(false);
++  const [booted, setBooted] = useState(false);
++  const redirecting = useRef(false);
++
++  useEffect(() => {
++    const reason = new URLSearchParams(window.location.search).get('session');
++    if (/\/auth\/login\/?$/.test(window.location.pathname) && (reason === 'expired' || reason === 'ended')) {
++      toast.info(t(reason === 'expired' ? 'expired' : 'ended'), { id: 'tabibi-session-ended' });
++    }
++  }, [pathname, t]);
++
++  useEffect(() => {
++    const visible = () => document.visibilityState !== 'hidden';
++    const end = (reason, hadSession) => {
++      if (redirecting.current || (!hadSession && !isWorkspace(window.location.pathname) && reason === 'guest')) return;
++      const destination = sessionLoginUrl(window.location.pathname, window.location.search, reason === 'ended' ? 'ended' : 'expired');
++      if (!destination) { if (hadSession) void resetSessionCache(client); return; }
++      redirecting.current = true;
++      setEnding(true);
++      // A hard navigation clears stale RSC payloads and in-memory private state as well as Query cache.
++      void resetSessionCache(client);
++      notifyOtherTabs('expired');
++      window.location.replace(destination);
++    };
++    let externalLogout = false;
++    const instance = createSessionCoordinator({
++      read: async signal => {
++        try {
++          const response = await withDeadline(signal, bounded => requestApi(API_PROXY_PATH, '/auth/me', { headers: webHeaders, signal: bounded }));
++          if (!response?.data?.user?.id || !response?.data?.session) throw new Error('Invalid session response.');
++          externalLogout = false;
++          return { session: response.data.session };
++        } catch (error) {
++          if ((error?.status === 401 || error?.status === 403) && error.code !== 'SESSION_ORIGIN_REJECTED') return { session: null, reason: externalLogout || error.code === 'SESSION_ENDED' ? 'ended' : error.code === 'SESSION_EXPIRED' ? 'expired' : 'guest' };
++          throw error;
++        }
++      },
++      renew: async (id, signal) => {
++        const response = await withDeadline(signal, bounded => requestApi(API_PROXY_PATH, '/auth/refresh', { method: 'POST', headers: { ...webHeaders, 'X-Tabibi-Session-Activity': '1', 'X-Tabibi-Session-ID': id }, signal: bounded }));
++        if (!response?.data?.session) throw new Error('Invalid session renewal response.');
++        return { session: response.data.session };
++      },
++      now: () => performance.now(),
++      wallNow: () => Date.now(),
++      schedule: (fn, ms) => window.setTimeout(fn, ms),
++      cancel: id => window.clearTimeout(id),
++      visible,
++      lock: (fn, signal) => withDeadline(signal, bounded => withSessionLock(fn, bounded)),
++      onEnd: end,
++      onChange: snapshot => { setCurrentSessionId(snapshot?.id); setBooted(true); },
++      onBlocked: setBlocked,
++      onAccountChange: () => { if (!redirecting.current) { redirecting.current = true; setEnding(true); void resetSessionCache(client); window.location.reload(); } },
++    });
++    coordinator.current = instance;
++    const activity = event => { if (isMeaningfulActivity(event)) instance.activity(); };
++    const events = ['pointerdown', 'click', 'keydown', 'input', 'wheel', 'touchstart', 'touchmove'];
++    for (const event of events) document.addEventListener(event, activity, { capture: true, passive: true });
++    const resume = event => { if (visible()) instance.revalidate({ discardActivity: true, fresh: event?.type === 'visibilitychange' || event?.persisted === true, confirm: event?.type === 'visibilitychange' || event?.persisted === true }); else instance.hidden(); };
++    const storage = event => {
++      if (event.key !== SESSION_SIGNAL_KEY) return;
++      try { externalLogout = JSON.parse(event.newValue)?.type === 'logout'; } catch { externalLogout = false; }
++      instance.revalidate({ discardActivity: true, fresh: true, allowHidden: true });
++    };
++    const unsubscribe = subscribeSessionEvents(event => {
++      if (event.type === 'established') instance.established(event.session);
++      else if (event.type === 'logout') instance.logout();
++      else instance.revalidate({ allowHidden: true });
++    });
++    document.addEventListener('visibilitychange', resume);
++    window.addEventListener('pageshow', resume);
++    window.addEventListener('focus', resume);
++    window.addEventListener('online', resume);
++    window.addEventListener('storage', storage);
++    instance.start();
++    return () => {
++      coordinator.current = null;
++      instance.stop(); unsubscribe();
++      for (const event of events) document.removeEventListener(event, activity, true);
++      document.removeEventListener('visibilitychange', resume);
++      for (const event of ['pageshow', 'focus', 'online']) window.removeEventListener(event, resume);
++      window.removeEventListener('storage', storage);
++    };
++  }, [client]);
++
++  if (ending) return <div className="p-6" role="status">{t('checking')}</div>;
++  // Do not display a stale private workspace if the server cannot confirm its known expired deadline.
++  if (blocked && booted && !/^\/(?:(?:ar|en)\/)?auth(?:\/|$)/.test(pathname || '')) return (
++    <main className="mx-auto max-w-lg p-6" role="alert">
++      <section className={`rounded-xl border p-6 ${tokens.surface} ${tokens.border}`}>
++        <h1 className={`text-lg font-semibold ${tokens.text}`}>{t('unavailableTitle')}</h1>
++        <p className={`mt-2 text-sm ${tokens.textSecondary}`}>{t('unavailableBody')}</p>
++        <button type="button" className={`mt-4 rounded-lg px-4 py-2 ${tokens.primaryButton} ${tokens.focusRing}`} onClick={() => coordinator.current?.revalidate({ fresh: true })}>{t('retry')}</button>
++      </section>
++    </main>
++  );
++  return children;
++}
+diff --git a/web/src/lib/auth/session-clock.mjs b/web/src/lib/auth/session-clock.mjs
+new file mode 100644
+--- /dev/null
++++ b/web/src/lib/auth/session-clock.mjs
+@@ -0,0 +1,30 @@
++// The backend is the sole authority on timeout length and deadline. No browser wall clock is trusted.
++export const ACTIVITY_INTERVAL_MS = 5_000;
++export const ACTIVITY_MAX_AGE_MS = 8_000;
++export const STATUS_INTERVAL_MS = 30_000;
++export function snapshotSession(session, receivedAt, wallAt = receivedAt) {
++  const idle = Date.parse(session?.idleExpiresAt);
++  const absolute = Date.parse(session?.credentialExpiresAt);
++  const serverNow = Date.parse(session?.serverNow);
++  if (!session?.id || ![idle, absolute, serverNow, receivedAt, wallAt].every(Number.isFinite) || !Number.isFinite(session.idleTimeoutMs) || session.idleTimeoutMs <= 0) throw new Error('Invalid session deadline response.');
++  return { id: session.id, remainingAtReceipt: Math.max(0, Math.min(idle, absolute) - serverNow), receivedAt, wallAt, idleExpiresAt: idle };
++}
++export function remainingMs(snapshot, monotonicNow, wallNow = monotonicNow) {
++  // Wall-clock jumps are only a prompt to ask the server; they never authorize or expire a session.
++  return Math.max(0, snapshot.remainingAtReceipt - Math.max(0, monotonicNow - snapshot.receivedAt, wallNow - snapshot.wallAt));
++}
++export function isMeaningfulActivity(event) {
++  return event.isTrusted === true && ['pointerdown', 'click', 'keydown', 'input', 'wheel', 'touchstart', 'touchmove'].includes(event.type) && !event.repeat;
++}
++export function isRecentActivity(activityAt, now) {
++  return activityAt != null && now >= activityAt && now - activityAt <= ACTIVITY_MAX_AGE_MS;
++}
++export function sessionLoginUrl(pathname, search = '', reason = 'expired') {
++  const english = /^\/en(?:\/|$)/.test(pathname);
++  const path = pathname.replace(/^\/(?:en|ar)(?=\/|$)/, '') || '/';
++  if (/^\/auth(?:\/|$)/.test(path)) return null;
++  const params = new URLSearchParams({ session: reason });
++  if (/^\/provider(?:\/|$)/.test(path)) params.set('intent', 'provider');
++  if (path.startsWith('/') && !path.startsWith('//') && !path.includes('\\') && path.length + search.length <= 512) params.set('returnTo', path + search);
++  return `${english ? '/en' : ''}/auth/login?${params}`;
++}
+diff --git a/web/src/lib/auth/session-coordinator.mjs b/web/src/lib/auth/session-coordinator.mjs
+new file mode 100644
+--- /dev/null
++++ b/web/src/lib/auth/session-coordinator.mjs
+@@ -0,0 +1,153 @@
++import { ACTIVITY_INTERVAL_MS, ACTIVITY_MAX_AGE_MS, STATUS_INTERVAL_MS, isRecentActivity, remainingMs, snapshotSession } from './session-clock.mjs';
++
++/** One coordinator per app root. Read-only checks never renew the server session.
++ * All clocks, I/O and callbacks are injectable for isolated deterministic tests.
++ */
++export function createSessionCoordinator({ read, renew, now, wallNow = now, schedule, cancel, visible, lock = fn => fn(), onEnd, onChange, onBlocked, onRenewed, onAccountChange }) {
++  let snapshot = null, stopped = false, busy = false, generation = 0;
++  let pendingRead = false, pendingActivity = null, lastRenew = -Infinity, nextRead = 0, knownGuest = false;
++  let timer = null, abort = null, blocked = false, retryAfter = 0, requireConfirmation = false, forceRead = false;
++  const setBlocked = value => { if (blocked !== value) { blocked = value; onBlocked(value); } };
++  function plan() {
++    if (timer != null) cancel(timer);
++    timer = null;
++    if (stopped || !visible() || busy) return;
++    const current = now();
++    let delay = Math.max(0, nextRead - current);
++    if (snapshot && !blocked) delay = Math.min(delay, remainingMs(snapshot, current, wallNow()));
++    if (isRecentActivity(pendingActivity, current)) delay = Math.min(delay, Math.max(0, lastRenew + ACTIVITY_INTERVAL_MS - current), Math.max(0, pendingActivity + ACTIVITY_MAX_AGE_MS - current));
++    if (retryAfter > current) delay = Math.max(delay, retryAfter - current);
++    if (Number.isFinite(delay)) timer = schedule(() => { timer = null; void drain(); }, Math.max(10, delay));
++  }
++  function accept(session, { local = false } = {}) {
++    const next = snapshotSession(session, now(), wallNow());
++    const previous = snapshot;
++    snapshot = next;
++    knownGuest = false;
++    retryAfter = 0;
++    requireConfirmation = false;
++    nextRead = now() + STATUS_INTERVAL_MS;
++    setBlocked(false);
++    onChange(next);
++    if (previous && previous.id !== next.id && !local) {
++      pendingActivity = null;
++      onAccountChange();
++    }
++  }
++  function invalidateWork() {
++    generation += 1;
++    abort?.abort();
++    pendingActivity = null;
++    pendingRead = false;
++    forceRead = false;
++    retryAfter = 0;
++  }
++  function end(reason) {
++    const hadSession = Boolean(snapshot);
++    snapshot = null;
++    knownGuest = true;
++    pendingActivity = null;
++    nextRead = Infinity;
++    pendingRead = false;
++    forceRead = false;
++    requireConfirmation = false;
++    setBlocked(false);
++    onChange(null);
++    // No redirect for a public guest. The UI also handles a protected route's initial rejection.
++    onEnd(reason, hadSession);
++  }
++  async function drain() {
++    if (stopped || busy || (!visible() && !forceRead)) return;
++    const current = now();
++    if (retryAfter > current) { plan(); return; }
++    if (!isRecentActivity(pendingActivity, current)) pendingActivity = null;
++    const due = snapshot && remainingMs(snapshot, current, wallNow()) <= 0;
++    const mustRead = pendingRead || current >= nextRead || due || blocked;
++    const canRenew = visible() && snapshot && !mustRead && pendingActivity != null && current >= lastRenew + ACTIVITY_INTERVAL_MS;
++    if (!mustRead && !canRenew) { plan(); return; }
++    busy = true;
++    const run = generation;
++    abort = new AbortController();
++    const signal = abort.signal;
++    const valid = () => !stopped && run === generation && !signal.aborted;
++    const attemptedActivity = pendingActivity;
++    try {
++      if (mustRead) {
++        pendingRead = false;
++        forceRead = false;
++        const result = await read(signal);
++        if (!valid()) return;
++        if (!result.session) { end(result.reason || 'guest'); return; }
++        accept(result.session);
++      } else {
++        // Cross-tab locking is an optimization. Atomic server renewal is safe without Web Locks.
++        const result = await lock(async () => {
++          if (!valid() || !visible() || !snapshot || !isRecentActivity(attemptedActivity, now())) return null;
++          return renew(snapshot.id, signal);
++        }, signal);
++        if (!valid()) return;
++        if (pendingActivity === attemptedActivity) pendingActivity = null;
++        if (result?.session) { lastRenew = now(); accept(result.session); onRenewed?.(); }
++      }
++    } catch (error) {
++      if (!valid()) return;
++      if (!mustRead && [401, 403, 409].includes(error?.status) && error?.code !== "SESSION_ORIGIN_REJECTED") {
++        // The cookie may have changed in another tab. Verify the current session before redirecting.
++        pendingRead = true;
++        pendingActivity = null;
++      } else {
++        pendingActivity = null;
++        retryAfter = now() + 5_000;
++        nextRead = retryAfter;
++        pendingRead = true;
++        // Do not pretend a previously known deadline is valid if the server cannot confirm it.
++        if (snapshot && (requireConfirmation || remainingMs(snapshot, now(), wallNow()) <= 0)) setBlocked(true);
++      }
++    } finally {
++      busy = false;
++      abort = null;
++      if (!stopped) {
++        if (pendingRead && now() >= retryAfter && (visible() || forceRead)) void drain();
++        else plan();
++      }
++    }
++  }
++  return {
++    start() { pendingRead = true; void drain(); },
++    stop() { stopped = true; invalidateWork(); if (timer != null) cancel(timer); },
++    activity() {
++      if (stopped || !visible() || knownGuest || blocked) return;
++      pendingActivity = now();
++      void drain();
++    },
++    revalidate({ discardActivity = false, fresh = false, confirm = false, allowHidden = false } = {}) {
++      if (fresh) invalidateWork();
++      if (discardActivity) pendingActivity = null;
++      if (confirm) {
++        requireConfirmation = true;
++        if (snapshot && remainingMs(snapshot, now(), wallNow()) <= 0) setBlocked(true);
++      }
++      if (allowHidden) forceRead = true;
++      pendingRead = true;
++      retryAfter = 0;
++      void drain();
++    },
++    established(session) {
++      invalidateWork();
++      lastRenew = now();
++      accept(session, { local: true });
++      plan();
++    },
++    logout() {
++      invalidateWork();
++      snapshot = null;
++      knownGuest = true;
++      setBlocked(false);
++      onChange(null);
++      nextRead = Infinity;
++      plan();
++    },
++    // A sleeping tab cannot use a suspended timer to extend its session.
++    hidden() { pendingActivity = null; if (timer != null) cancel(timer); timer = null; },
++  };
++}
+diff --git a/web/src/lib/auth/session-events.mjs b/web/src/lib/auth/session-events.mjs
+new file mode 100644
+--- /dev/null
++++ b/web/src/lib/auth/session-events.mjs
+@@ -0,0 +1,48 @@
++// No authentication credentials are stored or broadcast. Storage carries a change signal only.
++export const SESSION_SIGNAL_KEY = 'tabibi-go:session-change:v1';
++const listeners = new Set();
++let currentId = null;
++export function setCurrentSessionId(id) { currentId = id || null; }
++export function browserSessionHeaders(path, headers) {
++  const result = new Headers(headers);
++  if (typeof window !== 'undefined' && currentId && (!path.startsWith('/auth/') || path === '/auth/logout')) result.set('X-Tabibi-Session-ID', currentId);
++  return result;
++}
++export const SESSION_LOCK_NAME = 'tabibi-go:session-renew';
++export function withSessionLock(fn, signal) {
++  if (typeof navigator === 'undefined' || !navigator.locks?.request) return fn();
++  if (signal) return navigator.locks.request(SESSION_LOCK_NAME, { signal }, fn);
++  const controller = new AbortController();
++  const timer = setTimeout(() => controller.abort(new DOMException('Session operation is busy. Try again.', 'TimeoutError')), 8_000);
++  return navigator.locks.request(SESSION_LOCK_NAME, { signal: controller.signal }, fn).finally(() => clearTimeout(timer));
++}
++export function isSessionCookieWrite(path) { return SESSION_START_PATHS.has(path) || path === '/auth/logout'; }
++export function subscribeSessionEvents(listener) {
++  listeners.add(listener);
++  return () => listeners.delete(listener);
++}
++export function emitSessionEvent(event) {
++  if (typeof window === 'undefined') return;
++  for (const listener of listeners) listener(event);
++}
++export function notifyOtherTabs(type) {
++  if (typeof window === 'undefined') return;
++  try { window.localStorage.setItem(SESSION_SIGNAL_KEY, JSON.stringify({ type, nonce: globalThis.crypto?.randomUUID?.() || `${Date.now()}:${Math.random()}` })); }
++  catch { /* Storage can be disabled. Visibility and periodic server checks still work. */ }
++}
++const SESSION_START_PATHS = new Set(['/auth/login', '/auth/google', '/auth/otp/verify', '/auth/verify-email']);
++export function observeSessionSuccess(path, response) {
++  if (typeof window === 'undefined') return;
++  if (SESSION_START_PATHS.has(path) && response?.data?.session?.id) {
++    setCurrentSessionId(response.data.session.id);
++    emitSessionEvent({ type: 'established', session: response.data.session });
++    notifyOtherTabs('established');
++  } else if (path === '/auth/logout') {
++    setCurrentSessionId(null);
++    emitSessionEvent({ type: 'logout' });
++    notifyOtherTabs('logout');
++  }
++}
++export function observeSessionError(error) {
++  if (error?.code === 'SESSION_EXPIRED' || error?.code === 'SESSION_ENDED' || error?.code === 'SESSION_CHANGED' || (currentId && error?.code === 'UNAUTHORIZED')) emitSessionEvent({ type: 'revalidate' });
++}
+diff --git a/web/tests/session-coordinator.test.mjs b/web/tests/session-coordinator.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/web/tests/session-coordinator.test.mjs
+@@ -0,0 +1,127 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { createSessionCoordinator } from '../src/lib/auth/session-coordinator.mjs';
++import { isMeaningfulActivity, remainingMs, snapshotSession, sessionLoginUrl } from '../src/lib/auth/session-clock.mjs';
++import { checkSession } from '../src/lib/api/session.mjs';
++import { browserSessionHeaders, setCurrentSessionId, observeSessionSuccess, subscribeSessionEvents, SESSION_SIGNAL_KEY } from '../src/lib/auth/session-events.mjs';
++
++const IDLE = 30 * 60_000;
++const base = Date.parse('2026-01-01T00:00:00Z');
++const metadata = (id, now, deadline, credential = base + 7*86400_000) => ({ id, serverNow: new Date(now).toISOString(), idleExpiresAt: new Date(deadline).toISOString(), credentialExpiresAt: new Date(credential).toISOString(), idleTimeoutMs: IDLE });
++const settle = async () => { for (let i=0;i<12;i++) await Promise.resolve(); };
++function harness(shared) {
++  const server = shared || { time: 0, deadline: IDLE, id: 'session-a', revoked: false };
++  let wallOffset = 0, shown = true, offline = false;
++  let nextTimer = 0;
++  const timers = new Map(), reads = [], renewals = [], endings = [], blocks = [], changes = [];
++  let accountChanges = 0;
++  const now = () => server.time;
++  const coordinator = createSessionCoordinator({
++    now, wallNow: () => base + now() + wallOffset, visible: () => shown,
++    schedule(fn, delay) { const id = ++nextTimer; timers.set(id, { fn, at: now()+delay }); return id; },
++    cancel(id) { timers.delete(id); },
++    read: async () => {
++      reads.push(now());
++      if (offline) throw Object.assign(new Error('offline'), { status: 0 });
++      if (server.revoked || now() >= server.deadline) return { session: null, reason: 'expired' };
++      return { session: metadata(server.id, base+now(), base+server.deadline) };
++    },
++    renew: async id => {
++      renewals.push(now());
++      if (offline) throw Object.assign(new Error('offline'), { status: 0 });
++      if (server.revoked || now() >= server.deadline || id !== server.id) throw Object.assign(new Error('denied'), { status: 401 });
++      server.deadline = Math.max(server.deadline, now()+IDLE);
++      return { session: metadata(id, base+now(), base+server.deadline) };
++    },
++    onEnd: (reason, hadSession) => endings.push({ reason, hadSession }),
++    onChange: snapshot => changes.push(snapshot), onBlocked: value => blocks.push(value), onAccountChange: () => accountChanges++,
++  });
++  async function advance(target) {
++    let iterations=0;
++    while (true) {
++      const next = [...timers.entries()].sort((a,b)=>a[1].at-b[1].at)[0];
++      if (!next || next[1].at>target) break;
++      if (++iterations>10000) throw new Error('timer loop');
++      server.time = Math.max(server.time,next[1].at); timers.delete(next[0]); next[1].fn(); await settle();
++    }
++    server.time = target; await settle();
++  }
++  return { server, coordinator, reads, renewals, endings, blocks, changes, advance, setVisible(value){shown=value;}, setOffline(value){offline=value;}, setWallOffset(value){wallOffset=value;}, accountChanges:()=>accountChanges };
++}
++
++test('server-owned idle and credential deadlines; clock changes only prompt a check', () => {
++  const s = snapshotSession(metadata('a',base,base+IDLE),1000,base);
++  assert.equal(remainingMs(s,1000,base),IDLE);
++  assert.equal(remainingMs(s,2000,base-10000),IDLE-1000);
++  assert.equal(remainingMs(s,2000,base+IDLE),0);
++  assert.equal(remainingMs(snapshotSession(metadata('a',base,base+IDLE,base+1000),0),1000),0);
++  assert.throws(()=>snapshotSession({},0));
++});
++test('only trusted discrete user events count; polling, visibility and repeated keys do not', () => {
++  for (const type of ['pointerdown','keydown','input','wheel','touchstart']) assert.equal(isMeaningfulActivity({type,isTrusted:true}),true);
++  for (const type of ['focus','visibilitychange','mousemove','timer','load']) assert.equal(isMeaningfulActivity({type,isTrusted:true}),false);
++  assert.equal(isMeaningfulActivity({type:'input',isTrusted:false}),false);
++  assert.equal(isMeaningfulActivity({type:'keydown',isTrusted:true,repeat:true}),false);
++});
++test('read-only status polling never slides idle; expires at 30 minutes simulated', async () => {
++  const h=harness();h.coordinator.start();await settle();await h.advance(IDLE-1);
++  assert.equal(h.endings.length,0);assert.equal(h.renewals.length,0);assert.ok(h.reads.length>1);
++  await h.advance(IDLE);assert.deepEqual(h.endings,[{reason:'expired',hadSession:true}]);
++  const count=h.reads.length;await h.advance(IDLE+60_000);assert.equal(h.reads.length,count);h.coordinator.stop();
++});
++test('active user slides beyond 30 min; trailing event is coalesced, then expires', async () => {
++  const h=harness();h.coordinator.start();await settle();
++  for (let at=60_000;at<=36*60_000;at+=60_000){await h.advance(at);h.coordinator.activity();await settle();}
++  assert.equal(h.endings.length,0);assert.equal(h.server.deadline,36*60_000+IDLE);
++  await h.advance(36*60_000+1000);h.coordinator.activity();await settle();assert.equal(h.renewals.at(-1),36*60_000);
++  await h.advance(36*60_000+5000);assert.equal(h.renewals.at(-1),36*60_000+5000);
++  await h.advance(h.server.deadline);assert.equal(h.endings.length,1);h.coordinator.stop();
++});
++test('refresh/reopen reads original deadline and does not reset it', async () => {
++  const h=harness();h.coordinator.start();await settle();await h.advance(IDLE/2);h.coordinator.stop();
++  const restored=harness(h.server);restored.coordinator.start();await settle();assert.equal(restored.renewals.length,0);assert.equal(restored.server.deadline,IDLE);await restored.advance(IDLE);assert.equal(restored.endings.length,1);restored.coordinator.stop();
++});
++test('suspended tab drops queued interaction, resume asks backend and rejects expired session', async () => {
++  const h=harness();h.coordinator.start();await settle();h.coordinator.activity();await settle();
++  await h.advance(1000);h.coordinator.activity();h.setVisible(false);h.coordinator.hidden();await h.advance(IDLE+10_000);
++  h.setVisible(true);h.coordinator.revalidate({discardActivity:true,fresh:true,confirm:true});await settle();assert.equal(h.renewals.length,1);assert.equal(h.endings.length,1);h.coordinator.stop();
++});
++test('two tabs observe shared sliding deadline and revocation without resetting it', async () => {
++  const a=harness();const b=harness(a.server);a.coordinator.start();b.coordinator.start();await settle();
++  await a.advance(IDLE-1000);a.coordinator.activity();await settle();assert.ok(a.server.deadline>IDLE);
++  b.coordinator.revalidate({fresh:true});await settle();assert.equal(b.endings.length,0);assert.equal(b.renewals.length,0);
++  a.server.revoked=true;b.coordinator.revalidate({fresh:true});a.coordinator.revalidate({fresh:true});await settle();assert.equal(a.endings.length,1);assert.equal(b.endings.length,1);a.coordinator.stop();b.coordinator.stop();
++});
++test('offline at deadline fails closed; later server rejection ends session', async () => {
++  const h=harness();h.coordinator.start();await settle();h.setOffline(true);await h.advance(IDLE);assert.ok(h.blocks.includes(true));assert.equal(h.endings.length,0);
++  h.setOffline(false);h.coordinator.revalidate({fresh:true});await settle();assert.equal(h.endings.length,1);h.coordinator.stop();
++});
++test('wall clock jump cannot itself log user out; server confirms original deadline', async () => {
++  const h=harness();h.coordinator.start();await settle();h.setWallOffset(IDLE*2);h.coordinator.revalidate({confirm:true});await settle();assert.equal(h.endings.length,0);assert.equal(h.server.deadline,IDLE);assert.equal(h.renewals.length,0);h.coordinator.stop();
++});
++test('session identity change signals reload, not a stale user action', async () => {
++  const h=harness();h.coordinator.start();await settle();h.server.id='session-b';h.coordinator.revalidate({fresh:true});await settle();assert.equal(h.accountChanges(),1);assert.equal(h.renewals.length,0);h.coordinator.stop();
++});
++test('failed renewal does not loop or renew offline; guest after backend rejection', async () => {
++  const h=harness();h.coordinator.start();await settle();h.setOffline(true);h.coordinator.activity();await settle();assert.equal(h.renewals.length,1);await h.advance(4_999);assert.equal(h.renewals.length,1);
++  h.setOffline(false);h.server.revoked=true;await h.advance(5000);assert.equal(h.endings.length,1);assert.equal(h.renewals.length,1);h.coordinator.stop();
++});
++test('logout cancels tracking and ordinary guest does not poll indefinitely', async () => {
++  const h=harness();h.coordinator.start();await settle();h.coordinator.logout();h.coordinator.activity();await h.advance(IDLE);assert.equal(h.renewals.length,0);assert.equal(h.reads.length,1);h.coordinator.stop();
++});
++test('localized login destinations, provider intent, no auth redirect loop', () => {
++  const en=new URL(sessionLoginUrl('/en/provider/bookings','?page=2'),'https://test.invalid');assert.equal(en.pathname,'/en/auth/login');assert.equal(en.searchParams.get('intent'),'provider');assert.equal(en.searchParams.get('returnTo'),'/provider/bookings?page=2');
++  const ar=new URL(sessionLoginUrl('/patient/profile'),'https://test.invalid');assert.equal(ar.pathname,'/auth/login');assert.equal(ar.searchParams.get('session'),'expired');assert.equal(sessionLoginUrl('/en/auth/login'),null);
++});
++test('server guard distinguishes verified expiration from transient failure',async()=>{
++  assert.deepEqual(await checkSession({cookieHeader:'jwt=test',readUser:async()=>{throw {status:401,code:'SESSION_EXPIRED'};}}),{state:'expired',user:null});
++});
++test('cross-tab signal has no credentials, expected-session header protects stale writes',()=>{
++  const stored=[];globalThis.window={localStorage:{setItem:(key,value)=>stored.push({key,value})}};
++  const events=[];const unsubscribe=subscribeSessionEvents(event=>events.push(event));
++  try {observeSessionSuccess('/auth/login',{data:{session:{id:'test-session'},tokens:{refreshToken:'DO-NOT-PERSIST'}}});assert.equal(browserSessionHeaders('/bookings').get('x-tabibi-session-id'),'test-session');assert.equal(browserSessionHeaders('/auth/login').has('x-tabibi-session-id'),false);assert.equal(stored[0].key,SESSION_SIGNAL_KEY);assert.doesNotMatch(stored[0].value,/test-session|DO-NOT-PERSIST/);observeSessionSuccess('/auth/logout',{});assert.equal(browserSessionHeaders('/bookings').has('x-tabibi-session-id'),false);assert.equal(events.length,2);}
++  finally {unsubscribe();setCurrentSessionId(null);delete globalThis.window;}
++});
++test('cross-tab logout signal revalidates a hidden tab if JS can run, never renews', async () => {
++  const h=harness();h.coordinator.start();await settle();h.setVisible(false);h.coordinator.hidden();h.server.revoked=true;h.coordinator.revalidate({fresh:true,allowHidden:true,discardActivity:true});await settle();assert.equal(h.endings.length,1);assert.equal(h.renewals.length,0);h.coordinator.stop();
++});
+diff --git a/api/.env.example b/api/.env.example
+--- a/api/.env.example
++++ b/api/.env.example
+@@ -71,3 +71,7 @@
+ 
+ # Public base URL of the Client frontend, if one exists (used for CORS/redirects). Leave blank if unknown.
+ CLIENT_PUBLIC_URL=
++
++# Session idle minutes, enforced by Client API on every protected request.
++# Keep CLIENT_PUBLIC_URL set to the exact public web origin for browsers without Fetch Metadata.
++SESSION_IDLE_TIMEOUT=30
+diff --git a/api/package.json b/api/package.json
+--- a/api/package.json
++++ b/api/package.json
+@@ -11,7 +11,8 @@
+     "test:m1": "jest __tests__/services/",
+     "test:m1:coverage": "jest --coverage __tests__/services/",
+     "test:m1:concurrency": "jest __tests__/services/marketplace.concurrency.test.js",
+-    "test:m1:watch": "jest --watch __tests__/services/"
++    "test:m1:watch": "jest --watch __tests__/services/",
++    "test:session": "node --test tests/session-policy.test.cjs"
+   },
+   "keywords": [],
+   "author": "",
+diff --git a/api/src/app.js b/api/src/app.js
+--- a/api/src/app.js
++++ b/api/src/app.js
+@@ -84,6 +84,10 @@
+ });
+ 
+ const startServer = async () => {
++  require("./utils/sessionPolicy").idleTimeoutMs();
++  require("./services/token.service").getAccessTokenSecret();
++  require("./services/token.service").parseDurationMs(process.env.JWT_ACCESS_EXPIRY || "15m");
++  require("./services/token.service").parseDurationMs(process.env.JWT_REFRESH_EXPIRY || "7d");
+   await connectDB();
+   await seedInitialProfessions();
+ 
+diff --git a/api/src/controllers/auth.controller.js b/api/src/controllers/auth.controller.js
+--- a/api/src/controllers/auth.controller.js
++++ b/api/src/controllers/auth.controller.js
+@@ -6,7 +6,11 @@
+   resetPassword: resetPasswordService,
+   toPublicUser
+ } = require("../services/auth.service");
+-const { setSessionCookie, clearSessionCookie } = require("../utils/sessionCookie");
++const { setSessionCookie, clearSessionCookie, getCookieSessionToken, getSessionCredential } = require("../utils/sessionCookie");
++const { issueCookieResponse, webClient, assertSameOrigin } = require("../utils/browserSession");
++const { renewSessionActivity, revokeSessionCredential, decodeSessionCredential } = require("../services/token.service");
++const { sessionMetadata } = require("../utils/sessionPolicy");
++const { authenticate } = require("../middleware/auth.middleware");
+ 
+ const sendError = (res, error, fallback = "Internal server error.") =>
+   res.status(error.statusCode || 500).json({
+@@ -16,6 +20,8 @@
+     ...(error.data ? { data: error.data } : {}),
+     message: error.message || fallback
+   });
++
++const sendSessionError = (res, error) => error.statusCode && error.statusCode < 500 ? sendError(res, error) : res.status(500).json({ success: false, code: "SESSION_UNAVAILABLE", message: "Session service unavailable." });
+ 
+ // Register
+ const register = async (req, res) => {
+@@ -46,6 +52,7 @@
+ // Login
+ const login = async (req, res) => {
+   try {
++    if (webClient(req)) assertSameOrigin(req);
+     const { identifier, phone, email, password } = req.body;
+ 
+     const result = await loginUser({
+@@ -55,12 +62,12 @@
+       password
+     });
+ 
+-    setSessionCookie(res, result.tokens.accessToken);
++    const sessionFields = await issueCookieResponse(req, res, { ...result.tokens, browserToken: result.browserToken, session: result.session });
+ 
+     return res.status(200).json({
+       success: true,
+       message: "Login successful.",
+-      data: result
++      data: { user: result.user, ...sessionFields }
+     });
+   } catch (error) {
+     console.error("Login Error:", error.message);
+@@ -68,43 +75,54 @@
+   }
+ };
+ 
+-// Refresh Token
++// Existing refresh endpoints: cookie mode renews idle only on explicit interaction.
++// Raw-token API clients retain their rotation response contract; passive rotation does not renew idle.
+ const refreshTokenController = async (req, res) => {
++  if (webClient(req)) {
++    try {
++      assertSameOrigin(req);
++      if (req.headers['x-tabibi-session-activity'] !== '1' || !getCookieSessionToken(req) || req.headers.authorization) {
++        return res.status(401).json({ success: false, code: 'SESSION_EXPIRED', message: 'No active browser session.' });
++      }
++      return authenticate(req, res, async () => {
++        try {
++          if (req.sessionCredentialKind !== "client-browser-session") return res.status(401).json({ success: false, code: "SESSION_EXPIRED", message: "Browser session credential required." });
++          if (req.headers["x-tabibi-session-id"] !== String(req.sessionRecord._id)) return res.status(409).json({ success: false, code: "SESSION_CHANGED", message: "The browser session has changed." });
++          const renewed = await renewSessionActivity(req.sessionRecord, req.user, req.sessionCredentialExpiresAt);
++          if (renewed.browserToken) setSessionCookie(res, renewed.browserToken, renewed.session.credentialExpiresAt);
++          res.set('Cache-Control', 'no-store');
++          return res.json({ success: true, data: { session: renewed.session } });
++        } catch (error) { return sendSessionError(res, error); }
++      });
++    } catch (error) { return sendSessionError(res, error); }
++  }
+   try {
+-    const { refreshToken } = req.body || {};
+-
+-    const result = await refreshAuthToken(refreshToken);
+-
+-    return res.status(200).json({
+-      success: true,
+-      message: "Token refreshed successfully.",
+-      data: result
+-    });
+-  } catch (error) {
+-    console.error("Refresh Token Error:", error.message);
+-    return sendError(res, error);
+-  }
++    const result = await refreshAuthToken(req.body?.refreshToken, { activity: req.headers["x-tabibi-session-activity"] === "1" });
++    res.set('Cache-Control', 'no-store');
++    return res.status(200).json({ success: true, message: 'Token refreshed successfully.', data: result });
++  } catch (error) { return sendSessionError(res, error); }
+ };
+ 
+-// Logout
+ const logout = async (req, res) => {
+   try {
+-    const refreshToken = req.body?.refreshToken;
+-
+-    if (refreshToken) {
+-      await logoutUser(refreshToken);
++    if (getCookieSessionToken(req)) {
++      // A cookie-based browser logout must not be cross-site. Preserve legacy explicit body-token clients.
++      if (webClient(req) || req.headers.origin || req.headers['sec-fetch-site']) assertSameOrigin(req);
++      const expected = req.headers['x-tabibi-session-id'];
++      if (expected) {
++        let decoded;
++        try { decoded = decodeSessionCredential(getCookieSessionToken(req), 'cookie', { ignoreExpiration: true }); } catch { /* invalid cookies can be cleared */ }
++        if (decoded && decoded.sid !== expected) return res.status(409).json({ success: false, code: 'SESSION_CHANGED', message: 'The browser session has changed.' });
++      }
++      await revokeSessionCredential(getCookieSessionToken(req), 'cookie');
+     }
+-
++    const credential = getSessionCredential(req);
++    if (credential.source === 'bearer') await revokeSessionCredential(credential.token, 'bearer');
++    if (req.body?.refreshToken) await logoutUser(req.body.refreshToken);
+     clearSessionCookie(res);
+-
+-    return res.status(200).json({
+-      success: true,
+-      message: "Logged out successfully."
+-    });
+-  } catch (error) {
+-    console.error("Logout Error:", error.message);
+-    return sendError(res, error);
+-  }
++    res.set('Cache-Control', 'no-store');
++    return res.status(200).json({ success: true, message: 'Logged out successfully.' });
++  } catch (error) { return sendSessionError(res, error); }
+ };
+ 
+ // Reset Password
+@@ -130,10 +148,12 @@
+ // Get current user
+ const getMe = async (req, res) => {
+   try {
++    res.set("Cache-Control", "no-store");
+     return res.status(200).json({
+       success: true,
+       message: "User profile retrieved successfully.",
+       data: {
++        session: sessionMetadata(req.sessionRecord, new Date(), req.sessionCredentialExpiresAt),
+         user: {
+           ...toPublicUser(req.user),
+           isActive: req.user.isActive,
+diff --git a/api/src/controllers/googleAuth.controller.js b/api/src/controllers/googleAuth.controller.js
+--- a/api/src/controllers/googleAuth.controller.js
++++ b/api/src/controllers/googleAuth.controller.js
+@@ -1,8 +1,8 @@
+ const User = require("../models/User");
+ const PatientProfile = require("../models/PatientProfile");
+-const { generateAccessToken, generateRefreshToken } = require("../services/token.service");
++const { issueSession } = require("../services/token.service");
+ const { toPublicUser } = require("../services/auth.service");
+-const { setSessionCookie } = require("../utils/sessionCookie");
++const { issueCookieResponse, webClient, assertSameOrigin } = require("../utils/browserSession");
+ 
+ const PENDING_TOKEN_SECRET = process.env.JWT_PENDING_SECRET || process.env.JWT_ACCESS_SECRET || "default_pending_secret";
+ 
+@@ -55,6 +55,7 @@
+  */
+ const googleSignIn = async (req, res, next) => {
+   try {
++    if (webClient(req)) assertSameOrigin(req);
+     const idToken = req.body?.idToken || req.body?.credential;
+     const role = req.body?.role;
+     const googlePayload = await verifyGoogleIdToken(idToken);
+@@ -76,9 +77,7 @@
+       }
+       await user.save();
+ 
+-      const accessToken = generateAccessToken(user);
+-      const refreshToken = await generateRefreshToken(user);
+-      setSessionCookie(res, accessToken);
++      const sessionFields = await issueCookieResponse(req, res, await issueSession(user));
+ 
+       return res.status(200).json({
+         success: true,
+@@ -86,10 +85,7 @@
+         data: {
+           user: toPublicUser(user),
+           isNew: false,
+-          tokens: {
+-            accessToken,
+-            refreshToken
+-          }
++          ...sessionFields
+         }
+       });
+     }
+@@ -128,9 +124,7 @@
+       });
+     }
+ 
+-    const accessToken = generateAccessToken(user);
+-    const refreshToken = await generateRefreshToken(user);
+-    setSessionCookie(res, accessToken);
++    const sessionFields = await issueCookieResponse(req, res, await issueSession(user));
+ 
+     return res.status(201).json({
+       success: true,
+@@ -138,10 +132,7 @@
+       data: {
+         user: toPublicUser(user),
+         isNew: true,
+-        tokens: {
+-          accessToken,
+-          refreshToken
+-        }
++        ...sessionFields
+       }
+     });
+   } catch (error) {
+diff --git a/api/src/controllers/otp.controller.js b/api/src/controllers/otp.controller.js
+--- a/api/src/controllers/otp.controller.js
++++ b/api/src/controllers/otp.controller.js
+@@ -5,9 +5,9 @@
+   sendPasswordResetOTP,
+   verifyPasswordResetOTP
+ } = require("../services/otp.service");
+-const { generateAccessToken, generateRefreshToken } = require("../services/token.service");
++const { issueSession } = require("../services/token.service");
+ const { toPublicUser } = require("../services/auth.service");
+-const { setSessionCookie } = require("../utils/sessionCookie");
++const { issueCookieResponse, webClient, assertSameOrigin } = require("../utils/browserSession");
+ 
+ const sendOtpError = (res, error) =>
+   res.status(error.statusCode || 500).json({
+@@ -34,22 +34,18 @@
+ 
+ const verifyEmail = async (req, res) => {
+   try {
++    if (webClient(req)) assertSameOrigin(req);
+     const { email, code } = req.body;
+     const user = await verifyEmailOTP({ email, code });
+ 
+-    const accessToken = generateAccessToken(user);
+-    const refreshToken = await generateRefreshToken(user);
+-    setSessionCookie(res, accessToken);
++    const sessionFields = await issueCookieResponse(req, res, await issueSession(user));
+ 
+     return res.status(200).json({
+       success: true,
+       message: "Email verified successfully.",
+       data: {
+         user: toPublicUser(user),
+-        tokens: {
+-          accessToken,
+-          refreshToken
+-        }
++        ...sessionFields
+       }
+     });
+   } catch (error) {
+diff --git a/api/src/middleware/auth.middleware.js b/api/src/middleware/auth.middleware.js
+--- a/api/src/middleware/auth.middleware.js
++++ b/api/src/middleware/auth.middleware.js
+@@ -1,6 +1,7 @@
+ const User = require("../models/User");
+-const { verifyAccessToken } = require("../services/token.service");
+-const { getSessionTokenFromRequest } = require("../utils/sessionCookie");
++const { decodeSessionCredential, findLiveSession } = require("../services/token.service");
++const { getSessionCredential } = require("../utils/sessionCookie");
++const { assertSameOrigin } = require("../utils/browserSession");
+ 
+ /**
+  * Authentication Middleware:
+@@ -9,7 +10,7 @@
+  */
+ const authenticate = async (req, res, next) => {
+   try {
+-    const token = getSessionTokenFromRequest(req);
++    const { token, source } = getSessionCredential(req);
+ 
+     if (!token) {
+       return res.status(401).json({
+@@ -21,25 +22,31 @@
+ 
+     let decoded;
+     try {
+-      decoded = verifyAccessToken(token);
++      decoded = decodeSessionCredential(token, source);
+     } catch (err) {
+-      if (err.name === "TokenExpiredError") {
+-        return res.status(401).json({
+-          success: false,
+-          message: "Authentication token expired. Please refresh your token."
+-        });
+-      }
+-      return res.status(401).json({
+-        success: false,
+-        message: "Invalid authentication token."
+-      });
++      return res.status(401).json({ success: false, code: "SESSION_EXPIRED", message: "Session expired. Please sign in again." });
++    }
++    if (source === 'cookie' && decoded.kind === 'client-browser-session' && (req.headers.origin || (req.headers['sec-fetch-site'] && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)))) {
++      try { assertSameOrigin(req); }
++      catch (err) { return res.status(err.statusCode || 403).json({ success: false, code: err.code, message: err.message }); }
++    }
++    let session;
++    try { session = await findLiveSession(decoded); }
++    catch (err) {
++      if (err.statusCode === 401) return res.status(401).json({ success: false, code: err.code, message: err.message });
++      throw err;
+     }
+ 
++    const expectedSession = req.headers['x-tabibi-session-id'];
++    if (source === 'cookie' && expectedSession && expectedSession !== String(session._id)) {
++      return res.status(409).json({ success: false, code: 'SESSION_CHANGED', message: 'The browser session has changed.' });
++    }
+     const user = await User.findById(decoded.userId);
+ 
+     if (!user) {
+       return res.status(401).json({
+         success: false,
++        code: "SESSION_EXPIRED",
+         message: "User account no longer exists."
+       });
+     }
+@@ -47,6 +54,7 @@
+     if (!user.isActive) {
+       return res.status(403).json({
+         success: false,
++        code: "SESSION_ENDED",
+         message: "User account is inactive."
+       });
+     }
+@@ -60,6 +68,10 @@
+     }
+ 
+     // Attach trusted user object and convenience fields
++    req.sessionRecord = session;
++    req.sessionCredentialSource = source;
++    req.sessionCredentialKind = decoded.kind;
++    req.sessionCredentialExpiresAt = new Date(decoded.exp * 1000);
+     req.user = user;
+     req.userId = user._id;
+     req.userRole = user.role;
+diff --git a/api/src/models/RefreshToken.js b/api/src/models/RefreshToken.js
+--- a/api/src/models/RefreshToken.js
++++ b/api/src/models/RefreshToken.js
+@@ -16,6 +16,12 @@
+     },
+ 
+     expiresAt: {
++      type: Date,
++      required: true
++    },
++
++    // Additive field; legacy rows without it are intentionally not valid sliding sessions.
++    idleExpiresAt: {
+       type: Date,
+       required: true
+     },
+diff --git a/api/src/services/auth.service.js b/api/src/services/auth.service.js
+--- a/api/src/services/auth.service.js
++++ b/api/src/services/auth.service.js
+@@ -4,8 +4,7 @@
+ const OTPCode = require("../models/OTPCode");
+ const { normalizePhone } = require("../utils/phone");
+ const {
+-  generateAccessToken,
+-  generateRefreshToken,
++  issueSession,
+   rotateRefreshToken,
+   revokeRefreshToken
+ } = require("./token.service");
+@@ -135,20 +134,18 @@
+   }
+ 
+   // 5. Generate Access & Refresh tokens
+-  const accessToken = generateAccessToken(user);
+-  const refreshToken = await generateRefreshToken(user);
++  const issued = await issueSession(user);
+ 
+   return {
+     user: toPublicUser(user),
+-    tokens: {
+-      accessToken,
+-      refreshToken
+-    }
++    tokens: { accessToken: issued.accessToken, refreshToken: issued.refreshToken },
++    browserToken: issued.browserToken,
++    session: issued.session
+   };
+ };
+ 
+-const refreshAuthToken = async (refreshToken) => {
+-  return rotateRefreshToken(refreshToken);
++const refreshAuthToken = async (refreshToken, options) => {
++  return rotateRefreshToken(refreshToken, options);
+ };
+ 
+ const logoutUser = async (refreshToken) => {
+diff --git a/api/src/services/token.service.js b/api/src/services/token.service.js
+--- a/api/src/services/token.service.js
++++ b/api/src/services/token.service.js
+@@ -1,162 +1,100 @@
+-const jwt = require("jsonwebtoken");
+-const crypto = require("crypto");
+-const RefreshToken = require("../models/RefreshToken");
++const jwt = require('jsonwebtoken');
++const crypto = require('crypto');
++const RefreshToken = require('../models/RefreshToken');
++const { idleTimeoutMs, nextIdleDeadline, liveSessionFilter, sessionMetadata, sessionExpired } = require('../utils/sessionPolicy');
+ 
+-const getAccessTokenSecret = () => process.env.JWT_ACCESS_SECRET || "default_access_secret_change_in_production";
+-const getRefreshTokenSecret = () => process.env.JWT_REFRESH_SECRET || "default_refresh_secret_change_in_production";
+-const getAccessTokenExpiry = () => process.env.JWT_ACCESS_EXPIRY || "15m";
+-const getRefreshTokenExpiry = () => process.env.JWT_REFRESH_EXPIRY || "7d";
++const getAccessTokenSecret = () => {
++  const secret = process.env.JWT_ACCESS_SECRET;
++  if (process.env.NODE_ENV === 'production' && (!secret || secret === 'default_access_secret_change_in_production')) throw new Error('JWT_ACCESS_SECRET must be configured in production.');
++  return secret || 'default_access_secret_change_in_production';
++};
++const getAccessTokenExpiry = () => process.env.JWT_ACCESS_EXPIRY || '15m';
++const getRefreshTokenExpiry = () => process.env.JWT_REFRESH_EXPIRY || '7d';
++// jsonwebtoken treats numeric expiresIn as seconds. Require explicit units for strings.
++function parseDurationMs(value) {
++  if (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) return value * 1000;
++  const match = /^(\d+)([smhd])$/.exec(String(value).trim());
++  const ms = match && Number(match[1]) * { s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000 }[match[2]];
++  if (!Number.isSafeInteger(ms) || ms <= 0) throw new Error('Invalid JWT duration. Use a positive duration with s, m, h or d.');
++  return ms;
++}
++const hashToken = token => crypto.createHash('sha256').update(token).digest('hex');
++const randomToken = () => crypto.randomBytes(40).toString('hex');
++const idPattern = /^[a-f0-9]{24}$/i;
+ 
+-// Parse duration string like '7d', '15m', '24h' to milliseconds
+-const parseDurationMs = (durationStr) => {
+-  if (typeof durationStr === "number") return durationStr;
+-  const match = String(durationStr).trim().match(/^(\d+)([smhd])$/);
+-  if (!match) return 7 * 24 * 60 * 60 * 1000; // default 7 days
+-  const val = parseInt(match[1], 10);
+-  const unit = match[2];
+-  switch (unit) {
+-    case "s": return val * 1000;
+-    case "m": return val * 60 * 1000;
+-    case "h": return val * 60 * 60 * 1000;
+-    case "d": return val * 24 * 60 * 60 * 1000;
+-    default: return 7 * 24 * 60 * 60 * 1000;
+-  }
+-};
++function signForSession(user, record, kind) {
++  const remaining = Math.floor(new Date(record.expiresAt).getTime() / 1000) - Math.floor(Date.now() / 1000);
++  const seconds = kind === 'client-browser-session' ? remaining : Math.min(remaining, Math.floor(parseDurationMs(getAccessTokenExpiry()) / 1000));
++  if (seconds <= 0) throw sessionExpired();
++  return jwt.sign({ userId: String(user._id), ...(kind === "client-access" ? { role: user.role, email: user.email } : {}), sid: String(record._id), kind }, getAccessTokenSecret(), { algorithm: 'HS256', expiresIn: seconds });
++}
+ 
+-const hashToken = (token) => {
+-  return crypto.createHash("sha256").update(token).digest("hex");
+-};
+-
+-/**
+- * Generate Access Token (JWT)
+- */
+-const generateAccessToken = (user) => {
+-  const payload = {
+-    userId: user._id.toString(),
+-    role: user.role,
+-    email: user.email
++// One existing RefreshToken row is the revocable session anchor for both credentials.
++// Browser cookie is a persistent, cookie-only session ticket, not a bearer access JWT.
++async function issueSession(user) {
++  const now = new Date();
++  const expiresAt = new Date(now.getTime() + parseDurationMs(getRefreshTokenExpiry()));
++  const raw = randomToken();
++  const record = await RefreshToken.create({ userId: user._id, tokenHash: hashToken(raw), expiresAt, idleExpiresAt: nextIdleDeadline(now, expiresAt) });
++  return {
++    accessToken: signForSession(user, record, 'client-access'),
++    refreshToken: raw,
++    browserToken: signForSession(user, record, 'client-browser-session'),
++    session: sessionMetadata(record),
+   };
+-
+-  return jwt.sign(payload, getAccessTokenSecret(), {
+-    expiresIn: getAccessTokenExpiry()
+-  });
+-};
+-
+-/**
+- * Generate Refresh Token (random string) and save record in RefreshToken collection
+- */
+-const generateRefreshToken = async (user) => {
+-  const rawToken = crypto.randomBytes(40).toString("hex");
+-  const tokenHash = hashToken(rawToken);
+-
+-  const durationMs = parseDurationMs(getRefreshTokenExpiry());
+-  const expiresAt = new Date(Date.now() + durationMs);
+-
+-  await RefreshToken.create({
+-    userId: user._id,
+-    tokenHash,
+-    expiresAt
+-  });
+-
+-  return rawToken;
+-};
+-
+-/**
+- * Verify Access Token
+- */
+-const verifyAccessToken = (token) => {
+-  return jwt.verify(token, getAccessTokenSecret());
+-};
+-
+-/**
+- * Rotate Refresh Token:
+- * Validates the raw refresh token, revokes it, and issues a new access token & new refresh token
+- */
+-const rotateRefreshToken = async (rawRefreshToken) => {
+-  if (!rawRefreshToken) {
+-    const error = new Error("Refresh token is required.");
+-    error.statusCode = 400;
+-    throw error;
+-  }
+-
++}
++function verifyAccessToken(token) { return decodeSessionCredential(token, "bearer"); }
++function decodeSessionCredential(token, source, { ignoreExpiration = false } = {}) {
++  const decoded = jwt.verify(token, getAccessTokenSecret(), { algorithms: ['HS256'], ignoreExpiration });
++  if (!Number.isFinite(decoded.exp) || !idPattern.test(decoded.sid || '') || !idPattern.test(decoded.userId || '') || !['client-access', 'client-browser-session'].includes(decoded.kind)) throw sessionExpired();
++  if (source === 'bearer' && decoded.kind !== 'client-access') throw sessionExpired();
++  // Legacy API consumers may still explicitly use an access JWT as a cookie; it remains short-lived.
++  return decoded;
++}
++async function findLiveSession(decoded, now = new Date()) {
++  const record = await RefreshToken.findOne({ _id: decoded.sid, userId: decoded.userId, ...liveSessionFilter(now) });
++  if (!record) throw sessionExpired();
++  return record;
++}
++async function renewSessionActivity(record, user, credentialExpiry, now = new Date()) {
++  if (Number(credentialExpiry) <= Number(now)) throw sessionExpired();
++  // Existing refresh expiry was rolling, not a hard maximum from login. Reissue the
++  // browser ticket near its own expiry; routine interaction only updates the idle field.
++  const lifetime = parseDurationMs(getRefreshTokenExpiry());
++  const threshold = Math.min(idleTimeoutMs(), Math.floor(lifetime / 2));
++  const reissue = Number(credentialExpiry) - Number(now) <= threshold;
++  const expiry = reissue ? new Date(Math.max(Number(record.expiresAt), Number(now) + lifetime)) : record.expiresAt;
++  // $max is monotonic under concurrent requests. The filter refuses expired/revoked rows.
++  const updated = await RefreshToken.findOneAndUpdate({ _id: record._id, userId: record.userId, ...liveSessionFilter(now) }, { $max: { idleExpiresAt: nextIdleDeadline(now, expiry), ...(reissue ? { expiresAt: expiry } : {}) } }, { returnDocument: 'after' });
++  if (!updated) throw sessionExpired();
++  const browserToken = reissue ? signForSession(user, updated, 'client-browser-session') : null;
++  return { record: updated, browserToken, session: sessionMetadata(updated, new Date(), reissue ? updated.expiresAt : credentialExpiry) };
++}
++async function rotateRefreshToken(rawRefreshToken, { activity = false } = {}) {
++  if (typeof rawRefreshToken !== 'string' || !rawRefreshToken) throw Object.assign(new Error('Refresh token is required.'), { statusCode: 400 });
+   const tokenHash = hashToken(rawRefreshToken);
+   const now = new Date();
+-
+-  // Find token by hash, not revoked and not expired
+-  const tokenRecord = await RefreshToken.findOne({
+-    tokenHash,
+-    revokedAt: null,
+-    expiresAt: { $gt: now }
+-  }).populate("userId");
+-
+-  if (!tokenRecord || !tokenRecord.userId) {
+-    const error = new Error("Invalid or expired refresh token.");
+-    error.statusCode = 401;
+-    throw error;
+-  }
+-
+-  const user = tokenRecord.userId;
+-
+-  if (!user.isActive) {
+-    const error = new Error("Your account is inactive.");
+-    error.statusCode = 403;
+-    throw error;
+-  }
+-
+-  // Revoke current token (rotation)
+-  tokenRecord.revokedAt = now;
+-  await tokenRecord.save();
+-
+-  // Issue new access and refresh tokens
+-  const newAccessToken = generateAccessToken(user);
+-  const newRefreshToken = await generateRefreshToken(user);
+-
+-  return {
+-    accessToken: newAccessToken,
+-    refreshToken: newRefreshToken,
+-    user: {
+-      id: user._id,
+-      fullName: user.fullName || "",
+-      email: user.email,
+-      phone: user.phone || null,
+-      role: user.role,
+-      emailVerified: user.emailVerified,
+-      phoneVerified: user.phoneVerified
+-    }
+-  };
+-};
+-
+-/**
+- * Revoke Refresh Token on logout
+- */
+-const revokeRefreshToken = async (rawRefreshToken) => {
+-  if (!rawRefreshToken) {
+-    return false;
+-  }
+-
+-  const tokenHash = hashToken(rawRefreshToken);
+-  const now = new Date();
+-
+-  await RefreshToken.findOneAndUpdate(
+-    {
+-      tokenHash,
+-      revokedAt: null
+-    },
+-    {
+-      $set: { revokedAt: now }
+-    }
+-  );
+-
++  const record = await RefreshToken.findOne({ tokenHash, ...liveSessionFilter(now) }).populate('userId');
++  if (!record?.userId) throw sessionExpired();
++  const user = record.userId;
++  if (!user.isActive || (user.email && !user.emailVerified)) throw Object.assign(new Error('Account is not active or verified.'), { statusCode: 403, code: 'SESSION_ENDED' });
++  const newRefreshToken = randomToken();
++  // One winner, same session ID. Preserve rolling refresh expiry; passive rotation never renews idle.
++  const rotatedAt = new Date();
++  const expiry = new Date(Math.max(Number(record.expiresAt), Number(rotatedAt) + parseDurationMs(getRefreshTokenExpiry())));
++  const updated = await RefreshToken.findOneAndUpdate({ _id: record._id, tokenHash, ...liveSessionFilter(rotatedAt) }, { $set: { tokenHash: hashToken(newRefreshToken) }, $max: { expiresAt: expiry, ...(activity ? { idleExpiresAt: nextIdleDeadline(rotatedAt, expiry) } : {}) } }, { returnDocument: 'after' });
++  if (!updated) throw sessionExpired();
++  return { accessToken: signForSession(user, updated, 'client-access'), refreshToken: newRefreshToken, session: sessionMetadata(updated), user: { id: user._id, fullName: user.fullName || '', email: user.email, phone: user.phone || null, role: user.role, emailVerified: user.emailVerified, phoneVerified: user.phoneVerified } };
++}
++async function revokeRefreshToken(rawRefreshToken) {
++  if (typeof rawRefreshToken !== 'string' || !rawRefreshToken) return false;
++  await RefreshToken.findOneAndUpdate({ tokenHash: hashToken(rawRefreshToken), revokedAt: null }, { $set: { revokedAt: new Date() } });
+   return true;
+-};
+-
+-module.exports = {
+-  generateAccessToken,
+-  generateRefreshToken,
+-  verifyAccessToken,
+-  rotateRefreshToken,
+-  revokeRefreshToken,
+-  hashToken,
+-  getAccessTokenExpiry,
+-  parseDurationMs
+-};
++}
++async function revokeSessionCredential(token, source) {
++  if (!token) return;
++  let decoded;
++  try { decoded = decodeSessionCredential(token, source, { ignoreExpiration: true }); } catch { return; }
++  await RefreshToken.findOneAndUpdate({ _id: decoded.sid, userId: decoded.userId, revokedAt: null }, { $set: { revokedAt: new Date() } });
++}
++module.exports = { getAccessTokenSecret, issueSession, verifyAccessToken, decodeSessionCredential, findLiveSession, renewSessionActivity, rotateRefreshToken, revokeRefreshToken, revokeSessionCredential, hashToken, getAccessTokenExpiry, parseDurationMs, idleTimeoutMs };
+diff --git a/api/src/utils/sessionCookie.js b/api/src/utils/sessionCookie.js
+--- a/api/src/utils/sessionCookie.js
++++ b/api/src/utils/sessionCookie.js
+@@ -1,5 +1,3 @@
+-const { getAccessTokenExpiry, parseDurationMs } = require("../services/token.service");
+-
+ const getSessionCookieName = () => process.env.SESSION_COOKIE_NAME || "jwt";
+ 
+ const getSessionCookieOptions = () => ({
+@@ -9,10 +7,10 @@
+   path: "/",
+ });
+ 
+-const setSessionCookie = (res, token) => {
++const setSessionCookie = (res, token, absoluteExpiresAt) => {
+   res.cookie(getSessionCookieName(), token, {
+     ...getSessionCookieOptions(),
+-    maxAge: parseDurationMs(getAccessTokenExpiry()),
++    maxAge: Math.max(0, new Date(absoluteExpiresAt).getTime() - Date.now()),
+   });
+ };
+ 
+@@ -20,12 +18,7 @@
+   res.clearCookie(getSessionCookieName(), getSessionCookieOptions());
+ };
+ 
+-const getSessionTokenFromRequest = (req) => {
+-  const authHeader = req.headers.authorization;
+-  if (authHeader && authHeader.startsWith("Bearer ")) {
+-    return authHeader.split(" ")[1];
+-  }
+-
++const getCookieSessionToken = (req) => {
+   const cookieHeader = req.headers.cookie;
+   if (!cookieHeader) return null;
+ 
+@@ -47,7 +40,16 @@
+   return null;
+ };
+ 
++const getSessionCredential = (req) => {
++  const authHeader = req.headers.authorization;
++  if (authHeader && authHeader.startsWith("Bearer ")) return { token: authHeader.split(" ")[1], source: "bearer" };
++  return { token: getCookieSessionToken(req), source: "cookie" };
++};
++const getSessionTokenFromRequest = req => getSessionCredential(req).token;
++
+ module.exports = {
++  getCookieSessionToken,
++  getSessionCredential,
+   getSessionCookieName,
+   setSessionCookie,
+   clearSessionCookie,
+diff --git a/api/src/utils/browserSession.js b/api/src/utils/browserSession.js
+new file mode 100644
+--- /dev/null
++++ b/api/src/utils/browserSession.js
+@@ -0,0 +1,35 @@
++const { setSessionCookie, getCookieSessionToken } = require('./sessionCookie');
++const { revokeSessionCredential, parseDurationMs, getAccessTokenExpiry } = require('../services/token.service');
++const webClient = req => req.headers['x-tabibi-client'] === 'web';
++// Browser uses a same-origin rewrite. Fetch Metadata is browser-controlled; older clients
++// without it must present the explicitly configured public origin (or a same-host Origin).
++function assertSameOrigin(req) {
++  const site = req.headers['sec-fetch-site'];
++  const origin = req.headers.origin;
++  const configured = process.env.CLIENT_PUBLIC_URL;
++  let allowedOrigin = false;
++  if (origin) {
++    try {
++      const parsed = new URL(origin);
++      allowedOrigin = configured ? parsed.origin === new URL(configured).origin : parsed.host === req.headers.host || (process.env.NODE_ENV !== 'production' && ['http://localhost:3000', 'http://127.0.0.1:3000'].includes(parsed.origin));
++    } catch { /* reject malformed origin */ }
++  }
++  if (site === 'same-origin') return;
++  if (!site && allowedOrigin) return;
++  throw Object.assign(new Error('Session operation requires a same-origin browser request.'), { statusCode: 403, code: 'SESSION_ORIGIN_REJECTED' });
++}
++async function issueCookieResponse(req, res, issued) {
++  if (webClient(req)) {
++    assertSameOrigin(req);
++    // A successful replacement login in the same browser supersedes its old session.
++    // This also makes an out-of-order renewal response from the prior session unusable.
++    await revokeSessionCredential(getCookieSessionToken(req), 'cookie');
++    setSessionCookie(res, issued.browserToken, issued.session.credentialExpiresAt);
++  } else {
++    // Retain the legacy short-lived access-cookie + JSON token contract for direct API clients.
++    setSessionCookie(res, issued.accessToken, new Date(Math.min(Date.parse(issued.session.credentialExpiresAt), Date.now() + parseDurationMs(getAccessTokenExpiry()))));
++  }
++  res.set('Cache-Control', 'no-store');
++  return { session: issued.session, ...(!webClient(req) ? { tokens: { accessToken: issued.accessToken, refreshToken: issued.refreshToken } } : {}) };
++}
++module.exports = { webClient, assertSameOrigin, issueCookieResponse };
+diff --git a/api/src/utils/sessionPolicy.js b/api/src/utils/sessionPolicy.js
+new file mode 100644
+--- /dev/null
++++ b/api/src/utils/sessionPolicy.js
+@@ -0,0 +1,28 @@
++// Server-owned deadlines. No client timestamps are accepted for extending a session.
++const DEFAULT_IDLE_MINUTES = 30;
++function idleTimeoutMs(env = process.env) {
++  const value = env.SESSION_IDLE_TIMEOUT ?? DEFAULT_IDLE_MINUTES;
++  if (!/^\d+$/.test(String(value)) || Number(value) < 1 || Number(value) > 1440) {
++    throw new Error('SESSION_IDLE_TIMEOUT must be an integer number of minutes (1-1440).');
++  }
++  return Number(value) * 60_000;
++}
++function nextIdleDeadline(now, absolute, timeout = idleTimeoutMs()) {
++  return new Date(Math.min(Number(now) + timeout, Number(absolute)));
++}
++function liveSessionFilter(now) {
++  return { revokedAt: null, expiresAt: { $gt: now }, idleExpiresAt: { $gt: now } };
++}
++function sessionMetadata(record, now = new Date(), credentialExpiry = record.expiresAt) {
++  return {
++    id: String(record._id),
++    idleExpiresAt: new Date(record.idleExpiresAt).toISOString(),
++    credentialExpiresAt: new Date(Math.min(Number(record.expiresAt), Number(credentialExpiry))).toISOString(),
++    serverNow: now.toISOString(),
++    idleTimeoutMs: idleTimeoutMs(),
++  };
++}
++function sessionExpired() {
++  return Object.assign(new Error('Session expired. Please sign in again.'), { statusCode: 401, code: 'SESSION_EXPIRED' });
++}
++module.exports = { idleTimeoutMs, nextIdleDeadline, liveSessionFilter, sessionMetadata, sessionExpired };
+diff --git a/api/tests/session-policy.test.cjs b/api/tests/session-policy.test.cjs
+new file mode 100644
+--- /dev/null
++++ b/api/tests/session-policy.test.cjs
+@@ -0,0 +1,112 @@
++// Isolated service/middleware/controller tests. A deterministic in-memory model replaces MongoDB.
++// When installed, jsonwebtoken is used. If absent, an explicitly labelled HS256 test double
++// is used to verify control flow; it is NOT evidence of the installed library or MongoDB behavior.
++const { test } = require('node:test');
++const assert = require('node:assert/strict');
++const crypto = require('node:crypto');
++const Module = require('node:module');
++const path = require('node:path');
++const fs = require('node:fs');
++const policy = require('../src/utils/sessionPolicy');
++const cookie = require('../src/utils/sessionCookie');
++const IDLE = 30 * 60_000;
++const patient = { _id: '100000000000000000000001', role: 'patient', fullName: 'Test Patient', email: 'patient@example.invalid', emailVerified: true, isActive: true };
++const provider = { _id: '100000000000000000000002', role: 'provider', fullName: 'Test Provider', email: 'provider@example.invalid', emailVerified: true, isActive: true };
++const users = [patient, provider];
++const enc = value => Buffer.from(JSON.stringify(value)).toString('base64url');
++function mockJWT() {
++  const mac = (value, key) => crypto.createHmac('sha256', key).update(value).digest('base64url');
++  return {
++    sign(payload, key, options) { const iat = Math.floor(Date.now()/1000); const body = `${enc({alg:'HS256',typ:'JWT'})}.${enc({...payload,iat,exp:iat+options.expiresIn})}`; return `${body}.${mac(body,key)}`; },
++    verify(token, key, options) { const parts=token.split('.'); if (parts.length!==3 || parts[2]!==mac(`${parts[0]}.${parts[1]}`,key)) throw new Error('bad signature'); const payload=JSON.parse(Buffer.from(parts[1],'base64url')); if (!options.ignoreExpiration && payload.exp<=Math.floor(Date.now()/1000)) throw new Error('expired'); return payload; },
++  };
++}
++let jwt, jwtMode;
++try { jwt = require('jsonwebtoken'); jwtMode = 'installed jsonwebtoken'; }
++catch { jwt = mockJWT(); jwtMode = 'HS256 test double (jsonwebtoken dependency unavailable)'; }
++console.log(`Session tests: in-memory Mongo model; ${jwtMode}. No live API/DB.`);
++function load(file, overrides) {
++  const full = path.resolve(__dirname,'../src',file);
++  const instance = new Module(full, module);
++  instance.filename = full; instance.paths = Module._nodeModulePaths(path.dirname(full));
++  const original = instance.require.bind(instance);
++  instance.require = name => Object.hasOwn(overrides,name) ? overrides[name] : original(name);
++  instance._compile(fs.readFileSync(full,'utf8'),full);
++  return instance.exports;
++}
++function createModel() {
++  const rows = []; let counter=0;
++  function matches(row, filter) { return Object.entries(filter).every(([key,value]) => value && typeof value==='object' && '$gt' in value ? Number(row[key]) > Number(value.$gt) : value===null ? row[key]==null : String(row[key])===String(value)); }
++  const copy = row => row ? {...row} : null;
++  return { rows,
++    async create(input) { const row={...input,_id:(++counter).toString(16).padStart(24,'0'),revokedAt:null}; rows.push(row);return copy(row); },
++    findOne(filter) { const get=()=>copy(rows.find(row=>matches(row,filter)));return { then(resolve,reject){return Promise.resolve(get()).then(resolve,reject);},async populate(){const row=get();return row&&{...row,userId:users.find(u=>u._id===row.userId)};} }; },
++    async findOneAndUpdate(filter,update){ const row=rows.find(r=>matches(r,filter));if(!row)return null;for(const [key,value] of Object.entries(update.$set||{}))row[key]=value;for(const [key,value] of Object.entries(update.$max||{}))if(Number(row[key])<Number(value))row[key]=value;return copy(row); },
++  };
++}
++function harness(t) {
++  t.mock.timers.enable({apis:['Date'],now:new Date('2026-01-01T00:00:00Z')});
++  const model=createModel(); const tokens=load('services/token.service.js',{'jsonwebtoken':jwt,'../models/RefreshToken':model});
++  const web=load('utils/browserSession.js',{'../services/token.service':tokens});
++  const auth=load('middleware/auth.middleware.js',{'../models/User':{findById:async id=>users.find(u=>u._id===id)},'../services/token.service':tokens,'../utils/browserSession':web});
++  const controller=load('controllers/auth.controller.js',{'../services/auth.service':{refreshAuthToken:tokens.rotateRefreshToken,logoutUser:tokens.revokeRefreshToken,toPublicUser:u=>({id:u._id,role:u.role})},'../services/token.service':tokens,'../utils/browserSession':web,'../middleware/auth.middleware':auth});
++  const tick=ms=>t.mock.timers.tick(ms);
++  const response=()=>({statusCode:200,headers:{},cookies:[],cleared:[],status(code){this.statusCode=code;return this;},json(body){this.body=body;return this;},set(key,value){this.headers[key]=value;return this;},cookie(name,value,options){this.cookies.push({name,value,options});return this;},clearCookie(name,options){this.cleared.push({name,options});return this;}});
++  const browserRequest=(issued,extra={})=>({method:'POST',headers:{cookie:`${cookie.getSessionCookieName()}=${issued.browserToken}`,'x-tabibi-client':'web','sec-fetch-site':'same-origin','x-tabibi-session-id':issued.session.id,'x-tabibi-session-activity':'1',...extra},body:{}});
++  async function authenticate(req) { const res=response();let allowed=false;await auth.authenticate(req,res,()=>{allowed=true;});return {res,allowed}; }
++  return {model,tokens,web,auth,controller,tick,response,browserRequest,authenticate};
++}
++test('30 minute policy and accelerated configuration are validated; deadline bounded by credential expiry',()=>{
++  assert.equal(policy.idleTimeoutMs({}),IDLE);assert.equal(policy.idleTimeoutMs({SESSION_IDLE_TIMEOUT:'1'}),60_000);
++  for (const value of ['0','-1','NaN','1.5','30m','1441'])assert.throws(()=>policy.idleTimeoutMs({SESSION_IDLE_TIMEOUT:value}));
++  assert.equal(+policy.nextIdleDeadline(new Date(100),new Date(IDLE+500),IDLE),IDLE+100);assert.equal(+policy.nextIdleDeadline(new Date(100),new Date(500),IDLE),500);
++  assert.deepEqual(policy.liveSessionFilter(new Date(0)),{revokedAt:null,expiresAt:{$gt:new Date(0)},idleExpiresAt:{$gt:new Date(0)}});
++});
++test('Patient and Provider independently receive one anchored session; access JWT and cookie purposes differ',async t=>{
++  const h=harness(t);const a=await h.tokens.issueSession(patient),b=await h.tokens.issueSession(provider);assert.equal(h.model.rows.length,2);assert.notEqual(a.session.id,b.session.id);
++  for(const [issued,user] of [[a,patient],[b,provider]]){assert.equal(Date.parse(issued.session.idleExpiresAt)-Date.now(),IDLE);assert.equal(h.tokens.decodeSessionCredential(issued.accessToken,'bearer').userId,user._id);assert.equal(h.tokens.decodeSessionCredential(issued.browserToken,'cookie').kind,'client-browser-session');assert.throws(()=>h.tokens.decodeSessionCredential(issued.browserToken,'bearer'),{code:'SESSION_EXPIRED'});assert.equal((await h.authenticate(h.browserRequest(issued))).allowed,true);}
++});
++test('ordinary authenticated reads do not renew idle; protected operations denied at exact deadline for both roles',async t=>{
++  const h=harness(t);const a=await h.tokens.issueSession(patient),b=await h.tokens.issueSession(provider);h.tick(IDLE-1);
++  for(const issued of [a,b])assert.equal((await h.authenticate(h.browserRequest(issued))).allowed,true);
++  h.tick(1);for(const issued of [a,b]){const {allowed,res}=await h.authenticate(h.browserRequest(issued));assert.equal(allowed,false);assert.equal(res.statusCode,401);assert.equal(res.body.code,'SESSION_EXPIRED');}
++});
++test('browser renewals slide beyond 30 minutes without minting new records or ordinary response cookies',async t=>{
++  const h=harness(t);const a=await h.tokens.issueSession(patient);for(let i=0;i<6;i++){h.tick(10*60_000);const res=h.response();await h.controller.refreshTokenController(h.browserRequest(a),res);assert.equal(res.statusCode,200);assert.equal(Date.parse(res.body.data.session.idleExpiresAt)-Date.now(),IDLE);assert.equal(res.cookies.length,0);assert.equal(h.model.rows.length,1);assert.equal(res.body.data.tokens,undefined);}
++  h.tick(IDLE);const res=h.response();await h.controller.refreshTokenController(h.browserRequest(a),res);assert.equal(res.statusCode,401);assert.equal(res.body.code,'SESSION_EXPIRED');
++});
++test('parallel browser activity updates same row; late activity cannot revive expired or revoked session',async t=>{
++  const h=harness(t);const a=await h.tokens.issueSession(patient);const record=h.model.rows[0];h.tick(1000);const earlier=new Date();h.tick(1000);const later=new Date();const exp=new Date(a.session.credentialExpiresAt);
++  await Promise.all([h.tokens.renewSessionActivity(record,patient,exp,later),h.tokens.renewSessionActivity(record,patient,exp,earlier)]);assert.equal(+record.idleExpiresAt,+later+IDLE);h.tick(IDLE);await assert.rejects(h.tokens.renewSessionActivity(record,patient,exp),{code:'SESSION_EXPIRED'});
++});
++test('legacy body-token rotation is atomic: one winner, same record, passive refresh never slides idle',async t=>{
++  const h=harness(t);const a=await h.tokens.issueSession(patient);h.tick(10*60_000);const results=await Promise.allSettled([h.tokens.rotateRefreshToken(a.refreshToken),h.tokens.rotateRefreshToken(a.refreshToken)]);assert.equal(results.filter(x=>x.status==='fulfilled').length,1);assert.equal(h.model.rows.length,1);const fresh=results.find(x=>x.status==='fulfilled').value;assert.equal(fresh.session.id,a.session.id);assert.equal(fresh.session.idleExpiresAt,a.session.idleExpiresAt);assert.ok(Date.parse(fresh.session.credentialExpiresAt)>Date.parse(a.session.credentialExpiresAt));h.tick(20*60_000);await assert.rejects(h.tokens.rotateRefreshToken(fresh.refreshToken),{code:'SESSION_EXPIRED'});
++});
++test('explicit non-browser activity can extend idle while preserving legacy token response',async t=>{
++  const h=harness(t);const a=await h.tokens.issueSession(provider);h.tick(20*60_000);const r=await h.tokens.rotateRefreshToken(a.refreshToken,{activity:true});assert.equal(Date.parse(r.session.idleExpiresAt)-Date.now(),IDLE);assert.equal(r.session.id,a.session.id);assert.equal(r.user.role,'provider');
++});
++test('browser credential reissues near its rolling credential expiry without making a new session',async t=>{
++  const h=harness(t);const a=await h.tokens.issueSession(patient);const row=h.model.rows[0];const exp=Date.parse(a.session.credentialExpiresAt);h.tick(exp-Date.now()-60_000);row.idleExpiresAt=new Date(exp);const r=h.response();await h.controller.refreshTokenController(h.browserRequest(a),r);assert.equal(r.statusCode,200);assert.equal(r.cookies.length,1);assert.equal(r.cookies[0].options.httpOnly,true);assert.equal(r.body.data.session.id,a.session.id);assert.ok(Date.parse(r.body.data.session.credentialExpiresAt)>exp);assert.equal(h.model.rows.length,1);assert.equal(h.tokens.decodeSessionCredential(r.cookies[0].value,'cookie').sid,a.session.id);
++});
++test('cookie login response is persistent, secure in production, and excludes all token material for web',async t=>{
++  const h=harness(t);const a=await h.tokens.issueSession(patient);const res=h.response();const fields=await h.web.issueCookieResponse({headers:{'x-tabibi-client':'web','sec-fetch-site':'same-origin'}},res,a);assert.deepEqual(Object.keys(fields),['session']);assert.equal(res.cookies[0].options.httpOnly,true);assert.equal(res.cookies[0].options.sameSite,'lax');assert.equal(res.cookies[0].options.path,'/');assert.ok(res.cookies[0].options.maxAge>IDLE);assert.equal(res.headers['Cache-Control'],'no-store');
++  const prior=process.env.NODE_ENV;try{process.env.NODE_ENV='production';const secure=h.response();cookie.setSessionCookie(secure,'test-cookie',new Date(Date.now()+IDLE));assert.equal(secure.cookies[0].options.secure,true);}finally{if(prior===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=prior;}
++  const legacy=h.response();const old=await h.web.issueCookieResponse({headers:{}},legacy,a);assert.equal(old.tokens.accessToken,a.accessToken);assert.equal(old.tokens.refreshToken,a.refreshToken);assert.equal(legacy.cookies[0].value,a.accessToken);
++});
++test('browser sign-in replaces the prior browser session, not another device session',async t=>{
++  const h=harness(t);const old=await h.tokens.issueSession(patient),other=await h.tokens.issueSession(patient),fresh=await h.tokens.issueSession(provider);const r=h.response();await h.web.issueCookieResponse(h.browserRequest(old),r,fresh);assert.equal((await h.authenticate(h.browserRequest(old))).allowed,false);assert.equal((await h.authenticate(h.browserRequest(other))).allowed,true);assert.equal((await h.authenticate(h.browserRequest(fresh))).allowed,true);
++});
++test('logout invalidates copied cookie and access/refresh credentials; other independent sessions survive',async t=>{
++  const h=harness(t);const a=await h.tokens.issueSession(patient),b=await h.tokens.issueSession(provider);const r=h.response();await h.controller.logout(h.browserRequest(a),r);assert.equal(r.statusCode,200);assert.equal(r.cleared.length,1);assert.equal((await h.authenticate(h.browserRequest(a))).res.statusCode,401);assert.equal((await h.authenticate({method:'GET',headers:{authorization:`Bearer ${a.accessToken}`}})).res.statusCode,401);await assert.rejects(h.tokens.rotateRefreshToken(a.refreshToken),{code:'SESSION_EXPIRED'});assert.equal((await h.authenticate(h.browserRequest(b))).allowed,true);
++});
++test('same-site/cross-site renewal and logout rejected; wrong session id cannot mutate another session',async t=>{
++  const h=harness(t);const a=await h.tokens.issueSession(patient),b=await h.tokens.issueSession(provider);const original=h.model.rows[0].idleExpiresAt;
++  for(const site of ['cross-site','same-site']){const r=h.response();await h.controller.refreshTokenController(h.browserRequest(a,{'sec-fetch-site':site}),r);assert.equal(r.statusCode,403);const out=h.response();await h.controller.logout(h.browserRequest(a,{'sec-fetch-site':site}),out);assert.equal(out.statusCode,403);}
++  const r=h.response();await h.controller.refreshTokenController(h.browserRequest(a,{'x-tabibi-session-id':b.session.id}),r);assert.equal(r.statusCode,409);assert.equal(h.model.rows[0].idleExpiresAt,original);assert.equal((await h.authenticate(h.browserRequest(a,{'x-tabibi-session-id':b.session.id}))).res.statusCode,409);
++});
++test('legacy unanchored access/refresh records and invalid signatures fail closed',async t=>{
++  const h=harness(t);const old=jwt.sign({userId:patient._id,role:patient.role},process.env.JWT_ACCESS_SECRET||'default_access_secret_change_in_production',{algorithm:'HS256',expiresIn:900});assert.throws(()=>h.tokens.decodeSessionCredential(old,'cookie'),{code:'SESSION_EXPIRED'});const a=await h.tokens.issueSession(patient);delete h.model.rows[0].idleExpiresAt;await assert.rejects(h.tokens.rotateRefreshToken(a.refreshToken),{code:'SESSION_EXPIRED'});assert.equal((await h.authenticate(h.browserRequest(a))).allowed,false);assert.throws(()=>h.tokens.decodeSessionCredential(a.browserToken+'x','cookie'));
++});
++test('role authorization remains separate after session check',async t=>{
++  const h=harness(t);const a=await h.tokens.issueSession(patient);const req=h.browserRequest(a);assert.equal((await h.authenticate(req)).allowed,true);const r=h.response();let called=false;h.auth.authorizeRoles('provider')(req,r,()=>called=true);assert.equal(r.statusCode,403);assert.equal(called,false);
++});

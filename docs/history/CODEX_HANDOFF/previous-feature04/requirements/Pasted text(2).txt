@@ -1,0 +1,462 @@
+# TABIBI GO — FEATURE 00
+# TECHNICAL FOUNDATION & API INFRASTRUCTURE
+
+## Mission
+
+Establish a robust, production-quality technical foundation for the complete Tabibi Go Client Frontend.
+
+This is the first implementation task in our Feature-by-Feature development strategy.
+
+The purpose is to prepare the existing application so that every upcoming Patient and Provider feature can be implemented using a consistent, reliable, secure, performant, and properly tested frontend-to-backend integration architecture.
+
+This is an implementation task, not an audit-only task.
+
+You must inspect the existing project, identify infrastructure defects, implement the necessary corrections within this task's scope, and verify your changes.
+
+Do not stop after writing a report or proposing a roadmap.
+
+---
+
+# 1. UNDERSTAND THE ACTUAL PROJECT FIRST
+
+Inspect the complete existing Client Frontend and its corresponding Client Backend.
+
+Identify:
+
+- Actual frontend application root.
+- Actual backend application root.
+- Next.js and React versions.
+- Existing package manager and lockfile.
+- Current application architecture.
+- Patient and Provider route groups.
+- Shared layouts and providers.
+- Existing API clients.
+- Existing API endpoint configuration.
+- Next.js rewrites and proxy configuration.
+- Environment variable names and usage.
+- Authentication and session architecture.
+- React Query configuration.
+- Query-key organization.
+- Error-handling utilities.
+- File upload implementation.
+- Existing tests and scripts.
+
+Inspect the actual registered Client Backend routes, controllers, services, middleware, validation and models.
+
+Important:
+
+The previous independent audit identified active V3 backend routes alongside retired workflows.
+
+The actual mounted backend routes are the source of truth.
+
+Never assume an endpoint is active just because its source file exists.
+
+Do not confuse Client API with Admin API.
+
+This task concerns the Client Frontend and the corresponding Client API only.
+
+Leave the separate Admin application and Admin API untouched.
+
+---
+
+# 2. PROTECT THE EXISTING PROJECT
+
+Before modifying files:
+
+1. Inspect the current Git branch and commit.
+2. Record the working tree status.
+3. Identify existing uncommitted changes.
+4. Inventory relevant configuration files.
+5. Identify the actual frontend and Client API snapshots.
+6. Preserve all existing environment configuration.
+7. Identify any differences from the previously audited snapshots.
+
+Do not overwrite or delete existing user work.
+
+Do not print environment variable values, passwords, tokens, or credentials.
+
+Do not commit or push to GitHub.
+
+Do not perform destructive database operations.
+
+---
+
+# 3. IMPLEMENT A RELIABLE API CLIENT
+
+Inspect the current API client and improve the existing implementation rather than introducing a competing client.
+
+The shared API infrastructure must correctly support:
+
+### Request Configuration
+
+- Correct API base URL.
+- Correct same-origin proxy behavior where applicable.
+- Browser-side requests.
+- Server-side requests.
+- HTTP methods.
+- Query parameters.
+- Request headers.
+- JSON request bodies.
+- Multipart FormData.
+- Credentials and cookies according to the actual authentication architecture.
+- AbortSignal support where appropriate.
+
+Verify how the frontend reaches the actually mounted Client API.
+
+Do not hardcode development URLs throughout the application.
+
+Do not use relative URLs in server-side fetch calls where an absolute URL is required.
+
+### Response Handling
+
+Correctly support:
+
+- JSON responses.
+- Empty responses.
+- Text responses where applicable.
+- Successful HTTP statuses.
+- Validation errors.
+- Authentication errors.
+- Authorization errors.
+- Not-found responses.
+- Conflict responses.
+- Server errors.
+- Network failures.
+
+Preserve the original HTTP status and useful backend error information.
+
+Do not silently convert failed requests into successful empty results.
+
+Do not hide backend errors behind generic success states.
+
+Do not assume every endpoint returns the same response envelope.
+
+Use the actual endpoint contracts.
+
+### Error Handling
+
+Create or improve a consistent error-handling approach.
+
+It should expose enough information for feature-level UI components to display meaningful errors.
+
+Do not swallow exceptions.
+
+Do not suppress console errors.
+
+Do not expose sensitive internal server information to users.
+
+---
+
+# 4. AUTHENTICATION AND SESSION INTEGRATION FOUNDATION
+
+Inspect the existing frontend and backend session contracts.
+
+Verify:
+
+- How the access token is issued.
+- How it is stored.
+- How authenticated requests receive credentials.
+- How the backend validates requests.
+- How cookies are configured.
+- How server-side requests forward the session.
+- How expired sessions are handled.
+- Whether a refresh-token operation is actually supported.
+- What the real refresh request and response contracts are.
+
+Important:
+
+Do not invent a refresh-token endpoint.
+
+Do not invent a refresh-token payload.
+
+Do not expose sensitive tokens to localStorage or console logs.
+
+Do not rewrite the complete authentication workflow in this task. Full registration, login, OTP, password reset and account-management implementation belongs to Feature 01.
+
+For this task, establish and document the correct shared session-integration contract.
+
+If session infrastructure has a confirmed defect that prevents authenticated API requests, correct only the infrastructure-level defect without redesigning account workflows.
+
+---
+
+# 5. QUERY MANAGEMENT FOUNDATION
+
+Inspect the currently installed query-management library and its actual configuration.
+
+Preserve the existing library unless there is a concrete compatibility defect.
+
+Do not introduce a second query-management or global-state solution.
+
+Establish consistent conventions for:
+
+- Query clients.
+- Query keys.
+- Query-key factories.
+- Query functions.
+- Mutations.
+- Cache invalidation.
+- Refetching.
+- Pagination support.
+- Stale data.
+- Request cancellation.
+- Loading states.
+- Error states.
+- Cache boundaries between authenticated users.
+
+Prevent unnecessary duplicate requests.
+
+Ensure mutations do not automatically retry in ways that may duplicate server-side operations.
+
+Provide clear shared conventions for upcoming feature-specific API hooks.
+
+Do not implement the missing Provider business methods as part of this infrastructure task. Their actual feature integration will be completed in the dedicated Provider features.
+
+---
+
+# 6. FILE UPLOAD INFRASTRUCTURE
+
+Inspect existing document and image upload utilities.
+
+Establish reusable support for:
+
+- Multipart FormData.
+- Correct content-type boundary handling.
+- File validation patterns.
+- Multiple-file uploads where supported.
+- Upload errors.
+- Authentication.
+- Backend response handling.
+- Abort/cancellation where supported.
+
+Do not implement new document workflows or change existing storage providers.
+
+Do not change Cloud storage configuration or database document models.
+
+Actual document submission pages will be implemented in the relevant Patient and Provider features.
+
+---
+
+# 7. ENVIRONMENT AND CONFIGURATION
+
+Inspect and validate:
+
+- Frontend environment variables.
+- Client API base URL.
+- Server-side API configuration.
+- Public environment variables.
+- Next.js runtime configuration.
+- Proxy/rewrite configuration.
+- Development scripts.
+- Production scripts.
+
+Document required variable names and their purposes.
+
+Never display actual secret values.
+
+Fail clearly when a required configuration variable is missing.
+
+Preserve existing environment files.
+
+Do not regenerate or unnecessarily modify package-lock.json.
+
+Do not blindly upgrade framework versions or dependencies.
+
+If dependencies are missing, use the existing package manager and lockfile when the environment permits.
+
+---
+
+# 8. CODE ORGANIZATION AND REUSABILITY
+
+Establish a clear, reusable infrastructure structure that follows the current repository conventions.
+
+Inspect and organize where appropriate:
+
+- Shared API client.
+- Server-side API utilities.
+- Error normalization.
+- Query client.
+- Query-key conventions.
+- Authentication session utilities.
+- Environment validation.
+- Upload utilities.
+- Shared API test utilities.
+
+Avoid:
+
+- Duplicate API clients.
+- Duplicate query clients.
+- Circular dependencies.
+- Unnecessary wrappers.
+- Unused abstractions.
+- Overengineering.
+- Introducing libraries without a genuine requirement.
+
+Keep feature-specific business logic inside the relevant feature modules.
+
+The infrastructure must make future feature development easier without coupling unrelated features together.
+
+---
+
+# 9. TEST THE IMPLEMENTATION
+
+Implement meaningful automated tests for the shared infrastructure.
+
+Test:
+
+### API Client
+- Correct base URL.
+- Correct HTTP methods.
+- Query parameter serialization.
+- JSON serialization.
+- Multipart requests.
+- Credentials behavior.
+- Empty responses.
+- Successful responses.
+- Error responses.
+- Network errors.
+- AbortSignal behavior.
+
+### Query Management
+- Query client initialization.
+- Stable query keys.
+- Cache isolation.
+- Mutation invalidation.
+- Correct retry behavior.
+
+### Configuration
+- Required environment validation.
+- Missing configuration behavior.
+- Browser/server configuration separation.
+
+### Integration
+When a development Client API is available, test actual connectivity against non-production endpoints.
+
+Verify the proxy and request path.
+
+Do not mutate live or production data.
+
+Do not fabricate server responses or claim real backend connectivity when only mocked unit tests were performed.
+
+Use mocks only for isolated unit testing, and explicitly distinguish those tests from real backend integration tests.
+
+---
+
+# 10. QUALITY, PERFORMANCE AND SECURITY
+
+Review:
+
+- Unnecessary network requests.
+- Duplicate requests.
+- Memory leaks.
+- Event listener cleanup.
+- Error-handling consistency.
+- Sensitive logging.
+- Token exposure.
+- Request retry risks.
+- Cache isolation between users.
+- Unnecessary dependencies.
+- Bundle impact.
+
+Do not sacrifice security or correctness for performance.
+
+Measure actual performance where runtime execution is available.
+
+Do not claim performance improvements without evidence.
+
+---
+
+# 11. STRICT IMPLEMENTATION BOUNDARIES
+
+This task is limited to shared Client Frontend technical infrastructure.
+
+You are authorized to modify the frontend infrastructure files required for this task.
+
+You are NOT authorized to:
+
+- Modify Patient business features.
+- Modify Provider business features.
+- Redesign booking logic.
+- Add or change backend routes.
+- Modify backend controllers or services.
+- Modify database schemas.
+- Change business rules.
+- Change commissions or wallet logic.
+- Change financial functionality.
+- Modify Admin application files.
+- Remove working features.
+- Replace existing architecture without justification.
+
+If an underlying backend problem is discovered, document it clearly and do not silently modify the backend.
+
+---
+
+# 12. DEFINITION OF DONE
+
+Feature 00 is complete only when:
+
+- The actual frontend and Client API architecture is understood.
+- The correct backend connection is established.
+- The shared API client is reliable.
+- Request and response handling is consistent.
+- Error handling preserves meaningful backend information.
+- Authentication integration follows the real session contract.
+- Query management is correctly configured.
+- Upload infrastructure is reusable.
+- Environment configuration is documented and validated.
+- Infrastructure tests pass.
+- Existing application functionality is preserved.
+- No unapproved backend or database changes were made.
+
+Runtime checks that cannot execute because of environment restrictions must remain explicitly BLOCKED.
+
+---
+
+# 13. REQUIRED DELIVERY REPORT
+
+At the end, provide:
+
+1. Actual Project Architecture.
+2. Frontend and Client API Source Identification.
+3. Backend Connection Architecture.
+4. API Client Implementation.
+5. Authentication Integration Contract.
+6. Query Management Implementation.
+7. File Upload Infrastructure.
+8. Environment Configuration.
+9. Files Modified and Added.
+10. Automated Test Results.
+11. Real Backend Connectivity Results.
+12. Lint and Type Check Results.
+13. Production Build Results.
+14. Confirmed Defects.
+15. Environment Blockers.
+16. Remaining Technical Debt.
+17. Feature 01 Readiness Assessment.
+
+For each change, provide the actual file path and explain why it was needed.
+
+Distinguish clearly between:
+
+- Implemented.
+- Tested and passed.
+- Tested and failed.
+- Blocked.
+- Not tested.
+
+Do not fabricate outputs or screenshots.
+
+---
+
+# FINAL STOP CONDITION
+
+Complete Feature 00 only.
+
+Do not start Feature 01.
+
+Do not implement Patient or Provider pages.
+
+Do not begin authentication screens.
+
+Deliver the implementation and its evidence-based acceptance report.
+
+Stop and wait for our review and explicit authorization before proceeding to Feature 01.

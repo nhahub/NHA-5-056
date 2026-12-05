@@ -1,0 +1,765 @@
+/*
+ * Patient area look (from the Stitch design): water glass, droplets, glass tooltips, hero gradient,
+ * dark-mode brand color, and slow smooth hover. Only used under .patient-area.
+ * The HEX values of the Stitch design live here only; components use the pt-* class names.
+ */
+.patient-area {
+  --pt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pt-logo: #00666b; /* logo and language pill: a darker step of the brand color */
+  --pt-switch-track: #00666b;
+}
+
+/* Dark mode in the design: mint primary instead of the shared teal. */
+[data-theme='dark'] .patient-area {
+  --primary: #7ae0d0;
+  --primary-hover: #9aeadd;
+  --primary-active: #5fcfbf;
+  --on-primary: #051b1d;
+  --primary-soft: #00333a;
+  --text-link: #7ae0d0;
+  --border-focus: #7ae0d0;
+  --focus-ring: #7ae0d0;
+  --pt-logo: #39a8ad;
+  --pt-switch-track: #1f8a8f;
+}
+
+/* Smooth, never sharp: every color change takes 300ms. */
+.patient-area a,
+.patient-area button,
+.patient-area input {
+  transition-property: background-color, border-color, color, box-shadow, filter, opacity, transform;
+  transition-duration: 300ms;
+  transition-timing-function: var(--pt-ease);
+}
+
+/* ---- Glass panel (sidebar capsule, search, big buttons) ---- */
+.pt-glass {
+  background: radial-gradient(120% 100% at 15% 0%, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.08) 100%);
+  backdrop-filter: blur(8px) saturate(115%);
+  -webkit-backdrop-filter: blur(8px) saturate(115%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(5, 27, 29, 0.06), 0 10px 28px rgba(5, 27, 29, 0.12), 0 2px 6px rgba(5, 27, 29, 0.07);
+}
+input.pt-glass {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #051b1d;
+}
+[data-theme='dark'] .pt-glass {
+  background: radial-gradient(120% 100% at 15% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.25), 0 12px 30px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.24);
+}
+[data-theme='dark'] input.pt-glass {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+.pt-glass:hover:not(input) {
+  filter: brightness(1.05);
+}
+[data-theme='dark'] .pt-glass:hover:not(input) {
+  filter: brightness(1.22);
+}
+
+/* ---- Droplet (round buttons, idle nav items) ---- */
+.pt-droplet {
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.14) 55%, rgba(255, 255, 255, 0.06) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.92), inset 0 -1px 2px rgba(5, 27, 29, 0.07), 0 4px 10px rgba(5, 27, 29, 0.09);
+}
+.pt-droplet-active {
+  background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.24) 55%, rgba(255, 255, 255, 0.1) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 1), inset 0 -2px 4px rgba(5, 27, 29, 0.09), 0 6px 14px rgba(5, 27, 29, 0.13);
+}
+[data-theme='dark'] .pt-droplet {
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.44), inset 0 -1px 2px rgba(0, 0, 0, 0.28), 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+[data-theme='dark'] .pt-droplet-active {
+  background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0.05) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.65), inset 0 -2px 4px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.38);
+}
+.pt-droplet:hover {
+  filter: brightness(1.04);
+}
+[data-theme='dark'] .pt-droplet:hover {
+  filter: brightness(1.3);
+}
+
+/* ---- Phone bottom bar ---- */
+.pt-bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.1) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 -8px 24px rgba(5, 27, 29, 0.1);
+}
+[data-theme='dark'] .pt-bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 -8px 24px rgba(0, 0, 0, 0.38);
+}
+
+/* ---- Tooltip on the sidebar icons: glass, appears on hover and keyboard focus ---- */
+.pt-tip {
+  position: relative;
+}
+.pt-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  inset-inline-start: calc(100% + 14px);
+  top: 50%;
+  translate: 0 -50%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(255, 255, 255, 0.85);
+  color: #051b1d;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 20px rgba(5, 27, 29, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: opacity 300ms var(--pt-ease);
+}
+[data-theme='dark'] .pt-tip::after {
+  background: rgba(11, 38, 41, 0.85);
+  color: #e8f1f1;
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+.pt-tip:hover::after,
+.pt-tip:focus-visible::after {
+  opacity: 1;
+}
+
+/* ---- Hero banner: same teal gradient in both modes ---- */
+.pt-hero {
+  background: linear-gradient(135deg, #00585d 0%, #003a3f 60%, #042427 100%);
+  color: #ffffff;
+}
+.pt-hero-text {
+  color: rgba(255, 255, 255, 0.9);
+}
+.pt-hero-btn {
+  background: #ffffff;
+  color: #00585d;
+}
+.pt-hero-btn:hover {
+  background: #d3efea;
+}
+[data-theme='dark'] .pt-hero-btn {
+  background: #7ae0d0;
+  color: #051b1d;
+}
+[data-theme='dark'] .pt-hero-btn:hover {
+  background: #a9ece1;
+}
+
+/* ================= g03: motion and details ================= */
+
+/*
+ * Smooth dark/light and Arabic/English change: the browser keeps the old picture, prepares the new one and
+ * cross-fades them (same View Transition as the admin: 550ms for the theme, 480ms for the language).
+ * Nothing goes black in between. <html> carries data-pt-vt only while it runs.
+ */
+html[data-pt-vt='theme']::view-transition-old(root),
+html[data-pt-vt='theme']::view-transition-new(root) {
+  animation-duration: 550ms;
+  animation-timing-function: ease-in-out;
+}
+html[data-pt-vt='lang']::view-transition-old(root),
+html[data-pt-vt='lang']::view-transition-new(root) {
+  animation-duration: 480ms;
+  animation-timing-function: ease-in-out;
+}
+/*
+ * g06 speed: while the fade runs, the live page under it does no work of its own. No colour transitions
+ * (they would repaint every card for 300ms inside the fade), no running animations (heartbeat, rise-in)
+ * and no blur (blur is the costliest thing to repaint). The fade itself is untouched.
+ */
+html[data-pt-vt] *:not(.pt-lang-knob):not(.pt-lang-label),
+html[data-pt-vt] *::before,
+html[data-pt-vt] *::after {
+  transition: none !important;
+  animation-play-state: paused !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-pt-vt]::view-transition-group(root) {
+  animation-duration: inherit;
+}
+/* After a switch the page's own rise-in stays off, so it never plays again on top of the fade. */
+html[data-pt-calm] .pt-stagger > * {
+  animation: none !important;
+}
+
+/* Small fade-in for things that appear (logo, theme and language rows). */
+@keyframes pt-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pt-fade {
+  animation: pt-fade-in 320ms var(--pt-ease) backwards;
+}
+
+
+.pt-logo-ink {
+  color: var(--pt-logo);
+}
+
+/* ---- Language capsule: EN | AR, a white circle slides to the active side ---- */
+.pt-lang {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 96px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--pt-switch-track);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.22);
+  color: #ffffff;
+  cursor: pointer;
+}
+.pt-lang:hover {
+  filter: brightness(1.12);
+}
+.pt-lang:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.pt-lang-label {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  width: 40px;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.92);
+  transition: color 400ms var(--pt-ease);
+}
+.pt-lang-label[data-on='true'] {
+  color: var(--pt-switch-track);
+}
+.pt-lang-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  transition:
+    transform 380ms cubic-bezier(0.34, 1.3, 0.5, 1),
+    width 200ms var(--pt-ease),
+    box-shadow 300ms var(--pt-ease);
+}
+.pt-lang:hover .pt-lang-knob {
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.38);
+}
+.pt-lang[data-side='ar'] .pt-lang-knob {
+  transform: translateX(56px);
+}
+/* While pressed the knob stretches a little, like a drop of water. */
+.pt-lang:active .pt-lang-knob {
+  width: 42px;
+}
+.pt-lang[data-side='ar']:active .pt-lang-knob {
+  transform: translateX(46px);
+}
+
+/* ---- Theme button: the admin heart with its pulse line (same colors move over 300ms) ---- */
+.pt-heart {
+  transition: transform 300ms var(--pt-ease);
+  stroke: none;
+}
+.pt-heart-btn:hover .pt-heart {
+  transform: scale(1.1);
+}
+.pt-heart-shape {
+  fill: var(--primary);
+  fill-opacity: 0;
+  stroke: var(--primary-hover);
+  transition:
+    fill-opacity 300ms var(--pt-ease),
+    stroke 300ms var(--pt-ease),
+    fill 300ms var(--pt-ease);
+}
+.pt-heart-pulse {
+  stroke: var(--primary);
+  transition: stroke 300ms var(--pt-ease);
+}
+.pt-heart[data-dark='true'] .pt-heart-shape {
+  fill-opacity: 0.9;
+  stroke: var(--primary);
+}
+.pt-heart[data-dark='true'] .pt-heart-pulse {
+  stroke: var(--on-primary);
+}
+
+/* ---- "Test data" tag ---- */
+.pt-demo-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: #f4846a;
+  color: #051b1d;
+  box-shadow: 0 2px 6px rgba(5, 27, 29, 0.25);
+}
+
+/* Coral round icon background (offers), as in the design. */
+.pt-tone-coral {
+  background: #fff0ec;
+  color: #9e341d;
+}
+[data-theme='dark'] .pt-tone-coral {
+  background: #f4846a;
+  color: #051b1d;
+}
+
+/* ---- Press and hover details ---- */
+.patient-area :is(button, a[class*='rounded-']):not(:disabled):active {
+  transform: scale(0.97);
+}
+.patient-area .pt-lang:active {
+  transform: none;
+}
+.patient-area form[role='search'] {
+  transition: transform 300ms var(--pt-ease);
+}
+.patient-area form[role='search']:focus-within {
+  transform: scale(1.012);
+}
+.patient-area input[type='search']:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+.patient-area input.pt-glass:hover:not(:focus) {
+  border-color: color-mix(in srgb, var(--primary) 60%, transparent);
+}
+
+/* Overview card hover: a soft tint of the brand color (never the same color as the card behind it). */
+.pt-stat:hover {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, var(--background));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-fade {
+    animation: none;
+  }
+  .pt-lang-knob {
+    transition: none;
+  }
+}
+
+/* ================= g04 ================= */
+
+/* Sidebar popover (narrow sidebar): slides out beside the icon on hover or focus. */
+.pt-pop {
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-10px) scale(0.96);
+  transform-origin: left center;
+  transition:
+    opacity 220ms var(--pt-ease),
+    transform 340ms cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+[dir='rtl'] .pt-pop {
+  transform: translateX(10px) scale(0.96);
+  transform-origin: right center;
+}
+.pt-item:hover > .pt-pop,
+.pt-item:focus-within > .pt-pop {
+  pointer-events: auto;
+  opacity: 1;
+  transform: none;
+}
+
+/* Page content rises in one block after another (staggered fade-up, as in the design). */
+@keyframes pt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pt-stagger > * {
+  animation: pt-rise 500ms var(--pt-ease) backwards;
+}
+.pt-stagger > *:nth-child(2) {
+  animation-delay: 70ms;
+}
+.pt-stagger > *:nth-child(3) {
+  animation-delay: 140ms;
+}
+.pt-stagger > *:nth-child(4) {
+  animation-delay: 210ms;
+}
+.pt-stagger > *:nth-child(5) {
+  animation-delay: 280ms;
+}
+
+/* Hero decoration color (heartbeat line and circle). */
+.pt-hero-art {
+  color: #7ae0d0;
+}
+
+/* Cards lift softly on hover. */
+.pt-stat {
+  transition:
+    transform 300ms var(--pt-ease),
+    box-shadow 300ms var(--pt-ease),
+    background-color 300ms var(--pt-ease),
+    border-color 300ms var(--pt-ease);
+}
+.pt-stat:hover {
+  box-shadow: 0 10px 24px rgba(5, 27, 29, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-stagger > *,
+  .pt-pop {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ================= g05 ================= */
+
+/* The open sidebar sits over the page, so it gets a denser glass: the page behind never makes the labels hard to read. */
+.pt-glass.pt-capsule-open {
+  /* Fully solid panel (the page never shows through the labels), with a faint sheen to keep the glass look. */
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 55%), var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+
+/* Rows in the two bottom panels: a soft tint on hover (never the same color as the panel behind). */
+.pt-row {
+  transition: background-color 300ms var(--pt-ease);
+}
+.pt-row:hover {
+  background: color-mix(in srgb, var(--primary) 9%, var(--background));
+}
+[data-theme='dark'] .pt-row:hover {
+  background: color-mix(in srgb, var(--primary) 12%, var(--background));
+}
+
+/* "View details": underline slides in, the color brightens a little. */
+.pt-link {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+}
+.pt-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Hero cards straighten and lift on hover. */
+.pt-hero-card {
+  transition:
+    transform 400ms var(--pt-ease),
+    box-shadow 400ms var(--pt-ease);
+}
+.pt-hero-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+}
+
+/* The ECG trace: drawn left to right in 3.2s, held, then fades out; one cycle is 5.6s. */
+@keyframes pt-ecg {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  57% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  80% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.pt-pulse-glow {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 5px rgba(95, 216, 198, 0.7));
+  animation: pt-ecg 5.6s linear infinite;
+}
+
+/* The sun/moon-less top row: the search field and the round buttons answer hover and press softly. */
+.pt-heart-btn:active {
+  transform: scale(0.94);
+}
+
+/* g07: the narrow-sidebar popover is fully solid (never see-through) and stays above the page. */
+.pt-pop > div {
+  background-color: var(--surface) !important;
+  background-image: none !important;
+  opacity: 1;
+  isolation: isolate;
+}
+
+/* g07: smooth page scrolling in the patient area (not with "reduce motion"). */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.patient-area) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* g08: the language knob keeps its own live layer during the fade, so it moves at once in both directions. */
+/* Only the clicked pill (data-vt-live, set in LanguageSwitch) takes the name: two with one name abort the transition. */
+html[data-pt-vt='lang'] .pt-lang[data-vt-live] {
+  view-transition-name: pt-lang;
+}
+html[data-pt-vt]::view-transition-old(pt-lang) {
+  display: none;
+}
+html[data-pt-vt]::view-transition-new(pt-lang) {
+  animation: none;
+  opacity: 1;
+}
+
+/* g08: the open sidebar scrolls inside when it is taller than the screen. Nothing overlaps. */
+@media (prefers-reduced-motion: no-preference) {
+  .pt-side-scroll {
+    scroll-behavior: smooth;
+  }
+}
+
+/*
+ * g09: thin, rounded, theme-colored scrollbars (page and sidebar). Invisible when idle: the thumb fades in while
+ * you scroll or point at it and fades out again about a second after. No hard track.
+ */
+html:has(.patient-area) {
+  --pt-sb-thumb: rgba(5, 27, 29, 0.38);
+}
+html[data-theme='dark']:has(.patient-area) {
+  --pt-sb-thumb: rgba(122, 224, 208, 0.5);
+}
+html:has(.patient-area)::-webkit-scrollbar,
+.patient-area ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+  background: transparent;
+}
+html:has(.patient-area)::-webkit-scrollbar-track,
+.patient-area ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html:has(.patient-area)::-webkit-scrollbar-thumb,
+.patient-area ::-webkit-scrollbar-thumb {
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background-color: transparent;
+  background-clip: padding-box;
+  transition: background-color 450ms var(--pt-ease);
+}
+html[data-pt-scrolling]:has(.patient-area)::-webkit-scrollbar-thumb,
+.patient-area [data-pt-scrolling]::-webkit-scrollbar-thumb,
+html:has(.patient-area)::-webkit-scrollbar-thumb:hover,
+.patient-area ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--pt-sb-thumb);
+}
+/* Firefox has no fade: a thin, soft bar. */
+@supports not selector(::-webkit-scrollbar) {
+  html:has(.patient-area),
+  .patient-area * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--pt-sb-thumb) transparent;
+  }
+}
+
+/*
+ * g12: dark mode is flat. No blur, no see-through gradient fills, no edge highlights, no glow on panels.
+ * Solid dark surfaces with a plain 1px line. Light mode keeps the glass look above, untouched.
+ * (The ECG line, the heart button and the language switch are not part of this.)
+ */
+[data-theme='dark'] .patient-area .pt-glass,
+[data-theme='dark'] .patient-area .pt-glass.pt-capsule-open {
+  background: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+[data-theme='dark'] .patient-area .pt-glass.pt-capsule-open.pt-mobile-drawer {
+  background: var(--surface-sunken);
+}
+[data-theme='dark'] .patient-area input.pt-glass {
+  background: var(--surface-secondary);
+  color: #ffffff;
+}
+[data-theme='dark'] .patient-area .pt-droplet {
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+[data-theme='dark'] .patient-area .pt-droplet-active {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: none;
+}
+[data-theme='dark'] .patient-area .pt-bar {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  box-shadow: none;
+}
+[data-theme='dark'] .patient-area .pt-tip::after {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+[data-theme='dark'] .patient-area .pt-stat:hover,
+[data-theme='dark'] .patient-area .pt-hero-card:hover,
+[data-theme='dark'] .patient-area .pt-pop > div {
+  box-shadow: none;
+}
+/* The round open/close arrow beside the logo: no ring in dark mode either. */
+[data-theme='dark'] .patient-area aside > button.pt-droplet {
+  border-color: transparent;
+}
+
+/* g15: the bottom block of the open sidebar (theme heart, language pill, profile) is smaller than the nav rows. */
+.patient-area aside .pt-heart-btn {
+  width: 26px;
+  height: 26px;
+}
+.patient-area aside .pt-heart-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.patient-area aside .pt-lang {
+  width: 64px;
+  height: 26px;
+}
+.patient-area aside .pt-lang-label {
+  width: 26px;
+  font-size: 10px;
+}
+.patient-area aside .pt-lang-knob {
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+}
+.patient-area aside .pt-lang[data-side='ar'] .pt-lang-knob {
+  transform: translateX(38px);
+}
+.patient-area aside .pt-lang:active .pt-lang-knob {
+  width: 30px;
+}
+.patient-area aside .pt-lang[data-side='ar']:active .pt-lang-knob {
+  transform: translateX(28px);
+}
+
+/* g18: the controls in the page header (theme heart, language pill) match the 40px header buttons. */
+.patient-area main header .pt-heart-btn {
+  width: 40px;
+  height: 40px;
+}
+.patient-area main header .pt-heart-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.patient-area main header .pt-lang {
+  width: 88px;
+  height: 36px;
+}
+.patient-area main header .pt-lang-label {
+  width: 44px;
+  font-size: 12px;
+}
+.patient-area main header .pt-lang-knob {
+  top: 4px;
+  left: 8px;
+  width: 28px;
+  height: 28px;
+}
+.patient-area main header .pt-lang[data-side='ar'] .pt-lang-knob {
+  transform: translateX(44px);
+}
+.patient-area main header .pt-lang:active .pt-lang-knob {
+  width: 38px;
+}
+.patient-area main header .pt-lang[data-side='ar']:active .pt-lang-knob {
+  transform: translateX(34px);
+}
+
+/* ---- Menu button: hamburger <-> X (bars slide apart, shrink to dots, then become an X) ---- */
+.pt-burger { position: relative; display: block; width: 24px; height: 24px; color: currentColor; }
+.pt-burger i { position: absolute; left: 3px; width: 18px; height: 2.5px; border-radius: 9999px; background: currentColor; transform-origin: center; }
+.pt-burger i:nth-child(1) { top: 5.75px; }
+.pt-burger i:nth-child(2) { top: 10.75px; }
+.pt-burger i:nth-child(3) { top: 15.75px; }
+.pt-burger[data-open='true'] i:nth-child(1) { transform: translate(4.5px, 0.5px) rotate(-45deg) scaleX(0.6); }
+.pt-burger[data-open='true'] i:nth-child(2) { transform: rotate(45deg) scaleX(1.15); }
+.pt-burger[data-open='true'] i:nth-child(3) { transform: translate(-4.5px, -0.5px) rotate(-45deg) scaleX(0.6); }
+@media (prefers-reduced-motion: no-preference) {
+  .pt-burger[data-anim='true'] i { animation-duration: 650ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); animation-fill-mode: both; }
+  .pt-burger[data-anim='true'][data-open='true'] i:nth-child(1) { animation-name: pt-b1; }
+  .pt-burger[data-anim='true'][data-open='true'] i:nth-child(2) { animation-name: pt-b2; }
+  .pt-burger[data-anim='true'][data-open='true'] i:nth-child(3) { animation-name: pt-b3; }
+  .pt-burger[data-anim='true'][data-open='false'] i:nth-child(1) { animation-name: pt-b1r; animation-direction: reverse; }
+  .pt-burger[data-anim='true'][data-open='false'] i:nth-child(2) { animation-name: pt-b2r; animation-direction: reverse; }
+  .pt-burger[data-anim='true'][data-open='false'] i:nth-child(3) { animation-name: pt-b3r; animation-direction: reverse; }
+}
+@keyframes pt-b1 { 0% { transform: none; } 30% { transform: translate(2px, 0) scaleX(0.85); } 55%, 62% { transform: translate(5px, 0) scaleX(0.14); } 100% { transform: translate(4.5px, 0.5px) rotate(-45deg) scaleX(0.6); } }
+@keyframes pt-b2 { 0% { transform: none; } 30% { transform: scaleX(0.9); } 55%, 62% { transform: scaleX(0.14); } 100% { transform: rotate(45deg) scaleX(1.15); } }
+@keyframes pt-b3 { 0% { transform: none; } 30% { transform: translate(-2px, 0) scaleX(0.85); } 55%, 62% { transform: translate(-5px, 0) scaleX(0.14); } 100% { transform: translate(-4.5px, -0.5px) rotate(-45deg) scaleX(0.6); } }
+@keyframes pt-b1r { 0% { transform: none; } 30% { transform: translate(2px, 0) scaleX(0.85); } 55%, 62% { transform: translate(5px, 0) scaleX(0.14); } 100% { transform: translate(4.5px, 0.5px) rotate(-45deg) scaleX(0.6); } }
+@keyframes pt-b2r { 0% { transform: none; } 30% { transform: scaleX(0.9); } 55%, 62% { transform: scaleX(0.14); } 100% { transform: rotate(45deg) scaleX(1.15); } }
+@keyframes pt-b3r { 0% { transform: none; } 30% { transform: translate(-2px, 0) scaleX(0.85); } 55%, 62% { transform: translate(-5px, 0) scaleX(0.14); } 100% { transform: translate(-4.5px, -0.5px) rotate(-45deg) scaleX(0.6); } }
+
+/* ---- Mobile drawer: no outline, ring or inner highlight on the panel or the theme button ---- */
+.pt-glass.pt-capsule-open.pt-mobile-drawer,
+[data-theme='dark'] .patient-area .pt-glass.pt-capsule-open.pt-mobile-drawer {
+  border-color: transparent;
+  box-shadow: 0 12px 32px rgba(5, 27, 29, 0.08);
+}
+[data-theme='dark'] .patient-area .pt-glass.pt-capsule-open.pt-mobile-drawer {
+  box-shadow: none;
+}
+.pt-mobile-drawer .pt-heart-btn {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* g28: the ECG glow is a filter repainted every frame; pause the line while the page scrolls (it resumes in place). */
+html[data-pt-scrolling] .pt-pulse-glow {
+  animation-play-state: paused;
+}

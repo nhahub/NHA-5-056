@@ -1,0 +1,53 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test:localization": "node scripts/check-localization.cjs && node --test tests/localization.test.mjs",
+    "test:theme": "node --test tests/theme-runtime.test.mjs",
+    "test:infrastructure": "node --test tests/feature00-infrastructure.test.mjs",
+    "test:query-runtime": "node --test tests/feature00-query-runtime.test.mjs",
+    "test:session": "node --test tests/session-coordinator.test.mjs",
+    "test:discovery": "node --test tests/discovery.test.mjs",
+    "test:schedule": "node --test tests/provider-schedule.test.mjs",
+    "test:marketplace": "node --test tests/marketplace-feature04.test.mjs",
+    "test:registration": "node --test tests/provider-registration.test.mjs",
+    "test:service-applications": "node --test tests/provider-service-feature06.test.mjs",
+    "test:selection": "node --test tests/patient-selection-feature08.test.mjs",
+    "test:chat": "node --test tests/chat-feature10.test.mjs",
+    "test:feedback": "node --test tests/feedback-feature12.test.mjs",
+    "test:notifications": "node --test tests/notifications-feature11.test.mjs"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.10",
+    "@react-oauth/google": "^0.13.5",
+    "@tanstack/react-query": "^5.108.4",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "input-otp": "^1.5.0",
+    "lucide-react": "^1.85.0",
+    "next": "16.4.6",
+    "next-intl": "^4.16.2",
+    "next-themes": "^0.4.6",
+    "qrcode": "^1.5.4",
+    "radix-ui": "^1.8.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-hook-form": "^7.92.0",
+    "server-only": "^0.0.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "6.0.3"
+  }
+}

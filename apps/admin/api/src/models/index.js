@@ -1,0 +1,33 @@
+// Registers every model once (app.js requires this file first), so populate() always finds the model a field
+// points at, whichever route runs first. Services still require the model files they use directly.
+
+module.exports = {
+  Rating: require('./ratingModel'),
+  UserReport: require('./userReportModel'),
+  Staff: require('./staffModel'),
+  Session: require('./sessionModel'),
+  MfaCredential: require('./mfaCredentialModel'),
+  AuditLog: require('./auditLogModel'),
+  User: require('./userModel'),
+  Profession: require('./professionModel'),
+  ProviderProfile: require('./providerProfileModel'),
+  ProviderApplication: require('./providerApplicationModel'),
+  ProviderDocument: require('./providerDocumentModel'),
+  Interview: require('./interviewModel'),
+  PracticalExam: require('./practicalExamModel'),
+  Notification: require('./notificationModel'),
+  PatientProfile: require('./patientProfileModel'),
+  PatientVerification: require('./patientVerificationModel'),
+  ServiceCategory: require('./serviceCategoryModel'),
+  ServiceCatalog: require('./serviceCatalogModel'),
+  ProviderServiceAccess: require('./providerServiceAccessModel'),
+  OnlineExam: require('./onlineExamModel'),
+  ExamAttempt: require('./examAttemptModel'),
+  Service: require('./serviceModel'),
+  LedgerEntry: require('./ledgerEntryModel'),
+  BankTopup: require('./bankTopupModel'),
+  PlatformSetting: require('./platformSettingModel'),
+  Booking: require('./bookingModel'),
+  PatientRequest: require('./patientRequestModel'),
+  Offer: require('./offerModel'),
+};
