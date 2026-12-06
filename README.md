@@ -168,10 +168,10 @@ Known blockers include legacy `/uploads` private-file exposure risk, incomplete 
 
 | Member | Contribution |
 |---|---|
-| Khaled Helaly | Team leader · Provider frontend · Backend |
-| Ahmed Ehab | Backend |
-| Anan Mohamed | Patient experience · Verification · Landing page |
-| Retaj Sameh | Admin · Patient dashboard · Landing page |
+| Khaled Helaly | Team leader  
+| Ahmed Ehab |
+| Anan Mohamed | 
+| Retaj Sameh | 
 
 **Supervisor:** Mohamed Abdelsalam  
 **Program:** Digital Egypt Pioneers Initiative — Software Development / React Frontend Web Developer, 2026  
