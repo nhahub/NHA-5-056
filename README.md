@@ -12,7 +12,7 @@
 
 **Digital Egypt Pioneers Initiative (DEPI) · Software Development · React Frontend Web Developer**
 
-[Product](#1-product-overview) · [Features](#4-feature-catalog) · [Architecture](#6-system-architecture) · [Security](#10-security-and-privacy) · [Setup](#13-local-development) · [QA](#16-quality-assurance-and-release-readiness)
+[Infographic & Video](#project-showcase) · [Product](#1-product-overview) · [Features](#4-feature-catalog) · [Architecture](#6-system-architecture) · [Security](#10-security-and-privacy) · [Setup](#13-local-development) · [QA](#16-quality-assurance-and-release-readiness)
 
 </div>
 
@@ -20,6 +20,26 @@
 
 > [!IMPORTANT]
 > This README describes the supplied consolidated Feature 13 **development candidate**, not a production-certified healthcare system. Features are present at source level unless otherwise qualified. Live Atlas/R2 connectivity, production builds, complete role-based end-to-end acceptance and security remediation are still unverified. The payment system is a simulator; it never processes real money. See the [acceptance report](docs/acceptance/FINAL_ACCEPTANCE_REPORT.md).
+
+## Project Showcase
+
+### Graduation Project Infographic
+
+<p align="center">
+  <a href="docs/readme-assets/project-infographic.png"><img src="docs/readme-assets/project-infographic.png" alt="Tabibi Go graduation project infographic — overview, outcomes, architecture, security, frontend and user journeys" width="100%" /></a>
+</p>
+
+*Presentation infographic supplied by the project team. The 279/280 (99.6%) figure is a historical reported check result, not current acceptance evidence. The six security controls figure is a presentation-level grouping, not an exhaustive inventory or security certification. See [security and privacy](#10-security-and-privacy) and [quality assurance](#16-quality-assurance-and-release-readiness) for source-level details and limitations.*
+
+### Project Demo Video
+
+<p align="center">
+  <a href="https://drive.google.com/file/d/1z9amVfNLEzvEjJx4eOiuCxfEiJjaI2OG/view?usp=drivesdk"><img src="https://img.shields.io/badge/Watch_Project_Demo-Google_Drive-0E9AA7?style=for-the-badge&logo=googledrive&logoColor=white" alt="Watch Project Demo on Google Drive" /></a>
+</p>
+
+[Open the project demo video on Google Drive](https://drive.google.com/file/d/1z9amVfNLEzvEjJx4eOiuCxfEiJjaI2OG/view?usp=drivesdk). Video playback opens on Google Drive; access depends on the owner's sharing permissions.
+
+---
 
 ## Contents
 
@@ -725,6 +745,8 @@ The following is an intended deployment approach, not a deployed environment or 
 | Locale text missing | Run localization checks, inspect literal/dynamic translation keys and test the actual rendered Arabic/English views. |
 
 ## 18. Demonstration guide
+
+[Watch the project demo video on Google Drive](https://drive.google.com/file/d/1z9amVfNLEzvEjJx4eOiuCxfEiJjaI2OG/view?usp=drivesdk).
 
 A coherent graduation demonstration should show the same synthetic journey across the three roles rather than disconnected screenshots. Set up dedicated fixtures and verify each step before presenting.
 
