@@ -17,6 +17,22 @@
 </div>
 
 ---
+---
+
+## Project Demo Video
+
+<div align="center">
+
+### Watch Tabibi Go in Action
+
+[▶ Watch the Full Project Demo](https://drive.google.com/file/d/1z9amVfNLEzvEjJx4eOiuCxfEiJjaI2OG/view?usp=drivesdk)
+
+*Explore the complete platform, user journeys, system architecture and key features.*
+
+</div>
+
+---
+
 
 ## Graduation deliverables
 
