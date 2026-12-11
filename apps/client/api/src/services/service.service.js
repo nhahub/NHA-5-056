@@ -65,7 +65,6 @@ const validateProviderPublishingEligibility = async (userId) => {
     "identityVerification",
     "licenseVerification",
     "experienceVerification",
-    "skillsAssessment"
   ];
   for (const s of STAGES) {
     if (!verification[s] || verification[s].status !== "verified") {

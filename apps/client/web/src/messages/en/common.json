@@ -243,6 +243,9 @@
       "incorrect_information": "Incorrect information",
       "harassment": "Harassment or abuse",
       "safety": "Safety concern",
+      "verbal_abuse": "Verbal abuse",
+      "fraud": "Fraud or scam",
+      "booking_issue": "Booking problem",
       "other": "Other"
     },
     "events": {
@@ -337,6 +340,28 @@
       "account": "Account & applications",
       "feedback": "Reviews & reports",
       "finance": "Wallet"
+    }
+  },
+  "care": {
+    "needs": {
+      "wound_care": "Wound care",
+      "injections_iv": "Injections, cannula and IV",
+      "vital_signs": "Blood pressure, sugar and vital signs",
+      "elderly_care": "Elderly care",
+      "post_surgery": "After-surgery care",
+      "catheter_tubes": "Catheter and feeding tubes",
+      "chronic_followup": "Chronic condition follow-up",
+      "physiotherapy": "Physiotherapy and rehab",
+      "neuro_rehab": "Stroke and nerve rehab",
+      "mobility_support": "Help with moving",
+      "medication_management": "Medication management",
+      "mother_baby": "Mother and baby care"
+    },
+    "mobility": {
+      "independent": "Without help",
+      "needs_help": "With some help",
+      "wheelchair": "Wheelchair",
+      "bedridden": "Mostly in bed"
     }
   }
 }

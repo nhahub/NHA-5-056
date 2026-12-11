@@ -12,6 +12,9 @@ import { ROUTES } from './paths'
 const ProvidersApplicationsPage = lazy(() =>
   import('@/features/providers/pages/ProvidersApplicationsPage').then((m) => ({ default: m.ProvidersApplicationsPage })),
 )
+const VerificationDocumentsPage = lazy(() =>
+  import('@/features/professions/pages/VerificationDocumentsPage').then((m) => ({ default: m.VerificationDocumentsPage })),
+)
 const ProviderApplicationReviewPage = lazy(() =>
   import('@/features/providers/pages/ProviderApplicationReviewPage').then((m) => ({ default: m.ProviderApplicationReviewPage })),
 )
@@ -19,6 +22,7 @@ const ProviderApplicationReviewPage = lazy(() =>
 export const providersRoutes = (
   <>
     <Route path={ROUTES.providers} element={<ProvidersApplicationsPage />} />
+    <Route path={ROUTES.verificationDocuments} element={<VerificationDocumentsPage />} />
     <Route
       path={`${ROUTES.providers}/:applicationId`}
       element={<ProviderApplicationReviewPage />}

@@ -68,6 +68,15 @@ const patientVerificationSchema = new mongoose.Schema(
       type: Date,
       default: null
     },
+    // the Admin API writes its decision here (reviewedAt / reviewedBy = the staff member)
+    reviewedAt: {
+      type: Date,
+      default: null
+    },
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      default: null
+    },
     decidedByAdminId: {
       type: String,
       default: null

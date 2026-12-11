@@ -9,9 +9,10 @@ export const ME_QUERY_KEY = ['me'];
 export function useMe(options = {}) {
   return useQuery({
     queryKey: ME_QUERY_KEY,
-    queryFn: authApi.getMe,
-    staleTime: 0,
-    refetchOnWindowFocus: true,
+    queryFn: ({ signal }) => authApi.getMe({ signal }),
+    // SessionLifecycle handles active-session revalidation, expiry, and cross-tab login/logout signals.
+    staleTime: 5 * 60_000,
+    refetchOnWindowFocus: false,
     retry: false,
     ...options,
   });

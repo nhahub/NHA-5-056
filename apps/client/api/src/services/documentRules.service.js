@@ -1,14 +1,15 @@
 // v3: the documents a provider uploads come from the ADMIN's configuration, never from code:
 //   * the provider type's documentRequirements (professions)          -> scope "provider_type"
 //   * the documents of the catalog services the type can apply for     -> scope "service" (needed to apply)
-// Provider types created before v3 (no documentRequirements yet) fall back to the old static lists
-// (config/documentRequirements.js) until scripts/migrateServicesV3 fills them.
+// A provider type with no saved list yet uses its DEFAULT list (config/documentRequirements.js), picked exactly like
+// the Admin API picks it (apps/admin/api/src/constants/documentRequirements.js): by code, then English name, then its
+// v2 requiredDocumentTypes. So the admin's checklist and this upload screen always name the same documents.
 // The rule shape is the one document.service.js always used: { type, legacyType, label, required, allowMultiple,
 // description, category } plus labelAr / acceptedFormats / maxSizeMb / expiryRequired / scope / serviceIds.
 const ProviderProfile = require("../models/ProviderProfile");
 const Profession = require("../models/Profession");
 const ServiceCatalog = require("../models/ServiceCatalog");
-const { PROFESSION_DOCUMENT_CONFIGS } = require("../config/documentRequirements");
+const { PROFESSION_DOCUMENT_CONFIGS, DOCUMENT_TYPE_NAMES } = require("../config/documentRequirements");
 
 const DEFAULT_FORMATS = ["pdf", "jpg", "jpeg", "png"];
 
@@ -29,20 +30,25 @@ const toRule = (item, scope, extra = {}) => ({
   ...extra
 });
 
-// The static v1/v2 lists, keyed by the English profession name
+// The default list of a provider type with no saved list: by code, then English name, then its v2 types
+const DEFAULT_BY_CODE = { nurse: "Nurse", physiotherapist: "Physical Therapist" };
 const legacyRulesFor = (profession) => {
-  const name = profession?.name || profession?.nameEn || "";
-  const byName = PROFESSION_DOCUMENT_CONFIGS[name] ||
-    (/physio|physical/i.test(name) ? PROFESSION_DOCUMENT_CONFIGS["Physical Therapist"] : null) ||
-    PROFESSION_DOCUMENT_CONFIGS["Nurse"];
-  return (byName || []).map((rule) => ({
-    ...rule,
-    labelAr: rule.labelAr || rule.label,
-    acceptedFormats: DEFAULT_FORMATS,
-    maxSizeMb: 5,
-    expiryRequired: false,
-    scope: "provider_type"
-  }));
+  const name = `${profession?.nameEn || ""} ${profession?.name || ""}`;
+  const listName = DEFAULT_BY_CODE[profession?.code] ||
+    (/nurs/i.test(name) ? "Nurse" : null) ||
+    (/physio|physical/i.test(name) ? "Physical Therapist" : null);
+  const base = { acceptedFormats: DEFAULT_FORMATS, maxSizeMb: 5, expiryRequired: false, scope: "provider_type" };
+  if (listName) {
+    return PROFESSION_DOCUMENT_CONFIGS[listName].map((rule) => ({ ...rule, labelAr: rule.labelAr || rule.label, ...base }));
+  }
+  const types = profession?.requiredDocumentTypes?.length ? profession.requiredDocumentTypes : ["national_id"];
+  return types.map((type) => {
+    const [labelAr, label] = DOCUMENT_TYPE_NAMES[type] || [type, type];
+    return {
+      type, legacyType: type, label, labelAr, category: "provider_type", authority: null,
+      required: true, allowMultiple: false, description: null, ...base
+    };
+  });
 };
 
 // Every document rule of a provider (provider type first, then the services' extra documents)
@@ -50,7 +56,8 @@ const getProviderDocumentRules = async (userId) => {
   const provider = await ProviderProfile.findOne({ userId }).select("professionId").lean();
   const profession = provider?.professionId ? await Profession.findById(provider.professionId).lean() : null;
 
-  const rules = Array.isArray(profession?.documentRequirements)
+  // a saved list (even edited) is the truth; an empty or missing one means "the default list", as in the admin
+  const rules = Array.isArray(profession?.documentRequirements) && profession.documentRequirements.length
     ? [...profession.documentRequirements].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)).map((item) => toRule(item, "provider_type"))
     : legacyRulesFor(profession);
 

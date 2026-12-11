@@ -20,11 +20,13 @@ import {ReportForm} from '@/features/feedback/Feedback';
 import { BookingChat } from '@/features/booking/components/BookingChat';
 import { pickLocalized } from '../../lib/catalog';
 import { ACTIVE_VISIT_STATUSES, REQUEST_STATUS, STATUS_TONE } from '../../constants/statuses';
+import { useNow } from '../../hooks/useNow';
 import { useRequestAction, useRequestDetails } from '../../hooks/useRequests';
 import { providerErrorMessage } from '../../lib/error-message';
 import { formatMoney } from '../../lib/format';
 import { mapsLink } from '../../lib/visits';
 import { PageHeader } from '../common/PageHeader';
+import { ProviderAvatar } from '../common/ProviderAvatar';
 import { QueryError } from '../common/QueryError';
 import { SectionCard } from '../common/SectionCard';
 import { ListSkeleton } from '../common/Skeletons';
@@ -32,6 +34,7 @@ import { StatusBadge } from '../common/StatusBadge';
 import { WhenText } from '../common/WhenText';
 import { DeclineSheet } from '../requests/DeclineSheet';
 import { PatientLine } from '../requests/PatientLine';
+import { CareInfoCard } from './CareInfoCard';
 import { VisitSteps } from './VisitSteps';
 
 /** /provider/visits/[id] — who, where, when, and the next action (start, finish or cancel). */
@@ -44,6 +47,7 @@ export function VisitDetail({ id, embedded = false }) {
   const locale = useLocale();
   const query = useRequestDetails(id, { authoritative: embedded });
   const action = useRequestAction({ serverConfirmed: true });
+  const now = useNow();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [declineOpen, setDeclineOpen] = useState(false);
   const [proposalError, setProposalError] = useState(false);
@@ -105,7 +109,7 @@ export function VisitDetail({ id, embedded = false }) {
   const canStart = visit.status === 'arrived';
   const canCancel = ['confirmed', 'upcoming', 'provider_on_the_way','arrived','pending_payment'].includes(visit.status) || (embedded && visit.status === 'pending');
   const pending = embedded && visit.status === 'pending';
-  const activeProposal = visit.timeProposal?.status === 'pending' && Date.parse(visit.timeProposal.expiresAt) > Date.now();
+  const activeProposal = visit.timeProposal?.status === 'pending' && Date.parse(visit.timeProposal.expiresAt) > now;
   const canPropose = embedded && ['pending','confirmed'].includes(visit.status) && !activeProposal;
   const canFinish = visit.status === REQUEST_STATUS.IN_PROGRESS;
   const { location, patient } = visit;
@@ -135,7 +139,10 @@ export function VisitDetail({ id, embedded = false }) {
 
         <div className="grid gap-5 md:grid-cols-2">
           <SectionCard title={t('patient')} titleId="visit-patient">
-            <PatientLine request={visit} full className={cn('text-sm leading-6', tokens.text)} />
+            <div className="flex items-center gap-3">
+              <ProviderAvatar name={patient.name} photoUrl={patient.photoUrl} size={44} />
+              <PatientLine request={visit} full className={cn('min-w-0 text-sm leading-6', tokens.text)} />
+            </div>
             {/* The call button only while the visit is active; afterwards the number isn't needed. */}
             {patient.phone && ACTIVE_VISIT_STATUSES.has(visit.status) ? (
               <a href={`tel:${patient.phone}`} className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'mt-3')}>
@@ -169,6 +176,8 @@ export function VisitDetail({ id, embedded = false }) {
             )}
           </SectionCard>
         </div>
+
+        <CareInfoCard bookingId={visit.id} status={visit.status} />
 
         {embedded && visit.deliveryMode === 'home_visit' && <p className={cn('text-sm', tokens.textSecondary)}>{schedule('delivery.home_visit')}</p>}
         {embedded && visit.statusHistory.length > 0 && <SectionCard title={schedule('history')}><ol className="space-y-2">{visit.statusHistory.map((entry, index) => <li key={entry._id ?? index} className="flex flex-wrap justify-between gap-2 text-sm"><span>{tr(entry.to === 'pending_provider' ? 'pending' : entry.to === 'provider_rejected' ? 'rejected' : entry.to)}</span><WhenText value={entry.timestamp} /></li>)}</ol></SectionCard>}

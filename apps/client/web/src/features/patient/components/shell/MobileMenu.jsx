@@ -91,7 +91,7 @@ export function MobileMenu() {
         aria-hidden="true"
         onClick={() => setOpen(false)}
         className={cn(
-          'fixed inset-0 z-40 bg-black/45 transition-opacity duration-[600ms] ease-out lg:hidden',
+          'fixed inset-0 z-40 bg-overlay transition-opacity duration-[600ms] ease-out lg:hidden',
           open ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
       />
@@ -216,7 +216,7 @@ export function MobileMenu() {
               onClick={() => logout.mutate()}
               disabled={logout.isPending}
               className={cn(
-                'mt-1 flex h-10 w-full items-center justify-center gap-2 rounded-full text-sm font-medium text-content-secondary transition-colors hover:bg-red-500/10 hover:text-red-600 disabled:opacity-60 dark:hover:bg-red-500/20 dark:hover:text-red-300',
+                'mt-1 flex h-10 w-full items-center justify-center gap-2 rounded-full text-sm font-medium text-content-secondary transition-colors hover:bg-status-error-bg hover:text-status-error disabled:opacity-60',
                 tokens.focusRing,
               )}
             >

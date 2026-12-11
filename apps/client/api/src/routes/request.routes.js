@@ -13,6 +13,9 @@ router.use(authorizeRoles("patient"));
 // POST /api/requests - Create a service request
 router.post("/", requestController.createRequest);
 
+// POST /api/requests/direct - Ask one chosen provider (public profile → service card)
+router.post("/direct", requestController.createDirectRequest);
+
 // GET /api/requests - List patient's requests
 router.get("/", requestController.listRequests);
 
@@ -23,8 +26,12 @@ router.get("/:id", requestController.getRequest);
 router.get("/:id/offers", marketplaceController.getRequestOffers);
 router.get("/:id/offers/:offerId", marketplaceController.getRequestOffer);
 
-// POST /api/requests/:id/select - Select an offer (atomic booking creation)
+// POST /api/requests/:id/select - Select an offer (atomic booking creation); on a direct request: accept the
+// provider's counter-proposal
 router.post("/:id/select", marketplaceController.selectOffer);
+
+// POST /api/requests/:id/offers/:offerId/decline - Decline the provider's counter-proposal (direct request)
+router.post("/:id/offers/:offerId/decline", requestController.declineOffer);
 
 // POST /api/requests/:id/cancel - Cancel a request
 router.post("/:id/cancel", requestController.cancelRequest);

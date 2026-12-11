@@ -28,7 +28,45 @@ export interface PatientDetail extends PatientListItem {
     governorate: string | null;
     area: string | null;
   };
+  /** A short-lived link to the patient's photo (private storage), or null */
+  photoUrl: string | null;
+  preferredLanguage: 'ar' | 'en' | null;
+  emergencyContact: { name: string; relation: string | null; phoneMasked: string | null } | null;
+  /** Whether a medical section exists; its content is a separate, audited read that needs the 'medical' permission */
+  medical: { provided: boolean; updatedAt: string | null; canView: boolean };
   verifications: VerificationSummary[];
+}
+
+export type MobilityLevel = 'independent' | 'needs_help' | 'wheelchair' | 'bedridden';
+
+/** GET /patients/:id/medical (staff with 'medical' only; every read is audited) */
+export interface PatientMedical {
+  careNeeds: { code: string; nameAr: string; nameEn: string }[];
+  conditions: string[];
+  chronicDiseases: string[];
+  currentProblems: string;
+  specialCareNeeds: string;
+  surgeries: string[];
+  allergies: string[];
+  medications: string[];
+  mobility: { level: MobilityLevel | null; notes: string };
+  notes: string;
+  none: { allergies: boolean; medications: boolean; chronicDiseases: boolean; surgeries: boolean };
+  shareWithProviders: boolean;
+  updatedAt: string | null;
+  /** 'reviewed' only while the content is exactly what a medical reviewer vouched for */
+  source: 'patient' | 'reviewed';
+  review: { at: string | null; byName: string | null; note: string | null; current: boolean } | null;
+}
+
+export interface PatientMedicalResponse {
+  provided: boolean;
+  medical: PatientMedical | null;
+}
+
+export interface PatientAccountRequest {
+  active: boolean;
+  reason: string;
 }
 
 export interface VerificationSummary {
@@ -95,12 +133,25 @@ export interface PatientVerificationListResponse {
   page: number;
 }
 
+/**
+ * One photo of an identity submission, ready to open: a short-lived link (`expiresIn` seconds) to the file the
+ * patient uploaded in the Client app. `unavailable` says why there is no link (no file, storage not configured, error).
+ */
+export interface PatientVerificationPhoto {
+  url: string | null;
+  kind: 'image' | 'pdf' | null;
+  expiresIn: number | null;
+  unavailable: 'missing' | 'storage_not_configured' | 'error' | null;
+}
+
 export interface PatientVerificationDetail {
   verification: {
     id: string;
     status: 'pending' | 'verified' | 'rejected';
-    idDocumentUrl: string;
-    selfieUrl: string;
+    idDocument?: PatientVerificationPhoto;
+    selfie?: PatientVerificationPhoto;
+    idDocumentUrl: string | null;
+    selfieUrl: string | null;
     rejectionReason: string | null;
     createdAt: string;
     reviewedAt: string | null;

@@ -9,6 +9,7 @@ export const AUTH_ROUTES = Object.freeze({
   entry: '/auth',
   login: '/auth/login',
   register: '/auth/register',
+  verify: '/auth/verify',
   role: '/auth/role',
   forgot: '/auth/forgot',
   reset: '/auth/reset',

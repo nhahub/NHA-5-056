@@ -4,11 +4,12 @@ const path = require('node:path');
 const ts = require('typescript');
 const root = path.resolve(__dirname, '..');
 const locales = ['ar', 'en'];
-const namespaces = ['common', 'auth', 'patient', 'provider', 'public'];
+const namespaces = ['common', 'auth', 'patient', 'provider', 'public', 'landing'];
 const messages = Object.fromEntries(locales.map(locale => [locale, Object.fromEntries(namespaces.map(ns => [ns, JSON.parse(fs.readFileSync(path.join(root, 'src/messages', locale, `${ns}.json`), 'utf8'))]))]));
 const errors = new Set(), dynamic = new Set();
 function leaves(obj, prefix = '') {
-  return Object.entries(obj).flatMap(([k, v]) => typeof v === 'object' && v !== null && !Array.isArray(v) ? leaves(v, `${prefix}${k}.`) : [`${prefix}${k}`]);
+  // arrays (read with t.raw) are walked like objects, so every string inside them is checked too
+  return Object.entries(obj).flatMap(([k, v]) => typeof v === 'object' && v !== null ? leaves(v, `${prefix}${k}.`) : [`${prefix}${k}`]);
 }
 function get(obj, key) { return key ? key.split('.').reduce((v, k) => v?.[k], obj) : obj; }
 for (const locale of locales) {
@@ -57,13 +58,15 @@ for (const sf of program.getSourceFiles()) {
     if (ts.isCallExpression(n)) {
       const callee = n.expression;
       const id = ts.isIdentifier(callee) ? callee : ts.isPropertyAccessExpression(callee) && ['rich','markup','raw'].includes(callee.name.text) ? callee.expression : null;
+      // t.raw() reads a whole list or group, so any value counts; every other call needs a string
+      const raw = ts.isPropertyAccessExpression(callee) && callee.name.text === 'raw';
       const spaces = id && ts.isIdentifier(id) && translator(checker.getSymbolAtLocation(id)?.valueDeclaration);
       if (spaces) {
         const keys = strings(n.arguments[0]);
         if (!keys) dynamic.add(`${loc(n)} ${spaces.join('|')}: ${n.arguments[0]?.getText()}`);
         else for (const ns of spaces) for (const key of keys) {
           const full = ns ? `${ns}.${key}` : key; checked++;
-          for (const locale of locales) if (typeof get(messages[locale], full) !== 'string') errors.add(`${loc(n)} ${locale}: missing ${full}`);
+          for (const locale of locales) if (raw ? get(messages[locale], full) === undefined : typeof get(messages[locale], full) !== 'string') errors.add(`${loc(n)} ${locale}: missing ${full}`);
         }
       }
     }

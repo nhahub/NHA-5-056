@@ -171,6 +171,7 @@ export function adaptRequest(raw) {
       gender: patient.gender ?? null,
       dateOfBirth: patient.dateOfBirth ?? null,
       phone: patient.phone ?? raw.patientPhone ?? null,
+      photoUrl: patient.photoUrl ?? null,
     },
     location: {
       governorate: location.governorate ?? null,
@@ -235,4 +236,27 @@ export function adaptAssessments(json) {
 
   ].sort((a, b) => new Date(a.scheduledAt ?? 0) - new Date(b.scheduledAt ?? 0));
   return { applicationStatus: data?.applicationStatus ?? null, items };
+}
+
+const textList = (value) => (Array.isArray(value) ? value.filter((item) => typeof item === 'string' && item.trim()) : []);
+
+/** GET /provider/visits/:id/care-info → { available, reason, careInfo } */
+export function adaptCareInfo(data) {
+  if (!data.available) return { available: false, reason: data.reason || 'not_provided', careInfo: null };
+  const info = data.careInfo || {};
+  return {
+    available: true,
+    reason: null,
+    careInfo: {
+      careNeeds: textList(info.careNeeds),
+      allergies: textList(info.allergies),
+      noAllergies: info.noAllergies === true,
+      medications: textList(info.medications),
+      chronicDiseases: textList(info.chronicDiseases),
+      mobility: { level: info.mobility?.level || '', notes: info.mobility?.notes || '' },
+      specialCareNeeds: typeof info.specialCareNeeds === 'string' ? info.specialCareNeeds : '',
+      source: info.source === 'reviewed' ? 'reviewed' : 'patient',
+      updatedAt: info.updatedAt ? new Date(info.updatedAt) : null,
+    },
+  };
 }

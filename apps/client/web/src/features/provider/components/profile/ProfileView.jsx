@@ -72,7 +72,7 @@ export function ProfileView() {
             <p className={cn('mt-3 text-xs', tokens.textMuted)}>{t('registration.contactNote')}</p>
             <Link href="/provider/setup" className={cn('mt-3 inline-block text-sm font-semibold underline', tokens.textBrand)}>{t('registration.open')}</Link>
           </SectionCard>
-          {application && <ApplicationStatusCard application={application}/>}
+          {application && <ApplicationStatusCard application={application} interviewPassed={Boolean(status.verification?.interview?.passed)} />}
           <ProfilePhotoCard profile={profile} />
           <ProfileSummary profile={profile} />
           <AccountLinks />

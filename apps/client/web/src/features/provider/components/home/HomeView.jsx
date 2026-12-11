@@ -1,6 +1,7 @@
 'use client';
 
 import { MarketplaceLink } from '@/features/booking/components/MarketplaceLink';
+import { useDirectRequests } from '@/features/booking/hooks/useDirectRequests';
 import { ScheduleLink } from '../schedule/ScheduleLink';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useMyRequests } from '../../hooks/useRequests';
@@ -34,6 +35,9 @@ export function HomeView() {
   const approved = Boolean(profile?.isApproved);
   const requestsQuery = useMyRequests(approved);
   const requests = requestsQuery.data ?? [];
+  // same query (and cache) as the nav badge and the requests page
+  const directQuery = useDirectRequests({ scope: 'open', page: 1, limit: 20 }, approved);
+  const direct = (directQuery.data?.requests ?? []).filter((request) => request.awaitingResponse);
 
   if (status.isLoading) return <HomeSkeleton />;
   if (status.isError) return <QueryError error={status.error} onRetry={status.refetch} />;
@@ -47,7 +51,14 @@ export function HomeView() {
       {account.state !== 'live' ? <SetupBanner progress={progress} account={account} className="mb-6" /> : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <RequestsInbox requests={pendingRequests(requests)} account={account} query={requestsQuery} />
+        <RequestsInbox
+          requests={pendingRequests(requests)}
+          direct={direct}
+          directCount={directQuery.data?.counts?.awaiting ?? 0}
+          account={account}
+          query={requestsQuery}
+          directQuery={approved ? directQuery : null}
+        />
         <div className="flex flex-col gap-6">
           <NextVisitCard visit={nextVisit(requests)} />
           <StatsRow profile={profile} requests={requests} approvedServiceCount={approvedServiceCount} />

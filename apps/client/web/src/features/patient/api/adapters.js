@@ -166,37 +166,6 @@ export function adaptNotifications(json) {
 }
 
 /**
- * Adapts a catalog service for the HeroBanner featured services list.
- * The catalog API returns localized fields: nameAr, nameEn, shortDescriptionAr, shortDescriptionEn,
- * imageUrl, pricing.minPrice, pricing.currency. We preserve both languages so the caller can pick.
- */
-export function adaptService(raw) {
-  if (!raw) return null;
-  const minPrice = raw?.minPrice ?? raw?.pricing?.minPrice ?? raw?.price ?? null;
-  const currency = raw?.currency ?? raw?.pricing?.currency ?? 'EGP';
-  return {
-    id: idOf(raw),
-    nameAr: raw?.nameAr ?? '',
-    nameEn: raw?.nameEn ?? raw?.name ?? '',
-    // legacy title field kept for backward compat
-    title: raw?.nameEn ?? raw?.nameAr ?? raw?.title ?? '',
-    shortDescriptionAr: raw?.shortDescriptionAr ?? null,
-    shortDescriptionEn: raw?.shortDescriptionEn ?? null,
-    imageUrl: raw?.imageUrl ?? null,
-    minPrice,
-    price: minPrice,
-    currency,
-    ratingAvg: raw?.ratingAvg ?? null,
-    estimatedDurationMinutes: raw?.estimatedDurationMinutes ?? raw?.pricing?.estimatedDurationMinutes ?? null,
-  };
-}
-
-export const adaptServices = (json) => {
-  const data = unwrap(json);
-  return listFrom(data, 'services', 'items').map(adaptService).filter(Boolean);
-};
-
-/**
  * The unread-messages count from /chat/unread-count.
  * Backend returns: { success: true, data: { unread: N } }
  */

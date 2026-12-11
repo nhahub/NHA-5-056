@@ -1,30 +1,30 @@
 'use client';
 
+import '@/features/providers/styles/provider-card.css';
 import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
+  ArrowDown,
+  Building2,
   ChevronLeft,
   ChevronRight,
   Clock,
+  House,
   ListFilter,
   MapPin,
+  Send,
+  Stethoscope,
   Users,
+  Video,
+  Wallet,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { toast } from 'sonner';
+import { Suspense, useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
-import { Button, buttonVariants } from '@/components/ui/Button';
-import { Field } from '@/components/ui/Field';
-import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
-import { Textarea } from '@/components/ui/Textarea';
 import { tokens } from '@/components/ui/tokens';
-import { AUTH_ROUTES, ROLES } from '@/features/auth/constants';
+import { ROLES } from '@/features/auth/constants';
 import { useMe } from '@/features/auth/hooks/useMe';
 import { EmptyState } from '@/features/provider/components/common/EmptyState';
-import { Sheet } from '@/features/provider/components/common/Sheet';
 import { StatusBadge } from '@/features/provider/components/common/StatusBadge';
 import { GOVERNORATES, governorateLabel } from '@/features/provider/constants/egypt-areas';
 import {
@@ -35,45 +35,27 @@ import {
   serviceDescription,
   serviceName,
 } from '@/features/provider/lib/catalog';
-import { publicProfilePath } from '@/features/provider/lib/slug';
-import {
-  useCreateDirectRequest,
-  useCreatePublicRequest,
-} from '@/features/service-requests/hooks/usePatientRequests';
+import { RequestOnArrival } from '@/features/service-requests/components/RequestOnArrival';
+import { RequestSheet } from '@/features/service-requests/components/RequestSheet';
 import { SiteHeader } from '@/features/site/components/SiteHeader';
-import { Link, usePathname } from '@/i18n/navigation';
+import { usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils/cn';
 import { FollowScope } from '@/features/providers/components/FollowControl';
-import { ProviderCard } from '@/features/providers/components/ProviderCard';
+import { ProviderCard, ProviderCardSkeleton } from '@/features/providers/components/ProviderCard';
+import { BackButton } from '@/features/providers/components/BackButton';
+import { paletteOf } from '@/features/providers/lib/card-palette.mjs';
+import { photoSrc } from '@/features/provider/lib/photo';
+import { RankedFilters } from '@/features/providers/components/RankedFilters';
+import { DEFAULT_RANKED_FILTERS, rankedQuery } from '@/features/providers/lib/ranked-filters.mjs';
+import { usePatientProfileQuery, useRankedServiceProviders } from '@/features/patient-profile/hooks/usePatientProfile';
 import { ServiceImage } from './ServiceImage';
 import { usePublicService, useServiceApprovedProviders } from '../hooks/usePublicCatalog';
 
 const PROVIDER_PAGE_SIZE = 10;
-
-const normalizeAreaKey = (value) =>
-  String(value || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
-
-function defaultTomorrowDate() {
-  const dt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-}
-
-/** Provider card skeleton */
-function ProviderSkeleton() {
-  return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        'h-44 animate-pulse rounded-2xl border',
-        tokens.surfaceAlt,
-        tokens.border,
-      )}
-    />
-  );
-}
+const DELIVERY_ICON = { home_visit: House, home: House, clinic: Building2, online: Video };
 
 /** Provider list with pagination */
-function ProviderList({ providers, total, page, onPage, onRequest, locale, t }) {
+function ProviderList({ providers, total, page, onPage, locale, t }) {
   const totalPages = Math.ceil(total / PROVIDER_PAGE_SIZE);
   const PrevIcon = locale === 'ar' ? ChevronRight : ChevronLeft;
   const NextIcon = locale === 'ar' ? ChevronLeft : ChevronRight;
@@ -135,46 +117,39 @@ export function ServiceProvidersView({ serviceId }) {
   const t = useTranslations('patient.serviceDetail');
   const tc = useTranslations('patient.catalog');
   const td = useTranslations('patient.discovery');
-  const tf = useTranslations('patient.requestForm');
-  const to = useTranslations('patient.offers');
-  const te = useTranslations('patient.errors');
   const locale = useLocale();
   const pathname = usePathname();
   const me = useMe();
   const isPatientSignedIn = me.data?.role === ROLES.PATIENT;
-  const BackArrow = locale === 'ar' ? ArrowRight : ArrowLeft;
+  // Signed-in patients get the list ranked for them (best match, nearest...); everyone else the public list.
+  // Nothing loads until we know which one it is, so the list never switches under the reader.
+  const meReady = !me.isPending;
+  const rankedMode = meReady && isPatientSignedIn;
 
   // Provider filters
   const [governorateFilter, setGovernorateFilter] = useState('');
   const [sort, setSort] = useState('rating');
+  const [rankedFilters, setRankedFilters] = useState(DEFAULT_RANKED_FILTERS);
   const [providerPage, setProviderPage] = useState(1);
 
-  // Request sheet state
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [targetProvider, setTargetProvider] = useState(null);
-  const [submittedRequest, setSubmittedRequest] = useState(false);
-  const [budget, setBudget] = useState('');
-  const [preferredDate, setPreferredDate] = useState('');
-  const [preferredTime, setPreferredTime] = useState('14:00');
-  const [addressGovernorate, setAddressGovernorate] = useState('');
-  const [city, setCity] = useState('');
-  const [street, setStreet] = useState('');
-  const [buildingNumber, setBuildingNumber] = useState('');
-  const [apartmentNumber, setApartmentNumber] = useState('');
-  const [description, setDescription] = useState('');
-  const [notes, setNotes] = useState('');
-  const [formError, setFormError] = useState('');
+  // Request sheet (a new key per opening gives a fresh form)
+  const [sheet, setSheet] = useState({ open: false, n: 0 });
 
   const serviceQuery = usePublicService(serviceId);
-  const providersQuery = useServiceApprovedProviders(serviceId, {
+  const publicQuery = useServiceApprovedProviders(meReady && !rankedMode ? serviceId : null, {
     governorate: governorateFilter || undefined,
     sort,
     page: providerPage,
     limit: PROVIDER_PAGE_SIZE,
   });
-
-  const createDirect = useCreateDirectRequest();
-  const createPublic = useCreatePublicRequest();
+  const rankedQueryResult = useRankedServiceProviders(
+    serviceId,
+    rankedQuery(rankedFilters, { page: providerPage, limit: PROVIDER_PAGE_SIZE }),
+    { enabled: rankedMode },
+  );
+  const profileQuery = usePatientProfileQuery({ enabled: rankedMode });
+  const hasLocation = Boolean(profileQuery.data?.profile?.location?.governorate);
+  const providersQuery = rankedMode ? rankedQueryResult : publicQuery;
 
   const service = serviceQuery.data;
   const providers = providersQuery.data?.providers ?? [];
@@ -189,81 +164,12 @@ export function ServiceProvidersView({ serviceId }) {
     setSort(val);
     setProviderPage(1);
   };
-
-  const openRequestSheet = (provider = null) => {
-    setTargetProvider(provider);
-    setSubmittedRequest(false);
-    setFormError('');
-    setBudget(service?.minPrice != null ? String(service.minPrice) : '');
-    setPreferredDate((prev) => prev || defaultTomorrowDate());
-    setPreferredTime((prev) => prev || '14:00');
-
-    const providerCov = (provider?.coverage ?? service?.coverageGovernorates ?? []).map(normalizeAreaKey);
-    const matchingGov = GOVERNORATES.find((g) => providerCov.includes(normalizeAreaKey(g.value)));
-    setAddressGovernorate((prev) => {
-      if (prev && (!providerCov.length || providerCov.includes(normalizeAreaKey(prev)))) return prev;
-      return governorateFilter || matchingGov?.value || GOVERNORATES[0].value;
-    });
-    setSheetOpen(true);
+  const handleRankedChange = (next) => {
+    setRankedFilters(next);
+    setProviderPage(1);
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setFormError('');
-
-    const minPrice = Number(service?.minPrice ?? 0);
-    const parsedBudget = Number(budget);
-    if (!Number.isFinite(parsedBudget) || parsedBudget < minPrice) {
-      setFormError(tf('validationBudget', { min: minPrice }));
-      return;
-    }
-    if (!addressGovernorate || city.trim().length < 2 || street.trim().length < 2 || !preferredDate || !preferredTime) {
-      setFormError(tf('validationRequired'));
-      return;
-    }
-    if (description.trim().length < 10) {
-      setFormError(tf('validationDescription'));
-      return;
-    }
-
-    if (targetProvider) {
-      setFormError(tf('directUnavailable'));
-      return;
-    }
-
-    const payload = {
-      ...(targetProvider ? { providerId: targetProvider.id } : {}),
-      catalogId: service.id,
-      budget: parsedBudget,
-      preferredDate,
-      preferredTime,
-      description: description.trim(),
-      notes: notes.trim() || undefined,
-      address: {
-        governorate: addressGovernorate,
-        city: city.trim(),
-        street: street.trim(),
-        buildingNumber: buildingNumber.trim() || undefined,
-        apartmentNumber: apartmentNumber.trim() || undefined,
-      },
-    };
-
-    try {
-      if (targetProvider) {
-        await createDirect.mutateAsync(payload);
-        toast.success(tf('successDirect'));
-      } else {
-        const created = await createPublic.mutateAsync(payload);
-        setSubmittedRequest(String(created._id || created.id));
-        toast.success(tf('successOpen'));
-      }
-      // Public creation records the server-returned request reference above.
-    } catch (error) {
-      const code = error?.code;
-      const localized = code && te.has(code) ? te(code) : null;
-      setFormError(localized || error?.message || te('fallback'));
-    }
-  };
+  const openRequestSheet = () => setSheet((current) => ({ open: true, n: current.n + 1 }));
 
   const filterGovernorateOptions = [
     { value: '', label: tc('allGovernorates') },
@@ -273,22 +179,24 @@ export function ServiceProvidersView({ serviceId }) {
     })),
   ];
 
-  const allowedCoverageNorm = (
-    targetProvider?.coverage?.length
-      ? targetProvider.coverage
-      : service?.coverageGovernorates?.length
-        ? service.coverageGovernorates
-        : []
-  ).map(normalizeAreaKey);
-
-  const allowedFormGovs = allowedCoverageNorm.length
-    ? GOVERNORATES.filter((g) => allowedCoverageNorm.includes(normalizeAreaKey(g.value)))
-    : GOVERNORATES;
-
-  const formGovernorateOptions = (allowedFormGovs.length ? allowedFormGovs : GOVERNORATES).map((item) => ({
-    value: item.value,
-    label: governorateLabel(item.value, locale),
-  }));
+  const number = new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-US');
+  const DeliveryIcon = DELIVERY_ICON[deliveryTypeKey(service?.deliveryType)] || House;
+  const heroStats = [];
+  if (service?.minPrice != null) {
+    let price;
+    try {
+      price = new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-US', { style: 'currency', currency: service.currency || 'EGP', maximumFractionDigits: 0 }).format(service.minPrice);
+    } catch {
+      price = `${number.format(service.minPrice)} ${service.currency || ''}`.trim();
+    }
+    heroStats.push({ key: 'price', icon: Wallet, iconClass: 'text-accent-orange', label: t('minPrice'), value: price, hint: service.pricingUnit ? td(pricingUnitKey(service.pricingUnit)) : null });
+  }
+  if (service?.estimatedDurationMinutes) {
+    heroStats.push({ key: 'duration', icon: Clock, iconClass: 'text-primary', label: t('estimatedDuration'), value: tc('duration', { count: number.format(service.estimatedDurationMinutes) }) });
+  }
+  if (service?.providersCount != null) {
+    heroStats.push({ key: 'providers', icon: Users, iconClass: 'text-secondary', label: tc('statProviders'), value: number.format(service.providersCount) });
+  }
 
   const sortOptions = [
     { value: 'rating', label: t('sortRating') },
@@ -296,31 +204,26 @@ export function ServiceProvidersView({ serviceId }) {
     { value: 'reviews', label: t('sortReviews') },
   ];
 
-  const saving = createDirect.isPending || createPublic.isPending;
-
   return (
     <>
-      <SiteHeader signedIn={isPatientSignedIn} />
+      <SiteHeader />
       <main
         id="main"
         className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:py-12"
       >
-        {/* Breadcrumb back */}
         <div>
-          <Link
-            href="/services"
-            className={cn('inline-flex items-center gap-1.5 text-sm font-medium', tokens.quietLink)}
-          >
-            <BackArrow aria-hidden="true" className="size-4" strokeWidth={1.75} />
-            <span>{t('backToCatalog')}</span>
-          </Link>
+          <BackButton fallback="/services" />
         </div>
 
         {serviceQuery.isPending ? (
-          <div
-            aria-busy="true"
-            className={cn('h-52 animate-pulse rounded-2xl border', tokens.surfaceAlt, tokens.border)}
-          />
+          <div aria-busy="true" className="tg-pc animate-pulse rounded-[32px]">
+            <div className="h-56 rounded-[26px] bg-surface-secondary sm:h-72" />
+            <div className="flex flex-col gap-3 p-6">
+              <div className="h-8 w-1/2 rounded-md bg-surface-secondary" />
+              <div className="h-4 w-3/4 rounded-md bg-surface-secondary" />
+              <div className="h-20 rounded-[18px] bg-surface-secondary" />
+            </div>
+          </div>
         ) : serviceQuery.isError || !service ? (
           <Alert
             tone="error"
@@ -337,76 +240,87 @@ export function ServiceProvidersView({ serviceId }) {
             {/* ── Service Overview ── */}
             <section
               aria-labelledby="service-heading"
-              className={cn('rounded-2xl border p-6 sm:p-8', tokens.surface, tokens.border)}
+              className={cn('tg-pc tg-pc--static rounded-[32px] p-2.5', `tg-pc--${paletteOf(service.category?.id || service.id)}`)}
             >
-              <ServiceImage url={service.imageUrl} priority className="mb-6 aspect-[16/7] max-h-80 rounded-xl"/>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="max-w-[68ch] space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {service.category ? (
-                      <StatusBadge tone="brand" dot={false}>
-                        {pickLocalized(service.category.nameAr, service.category.nameEn, locale)}
-                      </StatusBadge>
-                    ) : null}
-                    {service.providersCount != null ? (
-                      <StatusBadge tone="success">
-                        {t('approvedCount', { count: service.providersCount })}
-                      </StatusBadge>
-                    ) : null}
+              <div className="tg-sc-media aspect-auto h-56 rounded-[26px] sm:h-72">
+                {photoSrc(service.imageUrl) ? (
+                  <div className="tg-sc-media-img">
+                    <ServiceImage url={service.imageUrl} priority className="size-full" />
                   </div>
-                  <h1
-                    id="service-heading"
-                    className={cn('text-[28px] leading-9 font-semibold sm:text-[32px]', tokens.text)}
-                  >
+                ) : (
+                  <>
+                    <div className="tg-pc-banner" aria-hidden="true" />
+                    <span className="tg-sc-icon" aria-hidden="true">
+                      <Stethoscope className="size-20" strokeWidth={1.3} />
+                    </span>
+                  </>
+                )}
+                {service.category ? (
+                  <span className="tg-sc-chip text-xs">{pickLocalized(service.category.nameAr, service.category.nameEn, locale)}</span>
+                ) : null}
+              </div>
+
+              <div className="tg-sc-head -mt-5 px-5 sm:px-7">
+                <span className="tg-pc-pill">
+                  <span className="tg-pc-pill-icon">
+                    <DeliveryIcon aria-hidden="true" className="size-3.5" strokeWidth={2.2} />
+                  </span>
+                  {tc(`delivery.${deliveryTypeKey(service.deliveryType)}`)}
+                </span>
+              </div>
+
+              <div className="px-4 pb-5 sm:px-6 sm:pb-6">
+                <div className="max-w-[68ch] space-y-2">
+                  {service.providersCount != null ? (
+                    <StatusBadge tone={service.providersCount > 0 ? 'success' : 'neutral'}>
+                      {t('approvedCount', { count: service.providersCount })}
+                    </StatusBadge>
+                  ) : null}
+                  <h1 id="service-heading" className={cn('text-[28px] leading-9 font-semibold sm:text-[34px] sm:leading-[42px]', tokens.text)}>
                     {serviceName(service, locale)}
                   </h1>
-                  {serviceDescription(service, locale) ||
-                  service.shortDescriptionEn ||
-                  service.shortDescriptionAr ? (
+                  {serviceDescription(service, locale) || service.shortDescriptionEn || service.shortDescriptionAr ? (
                     <p className={cn('text-base leading-7', tokens.textSecondary)}>
-                      {serviceDescription(service, locale) ||
-                        pickLocalized(service.shortDescriptionAr, service.shortDescriptionEn, locale)}
+                      {serviceDescription(service, locale) || pickLocalized(service.shortDescriptionAr, service.shortDescriptionEn, locale)}
                     </p>
                   ) : null}
                 </div>
 
-                <Button variant="ink" size="md" onClick={() => openRequestSheet(null)}>
-                  {t('requestOpenCta')}
-                </Button>
-              </div>
+                {heroStats.length ? (
+                  <div className="tg-pc-stats mt-6 max-w-2xl" style={{ gridTemplateColumns: `repeat(${heroStats.length}, minmax(0, 1fr))` }}>
+                    {heroStats.map(({ key, icon: Icon, iconClass, label, value, hint }) => (
+                      <div key={key} className="tg-pc-stat py-1">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-content-secondary">
+                          <Icon aria-hidden="true" className={cn('size-4', iconClass)} strokeWidth={2.2} />
+                          {label}
+                        </span>
+                        <span className="text-lg font-semibold text-content [font-variant-numeric:tabular-nums]">{value}</span>
+                        {hint ? <span className="text-xs text-content-muted">{hint}</span> : null}
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
 
-              {/* Service meta */}
-              <dl className="mt-6 grid gap-4 border-t pt-5 sm:grid-cols-2 lg:grid-cols-4">
-                {service.minPrice!=null && <div>
-                  <dt className={cn('text-xs font-medium', tokens.textMuted)}>{t('minPrice')}</dt>
-                  <dd className={cn('mt-1 text-base font-semibold tabular-nums', tokens.text)}>
-                    {service.minPrice} {service.currency} <span className="text-sm font-normal text-content-secondary">{td(pricingUnitKey(service.pricingUnit))}</span>
-                  </dd>
-                </div>}
-                {service.estimatedDurationMinutes ? (
-                  <div>
-                    <dt className={cn('text-xs font-medium', tokens.textMuted)}>{t('estimatedDuration')}</dt>
-                    <dd className={cn('mt-1 flex items-center gap-1.5 text-base font-semibold', tokens.text)}>
-                      <Clock aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                      {tc('duration', { count: service.estimatedDurationMinutes })}
-                    </dd>
-                  </div>
-                ) : null}
-                <div>
-                  <dt className={cn('text-xs font-medium', tokens.textMuted)}>{t('deliveryType')}</dt>
-                  <dd className={cn('mt-1 text-base font-semibold', tokens.text)}>
-                    {tc(`delivery.${deliveryTypeKey(service.deliveryType)}`)}
-                  </dd>
-                </div>
                 {service.coverageGovernorates?.length ? (
-                  <div>
-                    <dt className={cn('text-xs font-medium', tokens.textMuted)}>{t('coverage')}</dt>
-                    <dd className={cn('mt-1 text-sm font-medium', tokens.text)}>
+                  <p className="mt-4 flex items-start gap-1.5 text-sm text-content-secondary">
+                    <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
+                    <span>
+                      <span className="font-medium text-content">{t('coverage')}: </span>
                       {coverageText(service.coverageGovernorates, locale)}
-                    </dd>
-                  </div>
+                    </span>
+                  </p>
                 ) : null}
-              </dl>
+
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <button type="button" onClick={() => openRequestSheet()} className={cn('tg-pc-cta flex-none px-6', tokens.focusRing)}>
+                    <Send aria-hidden="true" className="size-4 rtl:-scale-x-100" strokeWidth={2} />
+                    {t('requestOpenCta')}
+                  </button>
+                  <a href="#providers-heading" className={cn('tg-pc-ghost', tokens.focusRing)}>
+                    {t('seeProviders')}
+                    <ArrowDown aria-hidden="true" className="size-4" strokeWidth={2} />
+                  </a>
+                </div>
 
               {/* Requirements */}
               {(service.requirements?.qualifications?.length ||
@@ -458,6 +372,7 @@ export function ServiceProvidersView({ serviceId }) {
                   </p>
                 </Alert>
               ) : null}
+              </div>
             </section>
 
             {/* ── Provider Discovery ── */}
@@ -474,7 +389,7 @@ export function ServiceProvidersView({ serviceId }) {
                   <p className={cn('mt-1 text-sm', tokens.textSecondary)}>{t('providersSubtitle')}</p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                {rankedMode ? null : <div className="flex flex-wrap items-center gap-2">
                   <ListFilter
                     aria-hidden="true"
                     className={cn('size-4 shrink-0', tokens.textMuted)}
@@ -493,18 +408,26 @@ export function ServiceProvidersView({ serviceId }) {
                     options={sortOptions}
                     className="min-w-[160px]"
                   />
-                </div>
+                </div>}
               </div>
 
+              {rankedMode ? (
+                <div className={cn('rounded-2xl border p-4', tokens.surface, tokens.border)}>
+                  <RankedFilters
+                    idPrefix="service-providers"
+                    value={rankedFilters}
+                    onChange={handleRankedChange}
+                    providerTypes={service.providerTypes ?? []}
+                    hasLocation={hasLocation}
+                  />
+                </div>
+              ) : null}
+
               {/* Provider results */}
-              {providersQuery.isPending ? (
-                <div
-                  aria-busy="true"
-                  aria-label={t('loading')}
-                  className="grid gap-4 md:grid-cols-2"
-                >
-                  {Array.from({ length: 4 }, (_, i) => (
-                    <ProviderSkeleton key={i} />
+              {!meReady || providersQuery.isPending ? (
+                <div aria-busy="true" aria-label={t('loading')} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {Array.from({ length: 3 }, (_, i) => (
+                    <ProviderCardSkeleton key={i} />
                   ))}
                 </div>
               ) : providersQuery.isError ? (
@@ -524,7 +447,7 @@ export function ServiceProvidersView({ serviceId }) {
                   title={t('noProvidersTitle')}
                   description={t('noProvidersBody')}
                   action={
-                    <Button variant="ink" onClick={() => openRequestSheet(null)}>
+                    <Button variant="ink" onClick={() => openRequestSheet()}>
                       {t('requestOpenCta')}
                     </Button>
                   }
@@ -535,7 +458,6 @@ export function ServiceProvidersView({ serviceId }) {
                   total={providersTotal}
                   page={providerPage}
                   onPage={setProviderPage}
-                  onRequest={openRequestSheet}
                   locale={locale}
                   t={t}
                 />
@@ -545,217 +467,21 @@ export function ServiceProvidersView({ serviceId }) {
         )}
       </main>
 
-      {/* ── Service Request Sheet ── */}
-      <Sheet
-        open={sheetOpen}
-        onOpenChange={setSheetOpen}
-        title={
-          targetProvider
-            ? tf('directTitle', { provider: targetProvider.fullName })
-            : tf('openTitle')
-        }
-        description={
-          service
-            ? `${tf('serviceLabel')}: ${serviceName(service, locale)}`
-            : undefined
-        }
-        closeLabel={tf('cancel')}
-        footer={
-          submittedRequest ? (
-            <>
-              <Button variant="secondary" onClick={() => setSheetOpen(false)}>
-                {tf('cancel')}
-              </Button>
-              <Link
-                href={`/patient/requests/${submittedRequest}`}
-                className={buttonVariants({ variant: 'ink', size: 'md' })}
-              >
-                {to('viewRequest')}
-              </Link>
-            </>
-          ) : !isPatientSignedIn ? (
-            <>
-              <Button variant="secondary" onClick={() => setSheetOpen(false)}>
-                {tf('cancel')}
-              </Button>
-              <Link
-                href={{ pathname: AUTH_ROUTES.login, query: { returnTo: pathname } }}
-                className={buttonVariants({ variant: 'ink', size: 'md' })}
-              >
-                {tf('signInToSubmit')}
-              </Link>
-            </>
-          ) : (
-            <>
-              <Button
-                variant="secondary"
-                onClick={() => setSheetOpen(false)}
-                disabled={saving}
-              >
-                {tf('cancel')}
-              </Button>
-              <Button
-                type="submit"
-                form="patient-service-request-form"
-                loading={saving}
-              >
-                {targetProvider ? tf('submitDirect') : tf('submitOpen')}
-              </Button>
-            </>
-          )
-        }
-      >
-        {submittedRequest ? (
-          <Alert tone="success">
-            <div className="flex items-start gap-2">
-              <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-              <p>{targetProvider ? tf('successDirect') : tf('successOpen')}</p>
-            </div>
-          </Alert>
-        ) : !isPatientSignedIn ? (
-          <Alert tone="info">
-            <p className="font-semibold">{t('loginRequiredTitle')}</p>
-            <p className="mt-1">{t('loginRequiredBody')}</p>
-          </Alert>
-        ) : (
-          <form
-            id="patient-service-request-form"
-            onSubmit={handleSubmit}
-            className="flex flex-col gap-3.5"
-          >
-            {formError ? <Alert tone="error">{formError}</Alert> : null}
-
-            <Field
-              id="req-budget"
-              label={tf('budget')}
-              hint={tf('budgetHint', {
-                min: service?.minPrice ?? 0,
-                currency: service?.currency || 'EGP',
-              })}
-            >
-              {(props) => (
-                <Input
-                  {...props}
-                  type="number"
-                  min={service?.minPrice ?? 0}
-                  step="1"
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                  required
-                />
-              )}
-            </Field>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field id="req-date" label={tf('preferredDate')}>
-                {(props) => (
-                  <Input
-                    {...props}
-                    type="date"
-                    value={preferredDate}
-                    onChange={(e) => setPreferredDate(e.target.value)}
-                    required
-                  />
-                )}
-              </Field>
-              <Field id="req-time" label={tf('preferredTime')}>
-                {(props) => (
-                  <Input
-                    {...props}
-                    type="time"
-                    value={preferredTime}
-                    onChange={(e) => setPreferredTime(e.target.value)}
-                    required
-                  />
-                )}
-              </Field>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field id="req-gov" label={tf('governorate')}>
-                {(props) => (
-                  <Select
-                    {...props}
-                    value={addressGovernorate}
-                    onChange={(e) => setAddressGovernorate(e.target.value)}
-                    options={formGovernorateOptions}
-                    placeholder={tf('selectGovernorate')}
-                    required
-                  />
-                )}
-              </Field>
-              <Field id="req-city" label={tf('city')}>
-                {(props) => (
-                  <Input
-                    {...props}
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder={tf('cityPlaceholder')}
-                    required
-                  />
-                )}
-              </Field>
-            </div>
-
-            <Field id="req-street" label={tf('street')}>
-              {(props) => (
-                <Input
-                  {...props}
-                  value={street}
-                  onChange={(e) => setStreet(e.target.value)}
-                  placeholder={tf('streetPlaceholder')}
-                  required
-                />
-              )}
-            </Field>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field id="req-building" label={tf('buildingNumber')}>
-                {(props) => (
-                  <Input
-                    {...props}
-                    value={buildingNumber}
-                    onChange={(e) => setBuildingNumber(e.target.value)}
-                  />
-                )}
-              </Field>
-              <Field id="req-apartment" label={tf('apartmentNumber')}>
-                {(props) => (
-                  <Input
-                    {...props}
-                    value={apartmentNumber}
-                    onChange={(e) => setApartmentNumber(e.target.value)}
-                  />
-                )}
-              </Field>
-            </div>
-
-            <Field id="req-description" label={tf('description')}>
-              {(props) => (
-                <Textarea
-                  {...props}
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder={tf('descriptionPlaceholder')}
-                  required
-                />
-              )}
-            </Field>
-
-            <Field id="req-notes" label={tf('notes')}>
-              {(props) => (
-                <Input
-                  {...props}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder={tf('notesPlaceholder')}
-                />
-              )}
-            </Field>
-          </form>
-        )}
-      </Sheet>
+      {/* ── Public request sheet (eligibility gate inside) ── */}
+      {service ? (
+        <RequestSheet
+          key={sheet.n}
+          open={sheet.open}
+          onOpenChange={(open) => setSheet((current) => ({ ...current, open }))}
+          service={service}
+          returnTo={`${pathname}?request=open`}
+        />
+      ) : null}
+      {service ? (
+        <Suspense fallback={null}>
+          <RequestOnArrival services={[service]} />
+        </Suspense>
+      ) : null}
     </>
   );
 }

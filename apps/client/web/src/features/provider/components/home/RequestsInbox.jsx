@@ -10,49 +10,68 @@ import { PROVIDER_ROUTES } from '../../constants/routes';
 import { EmptyState } from '../common/EmptyState';
 import { QueryError } from '../common/QueryError';
 import { ListSkeleton } from '../common/Skeletons';
+import { DirectInboxItem } from './DirectInboxItem';
 import { InboxItem } from './InboxItem';
 
 const PREVIEW_COUNT = 4;
 
 /**
- * "جديد ليك": the bordered inbox of bookings waiting for an answer. It refreshes on its own every 20s.
- * Before the account is live it explains when requests will start to arrive.
+ * "جديد ليك": the bordered inbox of what waits for this provider's answer — direct requests patients sent them
+ * (with the time left to answer) first, then older-style bookings waiting for confirmation. It refreshes on its
+ * own every 20s. Before the account is live it explains when requests will start to arrive.
  */
-export function RequestsInbox({ requests, account, query }) {
+export function RequestsInbox({ requests, direct = [], directCount = 0, account, query, directQuery = null }) {
   const t = useTranslations('provider.inbox');
   const live = account.state === 'live';
-  const waiting = live ? requests.length : 0;
+  const waiting = live ? Math.max(directCount, direct.length) + requests.length : 0;
+  const loading = query.isPending || Boolean(directQuery?.isPending);
+  const failed = [query, directQuery].filter((item) => item?.isError && !item.data);
+  const items = [
+    ...direct.map((request) => ({ key: `direct:${request.id}`, node: <DirectInboxItem key={`direct:${request.id}`} request={request} /> })),
+    ...requests.map((request) => ({ key: `booking:${request.id}`, node: <InboxItem key={`booking:${request.id}`} request={request} /> })),
+  ];
 
   let body;
   if (!live) {
+    const lockedBodyKey =
+      account.state === 'service_in_progress'
+        ? 'serviceInProgress'
+        : account.state === 'add_service'
+          ? 'addService'
+          : 'notApproved';
+    const lockedCtaKey =
+      account.state === 'service_in_progress'
+        ? 'trackApplicationsCta'
+        : account.state === 'add_service'
+          ? 'addServiceCta'
+          : 'setupCta';
     body = (
       <EmptyState
         compact
         icon={Lock}
         title={t('locked.title')}
-        description={t(`locked.${account.state === 'add_service' ? 'addService' : 'notApproved'}`)}
+        description={t(`locked.${lockedBodyKey}`)}
         action={
           account.href ? (
             <Link href={account.href} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
-              {t(account.state === 'add_service' ? 'locked.addServiceCta' : 'locked.setupCta')}
+              {t(`locked.${lockedCtaKey}`)}
             </Link>
           ) : null
         }
       />
     );
-  } else if (query.isPending) {
+  } else if (loading) {
     body = <ListSkeleton rows={2} />;
-  } else if (query.isError && !query.data) {
-    body = <QueryError error={query.error} onRetry={query.refetch} />;
-  } else if (!waiting) {
+  } else if (failed.length && !items.length) {
+    body = <QueryError error={failed[0].error} onRetry={() => failed.forEach((item) => item.refetch())} />;
+  } else if (!items.length) {
     body = <EmptyState compact icon={Inbox} title={t('empty.title')} description={t('empty.body')} />;
   } else {
     body = (
-      <ul className={cn('divide-y', tokens.divideLine)}>
-        {requests.slice(0, PREVIEW_COUNT).map((request) => (
-          <InboxItem key={request.id} request={request} />
-        ))}
-      </ul>
+      <>
+        {failed.length ? <QueryError className="mb-4" error={failed[0].error} onRetry={() => failed.forEach((item) => item.refetch())} /> : null}
+        <ul className={cn('divide-y', tokens.divideLine)}>{items.slice(0, PREVIEW_COUNT).map((item) => item.node)}</ul>
+      </>
     );
   }
 
@@ -76,13 +95,13 @@ export function RequestsInbox({ requests, account, query }) {
         {live ? <p className={cn('hidden text-xs sm:block', tokens.textMuted)}>{t('autoRefresh')}</p> : null}
       </header>
 
-      <div className="px-4 py-4 sm:px-5" aria-live="polite" aria-busy={live && query.isFetching ? true : undefined}>
+      <div className="px-4 py-4 sm:px-5" aria-live="polite" aria-busy={live && (query.isFetching || directQuery?.isFetching) ? true : undefined}>
         {body}
       </div>
 
       {live && waiting > PREVIEW_COUNT ? (
         <footer className={cn('border-t px-4 py-3 sm:px-5', tokens.border)}>
-          <Link href={PROVIDER_ROUTES.requests} className={cn(inkLink, 'inline-flex items-center gap-1.5 text-sm')}>
+          <Link href={direct.length ? { pathname: PROVIDER_ROUTES.requests, query: { tab: 'direct' } } : PROVIDER_ROUTES.requests} className={cn(inkLink, 'inline-flex items-center gap-1.5 text-sm')}>
             {t('seeAll', { count: waiting })}
             <ArrowLeft aria-hidden="true" className="size-4 ltr:rotate-180" strokeWidth={2} />
           </Link>

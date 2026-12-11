@@ -26,7 +26,12 @@ export function useFinishAuth() {
 
   return useCallback(async () => {
     await resetSessionCache(queryClient);
-    const user = await queryClient.fetchQuery({ queryKey: ME_QUERY_KEY, queryFn: authApi.getMe, staleTime: 0, retry: false });
+    const user = await queryClient.fetchQuery({
+      queryKey: ME_QUERY_KEY,
+      queryFn: ({ signal }) => authApi.getMe({ signal, fresh: true }),
+      staleTime: 0,
+      retry: false,
+    });
     if (!user) throw new ApiError({ status: 401, code: 'SESSION_NOT_ESTABLISHED' });
 
     if (intent === INTENT_PROVIDER && user.role === ROLES.PATIENT) {
@@ -38,9 +43,10 @@ export function useFinishAuth() {
       go(AUTH_ROUTES.role);
       return;
     }
+    const safeTarget = typeof target === 'string' && target.startsWith('/') ? target : AUTH_ROUTES.login;
 
     await celebrate();
     reset();
-    router.replace(target);
+    router.replace(safeTarget);
   }, [queryClient, router, intent, returnTo, go, celebrate, reset, t]);
 }

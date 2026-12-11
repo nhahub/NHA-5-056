@@ -26,6 +26,8 @@ export const PERMISSION_AREAS = [
   'balance',
   'commission',
   'feedback',
+  // patients' private medical information: give it only to medically qualified staff
+  'medical',
 ] as const
 export type PermissionArea = (typeof PERMISSION_AREAS)[number]
 
@@ -44,6 +46,7 @@ export const PERMISSION_LABELS: Record<PermissionArea, string> = {
   balance: 'Balance',
   commission: 'Commission',
   feedback: 'Reviews & Complaints',
+  medical: 'Medical information',
 }
 
 export const ROLE_RANK: Record<StaffRole, number> = {

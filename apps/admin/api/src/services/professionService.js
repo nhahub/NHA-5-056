@@ -10,16 +10,21 @@ const ServiceCatalog = require('../models/serviceCatalogModel');
 const AppError = require('../utils/appError');
 const escapeRegex = require('../utils/escapeRegex');
 const auditService = require('./auditService');
+const { effectiveDocumentRequirements } = require('../constants');
 
 const { statusOf } = Profession;
 
-// What every reader gets: the row, its effective status, and how many providers and services use it
+// What every reader gets: the row, its effective status, the documents a provider of this type uploads (the saved
+// list, or the default one until it is saved: documentRequirementsSource), and how many providers and services use it
 const shape = (doc, counts = {}) => {
   const plain = typeof doc.toJSON === 'function' ? doc.toJSON() : doc;
+  const documents = effectiveDocumentRequirements(plain);
   return {
     ...plain,
     id: plain._id,
     status: statusOf(plain),
+    documentRequirements: documents.requirements,
+    documentRequirementsSource: documents.source,
     providersCount: counts.providers?.get(String(plain._id)) || 0,
     servicesCount: counts.services?.get(String(plain._id)) || 0,
   };

@@ -22,7 +22,10 @@
     "test:chat": "node --test tests/chat-feature10.test.cjs",
     "test:feedback": "node --test tests/feedback*-feature12.test.cjs",
     "test:payment": "node --test tests/payment-simulation.test.cjs",
-    "test:notifications": "node --test tests/notifications-feature11.test.cjs"
+    "test:notifications": "node --test tests/notifications-feature11.test.cjs",
+    "test:patient-profile": "node --test tests/patient-profile-feature13.test.cjs",
+    "seed:demo": "node scripts/seed-demo.js",
+    "test:seed": "node --test tests/seed-demo.test.cjs"
   },
   "keywords": [],
   "author": "",

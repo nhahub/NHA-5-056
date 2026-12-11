@@ -5,7 +5,6 @@ import { formatDateTime } from '@/lib/format'
  * Detailed view for a staff member with permissions and audit info.
  */
 
-'use client';
 import { useAdminLocale as useAdminTextLocale } from '@/features/services/i18n'
 
 

@@ -1,9 +1,0 @@
-[
-  {
-    "role": "public",
-    "locale": "ar",
-    "test": "initial connection",
-    "status": "BLOCKED",
-    "detail": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://localhost:3000/services"
-  }
-]

@@ -22,4 +22,6 @@ export const providerKeys = {
   scheduleRequest: (id) => ['provider', 'schedule', 'request', id],
   requests: () => ['provider', 'requests'],
   request: (id) => ['provider', 'requests', id],
+  // under the request, so refreshing a request also refreshes what the patient shared for it
+  careInfo: (id) => ['provider', 'requests', id, 'care-info'],
 };

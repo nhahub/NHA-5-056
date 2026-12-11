@@ -18,6 +18,8 @@ import type {
   ApproveVerificationResponse,
   RejectVerificationRequest,
   RejectVerificationResponse,
+  PatientMedicalResponse,
+  PatientAccountRequest,
 } from '../types';
 
 export const patientsApi = baseApi.injectEndpoints({
@@ -50,6 +52,42 @@ export const patientsApi = baseApi.injectEndpoints({
       transformResponse: (response: unknown) =>
         unwrapSingle(response as SingleEnvelope<PatientDetailResponse>),
       providesTags: (_result, _error, id) => [{ type: 'Patients', id }],
+    }),
+
+    // The private medical section ('medical' permission). Every read is written to the audit log, so it is fetched
+    // only when the tab is opened and is not kept in the cache once the tab closes.
+    getPatientMedical: builder.query<PatientMedicalResponse, string>({
+      query: (id) => `/patients/${id}/medical`,
+      transformResponse: (response: unknown) =>
+        unwrapSingle(response as SingleEnvelope<PatientMedicalResponse>),
+      keepUnusedDataFor: 0,
+      providesTags: (_result, _error, id) => [{ type: 'Patient', id: `medical:${id}` }],
+    }),
+
+    // Vouch for the medical section as it is now (it shows as "medically reviewed" until the patient edits it)
+    reviewPatientMedical: builder.mutation<PatientMedicalResponse, { id: string; note?: string }>({
+      query: ({ id, note }) => ({ url: `/patients/${id}/medical/review`, method: 'POST', body: { note: note || undefined } }),
+      transformResponse: (response: unknown) =>
+        unwrapSingle(response as SingleEnvelope<PatientMedicalResponse>),
+      async onQueryStarted({ id }, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(patientsApi.util.upsertQueryData('getPatientMedical', id, data));
+        } catch {
+          // the error is shown by the caller
+        }
+      },
+    }),
+
+    // Suspend (sign-in off, sessions end at once) or reactivate a patient's account; the reason goes to the audit log
+    setPatientAccount: builder.mutation<PatientDetailResponse, { id: string; data: PatientAccountRequest }>({
+      query: ({ id, data }) => ({ url: `/patients/${id}/account`, method: 'PATCH', body: data }),
+      transformResponse: (response: unknown) =>
+        unwrapSingle(response as SingleEnvelope<PatientDetailResponse>),
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: 'Patients', id },
+        { type: 'Patients', id: 'LIST' },
+      ],
     }),
 
     // Verifications list
@@ -123,4 +161,7 @@ export const {
   useGetVerificationQuery,
   useApproveVerificationMutation,
   useRejectVerificationMutation,
+  useGetPatientMedicalQuery,
+  useReviewPatientMedicalMutation,
+  useSetPatientAccountMutation,
 } = patientsApi;

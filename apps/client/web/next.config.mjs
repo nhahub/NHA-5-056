@@ -11,7 +11,7 @@ const nextConfig = {
     remotePatterns: (process.env.NEXT_PUBLIC_PHOTO_HOSTS || '').split(',').map(host => host.trim()).filter(Boolean).map(hostname => ({ protocol: 'https', hostname })),
   },
   outputFileTracingIncludes: {
-    '/api/og/providers/[id]': ['./src/features/provider/og/fonts/**'],
+    '/api/og/providers/[id]': ['./src/features/provider/og/fonts/**', './public/images/brand/wordmark-on-dark.png', './public/images/brand/icon.png'],
   },
   turbopack: {
     rules: {

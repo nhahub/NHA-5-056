@@ -1,31 +1,23 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Upload, FileCheck, X, AlertCircle, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { CheckCircle2, FileText, ImagePlus, Loader2, RotateCcw } from 'lucide-react';
 import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
 import { tokens } from '@/components/ui/tokens';
-import { cn } from '@/lib/utils/cn';
 import { uploadDocument } from '@/lib/api/documents';
+import { cn } from '@/lib/utils/cn';
 
 /**
- * Document Upload Field Component
- * Handles file selection, preview, upload progress, and R2 upload integration
- * 
- * Props:
- * - label: Field label
- * - value: Current document URL or file reference
- * - onChange: Callback when upload completes with document data
- * - acceptedTypes: Array of MIME types (default: images and PDF)
- * - maxSizeMB: Maximum file size in MB (default: 5)
- * - documentType: Type of document being uploaded
- * - error: Error message to display
- * - disabled: Whether upload is disabled
+ * One photo of the identity check. Choosing a file uploads it right away (progress shown); the parent gets
+ * `{ documentId, fileName, mimeType, fileSize, previewUrl }` once it is stored. A failed upload can be retried, and
+ * an uploaded photo can be swapped for another one.
  */
 export function DocumentUploadField({
   label,
-  value,
+  hint,
+  value = null,
   onChange,
   acceptedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
   maxSizeMB = 5,
@@ -34,240 +26,131 @@ export function DocumentUploadField({
   disabled = false,
 }) {
   const t = useTranslations('patient.verification');
-  const fileInputRef = useRef(null);
-  
-  const [uploadState, setUploadState] = useState('idle'); // idle | uploading | success | error
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [uploadError, setUploadError] = useState(null);
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [preview, setPreview] = useState(value || null);
+  const inputRef = useRef(null);
+  const [state, setState] = useState(value ? 'done' : 'idle'); // idle | uploading | done | failed
+  const [progress, setProgress] = useState(0);
+  const [problem, setProblem] = useState(null);
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(value?.previewUrl || null);
 
-  // Handle file selection
-  const handleFileSelect = (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    // Validate file type
-    if (!acceptedTypes.includes(file.type)) {
-      setUploadError(t('upload.errors.invalidType'));
-      return;
-    }
-
-    // Validate file size
-    const fileSizeMB = file.size / (1024 * 1024);
-    if (fileSizeMB > maxSizeMB) {
-      setUploadError(t('upload.errors.tooLarge', { max: maxSizeMB }));
-      return;
-    }
-
-    setSelectedFile(file);
-    setUploadError(null);
-    setUploadState('idle');
-
-    // Create preview for images
-    if (file.type.startsWith('image/')) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreview(reader.result);
-      };
-      reader.readAsDataURL(file);
-    } else {
-      setPreview(null);
-    }
-  };
-
-  // Handle upload to R2
-  const handleUpload = async () => {
-    if (!selectedFile) return;
-
+  // One local preview URL per chosen photo, shared with the parent (it shows it again on the review step)
+  async function upload(chosen, previewUrl) {
+    setState('uploading');
+    setProgress(0);
+    setProblem(null);
     try {
-      setUploadState('uploading');
-      setUploadProgress(0);
-      setUploadError(null);
-
-      // Upload using API client with progress tracking
-      const document = await uploadDocument(selectedFile, {
-        documentType: documentType || 'identity_document',
-        onProgress: (percent) => {
-          setUploadProgress(percent);
-        },
-      });
-
-      setUploadState('success');
-      
-      // Pass document data to parent
-      onChange({
+      const document = await uploadDocument(chosen, { documentType, onProgress: setProgress });
+      setState('done');
+      onChange?.({
         documentId: document.documentId,
-        storageKey: document.storageKey,
-        fileName: document.originalFileName,
-        mimeType: document.mimeType,
-        fileSize: document.fileSize,
+        fileName: document.originalFileName || chosen.name,
+        mimeType: document.mimeType || chosen.type,
+        fileSize: document.fileSize || chosen.size,
+        previewUrl,
       });
-
-    } catch (err) {
-      console.error('Upload error:', err);
-      setUploadState('error');
-      setUploadError(err.message || t('upload.errors.uploadFailed'));
+    } catch (failure) {
+      setState('failed');
+      setProblem(failure?.status === 413 ? t('upload.errors.tooLarge', { max: maxSizeMB }) : t('upload.errors.uploadFailed'));
     }
-  };
+  }
 
-  // Handle removing selected file
-  const handleRemove = () => {
-    setSelectedFile(null);
-    setPreview(value || null);
-    setUploadState('idle');
-    setUploadProgress(0);
-    setUploadError(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
+  function choose(event) {
+    const chosen = event.target.files?.[0];
+    event.target.value = '';
+    if (!chosen) return;
+    if (!acceptedTypes.includes(chosen.type)) return setProblem(t('upload.errors.invalidType'));
+    if (chosen.size > maxSizeMB * 1024 * 1024) return setProblem(t('upload.errors.tooLarge', { max: maxSizeMB }));
+    const previewUrl = chosen.type.startsWith('image/') ? URL.createObjectURL(chosen) : null;
+    setFile(chosen);
+    setPreview(previewUrl);
+    onChange?.(null);
+    upload(chosen, previewUrl);
+  }
 
-  const hasFile = selectedFile || value;
-  const isUploading = uploadState === 'uploading';
-  const isSuccess = uploadState === 'success';
+  const busy = state === 'uploading';
+  const fileName = file?.name || value?.fileName;
+  const imagesOnly = acceptedTypes.every((type) => type.startsWith('image/'));
 
   return (
     <div className="space-y-3">
-      {/* Label */}
-      <label className={cn('block text-sm font-semibold', tokens.text)}>
-        {label}
-      </label>
-
-      {/* Upload Area */}
-      <div
-        className={cn(
-          'relative rounded-xl border-2 border-dashed p-6 transition-colors',
-          disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-brand',
-          error ? 'border-red-300' : 'border-gray-300',
-          hasFile && 'border-solid',
-        )}
-        onClick={() => !disabled && !hasFile && fileInputRef.current?.click()}
-      >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept={acceptedTypes.join(',')}
-          onChange={handleFileSelect}
-          disabled={disabled}
-          className="sr-only"
-        />
-
-        {/* Preview or Upload Prompt */}
-        {preview && selectedFile ? (
-          <div className="space-y-3">
-            {/* Image Preview */}
-            {selectedFile.type.startsWith('image/') && (
-              <div className="flex justify-center">
-                <img
-                  src={preview}
-                  alt="Document preview"
-                  className="max-h-48 rounded-lg object-contain"
-                />
-              </div>
-            )}
-
-            {/* File Info */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <FileCheck className="size-5 shrink-0 text-brand" />
-                <div className="min-w-0">
-                  <p className={cn('text-sm font-medium truncate', tokens.text)}>
-                    {selectedFile.name}
-                  </p>
-                  <p className={cn('text-xs', tokens.textMuted)}>
-                    {(selectedFile.size / 1024).toFixed(1)} KB
-                  </p>
-                </div>
-              </div>
-              
-              {!isUploading && !isSuccess && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRemove();
-                  }}
-                  disabled={disabled}
-                >
-                  <X className="size-4" />
-                </Button>
-              )}
-            </div>
-
-            {/* Upload Progress */}
-            {isUploading && (
-              <div className="space-y-2">
-                <div className="relative h-2 w-full overflow-hidden rounded-full bg-gray-200">
-                  <div
-                    className="h-full transition-all duration-300 bg-brand"
-                    style={{ width: `${uploadProgress}%` }}
-                  />
-                </div>
-                <p className={cn('text-xs text-center', tokens.textMuted)}>
-                  {t('upload.uploading')} {uploadProgress}%
-                </p>
-              </div>
-            )}
-
-            {/* Upload Success */}
-            {isSuccess && (
-              <Alert tone="success" className="text-sm">
-                {t('upload.success')}
-              </Alert>
-            )}
-
-            {/* Upload Button */}
-            {!isUploading && !isSuccess && (
-              <Button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleUpload();
-                }}
-                disabled={disabled}
-                className="w-full"
-              >
-                <Upload className="size-4 mr-2" />
-                {t('upload.uploadButton')}
-              </Button>
-            )}
-          </div>
-        ) : value ? (
-          // Existing uploaded document
-          <div className="flex items-center justify-center gap-2">
-            <FileCheck className="size-5 text-green-600" />
-            <span className={cn('text-sm font-medium', tokens.text)}>
-              {t('upload.documentUploaded')}
-            </span>
-          </div>
-        ) : (
-          // Upload Prompt
-          <div className="flex flex-col items-center gap-3 text-center">
-            <div className="rounded-full bg-brand/10 p-3">
-              <Upload className="size-6 text-brand" />
-            </div>
-            <div>
-              <p className={cn('text-sm font-semibold', tokens.text)}>
-                {t('upload.selectFile')}
-              </p>
-              <p className={cn('text-xs mt-1', tokens.textMuted)}>
-                {t('upload.acceptedTypes')} • {t('upload.maxSize', { max: maxSizeMB })}
-              </p>
-            </div>
-          </div>
-        )}
+      <div>
+        <p className={cn('text-sm font-semibold', tokens.text)}>{label}</p>
+        {hint ? <p className={cn('mt-1 text-sm', tokens.textSecondary)}>{hint}</p> : null}
       </div>
 
-      {/* Error Messages */}
-      {(error || uploadError) && (
-        <Alert tone="error" className="text-sm">
-          <AlertCircle className="size-4 mr-2" />
-          {error || uploadError}
-        </Alert>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={acceptedTypes.join(',')}
+        onChange={choose}
+        disabled={disabled || busy}
+        className="sr-only"
+        aria-label={label}
+      />
+
+      {state === 'idle' && !fileName ? (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={disabled}
+          className={cn(
+            'flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors',
+            error ? tokens.borderError : tokens.border,
+            tokens.hoverFill,
+            tokens.focusRing,
+            disabled && 'cursor-not-allowed opacity-60',
+          )}
+        >
+          <span className={cn('flex size-12 items-center justify-center rounded-full', tokens.fillBrandSoft)}>
+            <ImagePlus aria-hidden="true" className={cn('size-6', tokens.textBrand)} strokeWidth={1.75} />
+          </span>
+          <span className={cn('text-sm font-semibold', tokens.text)}>{t('upload.selectFile')}</span>
+          <span className={cn('text-xs', tokens.textMuted)}>
+            {imagesOnly ? t('upload.acceptedImages') : t('upload.acceptedTypes')} · {t('upload.maxSize', { max: maxSizeMB })}
+          </span>
+        </button>
+      ) : (
+        <div className={cn('overflow-hidden rounded-2xl border', state === 'failed' ? tokens.borderError : tokens.border, tokens.surface)}>
+          <div className={cn('flex h-48 items-center justify-center', tokens.surfaceAlt)}>
+            {preview ? (
+              // eslint-disable-next-line @next/next/no-img-element -- a local preview (blob:) of the chosen photo
+              <img src={preview} alt="" className="h-full w-full object-contain" />
+            ) : (
+              <FileText aria-hidden="true" className={cn('size-10', tokens.textMuted)} strokeWidth={1.5} />
+            )}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3">
+            <div className="flex min-w-0 items-center gap-2">
+              {busy ? <Loader2 aria-hidden="true" className={cn('size-4 shrink-0 animate-spin', tokens.textBrand)} />
+                : state === 'done' ? <CheckCircle2 aria-hidden="true" className={cn('size-4 shrink-0', tokens.textSuccess)} />
+                  : null}
+              <span className={cn('truncate text-sm', tokens.text)}>{fileName}</span>
+            </div>
+            <div className="flex gap-2">
+              {state === 'failed' && file ? (
+                <Button type="button" size="sm" variant="secondary" onClick={() => upload(file, preview)}>
+                  <RotateCcw aria-hidden="true" className="size-4" />{t('upload.retry')}
+                </Button>
+              ) : null}
+              {!busy ? (
+                <Button type="button" size="sm" variant="ghost" onClick={() => inputRef.current?.click()} disabled={disabled}>
+                  {t('upload.change')}
+                </Button>
+              ) : null}
+            </div>
+          </div>
+          {busy ? (
+            <div className="px-3 pb-3" aria-live="polite">
+              <div className={cn('h-1.5 overflow-hidden rounded-full', tokens.progressTrack)}>
+                <div className={cn('h-full rounded-full transition-[width]', tokens.progressValue)} style={{ width: `${progress}%` }} />
+              </div>
+              <p className={cn('mt-1.5 text-xs', tokens.textMuted)}>{t('upload.uploading')} {progress}%</p>
+            </div>
+          ) : null}
+        </div>
       )}
+
+      {problem || error ? <Alert tone="error">{problem || error}</Alert> : null}
     </div>
   );
 }

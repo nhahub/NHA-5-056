@@ -8,7 +8,7 @@
 import { useAdminLocale as useAdminTextLocale } from '@/features/services/i18n'
 
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Users, FileCheck, Shield } from 'lucide-react';
 import { toast } from 'sonner';
@@ -23,6 +23,7 @@ import {
   useVerificationsList,
   useVerificationActions,
 } from '../hooks/usePatients';
+import { useGetVerificationsQuery } from '../api/endpoints';
 import { useAccess } from '@/hooks/useAccess';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -32,7 +33,7 @@ import type { VerificationActionResult } from '../types';
 type PatientsTab = 'patients' | 'verifications';
 
 export function PatientsPage() {
-  const { text: adminText } = useAdminTextLocale()
+  const { text: adminText, t } = useAdminTextLocale()
 
   const access = useAccess();
   const canAccess = access.permissions.includes('patients');
@@ -42,6 +43,8 @@ export function PatientsPage() {
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [selectedVerification, setSelectedVerification] = useState<string | null>(null);
   const [verificationDialogOpen, setVerificationDialogOpen] = useState(false);
+  // Submissions decided in this dialog session, so the queue never reopens one while the list is still refetching.
+  const [decidedIds, setDecidedIds] = useState<string[]>([]);
 
   // Keep the active tab in sync with the URL (`?tab=`).
   const urlTab = searchParams.get('tab');
@@ -89,6 +92,23 @@ export function PatientsPage() {
   // Verification actions
   const { approveVerification, rejectVerification } = useVerificationActions();
 
+  // How many submissions wait for a decision, shown on the tab whatever filter the table has.
+  const { currentData: pendingSummary } = useGetVerificationsQuery(
+    { page: 1, limit: 1, status: 'pending' },
+    { skip: !canAccess },
+  );
+  const pendingCount = pendingSummary?.total ?? 0;
+
+  // The pending submission that opens after the current decision: the next one down the table, else the first one above.
+  const nextPending = useMemo(() => {
+    if (!selectedVerification) return null;
+    const currentIndex = verifications.findIndex((item) => item.id === selectedVerification);
+    const open = verifications.filter(
+      (item) => item.status === 'pending' && item.id !== selectedVerification && !decidedIds.includes(item.id),
+    );
+    return open.find((item) => verifications.indexOf(item) > currentIndex) ?? open[0] ?? null;
+  }, [verifications, selectedVerification, decidedIds]);
+
   const handleTabChange = (tab: string) => {
     const params = new URLSearchParams(searchParams);
     params.set('tab', tab as PatientsTab);
@@ -113,6 +133,18 @@ export function PatientsPage() {
   const handleCloseVerification = () => {
     setVerificationDialogOpen(false);
     setSelectedVerification(null);
+    setDecidedIds([]);
+  };
+
+  // After a decision, go straight to the next pending submission; close when the page has none left.
+  const handleVerificationDecided = (id: string) => {
+    setDecidedIds((list) => [...list, id]);
+    if (nextPending) {
+      setSelectedVerification(nextPending.id);
+    } else {
+      handleCloseVerification();
+      toast.info(t('No pending submissions left on this page.', 'لا توجد طلبات معلقة أخرى في هذه الصفحة.'));
+    }
   };
 
   const handleApproveVerification = async (id: string): Promise<VerificationActionResult> => {
@@ -164,6 +196,11 @@ export function PatientsPage() {
           </TabsTrigger>
           <TabsTrigger value="verifications" className="min-w-0">
             <FileCheck className="me-2 h-4 w-4 shrink-0" />{adminText("Verifications (")}{verificationsTotal})
+            {pendingCount > 0 ? (
+              <span className="ms-2 rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400">
+                {t(`${pendingCount} waiting`, `${pendingCount} بانتظار المراجعة`)}
+              </span>
+            ) : null}
           </TabsTrigger>
         </TabsList>
 
@@ -228,17 +265,21 @@ export function PatientsPage() {
       <Dialog open={verificationDialogOpen} onOpenChange={(open) => {
         if (!open) handleCloseVerification();
       }}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
+        <DialogContent className="max-w-5xl max-h-[92dvh] overflow-y-auto">
+          {/* The patient's name heads the view itself; the dialog keeps its title for screen readers. */}
+          <DialogHeader className="sr-only">
             <DialogTitle>{adminText("Verification Details")}</DialogTitle>
             <DialogDescription>{adminText("Review the submitted documents and record an identity decision.")}</DialogDescription>
           </DialogHeader>
           {selectedVerification && (
             <PatientVerificationDetail
+              key={selectedVerification}
               verificationId={selectedVerification}
               onClose={handleCloseVerification}
               onApprove={handleApproveVerification}
               onReject={handleRejectVerification}
+              onDecided={handleVerificationDecided}
+              nextLabel={nextPending ? nextPending.patient?.fullName || t('Unnamed patient', 'مريض بدون اسم') : null}
             />
           )}
         </DialogContent>

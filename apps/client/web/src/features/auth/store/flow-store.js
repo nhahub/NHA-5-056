@@ -7,6 +7,9 @@ const STORAGE_KEY = 'tabibi-auth-flow';
 const EMPTY = Object.freeze({
   resetEmail: null,
   resendAvailableAt: null,
+  verifyEmail: null,
+  verifyResendAvailableAt: null,
+  verifyNeedsSend: false,
 });
 
 let state = EMPTY;

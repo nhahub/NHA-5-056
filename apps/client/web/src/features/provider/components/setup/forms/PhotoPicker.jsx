@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
@@ -20,13 +20,9 @@ export function PhotoPicker({ name, photoUrl, file, onFileChange, progress, disa
   const inputRef = useRef(null);
   const [preparing, setPreparing] = useState(false);
   const [error, setError] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState(null);
-
-  useEffect(() => {
-    const url = file ? URL.createObjectURL(file) : null;
-    setPreviewUrl(url);
-    return () => { if (url) URL.revokeObjectURL(url); };
-  }, [file]);
+  // One preview link per chosen file, released when the file changes or the picker closes
+  const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
   async function onChange(event) {
     const selected = event.target.files?.[0];

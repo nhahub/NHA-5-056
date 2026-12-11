@@ -22,11 +22,11 @@ export function SubmitStep() {
   const { application, progress, profile } = status;
   if (!profile) return <StepGate>{() => null}</StepGate>;
   if (profile.isApproved || PENDING_APPLICATION.has(application?.status)) {
-    return <><ApplicationStatusCard application={application} /><AssessmentsCard verification={status.verification} className="mt-5" /></>;
+    return <><ApplicationStatusCard application={application} interviewPassed={Boolean(status.verification?.interview?.passed)} /><AssessmentsCard verification={status.verification} className="mt-5" /></>;
   }
   return (
     <>
-      {application ? <ApplicationStatusCard application={application} className="mb-6" /> : null}
+      {application ? <ApplicationStatusCard application={application} interviewPassed={Boolean(status.verification?.interview?.passed)} className="mb-6" /> : null}
       <SubmitApplicationForm
         progress={progress}
         previous={application}

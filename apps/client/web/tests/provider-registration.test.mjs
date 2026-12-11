@@ -1,6 +1,15 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import {documentFileError,invalidDocumentExpiry} from '../src/features/provider/lib/registration-documents.mjs';
+const require=createRequire(import.meta.url),ts=require('typescript');
+function loadAccountState(){
+ const load=p=>{const mod={exports:{}};const src=ts.transpileModule(readFileSync(new URL(p,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;new Function('require','module','exports',src)(n=>n==='../constants/routes'?routes:n==='../constants/statuses'?statuses:require(n),mod,mod.exports);return mod.exports;};
+ const routes=load('../src/features/provider/constants/routes.js');
+ const statuses=load('../src/features/provider/constants/statuses.js');
+ return load('../src/features/provider/lib/account-state.js').deriveAccountState;
+}
+const deriveAccountState=loadAccountState();
 const adapterSource=readFileSync(new URL('../src/features/provider/api/adapters.js',import.meta.url),'utf8');
 const adapt=await import('data:text/javascript;base64,'+Buffer.from(adapterSource).toString('base64'));
 const now=Date.parse('2026-01-01'),future='2027-01-01',past='2025-01-01';const pdf={name:'test.pdf',type:'application/pdf',size:200};
@@ -9,4 +18,12 @@ test('file validation rejects invalid extension, MIME and configured size, permi
 test('expiry required, future accepted, expired and invalid blocked',()=>{for(const value of ['',past,'bad'])assert.equal(documentFileError(pdf,{expiryRequired:true},value,now),'expiry');assert.equal(documentFileError(pdf,{expiryRequired:true},future,now),null);assert.equal(invalidDocumentExpiry({expiryRequired:true,documents:[{expiresAt:future},{expiresAt:past}]},now),true);assert.equal(invalidDocumentExpiry({expiryRequired:true,documents:[{expiresAt:future}]},now),false);});
 test('profile adapter preserves professional certificates, bilingual profession and read-only phone',()=>{const p=adapt.adaptMyProfile({data:{user:{email:'test@example.invalid',phone:'test'},profile:{fullName:'Test Provider',professionId:{_id:'p',nameAr:'ممرض',nameEn:'Nurse'},certifications:[{name:'Certificate',issuer:'Issuer'}]}}});assert.equal(p.phone,'test');assert.equal(p.profile.profession.nameAr,'ممرض');assert.equal(p.profile.certifications[0].issuer,'Issuer');});
 test('initial assessments adapter excludes practical exams; rejection reason from Admin wins',()=>{const a=adapt.adaptAssessments({data:{interviews:[{_id:'i'}],practicalExams:[{_id:'e'}]}});assert.deepEqual(a.items.map(x=>x.kind),['interview']);assert.equal(adapt.adaptApplicationStatus({data:{application:{decisionReason:'old',rejectionReason:'new'}}}).application.decisionReason,'new');});
-test('dynamic status domains have translations in both locales',()=>{for(const lang of ['ar','en']){const d=JSON.parse(readFileSync(new URL(`../src/messages/${lang}/provider.json`,import.meta.url)));for(const key of ['draft','submitted','under_review','interview_required','approved','rejected'])assert.ok(d.application.status[key]);for(const key of ['scheduled','confirmed','completed','cancelled','rescheduled','absent'])assert.ok(d.assessments.status[key]);for(const key of ['pending','passed','failed','absent'])assert.ok(d.assessments.result[key]);for(const key of ['pending','approved','declined'])assert.ok(d.assessments.rescheduleStatus[key]);for(const key of ['registration','documents','interview','eligible'])assert.ok(d.setup.registration.stage[key]);for(const key of ['completed','current','pending','skipped'])assert.ok(d.setup.registration.state[key]);}});
+test('dynamic status domains have translations in both locales',()=>{for(const lang of ['ar','en']){const d=JSON.parse(readFileSync(new URL(`../src/messages/${lang}/provider.json`,import.meta.url)));for(const key of ['draft','submitted','under_review','interview_required','interview_passed','approved','rejected'])assert.ok(d.application.status[key]);for(const key of ['draft','submitted','under_review','interview_required','interview_passed','approved','rejected'])assert.ok(d.application.body[key]);for(const key of ['scheduled','confirmed','completed','cancelled','rescheduled','absent'])assert.ok(d.assessments.status[key]);for(const key of ['pending','passed','failed','absent'])assert.ok(d.assessments.result[key]);for(const key of ['pending','approved','declined'])assert.ok(d.assessments.rescheduleStatus[key]);for(const key of ['registration','documents','interview','eligible'])assert.ok(d.setup.registration.stage[key]);for(const key of ['completed','current','pending','skipped'])assert.ok(d.setup.registration.state[key]);assert.ok(d.setup.registration.servicesNextTitle);}});
+test('deriveAccountState distinguishes pending interview from passed interview and guides approved providers into service qualification',()=>{
+ const baseProgress={rejectedDocs:0,canSubmit:true,nextStep:'submit'};
+ assert.equal(deriveAccountState({profile:{isApproved:false},progress:baseProgress,application:{status:'interview_required'},interviewPassed:false}).state,'interview');
+ assert.equal(deriveAccountState({profile:{isApproved:false},progress:baseProgress,application:{status:'interview_required'},interviewPassed:true}).state,'interview_passed');
+ assert.equal(deriveAccountState({profile:{isApproved:true},progress:baseProgress,application:{status:'approved'},publishedServices:0,inProgressServices:0}).state,'add_service');
+ assert.equal(deriveAccountState({profile:{isApproved:true},progress:baseProgress,application:{status:'approved'},publishedServices:0,inProgressServices:1}).state,'service_in_progress');
+ assert.equal(deriveAccountState({profile:{isApproved:true},progress:baseProgress,application:{status:'approved'},publishedServices:1,inProgressServices:0}).state,'live');
+});

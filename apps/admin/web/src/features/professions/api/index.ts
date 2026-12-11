@@ -1,1 +1,1 @@
-export { useGetProfessionsQuery } from './endpoints'
+export { useGetProfessionsQuery, useUpdateProfessionDocumentsMutation } from './endpoints'

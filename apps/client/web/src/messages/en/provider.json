@@ -12,6 +12,7 @@
     "documents": "Documents",
     "availability": "Hours & areas",
     "applications": "Service applications",
+    "application": "Service application",
     "assessments": "Your assessments",
     "schedule": "Schedule"
   },
@@ -82,7 +83,8 @@
       "assessments": "Practical assessments",
       "messages": "Messages",
       "reports": "My reports",
-      "reviews": "Received reviews"
+      "reviews": "Received reviews",
+      "wallet": "Simulated wallet"
     },
     "wallet": "Simulated wallet"
   },
@@ -172,6 +174,11 @@
       "body": "Our team will contact you to set a time before your account is activated.",
       "cta": "Details"
     },
+    "interview_passed": {
+      "title": "Interview passed — awaiting final approval",
+      "body": "You passed the verification interview. Our team is completing the final general approval.",
+      "cta": "View status"
+    },
     "needs_action": {
       "title": "A document needs fixing",
       "body": "One or more documents were rejected. Upload them again so the review can continue.",
@@ -187,6 +194,11 @@
       "title": "You're verified — add your first service",
       "body": "Requests start arriving once you have a service that patients can see.",
       "cta": "Add a service"
+    },
+    "service_in_progress": {
+      "title": "Verified — complete your service qualification",
+      "body": "Your general registration is approved. Track your service applications and practical assessments to start receiving requests.",
+      "cta": "Track applications"
     }
   },
   "inbox": {
@@ -197,12 +209,14 @@
       "title": "Requests will show up here",
       "notApproved": "Once your account is verified and a service is live, patient requests arrive here.",
       "addService": "You're verified. Add a service so requests can start coming in.",
+      "serviceInProgress": "Your general registration is approved. Complete qualification for at least one service to receive patient requests.",
       "setupCta": "Continue setup",
-      "addServiceCta": "Add a service"
+      "addServiceCta": "Add a service",
+      "trackApplicationsCta": "Track applications"
     },
     "empty": {
       "title": "No new requests right now",
-      "body": "When a patient books one of your services, you'll see it here."
+      "body": "When a patient sends you a request for one of your services, you'll see it here."
     }
   },
   "availability": {
@@ -286,7 +300,12 @@
         "current": "In progress",
         "pending": "Pending",
         "skipped": "Not required"
-      }
+      },
+      "servicesNextTitle": "Service selection & qualification",
+      "servicesSummary": "{approved} approved · {inProgress} in qualification · {rejected} rejected",
+      "browseServices": "Browse services",
+      "trackServices": "Service applications",
+      "practicalAssessments": "Practical assessments"
     }
   },
   "application": {
@@ -299,6 +318,7 @@
       "submitted": "Sent",
       "under_review": "In review",
       "interview_required": "Interview needed",
+      "interview_passed": "Interview passed",
       "approved": "Approved",
       "rejected": "Not approved"
     },
@@ -307,7 +327,8 @@
       "submitted": "We received your application. The review starts soon.",
       "under_review": "Our team is reviewing your details and documents now.",
       "interview_required": "Our team will contact you to schedule an interview.",
-      "approved": "Your account is active. Add your services and start getting requests.",
+      "interview_passed": "You passed the interview. Your registration is awaiting final admin approval.",
+      "approved": "Your account is active. Select services and complete any required practical assessments to receive requests.",
       "rejected": "The application wasn't approved this time. Fix it and send it again."
     },
     "track": {
@@ -504,7 +525,41 @@
       "expiryError": "A valid future expiry date is required.",
       "expiresOn": "Expires on {date}",
       "noDocuments": "No general documents are configured for your provider type."
-    }
+    },
+    "groups": {
+      "action": {
+        "title": "Needs your action",
+        "hint": "Upload these so the review team can approve your account."
+      },
+      "review": {
+        "title": "In review",
+        "hint": "The review team is checking these. We will notify you of the result."
+      },
+      "accepted": {
+        "title": "Approved",
+        "hint": "Nothing to do here unless a document expires."
+      },
+      "optional": {
+        "title": "Optional documents",
+        "hint": "Not needed to register, but they strengthen your profile."
+      }
+    },
+    "counts": {
+      "action": "To do: {count}",
+      "review": "In review: {count}",
+      "accepted": "Approved: {count}"
+    },
+    "allDone": {
+      "title": "All required documents are in",
+      "body": "We will notify you as soon as the review is done."
+    },
+    "reupload": "Upload a new file",
+    "expired": "This document has expired. Upload a valid copy.",
+    "missingExpiry": "This document now needs an expiry date. Upload it again with the date.",
+    "expiryPrompt": "Pick the expiry date printed on the document, then upload.",
+    "uploadedReview": "“{name}” is uploaded and goes to review.",
+    "filesCount": "{count, plural, one {# file} other {# files}}",
+    "addAnother": "Add another file"
   },
   "requests": {
     "title": "<accent>Requests</accent>",
@@ -617,7 +672,25 @@
     "travel": "On my way",
     "arrive": "I have arrived",
     "travelToast": "Travel status updated",
-    "arrivedToast": "Arrival confirmed"
+    "arrivedToast": "Arrival confirmed",
+    "careInfo": {
+      "title": "Care information",
+      "fromPatient": "Shared by the patient",
+      "reviewed": "Medically reviewed",
+      "error": "The care information could not be loaded.",
+      "retry": "Try again",
+      "empty": "The patient shared no care details yet.",
+      "notShared": "The patient chose not to share medical details. Ask them at the visit.",
+      "notProvided": "The patient has not added medical details yet. Ask them at the visit.",
+      "allergies": "Allergies",
+      "noAllergies": "No known allergies",
+      "careNeeds": "Care needed",
+      "medications": "Current medications",
+      "chronicDiseases": "Chronic diseases",
+      "mobility": "Mobility",
+      "specialCareNeeds": "Symptoms and special care needs",
+      "privacy": "Shared for this visit only. Do not copy or share it."
+    }
   },
   "services": {
     "title": "Your <accent>services</accent>",
@@ -1110,7 +1183,22 @@
       "SERVICE_NOT_AUTHORIZED": "You are not approved to offer this service.",
       "PROVIDER_NOT_APPROVED": "Your provider account is not active or approved.",
       "PROFILE_NOT_FOUND": "Complete your provider profile first.",
-      "NOT_FOUND": "This request or offer is no longer available."
+      "NOT_FOUND": "This request or offer is no longer available.",
+      "PROVIDER_UNAVAILABLE": "Turn on accepting requests first.",
+      "AREA_NOT_COVERED": "This address is outside your service areas.",
+      "OUTSIDE_PROVIDER_HOURS": "This time is outside your working hours. Update your hours or choose another time.",
+      "SLOT_TAKEN": "You already have a visit at this time.",
+      "REASON_REQUIRED": "Write a reason of 5 to 500 characters.",
+      "PRICE_REQUIRED": "This request has no price to accept. Suggest your price instead.",
+      "OFFER_NOT_WITHDRAWABLE": "This proposal can no longer be withdrawn.",
+      "NOT_VERIFIED": "Finish your account verification first.",
+      "CONCURRENT_MODIFICATION": "The request just changed. Refresh and try again.",
+      "PROFILE_INCOMPLETE": "The patient's profile is no longer complete, so the visit can't be booked now.",
+      "PATIENT_NOT_VERIFIED": "The patient's identity is no longer verified, so the visit can't be booked now.",
+      "PROFILE_MISSING": "Complete your provider profile first.",
+      "ACCOUNT_INACTIVE": "Your account is not active.",
+      "TRANSACTIONS_REQUIRED": "This action isn't available right now. Try again later.",
+      "DATA_LOAD_FAILED": "Something changed. Refresh and try again."
     }
   },
   "marketplace": {
@@ -1172,7 +1260,8 @@
     "dashboardCount": "{count, plural, one {# matching request} other {# matching requests}}",
     "dashboardHelp": "Explore new patient requests before submitting your offer.",
     "unavailable": "The request is no longer available for submission. Refresh details or open your submitted offers.",
-    "noDate": "No preferred appointment"
+    "noDate": "No preferred appointment",
+    "directTab": "Requests for you"
   },
   "serviceWorkspace": {
     "title": "Service catalog",
@@ -1242,5 +1331,111 @@
     "maximumRating": "Rating must be below {value}",
     "approvedNeeded": "You need approval for at least one published service to receive requests.",
     "marketplace": "Explore patient requests"
+  },
+  "direct": {
+    "tab": "Requests for you",
+    "scope": {
+      "open": "Waiting",
+      "history": "History"
+    },
+    "autoRefresh": "Updates on its own",
+    "notApproved": "Patients can send you requests once your account is verified and you're approved for a service.",
+    "empty": {
+      "openTitle": "No requests waiting for you",
+      "openBody": "When a patient picks you for one of your services, their request shows up here with the time they want.",
+      "historyTitle": "Nothing here yet",
+      "historyBody": "Requests you answered, and ones that closed, show up here.",
+      "browse": "Browse open requests"
+    },
+    "state": {
+      "awaiting": "Needs your answer",
+      "countered": "Proposal sent",
+      "assigned": "Booked",
+      "declined": "You declined",
+      "declinedByPatient": "Patient declined your proposal",
+      "expired": "Closed",
+      "cancelled": "Cancelled by patient"
+    },
+    "answerIn": "Answer {relative}",
+    "answerBy": "Answer by",
+    "from": "From {name}",
+    "patientFallback": "Patient",
+    "appointment": "Requested time",
+    "place": "Area",
+    "budget": "Patient budget",
+    "price": "Price",
+    "duration": "Visit length",
+    "minutes": "{count, number} min",
+    "description": "What the patient needs",
+    "notes": "Notes",
+    "privacy": "The exact address and phone number show up once the visit is booked.",
+    "yourProposal": "Your proposal",
+    "review": "Review and answer",
+    "view": "View",
+    "messageOptional": "Message to the patient (optional)",
+    "back": "Back",
+    "close": "Close",
+    "detailsTitle": "Request for you",
+    "detailsDescription": "A patient chose you for this service.",
+    "yourReason": "Your reason",
+    "actions": {
+      "accept": "Accept and book",
+      "acceptOriginal": "Accept the patient's time and budget instead",
+      "counter": "Suggest another time or price",
+      "decline": "Decline"
+    },
+    "accept": {
+      "title": "Accept the patient's time and budget",
+      "body": "The visit is booked right away. The patient then completes the simulated payment to confirm it.",
+      "confirm": "Confirm and book",
+      "done": "Booked. The patient was notified.",
+      "next": "The patient now completes the simulated payment. You'll find the visit in your schedule.",
+      "openVisit": "Open the visit"
+    },
+    "counter": {
+      "title": "Suggest another time or price",
+      "body": "The patient can accept or decline. Your proposal stays open until the time you suggest.",
+      "price": "Your price ({currency})",
+      "priceHint": "Service minimum: {min}",
+      "date": "Date",
+      "time": "Time (Egypt)",
+      "send": "Send proposal",
+      "sent": "Proposal sent to the patient."
+    },
+    "decline": {
+      "title": "Decline this request",
+      "body": "Tell the patient why, so they can choose another provider or post the request for everyone.",
+      "quickLabel": "Common reasons",
+      "quick": {
+        "busy": "I'm already booked at this time",
+        "area": "The address is too far for me",
+        "specialty": "The case needs a different specialty"
+      },
+      "reason": "Reason",
+      "reasonHint": "5 to 500 characters. The patient sees it.",
+      "confirm": "Decline request",
+      "done": "Request declined. The patient was told."
+    },
+    "proposal": {
+      "title": "Your proposal",
+      "waiting": "Waiting for the patient's answer until",
+      "withdraw": "Withdraw proposal",
+      "withdrawn": "Proposal withdrawn. The request is waiting for your answer again.",
+      "time": "Proposed time"
+    },
+    "final": {
+      "assigned": "This visit is booked.",
+      "declined": "You declined this request.",
+      "declinedByPatient": "The patient declined your proposal.",
+      "expired": "This request closed without an answer.",
+      "cancelled": "The patient cancelled this request."
+    },
+    "validation": {
+      "price": "Enter a price of at least {min}.",
+      "pricePositive": "Enter your price.",
+      "time": "Choose a time at least two hours from now.",
+      "duration": "Visit length must be 15 to 600 minutes.",
+      "reason": "Write a reason of 5 to 500 characters."
+    }
   }
 }

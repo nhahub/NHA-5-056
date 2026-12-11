@@ -31,7 +31,10 @@ import {
   Briefcase,
   Inbox,
   UserRound,
+  Eye,
+  ShieldOff,
 } from 'lucide-react';
+import { AccountStatusDialog } from '@/components/shared/AccountStatusDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -68,17 +71,18 @@ import {
   useProviderApplication,
   useProviderApplicationActions,
   useProviderAssessments,
-  useDocumentDownloadUrl,
 } from '../hooks/useProviders';
 import {
   getApplicationProviderContact,
   getApplicationProviderName,
   type InterviewType,
   type ProviderApplication,
+  type ProviderApplicationDetailResponse,
   type ProviderApplicationInterview,
   type VerificationState,
 } from '../types';
 import { ProviderProfileSummary } from './ProviderProfileSummary';
+import { ProviderDocumentReview } from './ProviderDocumentReview';
 
 interface ProviderApplicationDetailProps {
   application: ProviderApplication;
@@ -98,17 +102,52 @@ const VERIFICATION_STATE_LABEL: Record<VerificationState, string> = {
   verified: 'Verified',
   pending: 'Pending',
   rejected: 'Rejected',
+  not_required: 'Not required',
 };
 
 const VERIFICATION_ITEMS: {
-  key: 'identity' | 'license' | 'experience' | 'skills';
+  key: 'identity' | 'license' | 'experience' | 'interview';
   label: string;
 }[] = [
   { key: 'identity', label: 'Identity' },
   { key: 'license', label: 'License' },
   { key: 'experience', label: 'Experience' },
-  { key: 'skills', label: 'Skills' },
+  { key: 'interview', label: 'Interview' },
 ];
+
+function formatApprovalBlocker(
+  blocker: string,
+  requiredDocuments: ProviderApplicationDetailResponse['requiredDocuments'],
+  locale: 'en' | 'ar',
+  adminText: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  if (blocker === 'profession_missing') {
+    return adminText("Profession is not assigned to this application.");
+  }
+  if (blocker === 'interview_not_passed') {
+    return adminText("Required interview must be completed and passed before approval.");
+  }
+  if (blocker === 'assessment_open') {
+    return adminText("An open verification interview has not been finalized.");
+  }
+  const colonIdx = blocker.indexOf(':');
+  if (colonIdx !== -1) {
+    const code = blocker.slice(0, colonIdx);
+    const key = blocker.slice(colonIdx + 1);
+    const match = requiredDocuments.find((doc) => doc.documentType === key);
+    const docLabel =
+      locale === 'ar'
+        ? match?.label || match?.labelEn || key
+        : match?.labelEn || match?.label || key;
+    if (code === 'document_missing') {
+      return adminText("Required document is missing or rejected: {doc}", { doc: docLabel });
+    }
+    if (code === 'document_pending') {
+      return adminText("Document is still awaiting review decision: {doc}", { doc: docLabel });
+    }
+  }
+  return adminText(formatEnumLabel(blocker));
+}
 
 function toDatetimeLocalValue(iso?: string | null): string {
   if (!iso) return '';
@@ -140,12 +179,11 @@ function EmptyTabState({
 }
 
 export function ProviderApplicationDetail({ application: initialApplication }: ProviderApplicationDetailProps) {
-  const { text: adminText } = useAdminTextLocale()
+  const { text: adminText, t, locale } = useAdminTextLocale()
 
   const { data: liveData, isLoading: detailLoading } = useProviderApplication(initialApplication.id);
   const actions = useProviderApplicationActions();
   const assessments = useProviderAssessments();
-  const { requestDownloadUrl, isFetchingDownloadUrl } = useDocumentDownloadUrl();
 
   const application = liveData?.application ?? initialApplication;
   const documents = liveData?.documents ?? [];
@@ -158,22 +196,56 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
 
   const providerName = getApplicationProviderName(application);
   const contact = getApplicationProviderContact(application);
-  const professionName = profession?.nameEn || profession?.nameAr || '—';
+  // the provider's sign-in account (null when the profile has no account attached)
+  const providerAccount =
+    application.providerId && typeof application.providerId === 'object' && application.providerId.userId && typeof application.providerId.userId === 'object'
+      ? application.providerId.userId
+      : null;
+  const accountActive = providerAccount?.isActive !== false;
+  const [accountDialogOpen, setAccountDialogOpen] = useState(false);
+  const professionName = (locale === 'ar' ? profession?.nameAr || profession?.nameEn : profession?.nameEn || profession?.nameAr) || '—';
   const submittedAt = formatDateTime(application.submittedAt || application.createdAt);
 
+  const interviewRequired = liveData?.interviewRequired ?? profession?.verification?.interviewRequired !== false;
+  const interviewPassed =
+    liveData?.interviewPassed ??
+    (verification?.interview === 'verified' ||
+      interviews.some((item) => item.status === 'completed' && item.result === 'passed'));
+  const verificationItems = VERIFICATION_ITEMS.filter(({ key }) =>
+    key === 'interview'
+      ? verification?.interview
+        ? verification.interview !== 'not_required'
+        : interviewRequired
+      : true,
+  );
   const verifiedCount = verification
-    ? [verification.identity, verification.license, verification.experience, verification.skills].filter(
-        (state) => state === 'verified',
-      ).length
+    ? verificationItems.filter(({ key }) => verification[key] === 'verified').length
     : 0;
+  const formattedBlockers = blockers.map((blocker) =>
+    formatApprovalBlocker(blocker, requiredDocuments, locale, adminText),
+  );
+  const statusBadgeLabel =
+    application.status === 'interview_required' && interviewPassed
+      ? adminText("Interview Passed")
+      : adminText(formatEnumLabel(application.status));
+  const statusBadgeVariant =
+    application.status === 'interview_required' && interviewPassed
+      ? blockers.length === 0
+        ? 'success'
+        : 'info'
+      : getStatusBadgeVariant(application.status);
 
   // Reject application modal state
   const [rejectAppOpen, setRejectAppOpen] = useState(false);
   const [rejectAppReason, setRejectAppReason] = useState('');
 
-  // Reject document modal state
-  const [rejectDocId, setRejectDocId] = useState<string | null>(null);
-  const [rejectDocReason, setRejectDocReason] = useState('');
+  // The document open in the review viewer
+  const [reviewDocId, setReviewDocId] = useState<string | null>(null);
+
+  // A document is named as the provider saw it in the app, in the admin's language
+  const documentName = (doc: { label?: string; labelEn?: string; documentType: string }) =>
+    (locale === 'ar' ? doc.label : doc.labelEn || doc.label) || adminText(formatEnumLabel(doc.documentType));
+  const waitingDocuments = documents.filter((doc) => doc.status === 'pending');
 
   // Schedule / Reschedule / Update interview dialog state
   const [assessmentModal, setAssessmentModal] = useState<SelectedAssessment | null>(null);
@@ -265,46 +337,21 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
     try {
       await actions.approveDocument({ id: application.id, docId }).unwrap();
       toast.success(adminText("Document approved"));
+      return true;
     } catch (err) {
       toast.error(queryErrorMessage(err, 'Failed to approve document'));
+      return false;
     }
   };
 
-  const handleViewDocument = async (docId: string) => {
+  const handleRejectDoc = async (docId: string, reason: string) => {
     try {
-      // Ask the backend for a short-lived download target. The browser then fetches the file
-      // directly from object storage; the frontend never signs URLs or sees storage credentials.
-      const { url } = await requestDownloadUrl({ id: application.id, docId }).unwrap();
-      if (!url) {
-        toast.error(adminText("Document is not available for viewing"));
-        return;
-      }
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } catch (err) {
-      toast.error(queryErrorMessage(err, 'Failed to open document'));
-    }
-  };
-
-  const handleConfirmRejectDoc = async () => {
-    if (!rejectDocId) return;
-    const trimmed = rejectDocReason.trim();
-    if (trimmed.length < 5) {
-      toast.error(adminText("Please enter a document rejection reason of at least 5 characters"));
-      return;
-    }
-    try {
-      await actions
-        .rejectDocument({
-          id: application.id,
-          docId: rejectDocId,
-          data: { rejectionReason: trimmed },
-        })
-        .unwrap();
+      await actions.rejectDocument({ id: application.id, docId, data: { rejectionReason: reason } }).unwrap();
       toast.success(adminText("Document rejected"));
-      setRejectDocId(null);
-      setRejectDocReason('');
+      return true;
     } catch (err) {
       toast.error(queryErrorMessage(err, 'Failed to reject document'));
+      return false;
     }
   };
 
@@ -405,9 +452,15 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-xl font-semibold tracking-tight">{providerName}</h2>
-              <Badge variant={getStatusBadgeVariant(application.status)}>
-                {adminText(formatEnumLabel(application.status))}
+              <Badge variant={statusBadgeVariant}>
+                {statusBadgeLabel}
               </Badge>
+              {providerAccount && !accountActive ? (
+                <Badge variant="destructive" className="gap-1">
+                  <ShieldOff className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t('Account suspended', 'تم إيقاف الحساب')}
+                </Badge>
+              ) : null}
             </div>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
@@ -444,10 +497,21 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
 
         {/* Workflow Actions */}
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          {providerAccount ? (
+            <Button
+              size="sm"
+              variant="outline"
+              className={accountActive ? 'gap-1.5 border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive' : 'gap-1.5'}
+              onClick={() => setAccountDialogOpen(true)}
+            >
+              {accountActive ? <ShieldOff className="h-4 w-4" aria-hidden="true" /> : <ShieldCheck className="h-4 w-4" aria-hidden="true" />}
+              {accountActive ? t('Suspend account', 'إيقاف الحساب') : t('Reactivate account', 'تفعيل الحساب')}
+            </Button>
+          ) : null}
           {application.status === 'submitted' && (
             <Button size="sm" onClick={handleStartReview} disabled={actions.isLoading}>{adminText("Start Review")}</Button>
           )}
-          {application.status === 'under_review' && (
+          {application.status === 'under_review' && interviewRequired && !interviewPassed && (
             <Button
               size="sm"
               variant="outline"
@@ -461,7 +525,7 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
                 size="sm"
                 onClick={handleApproveApplication}
                 disabled={actions.isLoading || blockers.length > 0}
-                title={blockers.length > 0 ? blockers.join('; ') : adminText("Approve application")}
+                title={formattedBlockers.length > 0 ? formattedBlockers.join('; ') : adminText("Approve application")}
               >
                 <CheckCircle2 className="me-1.5 h-4 w-4" />{adminText("Approve Application")}</Button>
               <Button
@@ -490,7 +554,7 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
           <AlertDescription className="space-y-1 text-xs">
             <div className="text-sm font-semibold">{adminText("Approval Blockers (")}{blockers.length})</div>
             <ul className="list-disc space-y-1 ps-5">
-              {blockers.map((blocker, idx) => (
+              {formattedBlockers.map((blocker, idx) => (
                 <li key={idx}>{blocker}</li>
               ))}
             </ul>
@@ -504,11 +568,15 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-medium text-muted-foreground">{adminText("Verification Status")}</h3>
             <span className="text-xs font-medium tabular-nums text-muted-foreground">
-              {verifiedCount}{adminText("/4 verified")}</span>
+              {adminText("{p0}/{p1} verified", {
+                p0: String(verifiedCount),
+                p1: String(verificationItems.length),
+              })}
+            </span>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {VERIFICATION_ITEMS.map(({ key, label }) => {
-              const state = verification[key];
+          <div className={`grid grid-cols-2 gap-2 ${verificationItems.length <= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-4'}`}>
+            {verificationItems.map(({ key, label }) => {
+              const state = verification[key] ?? 'pending';
               const tone =
                 state === 'verified'
                   ? 'border-success/40 bg-success/5 text-success'
@@ -523,9 +591,9 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <div className="min-w-0 leading-tight">
-                    <div className="truncate">{label}</div>
+                    <div className="truncate">{adminText(label)}</div>
                     <div className="text-[11px] font-normal opacity-80">
-                      {VERIFICATION_STATE_LABEL[state]}
+                      {adminText(VERIFICATION_STATE_LABEL[state])}
                     </div>
                   </div>
                 </div>
@@ -570,8 +638,8 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
                   <div>
                     <dt className="text-xs font-medium text-muted-foreground">{adminText("Current status")}</dt>
                     <dd className="mt-1.5">
-                      <Badge variant={getStatusBadgeVariant(application.status)}>
-                        {adminText(formatEnumLabel(application.status))}
+                      <Badge variant={statusBadgeVariant}>
+                        {statusBadgeLabel}
                       </Badge>
                     </dd>
                   </div>
@@ -627,7 +695,7 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
                           : 'secondary';
                   return (
                     <Badge key={doc.documentType} variant={variant}>
-                      {doc.label || formatEnumLabel(doc.documentType)}
+                      {documentName(doc)}
                     </Badge>
                   );
                 })}
@@ -642,6 +710,17 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
               />
             ) : (
               <div className="space-y-3">
+                {waitingDocuments.length > 0 ? (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-yellow-300/70 bg-yellow-50 px-4 py-3 dark:border-yellow-500/30 dark:bg-yellow-900/20">
+                    <p className="text-sm font-medium text-foreground">
+                      {t(`${waitingDocuments.length} documents wait for your decision`, `${waitingDocuments.length} مستندات بانتظار قرارك`)}
+                    </p>
+                    <Button size="sm" className="gap-1.5" onClick={() => setReviewDocId(waitingDocuments[0].id)}>
+                      <FileText className="h-4 w-4" aria-hidden="true" />
+                      {t('Review them one by one', 'مراجعتها واحدًا تلو الآخر')}
+                    </Button>
+                  </div>
+                ) : null}
                 {documents.map((doc) => (
                   <Card key={doc.id} className="transition-shadow hover:shadow-md">
                     <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -651,7 +730,7 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
                         </span>
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-medium">{adminText(formatEnumLabel(doc.documentType))}</span>
+                            <span className="font-medium">{documentName(doc)}</span>
                             <Badge variant={getDocumentStatusBadgeVariant(doc.status)}>
                               {adminText(formatEnumLabel(doc.status))}
                             </Badge>
@@ -669,33 +748,13 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
                       <div className="flex shrink-0 flex-wrap items-center gap-2">
                         <Button
                           size="sm"
-                          variant="outline"
-                          onClick={() => handleViewDocument(doc.id)}
-                          disabled={isFetchingDownloadUrl}
+                          variant={doc.status === 'pending' ? 'default' : 'outline'}
+                          className="gap-1.5"
+                          onClick={() => setReviewDocId(doc.id)}
                         >
-                          <ExternalLink className="me-1.5 h-3.5 w-3.5" />{adminText("View File")}</Button>
-                        {doc.status === 'pending' && (
-                          <>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleApproveDoc(doc.id)}
-                              disabled={actions.isLoading}
-                            >
-                              <CheckCircle2 className="me-1 h-3.5 w-3.5 text-green-600" />{adminText("Approve")}</Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="text-destructive"
-                              onClick={() => {
-                                setRejectDocId(doc.id);
-                                setRejectDocReason('');
-                              }}
-                              disabled={actions.isLoading}
-                            >
-                              <XCircle className="me-1 h-3.5 w-3.5" />{adminText("Reject")}</Button>
-                          </>
-                        )}
+                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                          {doc.status === 'pending' ? t('Review', 'مراجعة') : t('View', 'عرض')}
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>
@@ -706,10 +765,12 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
 
           {/* Interviews Tab */}
           <TabsContent value="interviews" className="mt-4 space-y-4">
-            <div className="flex justify-end">
-              <Button size="sm" onClick={() => openScheduleModal()}>
-                <Calendar className="me-1.5 h-4 w-4" />{adminText("Schedule Interview")}</Button>
-            </div>
+            {!isDecided && !interviewPassed && (
+              <div className="flex justify-end">
+                <Button size="sm" onClick={() => openScheduleModal()}>
+                  <Calendar className="me-1.5 h-4 w-4" />{adminText("Schedule Interview")}</Button>
+              </div>
+            )}
 
             {interviews.length === 0 ? (
               <EmptyTabState
@@ -825,29 +886,25 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
         </DialogContent>
       </Dialog>
 
-      {/* Reject Document Modal */}
-      <Dialog open={Boolean(rejectDocId)} onOpenChange={(o) => !o && setRejectDocId(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{adminText("Reject Document")}</DialogTitle>
-            <DialogDescription>{adminText("Specify why this document is unacceptable so the applicant can re-upload.")}</DialogDescription>
-          </DialogHeader>
-          <Textarea
-            value={rejectDocReason}
-            onChange={(e) => setRejectDocReason(e.target.value)}
-            placeholder={adminText("e.g., Image is blurry or license expired...")}
-            rows={3}
-          />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setRejectDocId(null)}>{adminText("Cancel")}</Button>
-            <Button
-              variant="destructive"
-              onClick={handleConfirmRejectDoc}
-              disabled={actions.isLoading}
-            >{adminText("Reject Document")}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Document review viewer */}
+      {reviewDocId ? (
+        <ProviderDocumentReview
+          key={reviewDocId}
+          applicationId={application.id}
+          documents={documents.map((doc) => ({
+            id: doc.id,
+            label: documentName(doc),
+            status: doc.status,
+            fileName: doc.fileName,
+            createdAt: doc.createdAt,
+            rejectionReason: doc.rejectionReason,
+          }))}
+          startId={reviewDocId}
+          onClose={() => setReviewDocId(null)}
+          onApprove={handleApproveDoc}
+          onReject={handleRejectDoc}
+        />
+      ) : null}
 
       {/* Interview Schedule / Reschedule / Update Modal */}
       <Dialog open={Boolean(assessmentModal)} onOpenChange={(o) => !o && setAssessmentModal(null)}>
@@ -975,6 +1032,25 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {providerAccount ? (
+        <AccountStatusDialog
+          open={accountDialogOpen}
+          onOpenChange={setAccountDialogOpen}
+          active={accountActive}
+          kind="provider"
+          name={providerName}
+          onConfirm={async (reason) => {
+            try {
+              await actions.setAccount({ id: application.id, data: { active: !accountActive, reason } }).unwrap();
+              toast.success(accountActive ? t('Account suspended', 'تم إيقاف الحساب') : t('Account reactivated', 'تمت إعادة تفعيل الحساب'));
+              return null;
+            } catch (error) {
+              return queryErrorMessage(error, t('The change could not be saved', 'تعذر حفظ التغيير'));
+            }
+          }}
+        />
+      ) : null}
     </div>
   );
 }

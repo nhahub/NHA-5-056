@@ -12,7 +12,6 @@ import { useAdminLocale as useAdminTextLocale } from '@/features/services/i18n'
  *  - Strictly decoupled from the Online Exams (MCQ) module.
  */
 
-'use client';
 
 import { useState } from 'react';
 import {

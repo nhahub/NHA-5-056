@@ -20,13 +20,7 @@ export const patientTokens = {
   navItemActive: 'pt-droplet-active text-primary',
   navItemIdle: 'pt-droplet text-content-secondary hover:text-content',
 
-  // Hero banner (teal gradient with light text)
-  hero: 'pt-hero',
-  heroText: 'pt-hero-text',
-  heroButton: 'pt-hero-btn',
-  heroCard: 'bg-surface text-content border border-line',
-
-  // Small round icon backgrounds, by meaning
+  // Small round icon backgrounds, by meaning (toneCoral = the brand's soft orange)
   toneBrand: 'bg-primary-soft text-primary',
   toneWarning: 'bg-status-warning-bg text-status-warning',
   toneSuccess: 'bg-status-success-bg text-status-success',

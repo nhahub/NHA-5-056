@@ -33,7 +33,7 @@ test('batch availability counts keep approval scoped to each provider-service pa
 test('mounted request router enforces patient authentication and forwards only authenticated identity to offer endpoints', async()=>{
  const calls=[],routeRows=[],auth=()=>{},role=(name)=>`role:${name}`;
  const market={getRequestOffers:async(...args)=>{calls.push(args);return args.length===3?{offer:{id:args[2]}}:{offers:[]}},selectOffer:async(...args)=>{calls.push(args);return {replayed:false,request:{id:args[0]}}}};
- const controller=load('controllers/marketplace.controller.js',{'../services/marketplace.service':market});
+ const controller=load('controllers/marketplace.controller.js',{'../services/marketplace.service':market,'../services/request.service':{checkPatientEligibility:async()=>({eligible:true})}});
  const router={use:(...args)=>routeRows.push(['use',...args]),get:(...args)=>routeRows.push(['get',...args]),post:(...args)=>routeRows.push(['post',...args])};
  load('routes/request.routes.js',{express:{Router:()=>router},'../controllers/request.controller':{},'../controllers/marketplace.controller':controller,'../middleware/auth.middleware':{authenticate:auth,authorizeRoles:role}});
  assert.deepEqual(routeRows.slice(0,2),[['use',auth],['use','role:patient']]);

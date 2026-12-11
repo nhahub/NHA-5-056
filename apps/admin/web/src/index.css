@@ -46,7 +46,8 @@
 /* ── Custom CSS variants ─────────────────────────────────────────────── */
 /* @custom-variant must come after imports to work properly with Tailwind */
 @custom-variant dark (&:is(.dark *));
-@custom-variant rtl (&:is([dir="rtl"]));
+/* `rtl:` applies inside an RTL document (html[dir="rtl"]), not only on the element carrying dir. */
+@custom-variant rtl (&:where([dir="rtl"], [dir="rtl"] *));
 
 /* ── Utilities layer ─────────────────────────────────────────────────── */
 @layer utilities {
@@ -55,9 +56,10 @@
   }
 }
 
-/* Same official assets as Client; Admin uses its existing .dark theme selector. */
-.tg-brand-logo { --tg-brand-ink:#004b46; display:inline-block; flex-shrink:0; max-width:100%; height:var(--tg-logo-height,28px); background-color:var(--tg-brand-ink); -webkit-mask:var(--tg-logo-asset) center / contain no-repeat; mask:var(--tg-logo-asset) center / contain no-repeat; transition:background-color 180ms ease; }
-.tg-brand-wordmark { --tg-logo-asset:url('/images/brand/wordmark.png'); aspect-ratio:228 / 56; }
-.tg-brand-icon { --tg-logo-asset:url('/images/brand/icon.png'); aspect-ratio:805 / 688; }
-.dark .tg-brand-logo,.tg-brand-logo.tg-brand-on-dark { --tg-brand-ink:#6eebb6; }
-@media(prefers-reduced-motion:reduce) { .tg-brand-logo { transition:none; } }
+/* Official full-colour brand artwork, shared with the Client (public/images/brand).
+   On dark surfaces (dark theme, Home's teal sky) the wordmark's teal letters turn white;
+   the orange swirl and the app-icon tile read on any background, so they never change. */
+.tg-brand-logo { display:inline-block; flex-shrink:0; max-width:100%; height:var(--tg-logo-height,28px); background:var(--tg-logo-asset) center / contain no-repeat; }
+.tg-brand-wordmark { --tg-logo-asset:url('/images/brand/wordmark.webp'); aspect-ratio:661 / 168; }
+.tg-brand-icon { --tg-logo-asset:url('/images/brand/icon.webp'); aspect-ratio:1 / 1; }
+.dark .tg-brand-wordmark,.tg-brand-wordmark.tg-brand-on-dark { --tg-logo-asset:url('/images/brand/wordmark-on-dark.webp'); }

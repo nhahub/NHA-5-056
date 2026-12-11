@@ -18,8 +18,10 @@ import { Appointment } from '@/features/booking/components/BookingParts';
 import { offerMoney } from '../lib/offer-display.mjs';
 import { cn } from '@/lib/utils/cn';
 import { useCancelPatientRequest, useMyPatientRequests } from '../hooks/usePatientRequests';
+import { directState } from './DirectRequestPanel';
 
 const STATUS_TONE = {
+  declined: 'warning',
   open: 'brand',
   assigned: 'success',
   completed: 'success',
@@ -32,6 +34,7 @@ export function PatientRequestsView() {
   const t = useTranslations('patient.requests');
   const to = useTranslations('patient.offers');
   const te = useTranslations('patient.errors');
+  const td = useTranslations('patient.direct');
   const locale = useLocale();
   const [statusFilter, setStatusFilter] = useState('all');
   const [cancelId, setCancelId] = useState(null);
@@ -49,7 +52,7 @@ export function PatientRequestsView() {
       setReason('');
       toast.success(t('cancelledToast'));
     } catch (error) {
-      toast.error(error?.message || te('fallback'));
+      toast.error(error?.code && te.has(error.code) ? te(error.code) : te('fallback'));
     }
   };
 
@@ -169,8 +172,13 @@ export function PatientRequestsView() {
                   <p className="text-sm text-content-muted">{to('submittedAt')}: <Appointment at={req.createdAt}/></p>
                   {req.description && <p className="line-clamp-2 whitespace-pre-wrap break-words text-sm">{req.description}</p>}
                   {req.type !== 'direct' && <p className="text-sm text-content-muted">{req.acceptingOffers ? to('acceptingOffers') : to('notAcceptingOffers')}</p>}
+                  {req.type === 'direct' && (
+                    <p className={cn('text-sm', directState(req) === 'countered' ? cn('font-semibold', tokens.textBrand) : tokens.textMuted)}>
+                      {td(`list.${directState(req)}`, { provider: req.targetProvider?.fullName ?? '' })}
+                    </p>
+                  )}
                   {req.selectedProvider && <p className="text-sm font-semibold">{to('selectedProvider')}: {req.selectedProvider.fullName}</p>}
-                  <Link href={`/patient/requests/${req.id}`} className={buttonVariants({ variant: 'secondary', size: 'md' })}>{to('viewRequest')}</Link>
+                  <Link href={`/patient/requests/${req.id}`} className={buttonVariants({ variant: 'secondary', size: 'md' })}>{req.type === 'direct' ? td('viewRequest') : to('viewRequest')}</Link>
                 </div>
                 {req.bookingId && <Link href={`/patient/bookings/${req.bookingId}`} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>{t('viewBooking')}</Link>}
               </li>

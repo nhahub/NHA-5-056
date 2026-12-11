@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { tokens } from '@/components/ui/tokens';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils/cn';
-import { setupStepRoute } from '../../constants/routes';
+import { setupStepRoute, PROVIDER_ROUTES } from '../../constants/routes';
 import { useProviderStatus } from '../../hooks/useProviderStatus';
 import { accentTags } from '../common/accent';
 import { PageHeader } from '../common/PageHeader';
@@ -32,7 +32,7 @@ export function SetupOverview() {
     <div className="mx-auto w-full max-w-[880px]">
       <PageHeader title={t.rich('overview.title', accentTags)} subtitle={t('overview.subtitle')} />
 
-      {application ? <ApplicationStatusCard application={application} className="mb-6" /> : null}
+      {application ? <ApplicationStatusCard application={application} interviewPassed={Boolean(status.verification?.interview?.passed)} className="mb-6" /> : null}
 
       {status.verification && <section className={cn('mb-6 rounded-2xl border p-5', tokens.surface, tokens.border)}>
         <h2 className={cn('font-semibold', tokens.text)}>{t('registration.reviewTitle')}</h2>
@@ -40,6 +40,31 @@ export function SetupOverview() {
           {status.verification.stages.map(stage => <li key={stage.key} className={cn('flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3',tokens.border)}><span>{t(`registration.stage.${stage.key}`)}</span><StatusBadge tone={stage.status === 'completed' ? 'success' : stage.status === 'current' ? 'brand' : 'neutral'}>{t(`registration.state.${stage.status}`)}</StatusBadge></li>)}
         </ol>
         <p className={cn('mt-4 text-sm', tokens.textSecondary)}>{t('registration.reviewCounts', {approved:status.verification.documents.approved,required:status.verification.documents.required,rejected:status.verification.documents.rejected})}</p>
+        {profile?.isApproved && status.verification.services ? (
+          <div className={cn('mt-4 flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between', tokens.border, tokens.surfaceAlt)}>
+            <div className="min-w-0">
+              <p className={cn('text-sm font-semibold', tokens.text)}>{t('registration.servicesNextTitle')}</p>
+              <p className={cn('mt-0.5 text-xs', tokens.textSecondary)}>
+                {t('registration.servicesSummary', {
+                  approved: status.verification.services.approved ?? 0,
+                  inProgress: status.verification.services.inProgress ?? 0,
+                  rejected: status.verification.services.rejected ?? 0,
+                })}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link href={PROVIDER_ROUTES.services} className={cn('inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-semibold', tokens.fillBrandSoft, tokens.textBrand)}>
+                {t('registration.browseServices')}
+              </Link>
+              <Link href={PROVIDER_ROUTES.applications} className={cn('inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-semibold', tokens.border, tokens.text)}>
+                {t('registration.trackServices')}
+              </Link>
+              <Link href={PROVIDER_ROUTES.assessments} className={cn('inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-semibold', tokens.border, tokens.text)}>
+                {t('registration.practicalAssessments')}
+              </Link>
+            </div>
+          </div>
+        ) : null}
       </section>}
       {profile && <AssessmentsCard verification={status.verification} className="mb-6" />}
       <div className="grid gap-6 md:grid-cols-[240px_minmax(0,1fr)] md:items-start">

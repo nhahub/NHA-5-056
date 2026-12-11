@@ -15,6 +15,7 @@
 
 import {
   ArrowUpDown,
+  BadgeCheck,
   BarChart3,
   BookOpen,
   Calendar,
@@ -76,6 +77,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Providers', href: ROUTES.providers, icon: UserCheck, permission: 'providers', hint: 'Applications & assessments' },
       { label: 'Patients', href: ROUTES.patients, icon: Users, permission: 'patients', hint: 'Identity verifications' },
+      { label: 'Verification documents', href: ROUTES.verificationDocuments, icon: BadgeCheck, permission: ['providers', 'patients'], hint: 'What patients and providers upload' },
       { label: 'Bookings', href: ROUTES.bookings, icon: Calendar, permission: 'bookings', hint: 'Home visits & orders' },
       { label: 'Reports & Complaints', href: ROUTES.complaints, icon: Shield, permission: 'feedback' },
       { label: 'Reviews', href: ROUTES.reviews, icon: FileText, permission: 'feedback' },

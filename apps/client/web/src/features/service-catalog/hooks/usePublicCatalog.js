@@ -48,10 +48,11 @@ export function useServiceApprovedProviders(idOrCode, filters = {}) {
 }
 
 /** Search all approved providers across the platform (not restricted to one service). */
-export function useProviderSearch(filters = {}) {
+export function useProviderSearch(filters = {}, { enabled = true } = {}) {
   return useQuery({
     queryKey: catalogKeys.providerSearch(filters),
     queryFn: ({signal}) => catalogApi.searchProviders(filters, {signal}),
+    enabled,
     staleTime: 15_000,
   });
 }

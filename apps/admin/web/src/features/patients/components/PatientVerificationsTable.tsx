@@ -133,7 +133,7 @@ export function PatientVerificationsTable({
   onApprove,
   onReject,
 }: PatientVerificationsTableProps) {
-  const { text: adminText } = useAdminTextLocale()
+  const { text: adminText, t } = useAdminTextLocale()
 
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
   const [selectedVerification, setSelectedVerification] = useState<PatientVerificationListItem | null>(null);
@@ -291,7 +291,7 @@ export function PatientVerificationsTable({
                 <FilterX className="me-1.5 h-4 w-4" aria-hidden="true" />{adminText("Clear filters")}</Button>
             )}
             <p className="text-sm text-muted-foreground sm:ms-auto" aria-live="polite">
-              {isFetching ? adminText("Updating…") : `${total} ${total === 1 ? 'verification' : 'verifications'}`}
+              {isFetching ? adminText("Updating…") : t(`${total} ${total === 1 ? 'submission' : 'submissions'}`, `عدد الطلبات: ${total}`)}
             </p>
           </div>
 

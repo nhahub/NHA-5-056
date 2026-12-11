@@ -31,6 +31,17 @@ export function useRequestDetails(id, { authoritative = false } = {}) {
   });
 }
 
+/** What the patient shared for an active visit (care needs, allergies, medications, mobility) */
+export function useCareInfo(id, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: providerKeys.careInfo(id),
+    queryFn: ({ signal }) => providerApi.careInfo(id, signal),
+    enabled: Boolean(id) && enabled,
+    staleTime: 60_000,
+    retry: 1,
+  });
+}
+
 /**
  * accept / reject / in_progress / completed — optimistic on the list, then synced with the server.
  * Pass feedback callbacks here (not to mutate): an accepted request leaves the inbox at once, and

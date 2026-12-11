@@ -29,6 +29,8 @@ export const ROUTES = {
   },
 
   providers: '/providers',
+  /** What patients and providers upload to get verified; provider types' document lists are edited here. */
+  verificationDocuments: '/verification-documents',
   /** Dedicated review page for one provider application: `/providers/:applicationId`. */
   providerApplication: (applicationId: string) => `/providers/${applicationId}`,
   patients: '/patients',

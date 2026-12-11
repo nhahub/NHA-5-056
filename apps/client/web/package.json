@@ -20,7 +20,8 @@
     "test:selection": "node --test tests/patient-selection-feature08.test.mjs",
     "test:chat": "node --test tests/chat-feature10.test.mjs",
     "test:feedback": "node --test tests/feedback-feature12.test.mjs",
-    "test:notifications": "node --test tests/notifications-feature11.test.mjs"
+    "test:notifications": "node --test tests/notifications-feature11.test.mjs",
+    "test:patient-profile": "node --test tests/patient-profile-feature13.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",

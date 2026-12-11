@@ -16,12 +16,14 @@ export function photoSrc(url) {
   try {
     const parsed = new URL(value, 'https://tabibi.invalid');
     if (!['http:', 'https:'].includes(parsed.protocol) || value.startsWith('//')) return null;
-    if (/^\/api\/profiles\/photo\/[a-f0-9]{24}$/i.test(parsed.pathname)) return `/api/v1${parsed.pathname.slice(4)}${parsed.search}`;
-    if (/^\/profiles\/photo\/[a-f0-9]{24}$/i.test(parsed.pathname)) return `/api/v1${parsed.pathname}${parsed.search}`;
+    // provider photos (public) and patient photos (signed-in: the patient, or a provider who booked them) are both
+    // served by the Client API; the browser always reaches them through the first-party /api/v1 proxy
+    if (/^\/api\/profiles\/(?:patient-)?photo\/[a-f0-9]{24}$/i.test(parsed.pathname)) return `/api/v1${parsed.pathname.slice(4)}${parsed.search}`;
+    if (/^\/profiles\/(?:patient-)?photo\/[a-f0-9]{24}$/i.test(parsed.pathname)) return `/api/v1${parsed.pathname}${parsed.search}`;
     const apiHost = (() => { try { return new URL(process.env.NEXT_PUBLIC_CLIENT_API_URL || DEFAULT_DEV_API_URL).hostname; } catch { return 'localhost'; } })();
     if (parsed.pathname.startsWith('/uploads/') && (!/^https?:\/\//i.test(value) || ['localhost', '127.0.0.1', apiHost].includes(parsed.hostname))) return `${parsed.pathname}${parsed.search}`;
     if (/^https?:\/\//i.test(value)) return value;
-    if (/^\/api\/v1\/profiles\/photo\/[a-f0-9]{24}$/i.test(parsed.pathname)) return value;
+    if (/^\/api\/v1\/profiles\/(?:patient-)?photo\/[a-f0-9]{24}$/i.test(parsed.pathname)) return value;
     return null;
   } catch { return null; }
 }

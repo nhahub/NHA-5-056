@@ -5,22 +5,14 @@
  */
 .patient-area {
   --pt-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --pt-logo: #00666b; /* logo and language pill: a darker step of the brand color */
-  --pt-switch-track: #00666b;
+  --pt-logo: var(--brand-teal); /* logo and language pill */
+  --pt-switch-track: var(--brand-teal);
 }
 
-/* Dark mode in the design: mint primary instead of the shared teal. */
+/* Dark mode uses the shared brand tokens (Medium Teal primary) like the rest of the app. */
 [data-theme='dark'] .patient-area {
-  --primary: #7ae0d0;
-  --primary-hover: #9aeadd;
-  --primary-active: #5fcfbf;
-  --on-primary: #051b1d;
-  --primary-soft: #00333a;
-  --text-link: #7ae0d0;
-  --border-focus: #7ae0d0;
-  --focus-ring: #7ae0d0;
-  --pt-logo: #39a8ad;
-  --pt-switch-track: #1f8a8f;
+  --pt-logo: var(--brand-teal-light);
+  --pt-switch-track: var(--brand-teal);
 }
 
 /* Smooth, never sharp: every color change takes 300ms. */
@@ -42,7 +34,7 @@
 }
 input.pt-glass {
   background-color: rgba(255, 255, 255, 0.1);
-  color: #051b1d;
+  color: var(--brand-ink);
 }
 [data-theme='dark'] .pt-glass {
   background: radial-gradient(120% 100% at 15% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.03) 100%);
@@ -119,7 +111,7 @@ input.pt-glass {
   pointer-events: none;
   opacity: 0;
   background: rgba(255, 255, 255, 0.85);
-  color: #051b1d;
+  color: var(--brand-ink);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 8px 20px rgba(5, 27, 29, 0.14);
   backdrop-filter: blur(8px);
@@ -135,29 +127,6 @@ input.pt-glass {
 .pt-tip:hover::after,
 .pt-tip:focus-visible::after {
   opacity: 1;
-}
-
-/* ---- Hero banner: same teal gradient in both modes ---- */
-.pt-hero {
-  background: linear-gradient(135deg, #00585d 0%, #003a3f 60%, #042427 100%);
-  color: #ffffff;
-}
-.pt-hero-text {
-  color: rgba(255, 255, 255, 0.9);
-}
-.pt-hero-btn {
-  background: #ffffff;
-  color: #00585d;
-}
-.pt-hero-btn:hover {
-  background: #d3efea;
-}
-[data-theme='dark'] .pt-hero-btn {
-  background: #7ae0d0;
-  color: #051b1d;
-}
-[data-theme='dark'] .pt-hero-btn:hover {
-  background: #a9ece1;
 }
 
 /* ================= g03: motion and details ================= */
@@ -325,19 +294,19 @@ html[data-pt-calm] .pt-stagger > * {
   line-height: 14px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: #f4846a;
-  color: #051b1d;
+  background: var(--accent-orange);
+  color: var(--on-accent-orange);
   box-shadow: 0 2px 6px rgba(5, 27, 29, 0.25);
 }
 
 /* Coral round icon background (offers), as in the design. */
 .pt-tone-coral {
-  background: #fff0ec;
-  color: #9e341d;
+  background: var(--brand-orange-soft);
+  color: color-mix(in srgb, var(--accent-orange) 55%, var(--brand-ink));
 }
 [data-theme='dark'] .pt-tone-coral {
-  background: #f4846a;
-  color: #051b1d;
+  background: var(--accent-orange);
+  color: var(--on-accent-orange);
 }
 
 /* ---- Press and hover details ---- */
@@ -425,11 +394,6 @@ html[data-pt-calm] .pt-stagger > * {
   animation-delay: 280ms;
 }
 
-/* Hero decoration color (heartbeat line and circle). */
-.pt-hero-art {
-  color: #7ae0d0;
-}
-
 /* Cards lift softly on hover. */
 .pt-stat {
   transition:
@@ -480,43 +444,6 @@ html[data-pt-calm] .pt-stagger > * {
 }
 .pt-link:hover {
   text-decoration-color: currentColor;
-}
-
-/* Hero cards straighten and lift on hover. */
-.pt-hero-card {
-  transition:
-    transform 400ms var(--pt-ease),
-    box-shadow 400ms var(--pt-ease);
-}
-.pt-hero-card:hover {
-  transform: rotate(0deg) translateY(-4px);
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
-}
-
-/* The ECG trace: drawn left to right in 3.2s, held, then fades out; one cycle is 5.6s. */
-@keyframes pt-ecg {
-  0% {
-    stroke-dashoffset: 1;
-    opacity: 1;
-  }
-  57% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-  80% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0;
-  }
-}
-.pt-pulse-glow {
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
-  filter: drop-shadow(0 0 5px rgba(95, 216, 198, 0.7));
-  animation: pt-ecg 5.6s linear infinite;
 }
 
 /* The sun/moon-less top row: the search field and the round buttons answer hover and press softly. */
@@ -645,7 +572,6 @@ html:has(.patient-area)::-webkit-scrollbar-thumb:hover,
   -webkit-backdrop-filter: none;
 }
 [data-theme='dark'] .patient-area .pt-stat:hover,
-[data-theme='dark'] .patient-area .pt-hero-card:hover,
 [data-theme='dark'] .patient-area .pt-pop > div {
   box-shadow: none;
 }
@@ -759,7 +685,3 @@ html:has(.patient-area)::-webkit-scrollbar-thumb:hover,
   box-shadow: none !important;
 }
 
-/* g28: the ECG glow is a filter repainted every frame; pause the line while the page scrolls (it resumes in place). */
-html[data-pt-scrolling] .pt-pulse-glow {
-  animation-play-state: paused;
-}

@@ -45,6 +45,8 @@ const ratingSchema = new mongoose.Schema(
 );
 
 ratingSchema.index({ providerProfileId: 1, createdAt: -1 });
+// "My reviews" (GET /api/patient/reviews): one patient's reviews, newest first
+ratingSchema.index({ patientUserId: 1, createdAt: -1 });
 
 // Shared with Admin moderation; missing visibility on legacy records means published.
 const Rating = mongoose.model("Rating", ratingSchema, "ratings");

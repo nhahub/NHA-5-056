@@ -17,6 +17,18 @@ router.get("/professions", listProfessions);
 // Public: a provider's photo (redirects to a short-lived R2 link). Used by the app, the Admin and the public page.
 router.get("/photo/:profileId", servePhoto);
 
+// A patient's photo: the patient, or a provider who has a booking with them (404 for everyone else).
+// Redirects to a short-lived R2 link; never cached by shared caches.
+router.get("/patient-photo/:profileId", authenticate, async (req, res, next) => {
+  try {
+    const url = await require("../services/patientProfile.service").photoLink(req.user, req.params.profileId);
+    res.set("Cache-Control", "private, max-age=300");
+    return res.redirect(302, url);
+  } catch (error) {
+    return next(error);
+  }
+});
+
 // Protected Profile Endpoints
 router.get("/me", authenticate, getMyProfile);
 router.put("/me", authenticate, updateMyProfile);

@@ -16,9 +16,32 @@ const auditService = require('./auditService');
 const { notifyPatient, eventKey } = require('./notificationService');
 const { patientIdsForSearch } = require('../utils/patientSearch');
 const { CHANGED_MEANWHILE } = require('../constants');
+const r2Service = require('./r2.service');
 
 const populateReviewer = { path: 'reviewedBy', select: 'name email role', options: { includeInactive: true } };
-const NO_PHOTOS = '-idDocumentUrl -selfieUrl'; // the list and the decision answers never carry the photo links
+// the list and the decision answers never carry the photo references
+const NO_PHOTOS = '-idDocumentUrl -selfieUrl -idDocumentKey -selfieKey';
+
+const KIND_BY_EXTENSION = { pdf: 'pdf', jpg: 'image', jpeg: 'image', png: 'image', webp: 'image', heic: 'image', gif: 'image' };
+const extensionOf = (reference) => {
+  const last = String(reference || '').split('?')[0].split('/').pop();
+  return last.includes('.') ? last.split('.').pop().toLowerCase() : '';
+};
+const kindOf = (reference) => KIND_BY_EXTENSION[extensionOf(reference)] || 'image';
+
+// One photo of a submission, ready to show: a short-lived link (R2 key) or the old opaque URL. A photo that cannot be
+// opened right now comes back with url null and a reason, so the reviewer sees it instead of a broken picture.
+const photoOf = async (key, legacyUrl, name) => {
+  const reference = key || legacyUrl;
+  if (!reference) return { url: null, kind: null, expiresIn: null, unavailable: 'missing' };
+  const extension = extensionOf(reference);
+  try {
+    const resolved = await r2Service.resolveDocumentUrl(reference, extension ? `${name}.${extension}` : name);
+    return { url: resolved.url, kind: kindOf(reference), expiresIn: resolved.expiresIn, unavailable: null };
+  } catch (err) {
+    return { url: null, kind: kindOf(reference), expiresIn: null, unavailable: err.statusCode === 503 ? 'storage_not_configured' : 'error' };
+  }
+};
 
 const findVerification = async (id) => {
   const verification = await PatientVerification.findById(id).select(NO_PHOTOS);
@@ -99,7 +122,9 @@ exports.detail = async (id) => {
   const profile = await PatientProfile.findById(verification.patientId)
     .select('userId fullName dateOfBirth gender location.governorate location.area identityStatus')
     .lean();
-  const [user, others] = await Promise.all([
+  const [idDocument, selfie, user, others] = await Promise.all([
+    photoOf(verification.idDocumentKey, verification.idDocumentUrl, 'national-id'),
+    photoOf(verification.selfieKey, verification.selfieUrl, 'selfie'),
     profile ? User.findById(profile.userId).select('phone isActive').lean() : null,
     PatientVerification.find({ patientId: verification.patientId, _id: mongoose.trusted({ $ne: verification._id }) })
       .select('status rejectionReason createdAt reviewedAt')
@@ -111,8 +136,11 @@ exports.detail = async (id) => {
     verification: {
       id: verification._id,
       status: verification.status,
-      idDocumentUrl: verification.idDocumentUrl,
-      selfieUrl: verification.selfieUrl,
+      // both photos, ready to open (links last `expiresIn` seconds): { url, kind: image|pdf, expiresIn, unavailable }
+      idDocument,
+      selfie,
+      idDocumentUrl: idDocument.url,
+      selfieUrl: selfie.url,
       rejectionReason: verification.rejectionReason || null,
       createdAt: verification.createdAt,
       reviewedAt: verification.reviewedAt || null,
@@ -144,6 +172,17 @@ exports.detail = async (id) => {
 const decide = async (ctx, id, status, rejectionReason) => {
   const current = await findVerification(id);
   if (current.status !== 'pending') throw new AppError(`This submission is already ${current.status}`, 400);
+  if (status === 'verified') {
+    // An identity is approved only on both photos: the ID and the selfie (an R2 key, or a link on older rows)
+    const photos = await PatientVerification.findById(current._id)
+      .select('idDocumentKey selfieKey idDocumentUrl selfieUrl')
+      .lean();
+    const hasId = Boolean(photos?.idDocumentKey || photos?.idDocumentUrl);
+    const hasSelfie = Boolean(photos?.selfieKey || photos?.selfieUrl);
+    if (!hasId || !hasSelfie) {
+      throw new AppError('This submission is missing the ID photo or the selfie, so it cannot be approved. Reject it so the patient can send both photos.', 400);
+    }
+  }
 
   const decided = await inTransaction(async (session) => {
     const set = { status, reviewedAt: new Date(), reviewedBy: ctx.staff._id };

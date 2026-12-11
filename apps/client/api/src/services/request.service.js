@@ -12,6 +12,9 @@ const { PATIENT_DOCUMENTS_CONFIG } = require("../config/documentRequirements");
 const { sendNotification } = require("./notification.service");
 const { httpError, isObjectId, pageOf } = require("../utils/httpError");
 const { fromCairoLocal } = require("../utils/cairoTime");
+const { toGovernorateKey } = require("../utils/governorates");
+const ServiceAccess = require("../models/ServiceAccess");
+const eligibility = require("./providerEligibility.service");
 
 /**
  * Check patient booking eligibility (profile complete + identity verified OR required docs approved)
@@ -71,7 +74,7 @@ const checkPatientEligibility = async (userId) => {
  * Validate service request data against service configuration
  */
 const validateRequestData = (catalog, requestData) => {
-  const { description, address, preferredTime, budget } = requestData;
+  const { description, address, preferredTime, budget, notes } = requestData;
 
   // Description required
   if (!description || typeof description !== "string" || description.trim().length < 10) {
@@ -82,16 +85,23 @@ const validateRequestData = (catalog, requestData) => {
     throw httpError(400, "Description must not exceed 2000 characters.", "DESCRIPTION_TOO_LONG");
   }
 
+  if (notes !== undefined && notes !== null && (typeof notes !== "string" || notes.trim().length > 1000)) {
+    throw httpError(400, "Notes must not exceed 1000 characters.", "NOTES_TOO_LONG");
+  }
+
   // Address validation
   if (!address || ![address.governorate, address.city, address.street].every(value => typeof value === "string" && value.trim())) {
     throw httpError(400, "Complete address (governorate, city, street) is required.", "INCOMPLETE_ADDRESS");
   }
 
-  // Check if service covers the governorate
-  if (catalog.coverage?.governorates && Array.isArray(catalog.coverage.governorates)) {
-    if (catalog.coverage.governorates.length > 0 && !catalog.coverage.governorates.includes(address.governorate)) {
-      throw httpError(400, "This service is not available in your governorate.", "GOVERNORATE_NOT_COVERED");
-    }
+  // The database keeps governorate KEYS ("alexandria"); screens may send a key, an English or an Arabic name.
+  const governorate = toGovernorateKey(address.governorate);
+  if (!governorate) throw httpError(400, "Choose a valid governorate.", "INVALID_GOVERNORATE");
+
+  // Check if service covers the governorate (catalog coverage is stored as keys by the Admin API)
+  const coverage = Array.isArray(catalog.coverage?.governorates) ? catalog.coverage.governorates.map(toGovernorateKey).filter(Boolean) : [];
+  if (coverage.length > 0 && !coverage.includes(governorate)) {
+    throw httpError(400, "This service is not available in your governorate.", "GOVERNORATE_NOT_COVERED");
   }
 
   // Preferred time validation
@@ -135,8 +145,24 @@ const validateRequestData = (catalog, requestData) => {
     }
   }
 
-  return true;
+  return { governorate };
 };
+
+/** A request address as stored: trimmed parts, governorate as its key. */
+const storedAddress = (address, governorate) => ({
+  governorate,
+  city: address.city.trim(),
+  street: address.street.trim(),
+  buildingNumber: address.buildingNumber?.trim() || undefined,
+  apartmentNumber: address.apartmentNumber?.trim() || undefined,
+  locationNotes: address.locationNotes?.trim() || undefined
+});
+
+/** "2026-12-08" + "14:00" (Egypt time) becomes preferredTime.from; an ISO preferredTime object passes through. */
+const withPreferredTime = (requestData) =>
+  typeof requestData.preferredTime === "string" && requestData.preferredDate
+    ? { ...requestData, preferredTime: { from: fromCairoLocal(requestData.preferredDate, requestData.preferredTime) } }
+    : requestData;
 
 /**
  * Create a service request (Patient)
@@ -144,9 +170,7 @@ const validateRequestData = (catalog, requestData) => {
  */
 const createServiceRequest = async (userId, requestData = {}) => {
   if (!requestData || typeof requestData !== "object" || Array.isArray(requestData)) throw httpError(400, "Invalid request payload.", "VALIDATION_ERROR");
-  if (typeof requestData.preferredTime === "string" && requestData.preferredDate) {
-    requestData = { ...requestData, preferredTime: { from: fromCairoLocal(requestData.preferredDate, requestData.preferredTime) } };
-  }
+  requestData = withPreferredTime(requestData);
   const { catalogId, description, address, preferredTime, budget, notes, coordinates } = requestData;
 
   // Validate catalogId
@@ -168,7 +192,7 @@ const createServiceRequest = async (userId, requestData = {}) => {
   }
 
   // Validate request data against service configuration
-  validateRequestData(catalog, requestData);
+  const { governorate } = validateRequestData(catalog, requestData);
 
   // Calculate expiry: 7 days from now or 1 hour before preferred time (whichever comes first)
   const now = new Date();
@@ -181,16 +205,9 @@ const createServiceRequest = async (userId, requestData = {}) => {
     patientId: profile._id,
     patientUserId: userId,
     catalogId,
-    type: "public", // Default to public (direct requests will be handled separately)
+    type: "public", // direct requests: createDirectRequest
     description: description.trim(),
-    address: {
-      governorate: address.governorate.trim(),
-      city: address.city.trim(),
-      street: address.street.trim(),
-      buildingNumber: address.buildingNumber?.trim() || undefined,
-      apartmentNumber: address.apartmentNumber?.trim() || undefined,
-      locationNotes: address.locationNotes?.trim() || undefined
-    },
+    address: storedAddress(address, governorate),
     coordinates: coordinates || undefined,
     preferredTime: {
       from: new Date(preferredTime.from),
@@ -205,10 +222,9 @@ const createServiceRequest = async (userId, requestData = {}) => {
     expiresAt
   });
 
-  // TODO: Notify eligible providers (batched, non-blocking)
-  // This should be a background job that finds approved providers authorized for this service
-  // in the request's governorate and sends notifications. Never fail request creation.
-  // For now, we'll implement basic notification later when provider feed is ready.
+  // Tell the providers who can take it (approved for the service, covering the area, available). Best-effort:
+  // a notification problem never fails the request.
+  notifyMatchingProviders(request).catch((error) => console.error("Failed to notify matching providers", error.code || error.name));
 
   return {
     request,
@@ -218,6 +234,121 @@ const createServiceRequest = async (userId, requestData = {}) => {
       nameAr: catalog.nameAr,
       nameEn: catalog.nameEn
     }
+  };
+};
+
+const MAX_MATCH_NOTIFICATIONS = 200;
+
+/**
+ * New public request: notify the providers who can take it (approved for the service, covering the governorate,
+ * accepting requests and working at that time). One notification per provider and request (eventKey).
+ */
+const notifyMatchingProviders = async (request) => {
+  const accesses = await ServiceAccess.find({ catalogId: request.catalogId, ...eligibility.ELIGIBLE_ACCESS_FILTER }).select("providerId").lean();
+  if (!accesses.length) return 0;
+  const providers = await ProviderProfile.find({ _id: { $in: accesses.map((a) => a.providerId) }, isApproved: true, isAvailable: { $ne: false } })
+    .select("userId serviceArea availability isAvailable")
+    .lean();
+  const matching = providers.filter(
+    (provider) => eligibility.coversGovernorate(provider, request.address?.governorate) && eligibility.isAvailableAt(provider, request.preferredTime?.from)
+  );
+  if (!matching.length) return 0;
+  const active = await eligibility.activeUserIds(matching.map((provider) => provider.userId));
+  const targets = matching.filter((provider) => active.has(String(provider.userId))).slice(0, MAX_MATCH_NOTIFICATIONS);
+  await Promise.allSettled(
+    targets.map((provider) =>
+      sendNotification({
+        userId: provider.userId,
+        role: "provider",
+        type: "request_new_match",
+        title: "طلب جديد في منطقتك",
+        titleEn: "New request in your area",
+        body: "مريض نزل طلب لخدمة إنت معتمد فيها. افتح الماركت وقدّم عرضك.",
+        bodyEn: "A patient posted a request for a service you are approved for. Open the marketplace to send your offer.",
+        referenceType: "request",
+        referenceId: request._id,
+        eventKey: `request_new_match:${request._id}`
+      })
+    )
+  );
+  return targets.length;
+};
+
+/**
+ * Create a DIRECT request (Patient → one chosen provider, for one service that provider is approved for).
+ * Same eligibility, address, time and price rules as a public request, plus the provider's own rules: approved
+ * for the service, covers the governorate, accepting requests, working at that time, and free at that time.
+ * The provider then accepts, declines or proposes another time/price (directRequest.service.js).
+ */
+const createDirectRequest = async (userId, requestData = {}) => {
+  if (!requestData || typeof requestData !== "object" || Array.isArray(requestData)) throw httpError(400, "Invalid request payload.", "VALIDATION_ERROR");
+  requestData = withPreferredTime(requestData);
+  const { providerId, catalogId, description, address, preferredTime, budget, notes } = requestData;
+  if (!isObjectId(providerId)) throw httpError(400, "Choose a provider.", "INVALID_PROVIDER_ID");
+  if (!isObjectId(catalogId)) throw httpError(400, "Invalid service ID.", "INVALID_CATALOG_ID");
+  if (typeof budget !== "number" || !Number.isFinite(budget) || budget <= 0) {
+    throw httpError(400, "Write the amount you want to pay.", "INVALID_BUDGET");
+  }
+
+  const { profile } = await checkPatientEligibility(userId);
+
+  const catalog = await ServiceCatalog.findById(catalogId).lean();
+  if (!catalog) throw httpError(404, "Service not found.", "SERVICE_NOT_FOUND");
+  if (!ServiceCatalog.isLiveOf(catalog)) throw httpError(400, "This service is not currently available for booking.", "SERVICE_NOT_AVAILABLE");
+  const { governorate } = validateRequestData(catalog, requestData);
+
+  const provider = await ProviderProfile.findById(providerId).lean();
+  if (!provider) throw httpError(404, "Provider not found.", "PROVIDER_NOT_FOUND");
+  if (String(provider.userId) === String(userId)) throw httpError(400, "You cannot request your own service.", "SELF_REQUEST");
+  const { checkProviderEligibility, providerBusy, slotTaken } = require("./marketplace.service");
+  await checkProviderEligibility(provider.userId, catalog._id);
+  const at = new Date(preferredTime.from);
+  if (provider.isAvailable === false) throw httpError(403, "This provider is not accepting requests right now.", "PROVIDER_UNAVAILABLE");
+  if (!eligibility.coversGovernorate(provider, governorate)) throw httpError(403, "This provider does not serve this governorate.", "AREA_NOT_COVERED");
+  if (!eligibility.isAvailableAt(provider, at)) throw httpError(403, "Choose a time inside the provider's working hours.", "OUTSIDE_PROVIDER_HOURS");
+  if (await providerBusy(provider._id, at, ServiceCatalog.durationOf(catalog))) throw slotTaken();
+
+  const duplicate = await PatientRequest.exists({
+    patientUserId: userId, type: "direct", targetProviderId: provider._id, catalogId: catalog._id, status: "open", expiresAt: { $gt: new Date() }
+  });
+  if (duplicate) throw httpError(409, "You already have an open request with this provider for this service.", "DIRECT_REQUEST_EXISTS");
+
+  const request = await PatientRequest.create({
+    patientId: profile._id,
+    patientUserId: userId,
+    catalogId: catalog._id,
+    type: "direct",
+    targetProviderId: provider._id,
+    description: description.trim(),
+    address: storedAddress(address, governorate),
+    preferredTime: { from: at, to: null },
+    budget,
+    notes: notes?.trim() || undefined,
+    minPriceSnapshot: ServiceCatalog.minPriceOf(catalog),
+    currency: catalog.pricing?.currency || "EGP",
+    status: "open",
+    offersCount: 0,
+    // The provider has until the visit time to answer; the patient is reminded 60 and 30 minutes before
+    // (requestTimers.service.js), and the request expires at that time if nobody answered.
+    expiresAt: at
+  });
+
+  await sendNotification({
+    userId: provider.userId,
+    role: "provider",
+    type: "direct_request_received",
+    title: "طلب مباشر جديد ليك",
+    titleEn: "New direct request",
+    body: "مريض طلب خدمة منك. وافق، أو اقترح ميعاد أو سعر تاني، أو اعتذر.",
+    bodyEn: "A patient requested a service from you. Accept, propose another time or price, or decline.",
+    referenceType: "request",
+    referenceId: request._id
+  });
+
+  return {
+    request,
+    service: { id: catalog._id, code: catalog.code, nameAr: catalog.nameAr, nameEn: catalog.nameEn },
+    provider: { id: provider._id, fullName: provider.fullName }
   };
 };
 
@@ -269,6 +400,13 @@ const listPatientRequests = async (userId, query = {}) => {
   const selectedProviders = providerIds.length ? await ProviderProfile.find({ _id: { $in: providerIds } }).select("fullName").lean() : [];
   const selectedByRequest = new Map(selectedOffers.map(o => [String(o.requestId), o]));
   const providerById = new Map(selectedProviders.map(p => [String(p._id), p]));
+  // Direct requests: the chosen provider and a counter-proposal waiting for the patient.
+  const direct = requests.filter(r => r.type === "direct");
+  const targetIds = [...new Set(direct.map(r => String(r.targetProviderId)).filter(id => id !== "null"))];
+  const targets = targetIds.length ? await ProviderProfile.find({ _id: { $in: targetIds } }).select("fullName photoUrl").lean() : [];
+  const targetById = new Map(targets.map(p => [String(p._id), p]));
+  const counters = direct.length ? await Offer.find({ requestId: { $in: direct.map(r => r._id) }, kind: "counter", status: "sent" }).select("requestId price availableAt durationMinutes").lean() : [];
+  const counterByRequest = new Map(counters.map(o => [String(o.requestId), o]));
 
   return {
     requests: requests.map((request) => {
@@ -294,6 +432,7 @@ const listPatientRequests = async (userId, query = {}) => {
         bookingId: request.assignedBookingId || null,
         expiresAt: request.expiresAt,
         createdAt: request.createdAt,
+        ...(request.type === "direct" ? directExtras(request, targetById.get(String(request.targetProviderId)), counterByRequest.get(String(request._id))) : {}),
         service: catalog
           ? {
               id: catalog._id,
@@ -313,6 +452,19 @@ const listPatientRequests = async (userId, query = {}) => {
     }
   };
 };
+
+/** The direct-request part of a patient's request: who it went to, their answer, and a counter-proposal. */
+function directExtras(request, target, counter, now = new Date()) {
+  const open = request.status === "open" && new Date(request.expiresAt) > now;
+  return {
+    targetProvider: target ? { id: target._id, fullName: target.fullName, photoUrl: target.photoUrl || null } : null,
+    providerResponse: request.providerResponse?.action ? request.providerResponse : null,
+    respondBy: request.expiresAt,
+    counter: open && counter
+      ? { id: counter._id, price: counter.price, availableAt: counter.availableAt, durationMinutes: counter.durationMinutes, message: counter.message || null, status: counter.status }
+      : null
+  };
+}
 
 /**
  * Get request detail (Patient view - owner only)
@@ -336,9 +488,19 @@ const getRequestDetail = async (requestId, userId) => {
     .select("code nameAr nameEn shortDescriptionAr shortDescriptionEn imageUrl pricing")
     .lean();
 
+  let extras = {};
+  if (request.type === "direct") {
+    const [target, counter] = await Promise.all([
+      request.targetProviderId ? ProviderProfile.findById(request.targetProviderId).select("fullName photoUrl").lean() : null,
+      Offer.findOne({ requestId: request._id, kind: "counter", status: "sent" }).select("price availableAt durationMinutes message status").lean()
+    ]);
+    extras = directExtras(request, target, counter);
+  }
+
   return {
     request: {
       id: request._id,
+      ...extras,
       type: request.type || "public",
       status: request.status === "open" && new Date(request.expiresAt) <= new Date() ? "expired" : request.status,
         acceptingOffers: request.type === "public" && request.status === "open" && !request.assignedOfferId && !request.assignedBookingId && new Date(request.expiresAt) > new Date(),
@@ -416,11 +578,27 @@ const cancelRequest = async (requestId, userId, reason) => {
     console.error("Unable to load providers for cancellation notification", error.code || error.name);
     return [];
   });
+  if (request.type === "direct" && request.targetProviderId) {
+    const target = await ProviderProfile.findById(request.targetProviderId).select("userId").lean().catch(() => null);
+    if (target && !offers.some((offer) => String(offer.providerUserId) === String(target.userId))) {
+      sendNotification({
+        userId: target.userId,
+        role: "provider",
+        type: "direct_request_cancelled",
+        title: "المريض لغى الطلب",
+        titleEn: "Request cancelled",
+        body: "المريض لغى الطلب المباشر اللي كان مستنيك.",
+        bodyEn: "The patient cancelled the direct request that was waiting for you.",
+        referenceType: "request",
+        referenceId: request._id
+      }).catch(() => {});
+    }
+  }
   for (const offer of offers) {
     sendNotification({
       userId: offer.providerUserId,
       role: "provider",
-      type: "request_cancelled",
+      type: request.type === "direct" ? "direct_request_cancelled" : "request_cancelled",
       title: "تم إلغاء طلب الخدمة",
       titleEn: "Request Cancelled",
       body: "طلب خدمة تم إلغاؤه من قبل المريض.",
@@ -436,6 +614,8 @@ const cancelRequest = async (requestId, userId, reason) => {
 module.exports = {
   checkPatientEligibility,
   createServiceRequest,
+  createDirectRequest,
+  notifyMatchingProviders,
   listPatientRequests,
   getRequestDetail,
   cancelRequest

@@ -4,7 +4,7 @@
  * Shell behaviour: skip link, focus management and the sign-out action.
  */
 
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -50,6 +50,9 @@ function renderLayout(auth?: Partial<AuthContextValue>, initialEntries = ['/']) 
 }
 
 describe('DashboardLayout', () => {
+  // The sidebar remembers collapsed/expanded in localStorage; start every test expanded.
+  beforeEach(() => window.localStorage.clear())
+
   it('exposes the skip link as the first focusable element, targeting the main region', async () => {
     const user = userEvent.setup()
     renderLayout()
@@ -99,7 +102,7 @@ describe('DashboardLayout', () => {
     const sidebar = screen.getByRole('complementary', { name: 'Console navigation' })
     const rail = sidebar.querySelector('.sidebar-rail')
     expect(within(sidebar).getAllByRole('link', { name: 'Tabibi Go Console — go to Home' })).toHaveLength(1)
-    expect(rail?.querySelector('button .bg-primary')).not.toBeInTheDocument()
+    expect(rail?.querySelector('button .tg-brand-logo')).not.toBeInTheDocument()
 
     const providerLinks = within(sidebar).getAllByRole('link', { name: 'Providers' })
     expect(providerLinks).toHaveLength(2)
@@ -125,13 +128,13 @@ describe('DashboardLayout', () => {
     ).toBe(true)
 
     await user.click(within(sidebar).getByRole('button', { name: 'Collapse navigation panel' }))
-    expect(rail?.querySelector('button .bg-primary')).toBeInTheDocument()
+    expect(rail?.querySelector('button .tg-brand-logo')).toBeInTheDocument()
     expect(
       within(sidebar).queryByRole('link', { name: 'Tabibi Go Console — go to Home' }),
     ).not.toBeInTheDocument()
 
     await user.click(within(sidebar).getByRole('button', { name: 'Expand navigation panel' }))
-    expect(rail?.querySelector('button .bg-primary')).not.toBeInTheDocument()
+    expect(rail?.querySelector('button .tg-brand-logo')).not.toBeInTheDocument()
     expect(
       within(sidebar).getByRole('link', { name: 'Tabibi Go Console — go to Home' }),
     ).toBeInTheDocument()

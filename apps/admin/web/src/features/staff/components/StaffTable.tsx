@@ -5,7 +5,6 @@ import { formatDateTime } from '@/lib/format'
  * Data table for staff management with filters, sorting, and actions.
  */
 
-'use client';
 import { useAdminLocale as useAdminTextLocale } from '@/features/services/i18n'
 
 

@@ -8,6 +8,7 @@ const ROLES = Object.keys(ROLE_RANK);
 
 // Areas of the platform that can be opened for an account. The owner always has all of them.
 // To add a new area, add its name here and nowhere else.
-const PERMISSIONS = ['providers', 'patients', 'services', 'bookings', 'reports', 'balance', 'commission', 'feedback'];
+// 'medical': patients' private medical information (read and review). Give it only to medically qualified staff.
+const PERMISSIONS = ['providers', 'patients', 'services', 'bookings', 'reports', 'balance', 'commission', 'feedback', 'medical'];
 
 module.exports = { ROLE_RANK, ROLES, PERMISSIONS };

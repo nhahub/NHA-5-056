@@ -7,6 +7,8 @@ const BY_CODE = {
   PHONE_TAKEN: 'errors.phoneTaken',
   INVALID_CREDENTIALS: 'errors.invalidCredentials',
   UNVERIFIED: 'errors.unverified',
+  OTP_INVALID: 'errors.otpInvalid',
+  OTP_EXPIRED: 'errors.otpInvalid',
   ACCOUNT_INACTIVE: 'errors.accountInactive',
   ACCOUNT_LOCKED: 'errors.accountLocked',
   GOOGLE_TOKEN_INVALID: 'errors.googleFailed',

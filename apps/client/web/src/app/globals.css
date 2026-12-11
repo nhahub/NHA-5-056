@@ -92,6 +92,14 @@
   --shadow-lg: 0 16px 40px -12px rgb(5 27 29 / 16%), 0 4px 12px -4px rgb(5 27 29 / 8%);
   --gradient-brand: linear-gradient(135deg, #00666B 0%, #003339 100%);
   --gradient-glow: none;
+
+  /* Fixed brand colours (same in both themes): for brand panels, photo scrims and artwork. */
+  --brand-ink: #051B1D;
+  --brand-deep: #003339;
+  --brand-teal: #00666B;
+  --brand-teal-light: #39A8AD;
+  --brand-mist: #E6F2F2;
+  --brand-orange-soft: #FDF1E4;
 }
 
 /* Shared Dark Mode token block applied via explicit [data-theme="dark"] and OS fallback */
@@ -160,6 +168,14 @@
   --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 50%), inset 0 1px 0 rgb(255 255 255 / 4%);
   --shadow-lg: 0 16px 40px -12px rgb(0 0 0 / 65%), inset 0 1px 0 rgb(255 255 255 / 4%);
   --gradient-glow: radial-gradient(60% 50% at 50% 0%, rgb(115 255 255 / 8%), transparent 70%);
+
+  /* Fixed brand colours (same in both themes): for brand panels, photo scrims and artwork. */
+  --brand-ink: #051B1D;
+  --brand-deep: #003339;
+  --brand-teal: #00666B;
+  --brand-teal-light: #39A8AD;
+  --brand-mist: #E6F2F2;
+  --brand-orange-soft: rgb(242 166 90 / 16%);
 }
 
 :root[data-theme="dark"],
@@ -213,6 +229,12 @@
   --color-disabled-bg: var(--disabled-bg);
   --color-disabled-text: var(--disabled-text);
   --color-overlay: var(--overlay);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-teal-light: var(--brand-teal-light);
+  --color-brand-mist: var(--brand-mist);
+  --color-brand-orange-soft: var(--brand-orange-soft);
 
   /* Status */
   --color-status-success: var(--status-success);
@@ -346,11 +368,12 @@
   --pv-tip-fg: #051b1d;
 }
 
-/* Official brand artwork: alpha masks retain original proportions and transparency. */
-.tg-brand-logo { --tg-brand-ink: #004b46; display:inline-block; flex-shrink:0; max-width:100%; height:var(--tg-logo-height, 28px); background-color:var(--tg-brand-ink); -webkit-mask:var(--tg-logo-asset) center / contain no-repeat; mask:var(--tg-logo-asset) center / contain no-repeat; transition:background-color 180ms ease; }
-.tg-brand-wordmark { --tg-logo-asset:url('/images/brand/wordmark.png'); aspect-ratio:228 / 56; }
-.tg-brand-icon { --tg-logo-asset:url('/images/brand/icon.png'); aspect-ratio:805 / 688; }
-[data-theme='dark'] .tg-brand-logo, .tg-brand-logo.tg-brand-on-dark { --tg-brand-ink:#6eebb6; }
-@media(prefers-reduced-motion:reduce) { .tg-brand-logo { transition:none; } }
+/* Official full-colour brand artwork (shared with the Admin console).
+   On dark surfaces the wordmark's teal letters turn white; the orange swirl and the
+   app-icon tile read on any background, so they never change. */
+.tg-brand-logo { display:inline-block; flex-shrink:0; max-width:100%; height:var(--tg-logo-height, 28px); background:var(--tg-logo-asset) center / contain no-repeat; }
+.tg-brand-wordmark { --tg-logo-asset:url('/images/brand/wordmark.webp'); aspect-ratio:661 / 168; }
+.tg-brand-icon { --tg-logo-asset:url('/images/brand/icon.webp'); aspect-ratio:1 / 1; }
+[data-theme='dark'] .tg-brand-wordmark, .tg-brand-wordmark.tg-brand-on-dark { --tg-logo-asset:url('/images/brand/wordmark-on-dark.webp'); }
 
 @media(max-width: 360px) { .tg-brand-wordmark { --tg-logo-height: 22px; } }

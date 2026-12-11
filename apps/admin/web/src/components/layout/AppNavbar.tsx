@@ -6,9 +6,10 @@ import { useAdminLocale as useAdminTextLocale } from '@/features/services/i18n'
  * The console's public-facing top bar (used on Home).
  *
  *  · 64px, fixed to the top of the page grid.
- *  · Transparent over the dark hero (light text) and switching to a frosted
- *    glass bar (hairline border + blur) once the page scrolls ~16px, so it is
- *    always legible — and theme-correct — in both themes.
+ *  · Transparent over Home's teal sky (light text) and switching to a frosted
+ *    bar (hairline border + blur over the page colour) once the page scrolls
+ *    ~16px, so it is always legible — and theme-correct — in both themes.
+ *  · Home's hero carries the page actions, so the bar shows no create button.
  *  · Links come from the single nav config; the active one gets a translucent
  *    pill and `aria-current="page"` (set by NavLink).
  *  · Below 1024px the links collapse into a sheet opened from the hamburger.
@@ -46,7 +47,8 @@ export function AppNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const { open: paletteOpen, setOpen: setPaletteOpen } = useCommandPalette()
 
-  const onHero = false
+  // Light-on-teal while the bar floats over the sky at the top of Home.
+  const onHero = !scrolled
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > GLASS_AT)
@@ -81,12 +83,20 @@ export function AppNavbar() {
         className={cn(
           'fixed inset-x-0 top-0 z-40 h-16 transition-colors duration-200 motion-reduce:transition-none',
           scrolled
-            ? 'border-b border-border bg-[var(--glass)] backdrop-blur-md'
-            : 'border-b border-border bg-background',
+            ? 'border-b border-border/70 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70'
+            : 'border-b border-transparent bg-transparent',
         )}
       >
         <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
-          <BrandLockup onHero={onHero} className="shrink-0" />
+          {/* The full wordmark needs ~115px; phones get the mark so the actions still fit.
+              (Wrapped: `cn` does not merge classes, so `hidden` cannot override the
+              lockup's own `inline-flex`.) */}
+          <div className="shrink-0 sm:hidden">
+            <BrandLockup compact onHero={onHero} />
+          </div>
+          <div className="hidden shrink-0 sm:block">
+            <BrandLockup onHero={onHero} />
+          </div>
 
           {/* Centered links — can scroll (never overflow) if the role exposes many. */}
           <nav aria-label={adminText("Primary")} className="hidden min-w-0 flex-1 justify-center lg:flex">
@@ -102,7 +112,7 @@ export function AppNavbar() {
           </nav>
 
           <div className="ms-auto flex shrink-0 items-center gap-1.5 lg:ms-0">
-            <ConsoleActions onHero={onHero} onOpenPalette={() => setPaletteOpen(true)} />
+            <ConsoleActions onHero={onHero} showPrimaryAction={false} onOpenPalette={() => setPaletteOpen(true)} />
 
             <Button
               type="button"

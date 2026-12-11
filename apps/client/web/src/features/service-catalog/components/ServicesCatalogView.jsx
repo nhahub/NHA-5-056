@@ -1,27 +1,29 @@
 'use client';
 
+import '@/features/providers/styles/provider-card.css';
 import {
   ArrowLeft,
   ArrowRight,
+  Building2,
   ChevronLeft,
   ChevronRight,
   Clock,
+  House,
   MapPin,
   Search,
   Stethoscope,
   Users,
+  Video,
+  Wallet,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter, usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
-import { Button, buttonVariants } from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { tokens } from '@/components/ui/tokens';
-import { useMe } from '@/features/auth/hooks/useMe';
-import { ROLES } from '@/features/auth/constants';
 import { EmptyState } from '@/features/provider/components/common/EmptyState';
-import { StatusBadge } from '@/features/provider/components/common/StatusBadge';
 import { GOVERNORATES, governorateLabel } from '@/features/provider/constants/egypt-areas';
 import {
   categoryName,
@@ -33,12 +35,14 @@ import {
   serviceShortDescription,
 } from '@/features/provider/lib/catalog';
 import { SiteHeader } from '@/features/site/components/SiteHeader';
+import { PageHero } from '@/features/site/components/PageHero';
+import { paletteOf } from '@/features/providers/lib/card-palette.mjs';
+import { photoSrc } from '@/features/provider/lib/photo';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils/cn';
 import { ServiceImage } from './ServiceImage';
 import { usePublicCategories, usePublicServices } from '../hooks/usePublicCatalog';
 
-/** Category color palette - stable by ID for consistent styling */
 const PAGE_SIZE = 12;
 const DEBOUNCE_MS = 350;
 
@@ -51,113 +55,118 @@ function useDebounce(value, delay) {
   return debounced;
 }
 
-/** Skeleton card for the loading state */
+/** Skeleton card for the loading state (same shape as the card) */
 function ServiceCardSkeleton() {
   return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        'flex h-56 animate-pulse flex-col gap-3 rounded-2xl border p-5',
-        tokens.surfaceAlt,
-        tokens.border,
-      )}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <div className="size-10 rounded-xl bg-line/60" />
-        <div className="h-5 w-20 rounded-full bg-line/60" />
+    <div aria-hidden="true" className="tg-pc animate-pulse">
+      <div className="aspect-[16/10] rounded-[21px] bg-surface-secondary" />
+      <div className="flex flex-col gap-3 px-3.5 pb-1.5 pt-5">
+        <div className="h-5 w-3/4 rounded-md bg-surface-secondary" />
+        <div className="h-4 w-full rounded-md bg-surface-secondary" />
+        <div className="h-16 rounded-[18px] bg-surface-secondary" />
+        <div className="h-12 rounded-full bg-surface-secondary" />
       </div>
-      <div className="h-4 w-1/2 rounded bg-line/60" />
-      <div className="h-5 w-3/4 rounded bg-line/60" />
-      <div className="h-3 w-full rounded bg-line/60" />
-      <div className="mt-auto h-9 rounded-lg bg-line/60" />
     </div>
   );
 }
 
-/** Individual service card — separated for reuse */
-export function ServiceCard({ service, locale }) {
+const DELIVERY_ICON = { home_visit: House, home: House, clinic: Building2, online: Video };
+
+/** Individual service card: picture (or brand banner), what it is, three numbers, and the way in */
+export function ServiceCard({ service, locale, index = 0 }) {
   const t = useTranslations('patient.catalog');
   const td = useTranslations('patient.discovery');
   const ArrowIcon = locale === 'ar' ? ArrowLeft : ArrowRight;
 
   const title = serviceName(service, locale);
   const shortDesc = serviceShortDescription(service, locale);
-  const catLabel = service.category
-    ? pickLocalized(service.category.nameAr, service.category.nameEn, locale)
-    : null;
-  const cov = service.coverageGovernorates?.length
-    ? coverageText(service.coverageGovernorates, locale)
-    : null;
+  const catLabel = service.category ? pickLocalized(service.category.nameAr, service.category.nameEn, locale) : null;
+  const cov = service.coverageGovernorates?.length ? coverageText(service.coverageGovernorates, locale) : null;
+  const deliveryKey = deliveryTypeKey(service.deliveryType);
+  const DeliveryIcon = DELIVERY_ICON[deliveryKey] || House;
+  const number = new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-US');
+  const money = (value) => {
+    try {
+      return new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-US', { style: 'currency', currency: service.currency || 'EGP', maximumFractionDigits: 0 }).format(value);
+    } catch {
+      return `${number.format(value)} ${service.currency || ''}`.trim();
+    }
+  };
+
+  const stats = [];
+  if (service.minPrice != null) stats.push({ key: 'price', icon: Wallet, iconClass: 'text-accent-orange', label: t('statPrice'), value: money(service.minPrice), hint: service.pricingUnit ? td(pricingUnitKey(service.pricingUnit)) : null });
+  if (service.estimatedDurationMinutes) stats.push({ key: 'duration', icon: Clock, iconClass: 'text-primary', label: t('statDuration'), value: t('duration', { count: number.format(service.estimatedDurationMinutes) }) });
+  if (service.providersCount != null) stats.push({ key: 'providers', icon: Users, iconClass: 'text-secondary', label: t('statProviders'), value: number.format(service.providersCount) });
 
   return (
-    <article
-      className={cn(
-        'group flex h-full flex-col justify-between gap-4 rounded-2xl border p-4 transition-shadow duration-200 hover:shadow-md',
-        tokens.surface,
-        tokens.border,
-      )}
-    >
-      <div className="flex flex-col gap-3">
-        <ServiceImage url={service.imageUrl} className="aspect-[16/9] rounded-xl"/>
-        {/* Top row: icon + delivery type badge */}
-        <div className="flex items-start justify-between gap-2">
-          <StatusBadge tone="neutral" dot={false}>
-            {t(`delivery.${deliveryTypeKey(service.deliveryType)}`)}
-          </StatusBadge>
+    <div className="tg-pc-enter h-full" style={{ '--tg-pc-i': Math.min(index, 8) }}>
+      <article className={cn('tg-pc', `tg-pc--${paletteOf(service.category?.id || service.id)}`)}>
+        <div className="tg-sc-media">
+          {photoSrc(service.imageUrl) ? (
+            <div className="tg-sc-media-img">
+              <ServiceImage url={service.imageUrl} className="size-full" />
+            </div>
+          ) : (
+            <>
+              <div className="tg-pc-banner" aria-hidden="true" />
+              <span className="tg-sc-icon" aria-hidden="true">
+                <Stethoscope className="size-14" strokeWidth={1.4} />
+              </span>
+            </>
+          )}
+          {catLabel ? <span className="tg-sc-chip">{catLabel}</span> : null}
         </div>
 
-        {/* Category + name + description */}
-        <div>
-          {catLabel ? (
-            <p className={cn('text-xs font-semibold tracking-wide', tokens.textBrand)}>{catLabel}</p>
-          ) : null}
-          <h2 className={cn('mt-0.5 text-lg leading-6 font-semibold', tokens.text)}>{title}</h2>
-          {shortDesc ? (
-            <p className={cn('mt-1.5 line-clamp-2 text-sm leading-6', tokens.textSecondary)}>{shortDesc}</p>
-          ) : null}
-        </div>
-
-        {/* Meta: price + duration */}
-        <div className={cn('flex flex-wrap gap-x-4 gap-y-1 text-xs', tokens.textSecondary)}>
-          {service.minPrice != null ? (
-            <span className={cn('font-semibold tabular-nums', tokens.text)}>
-              {t('fromPrice', { price: service.minPrice, currency: service.currency })} {td(pricingUnitKey(service.pricingUnit))}
+        <div className="tg-sc-head">
+          <span className="tg-pc-pill">
+            <span className="tg-pc-pill-icon">
+              <DeliveryIcon aria-hidden="true" className="size-3.5" strokeWidth={2.2} />
             </span>
-          ) : null}
-          {service.estimatedDurationMinutes ? (
-            <span className="inline-flex items-center gap-1">
-              <Clock aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-              {t('duration', { count: service.estimatedDurationMinutes })}
-            </span>
-          ) : null}
-        </div>
-
-        {/* Provider count — real data from providersCount field */}
-        {service.providersCount != null && service.providersCount > 0 ? (
-          <span className={cn('inline-flex items-center gap-1 text-xs', tokens.textMuted)}>
-            <Users aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-            {t('providersCount', { count: service.providersCount })}
+            {t(`delivery.${deliveryKey}`)}
           </span>
-        ) : null}
+        </div>
 
-        {/* Coverage */}
-        {cov ? (
-          <p className={cn('flex items-start gap-1.5 text-xs', tokens.textMuted)}>
-            <MapPin aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.75} />
-            <span className="line-clamp-1">{cov}</span>
-          </p>
-        ) : null}
-      </div>
+        <div className="flex flex-1 flex-col gap-3 px-3.5 pb-1.5 pt-2">
+          <div>
+            <h2 className="text-lg leading-6 font-semibold text-content">{title}</h2>
+            {shortDesc ? <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-content-secondary">{shortDesc}</p> : null}
+          </div>
 
-      <Link
-        href={`/services/${service.id}`}
-        aria-label={t('viewProvidersAriaLabel', { service: title })}
-        className={cn(buttonVariants({ variant: 'ink', size: 'md' }), 'w-full justify-between')}
-      >
-        <span>{td('details')}</span>
-        <ArrowIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
-      </Link>
-    </article>
+          {cov ? (
+            <p className="flex min-w-0 items-center gap-1 text-xs text-content-muted">
+              <MapPin aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={1.75} />
+              <span className="truncate">{cov}</span>
+            </p>
+          ) : null}
+
+          {stats.length ? (
+            <div className="tg-pc-stats mt-auto" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
+              {stats.map(({ key, icon: Icon, iconClass, label, value, hint }) => (
+                <div key={key} className="tg-pc-stat">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-content-secondary">
+                    <Icon aria-hidden="true" className={cn('size-3.5', iconClass)} strokeWidth={2.2} />
+                    {label}
+                  </span>
+                  <span className="text-[15px] font-semibold text-content [font-variant-numeric:tabular-nums]">{value}</span>
+                  {hint ? <span className="text-[11px] leading-4 text-content-muted">{hint}</span> : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
+
+          <div className={cn('pt-1', !stats.length && 'mt-auto')}>
+            <Link
+              href={`/services/${service.id}`}
+              aria-label={t('viewProvidersAriaLabel', { service: title })}
+              className={cn('tg-pc-cta w-full', tokens.focusRing)}
+            >
+              {td('details')}
+              <ArrowIcon aria-hidden="true" className="tg-pc-cta-arrow size-4" strokeWidth={2} />
+            </Link>
+          </div>
+        </div>
+      </article>
+    </div>
   );
 }
 
@@ -237,12 +246,9 @@ function Pagination({ page, totalPages, onPage, locale }) {
 
 export function ServicesCatalogView({ initialCategoryId = '', initialGovernorate = '', initialQ = '' } = {}) {
   const t = useTranslations('patient.catalog');
-  const td = useTranslations('patient.discovery');
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
-  const me = useMe();
-  const isPatientSignedIn = me.data?.role === ROLES.PATIENT;
   const searchRef = useRef(null);
 
   const [categoryId, setCategoryId] = useState(initialCategoryId);
@@ -307,25 +313,20 @@ export function ServicesCatalogView({ initialCategoryId = '', initialGovernorate
 
   return (
     <>
-      <SiteHeader signedIn={isPatientSignedIn} />
+      <SiteHeader />
       <main
         id="main"
         className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:py-12"
       >
-        {/* Page heading */}
-        <header className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className={cn('text-sm font-semibold tracking-wide', tokens.textBrand)}>{t('eyebrow')}</p>
-            <Link href="/" className={cn('text-sm font-medium', tokens.quietLink)}>
-              {t('backHome')}
-            </Link>
-            <Link href="/providers" className="text-sm font-medium text-primary">{td('directoryTitle')}</Link>
-          </div>
-          <h1 className={cn('text-[28px] leading-9 font-semibold sm:text-[34px] sm:leading-10', tokens.text)}>
-            {t('title')}
-          </h1>
-          <p className={cn('max-w-[60ch] text-base leading-7', tokens.textSecondary)}>{t('subtitle')}</p>
-        </header>
+        <PageHero
+          eyebrow={t('eyebrow')}
+          title={t('title')}
+          subtitle={t('subtitle')}
+          links={[
+            { href: '/providers', label: t('providersLink'), icon: Users, solid: true },
+            { href: '/', label: t('backHome'), icon: ArrowLeft, flip: true },
+          ]}
+        />
 
         {/* Search + Filters panel - Calm healthcare search interface */}
         <section
@@ -470,9 +471,9 @@ export function ServicesCatalogView({ initialCategoryId = '', initialGovernorate
         ) : (
           <>
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {services.map((service) => (
+              {services.map((service, index) => (
                 <li key={service.id}>
-                  <ServiceCard service={service} locale={locale} />
+                  <ServiceCard service={service} locale={locale} index={index} />
                 </li>
               ))}
             </ul>

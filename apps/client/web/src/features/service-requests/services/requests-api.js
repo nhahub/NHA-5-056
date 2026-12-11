@@ -44,8 +44,11 @@ export const requestsApi = {
   },
 
   async createDirectRequest(payload) {
-    const res = await apiRequest('/requests/direct', { method: 'POST', body: payload });
-    return res?.data?.request ?? null;
+    return requireData(await apiRequest('/requests/direct', { method: 'POST', body: payload }), d => Boolean(d?.request?._id || d?.request?.id) && d.request.type === 'direct').request;
+  },
+  /** Decline the chosen provider's counter-proposal on a direct request. */
+  async declineOffer(id, offerId) {
+    return requireData(await apiRequest(`/requests/${encodeURIComponent(id)}/offers/${encodeURIComponent(offerId)}/decline`, { method: 'POST', body: {} }), d => String(d?.request?.id) === String(id) && d.request.status === 'declined').request;
   },
 
   async cancelRequest(id, reason) {

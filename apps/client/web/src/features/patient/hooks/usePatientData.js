@@ -31,12 +31,4 @@ export function useMyNotifications() {
   });
 }
 
-export function useFeaturedServices() {
-  return useQuery({
-    queryKey: patientKeys.featuredServices(),
-    queryFn: ({ signal }) => patientApi.featuredServices({ signal }),
-    staleTime: 5 * 60_000,
-  });
-}
-
 export function useUnreadMessages() { return useChatUnread('patient'); }

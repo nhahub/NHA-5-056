@@ -172,8 +172,14 @@ module.exports = {
     },
   },
   patient_verification_reviewed: {
-    verified: { title: 'تم توثيق هويتك', body: 'تم قبول بطاقتك. تقدر دلوقتي تحجز وتبعت طلبات.' },
-    rejected: { title: 'تم رفض توثيق الهوية', body: 'السبب: {reason}. ارفع صور جديدة وحاول تاني.' },
+    verified: {
+      title: 'تم توثيق هويتك', body: 'تم قبول بطاقتك. تقدر دلوقتي تحجز وتبعت طلبات.',
+      titleEn: 'Identity verified', bodyEn: 'Your ID was accepted. You can now book and send requests.',
+    },
+    rejected: {
+      title: 'تم رفض توثيق الهوية', body: 'السبب: {reason}. ارفع صور جديدة وحاول تاني.',
+      titleEn: 'Identity not verified', bodyEn: 'Reason: {reason}. Upload new photos and try again.',
+    },
   },
   top_up_recorded: {
     default: { title: 'تم تسجيل شحن رصيدك', body: 'تم إضافة {amountEgp} جنيه لرصيدك.' },

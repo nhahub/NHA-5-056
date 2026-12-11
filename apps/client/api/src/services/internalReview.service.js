@@ -273,12 +273,11 @@ const updateVerificationStage = async ({
     supportingDocumentIds: supportingDocumentIds || []
   };
 
-  // Evaluate overallStatus
+  // Evaluate overallStatus from registration verification stages only (skills assessments belong to per-service qualification)
   const stages = [
     verification.identityVerification.status,
     verification.licenseVerification.status,
     verification.experienceVerification.status,
-    verification.skillsAssessment.status
   ];
 
   if (stages.every((s) => s === "verified")) {

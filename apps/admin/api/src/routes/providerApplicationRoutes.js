@@ -23,6 +23,7 @@ router.patch('/:id/start-review', controller.startReview);
 router.patch('/:id/require-interview', controller.requireInterview);
 router.patch('/:id/approve', controller.approveApplication);
 router.patch('/:id/reject', applicationValidator.reject, controller.rejectApplication);
+router.patch('/:id/account', controller.setProviderAccount);
 
 router.patch('/:id/documents/:docId/approve', controller.approveDocument);
 router.patch('/:id/documents/:docId/reject', applicationValidator.reject, controller.rejectDocument);

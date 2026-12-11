@@ -138,11 +138,11 @@ function ApplicationBody({ application }) {
                   className={cn(
                     'flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium',
                     failedStep
-                      ? 'border-red-500/40 bg-red-500/5 text-red-600'
+                      ? 'border-status-error/40 bg-status-error-bg text-status-error'
                       : active
                         ? cn(tokens.fillBrandSoft, tokens.border, tokens.textBrand)
                         : done
-                          ? 'border-emerald-500/40 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300'
+                          ? 'border-status-success/40 bg-status-success-bg text-status-success'
                           : cn(tokens.border, tokens.textSecondary),
                   )}
                 >

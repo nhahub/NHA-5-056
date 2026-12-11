@@ -3,6 +3,7 @@ const PatientVerification = require("../models/PatientVerification");
 const User = require("../models/User");
 const { UserDocument } = require("../models/UserDocument");
 const { PATIENT_DOCUMENTS_CONFIG } = require("../config/documentRequirements");
+const patientProfiles = require("../services/patientProfile.service");
 
 /**
  * Calculate patient profile completeness and eligibility
@@ -42,30 +43,21 @@ const evaluatePatientCompleteness = async (profile, userId) => {
   };
 };
 
+// The profile answer: the shaped profile, the private medical section (the patient's own), how complete it is, and
+// the booking gate the request screens already read (completeness, missingFields, identityStatus, bookingEligible)
+const profileAnswer = async (user) => {
+  const data = await patientProfiles.readProfile(user);
+  const evaluation = await evaluatePatientCompleteness({ ...data.profile, location: data.profile.location }, user._id);
+  return { ...data, profile: { ...data.profile, _id: data.profile.id }, ...evaluation };
+};
+
 /**
  * GET /api/patient/profile
  */
 const getPatientProfile = async (req, res, next) => {
   try {
-    let profile = await PatientProfile.findOne({ userId: req.user.id });
-
-    // Auto-create initial profile if not yet created (contract rule)
-    if (!profile) {
-      profile = await PatientProfile.create({
-        userId: req.user.id,
-        fullName: req.user.email.split("@")[0]
-      });
-    }
-
-    const evaluation = await evaluatePatientCompleteness(profile, req.user.id);
-
-    res.status(200).json({
-      success: true,
-      data: {
-        profile,
-        ...evaluation
-      }
-    });
+    res.set("Cache-Control", "private, no-store");
+    res.status(200).json({ success: true, data: await profileAnswer(req.user) });
   } catch (error) {
     next(error);
   }
@@ -73,80 +65,49 @@ const getPatientProfile = async (req, res, next) => {
 
 /**
  * PATCH /api/patient/profile
- * Partial update with age check and profile locking after identity verification
+ * Personal details, address, language and emergency contact (validated; name and birth date lock after verification)
  */
 const updatePatientProfile = async (req, res, next) => {
   try {
-    const { fullName, dateOfBirth, gender, location, healthInfo } = req.body;
-    let profile = await PatientProfile.findOne({ userId: req.user.id });
+    await patientProfiles.updatePersonal(req.user, req.body);
+    res.set("Cache-Control", "private, no-store");
+    res.status(200).json({ success: true, message: "Patient profile updated successfully.", data: await profileAnswer(req.user) });
+  } catch (error) {
+    next(error);
+  }
+};
 
-    if (!profile) {
-      profile = await PatientProfile.create({
-        userId: req.user.id,
-        fullName: fullName || req.user.email.split("@")[0]
-      });
-    }
+/**
+ * PUT /api/patient/profile/medical
+ * The private medical section, replaced as a whole
+ */
+const updatePatientMedical = async (req, res, next) => {
+  try {
+    await patientProfiles.updateMedical(req.user, req.body);
+    res.set("Cache-Control", "private, no-store");
+    res.status(200).json({ success: true, message: "Medical information saved.", data: await profileAnswer(req.user) });
+  } catch (error) {
+    next(error);
+  }
+};
 
-    // Rule: Profile locked after identity is verified (fullName and dateOfBirth cannot be changed)
-    const isVerified = profile.identityStatus === "verified";
-    if (isVerified) {
-      if (fullName && fullName.trim() !== profile.fullName) {
-        return res.status(400).json({
-          success: false,
-          code: "PROFILE_LOCKED",
-          message: "Full name is locked and cannot be modified after identity verification."
-        });
-      }
-      if (dateOfBirth && new Date(dateOfBirth).getTime() !== new Date(profile.dateOfBirth).getTime()) {
-        return res.status(400).json({
-          success: false,
-          code: "PROFILE_LOCKED",
-          message: "Date of birth is locked and cannot be modified after identity verification."
-        });
-      }
-    }
+/**
+ * POST /api/patient/profile/photo   (multipart "photo": JPEG, PNG or WebP up to 5 MB)
+ * DELETE /api/patient/profile/photo
+ */
+const uploadPatientPhoto = async (req, res, next) => {
+  try {
+    await patientProfiles.uploadPhoto(req.user, req.file);
+    res.status(200).json({ success: true, message: "Profile photo updated.", data: await profileAnswer(req.user) });
+  } catch (error) {
+    next(error);
+  }
+};
 
-    // Rule: dateOfBirth must make the patient 16 or older (UNDER_MINIMUM_AGE)
-    if (dateOfBirth) {
-      const dob = new Date(dateOfBirth);
-      if (isNaN(dob.getTime())) {
-        const error = new Error("Invalid dateOfBirth format.");
-        error.statusCode = 400;
-        throw error;
-      }
-      const now = new Date();
-      let age = now.getFullYear() - dob.getFullYear();
-      const m = now.getMonth() - dob.getMonth();
-      if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) {
-        age--;
-      }
-      if (age < 16) {
-        return res.status(400).json({
-          success: false,
-          code: "UNDER_MINIMUM_AGE",
-          message: "Patient must be at least 16 years of age."
-        });
-      }
-      profile.dateOfBirth = dob;
-    }
-
-    if (fullName !== undefined && !isVerified) profile.fullName = fullName.trim();
-    if (gender !== undefined) profile.gender = gender;
-    if (location !== undefined) profile.location = { ...(profile.location || {}), ...location };
-    if (healthInfo !== undefined) profile.healthInfo = healthInfo;
-
-    await profile.save();
-
-    const evaluation = await evaluatePatientCompleteness(profile, req.user.id);
-
-    res.status(200).json({
-      success: true,
-      message: "Patient profile updated successfully.",
-      data: {
-        profile,
-        ...evaluation
-      }
-    });
+const removePatientPhoto = async (req, res, next) => {
+  try {
+    await patientProfiles.removePhoto(req.user);
+    res.status(200).json({ success: true, message: "Profile photo removed.", data: await profileAnswer(req.user) });
   } catch (error) {
     next(error);
   }
@@ -174,7 +135,11 @@ const getPatientVerifications = async (req, res, next) => {
       success: true,
       data: {
         currentStatus: profile ? profile.identityStatus : "none",
-        submissions,
+        // the admin's decision time is reviewedAt (Admin API); decidedAt is the older Client name for it
+        submissions: submissions.map((item) => {
+          const plain = item.toObject();
+          return { ...plain, reviewedAt: plain.reviewedAt || plain.decidedAt || null };
+        }),
         pagination: {
           total,
           page: parseInt(page, 10),
@@ -254,6 +219,22 @@ const submitPatientVerification = async (req, res, next) => {
       });
     }
 
+    // The admin reviews exactly these two: a photo of the national ID and a selfie (an image, never a PDF)
+    if (!["national_id_front", "national_id_back"].includes(idDoc.documentType)) {
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_ID_DOCUMENT",
+        message: "The ID document must be a photo of your national ID."
+      });
+    }
+    if (selfieDoc.documentType !== "profile_photo" || !/^image\//.test(selfieDoc.mimeType || "")) {
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_SELFIE",
+        message: "The selfie must be a photo of your face."
+      });
+    }
+
     // Verify documents are stored in R2
     if (idDoc.storageProvider !== "r2" || !idDoc.storageKey) {
       return res.status(400).json({
@@ -298,6 +279,9 @@ const submitPatientVerification = async (req, res, next) => {
 module.exports = {
   getPatientProfile,
   updatePatientProfile,
+  updatePatientMedical,
+  uploadPatientPhoto,
+  removePatientPhoto,
   getPatientVerifications,
   submitPatientVerification
 };

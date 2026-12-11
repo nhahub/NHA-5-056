@@ -6,8 +6,8 @@
  */
 
 import { baseApi } from '@/store/baseApi'
-import { unwrapList, type ListEnvelope } from '@/lib/response'
-import type { Profession, ProfessionListParams } from '../types'
+import { unwrapList, unwrapSingle, type ListEnvelope, type SingleEnvelope } from '@/lib/response'
+import type { DocumentRequirement, Profession, ProfessionListParams } from '../types'
 
 type ProfessionRecord = Omit<Profession, 'id'> & { _id: string }
 
@@ -36,8 +36,25 @@ export const professionsApi = baseApi.injectEndpoints({
             ]
           : [{ type: 'Profession', id: 'LIST' }],
     }),
+    /** PATCH /professions/:id { documentRequirements } — owner and super-admins; the provider app reads the same list. */
+    updateProfessionDocuments: builder.mutation<Profession, { id: string; documentRequirements: DocumentRequirement[] }>({
+      query: ({ id, documentRequirements }) => ({
+        url: `/professions/${id}`,
+        method: 'PATCH',
+        body: { documentRequirements },
+      }),
+      transformResponse: (response: unknown) => {
+        const { profession } = unwrapSingle(response as SingleEnvelope<{ profession: ProfessionRecord }>)
+        const { _id, ...rest } = profession
+        return { ...rest, id: String(_id) }
+      },
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: 'Profession', id },
+        { type: 'Profession', id: 'LIST' },
+      ],
+    }),
   }),
   overrideExisting: false,
 })
 
-export const { useGetProfessionsQuery } = professionsApi
+export const { useGetProfessionsQuery, useUpdateProfessionDocumentsMutation } = professionsApi

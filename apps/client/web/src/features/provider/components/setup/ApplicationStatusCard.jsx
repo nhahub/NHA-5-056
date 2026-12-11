@@ -12,13 +12,16 @@ import { StatusBadge } from '../common/StatusBadge';
 const TRACK = ['submitted', 'under_review', 'approved'];
 
 /** After sending: where the application is, and what happens next. */
-export function ApplicationStatusCard({ application, className }) {
+export function ApplicationStatusCard({ application, interviewPassed = false, className }) {
   const t = useTranslations('provider.application');
   const locale = useLocale();
   if (!application) return null;
 
   const { status } = application;
-  const current = status === APPLICATION_STATUS.INTERVIEW ? 1 : Math.max(0, TRACK.indexOf(status));
+  const passedInterview = status === APPLICATION_STATUS.INTERVIEW && interviewPassed;
+  const displayKey = passedInterview ? 'interview_passed' : status;
+  const badgeTone = passedInterview ? 'info' : STATUS_TONE.application[status] ?? 'neutral';
+  const current = passedInterview ? 2 : status === APPLICATION_STATUS.INTERVIEW ? 1 : Math.max(0, TRACK.indexOf(status));
 
   return (
     <section aria-labelledby="application-title" className={cn('rounded-2xl border p-4 sm:p-5', tokens.surface, tokens.border, className)}>
@@ -26,9 +29,9 @@ export function ApplicationStatusCard({ application, className }) {
         <h2 id="application-title" className={cn('text-base leading-6 font-semibold', tokens.text)}>
           {t('title')}
         </h2>
-        <StatusBadge tone={STATUS_TONE.application[status] ?? 'neutral'}>{t(`status.${status}`)}</StatusBadge>
+        <StatusBadge tone={badgeTone}>{t(`status.${displayKey}`)}</StatusBadge>
       </div>
-      <p className={cn('mt-1 text-sm leading-5 text-pretty', tokens.textSecondary)}>{t(`body.${status}`)}</p>
+      <p className={cn('mt-1 text-sm leading-5 text-pretty', tokens.textSecondary)}>{t(`body.${displayKey}`)}</p>
       {application.submittedAt ? (
         <p className={cn('mt-1 text-xs', tokens.textMuted)}>
           {t('submittedOn', { date: formatDate(application.submittedAt, locale, { day: 'numeric', month: 'long', year: 'numeric' }) })}

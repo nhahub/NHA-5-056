@@ -204,7 +204,7 @@ export function DashboardLayout() {
               type="button"
               variant="ghost"
               size="icon"
-              className="hidden rounded-full lg:inline-flex"
+              className="rounded-full max-lg:hidden"
               onClick={toggle}
               aria-label={collapsed ? adminText("Expand navigation panel") : adminText("Collapse navigation panel")}
               aria-expanded={!collapsed}

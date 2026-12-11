@@ -60,6 +60,18 @@ export interface AuditLogsQueryParams {
 // Action Label Helpers
 // ---------------------------------------------------------------------------
 
+/** Readable names (English, Arabic) for the account, medical-privacy and complaint actions */
+export const ACTION_TEXT: Record<string, { en: string; ar: string }> = {
+  'patient.account_suspended': { en: 'Patient account suspended', ar: 'إيقاف حساب مريض' },
+  'patient.account_reactivated': { en: 'Patient account reactivated', ar: 'إعادة تفعيل حساب مريض' },
+  'provider.account_suspended': { en: 'Provider account suspended', ar: 'إيقاف حساب مقدم خدمة' },
+  'provider.account_reactivated': { en: 'Provider account reactivated', ar: 'إعادة تفعيل حساب مقدم خدمة' },
+  'patient.medical_viewed': { en: 'Patient medical information viewed', ar: 'عرض البيانات الطبية لمريض' },
+  'patient.medical_reviewed': { en: 'Patient medical information reviewed', ar: 'مراجعة البيانات الطبية لمريض' },
+  'feedback.case_action': { en: 'Complaint case action', ar: 'إجراء على بلاغ' },
+  'feedback.review_moderated': { en: 'Review moderated', ar: 'مراجعة تقييم' },
+}
+
 export const getActionLabel = (action: string): string => {
   return action
     .split('.')

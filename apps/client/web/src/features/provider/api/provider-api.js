@@ -119,6 +119,14 @@ export const providerApi = {
   async confirmPractical(id) { return requireField(await apiRequest(E.confirmPractical.path(id), { method: 'POST' }), 'exam'); },
   async reschedulePractical(id, values) { return requireField(await apiRequest(E.reschedulePractical.path(id), { method: 'POST', body: values }), 'exam'); },
 
+  /** { available, reason?, careInfo? }: the patient's shared care details for an active visit */
+  async careInfo(id, signal) {
+    const result = await apiRequest(E.careInfo.path(id), { signal });
+    const data = result?.data;
+    if (result?.success !== true || !data || typeof data.available !== 'boolean') throw new Error('Invalid API response: care-info');
+    return adapt.adaptCareInfo(data);
+  },
+
   async myRequests() {
     return adapt.adaptRequests(await call(E.myRequests));
   },

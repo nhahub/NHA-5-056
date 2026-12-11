@@ -19,6 +19,64 @@ const { scheduleFilter } = require("../utils/scheduleRange");
 const { fromCairoLocal } = require("../utils/cairoTime");
 const { GOVERNORATES, toGovernorateKey } = require("../utils/governorates");
 
+// A booking in one of these states holds the provider's time (pending_payment does not: the payment re-checks it).
+const ACTIVE_BOOKING_STATUSES = ["pending_provider", "confirmed", "upcoming", "provider_on_the_way", "arrived", "in_progress"];
+
+/** True when the provider already has an active booking that overlaps [start, start + durationMinutes). */
+const providerBusy = async (providerId, start, durationMinutes, session = null) => {
+  const from = new Date(start);
+  const to = new Date(from.getTime() + Number(durationMinutes || 60) * 60000);
+  let query = Booking.findOne({
+    providerId,
+    status: { $in: ACTIVE_BOOKING_STATUSES },
+    $expr: {
+      $and: [
+        { $lt: ["$scheduledAt", to] },
+        { $gt: [{ $add: ["$scheduledAt", { $multiply: ["$durationMinutes", 60000] }] }, from] }
+      ]
+    }
+  }).select("_id");
+  if (session) query = query.session(session);
+  return !!(await query.lean());
+};
+
+const slotTaken = () => httpError(409, "The provider already has a visit at this time.", "SLOT_TAKEN");
+
+/**
+ * The one place a booking is created from an agreement: an offer selected on a public request, a direct request
+ * accepted by its provider, or the provider's counter-proposal accepted by the patient. Runs inside the caller's
+ * transaction; the caller has already moved the request to "assigned" and the offer to "accepted".
+ */
+const createBookingFromAgreement = async ({ session, request, offer, provider, patient }) => {
+  const direct = request.type === "direct";
+  // Every agreement creates one unpaid booking; only the payment simulator confirms it (same rule as before v3.1).
+  const [booking] = await Booking.create([{
+    patientId: patient._id, patientUserId: request.patientUserId, providerId: provider._id, providerUserId: provider.userId,
+    serviceId: null, catalogId: request.catalogId, requestId: request._id, offerId: offer._id,
+    scheduledAt: new Date(offer.availableAt), durationMinutes: offer.durationMinutes,
+    address: request.address, patientNotes: request.notes || null, priceSnapshot: offer.price,
+    currencySnapshot: request.currency || "EGP", price: offer.price, source: direct ? "direct" : "request",
+    deliveryMode: "home_visit", paymentMethod: "visa_simulation", paymentStatus: "unpaid",
+    status: "pending_payment", bookingType: direct ? "direct_request" : "from_offer"
+  }], { session });
+  const linked = await PatientRequest.updateOne({ _id: request._id, assignedOfferId: offer._id }, { $set: { assignedBookingId: booking._id } }).session(session);
+  if (!linked.modifiedCount) throw httpError(409, "Booking link failed.", "CONCURRENT_MODIFICATION");
+  return booking;
+};
+
+/** After the transaction: chat for a confirmed booking (retry-safe, also repairs a missed one) and the domain event. */
+const afterBookingCreated = async (booking, { emit = true } = {}) => {
+  if (booking.status !== "pending_payment") {
+    try { await ensureConversation(booking); }
+    catch (error) { console.error("Failed to ensure booking conversation", error.code || error.name); }
+  }
+  if (emit) {
+    domainEvents.emit(domainEvents.EVENT_TYPES.BOOKING_CREATED, { bookingId: booking._id, requestId: booking.requestId, offerId: booking.offerId, providerId: booking.providerId, patientId: booking.patientId, catalogId: booking.catalogId, price: booking.priceSnapshot, scheduledAt: booking.scheduledAt, status: booking.status, source: booking.source || "request", timestamp: new Date() });
+  }
+};
+
+const paymentNote = () => ({ ar: "في انتظار الدفع التجريبي.", en: "Awaiting simulated payment." });
+
 /**
  * Check if provider is eligible for a service (approved, authorized for service, not revoked)
  */
@@ -340,9 +398,11 @@ const applyToRequest = async (requestId, providerUserId, offerData = {}) => {
     providerId: provider._id
   });
 
-  if (existingOffer) {
+  // A withdrawn offer can be sent again: the same row is reused (one row per provider and request).
+  if (existingOffer && existingOffer.status !== "withdrawn") {
     throw httpError(409, "You have already applied to this request.", "APPLICATION_ALREADY_EXISTS");
   }
+  if (await providerBusy(provider._id, proposedTime, durationMinutes)) throw slotTaken();
 
   // Check if proposed time is within patient's preferred window (if specified)
   if (request.preferredTime?.to) {
@@ -361,17 +421,24 @@ const applyToRequest = async (requestId, providerUserId, offerData = {}) => {
       if (!updatedRequest) throw httpError(409, "Request no longer open.", "REQUEST_NOT_OPEN");
       const current = await checkProviderEligibility(providerUserId, updatedRequest.catalogId, session);
       if (String(current.provider._id) !== String(provider._id) || !eligibility.coversGovernorate(current.provider, updatedRequest.address?.governorate) || !eligibility.isAvailableAt(current.provider, proposedTime)) throw httpError(403, "Request outside provider coverage or availability.", "NOT_ELIGIBLE");
-      [offer] = await Offer.create([{
-        requestId: request._id,
-        providerId: provider._id,
-        providerUserId,
+      const fields = {
         kind: "offer",
         price,
         message: message?.trim() || null,
         availableAt: proposedTime,
         durationMinutes: parseInt(durationMinutes, 10),
         status: "sent"
-      }], { session });
+      };
+      if (existingOffer) {
+        offer = await Offer.findOneAndUpdate(
+          { _id: existingOffer._id, status: "withdrawn" },
+          { $set: { ...fields, withdrawnAt: null, closedAt: null } },
+          { session, returnDocument: "after" }
+        );
+        if (!offer) throw httpError(409, "You have already applied to this request.", "APPLICATION_ALREADY_EXISTS");
+      } else {
+        [offer] = await Offer.create([{ requestId: request._id, providerId: provider._id, providerUserId, ...fields }], { session });
+      }
       // Commit notification records together with the new offer.
       await sendNotification({
         userId: request.patientUserId,
@@ -547,6 +614,8 @@ const getRequestOffers = async (requestId, patientUserId, onlyOfferId = null) =>
 };
 
 const acceptsOffers = (request, now) => request.type === "public" && request.status === "open" && !request.assignedOfferId && !request.assignedBookingId && new Date(request.expiresAt) > now;
+// A direct request is answered by its own provider; the patient can then accept that provider's counter-proposal.
+const acceptsCounter = (request, now) => request.type === "direct" && request.status === "open" && !request.assignedOfferId && !request.assignedBookingId && new Date(request.expiresAt) > now;
 
 // Shared batched selection projection, used by owner-scoped list and detail reads.
 // Callers must supply only requests already authorized for the acting patient.
@@ -572,17 +641,19 @@ async function offerSelectionSnapshots(requests, offers, { now = new Date(), inc
   return new Map(requests.map(request => {
     const catalog = catalogMap.get(String(request.catalogId));
     const serviceLive = !!catalog && ServiceCatalog.isLiveOf(catalog, now);
-    const acceptingOffers = acceptsOffers(request, now);
+    const direct = request.type === "direct";
+    const acceptingOffers = direct ? acceptsCounter(request, now) : acceptsOffers(request, now);
     const shaped = grouped.get(String(request._id)).map(offer => {
       const provider = providerMap.get(String(offer.providerId));
       const publicProfile = !!provider?.isApproved && String(provider.userId) === String(offer.providerUserId) && active.has(String(offer.providerUserId));
       const serviceApproved = publicProfile && serviceLive && approved.has(`${provider._id}:${request.catalogId}`);
-      const selectable = acceptingOffers && offer.status === "sent" && offer.kind !== "counter" && new Date(offer.availableAt) > now && serviceApproved &&
+      const rightKind = direct ? offer.kind === "counter" && String(offer.providerId) === String(request.targetProviderId) : offer.kind !== "counter";
+      const selectable = acceptingOffers && offer.status === "sent" && rightKind && new Date(offer.availableAt) > now && serviceApproved &&
         eligibility.coversGovernorate(provider, request.address?.governorate) && eligibility.isAvailableAt(provider, offer.availableAt);
       if (!includeProfiles) return { selectable: Boolean(selectable) };
       const profession = professionMap.get(String(provider?.professionId));
       return {
-        id: offer._id, status: offer.status, price: offer.price, availableAt: offer.availableAt,
+        id: offer._id, kind: offer.kind || "offer", status: offer.status, price: offer.price, availableAt: offer.availableAt,
         durationMinutes: offer.durationMinutes, message: offer.message || null,
         createdAt: offer.createdAt, updatedAt: offer.updatedAt, acceptedAt: offer.acceptedAt || null,
         selectable: Boolean(selectable),
@@ -633,49 +704,52 @@ const selectOffer = async (requestId, offerId, patientUserId) => {
     outcome = await session.withTransaction(async () => {
       const request = await PatientRequest.findOne({ _id: requestId, patientUserId }).session(session);
       if (!request) throw httpError(404, "Request not found.", "NOT_FOUND");
+      const direct = request.type === "direct";
       const now = new Date();
-      if (request.status === "assigned" && request.type === "public") {
+      if (request.status === "assigned") {
         if (String(request.assignedOfferId) !== String(offerId)) throw httpError(409, "Another offer has already been selected.", "OFFER_ALREADY_SELECTED");
         const existing = await Booking.findOne({ _id: request.assignedBookingId, requestId: request._id, offerId, patientUserId }).session(session);
         const offer = await Offer.findOne({ _id: offerId, requestId: request._id, status: "accepted" }).session(session);
         if (!existing || !offer || String(existing.providerId) !== String(offer.providerId)) throw httpError(409, "Selection record requires reconciliation.", "SELECTION_INCONSISTENT");
         return { booking: existing, request: selectionSummary(request, existing, offer, request.assignedAt), replayed: true };
       }
-      if (request.status !== "open" || request.type !== "public" || request.assignedOfferId || request.assignedBookingId || !(new Date(request.expiresAt) > now)) throw httpError(409, "Request is no longer open.", "REQUEST_NOT_OPEN");
+      const open = direct ? acceptsCounter(request, now) : acceptsOffers(request, now);
+      if (!open) throw httpError(409, "Request is no longer open.", "REQUEST_NOT_OPEN");
       const selectedOffer = await Offer.findOne({ _id: offerId, requestId: request._id }).session(session);
       if (!selectedOffer) throw httpError(404, "Offer not found.", "OFFER_NOT_FOUND");
-      if (selectedOffer.status !== "sent" || selectedOffer.kind === "counter") throw httpError(409, "Offer is no longer available.", "INVALID_OFFER_STATUS");
+      // Public request: one of the providers' offers. Direct request: the chosen provider's counter-proposal.
+      const rightKind = direct
+        ? selectedOffer.kind === "counter" && String(selectedOffer.providerId) === String(request.targetProviderId)
+        : selectedOffer.kind !== "counter";
+      if (selectedOffer.status !== "sent" || !rightKind) throw httpError(409, "Offer is no longer available.", "INVALID_OFFER_STATUS");
       if (!(new Date(selectedOffer.availableAt) > now)) throw httpError(409, "The proposed appointment has passed.", "OFFER_EXPIRED");
       const { provider } = await checkProviderEligibility(selectedOffer.providerUserId, request.catalogId, session);
       if (String(provider._id) !== String(selectedOffer.providerId) || !eligibility.coversGovernorate(provider, request.address?.governorate) || !eligibility.isAvailableAt(provider, selectedOffer.availableAt)) throw httpError(409, "The provider is no longer eligible.", "NOT_ELIGIBLE");
+      if (await providerBusy(provider._id, selectedOffer.availableAt, selectedOffer.durationMinutes, session)) throw slotTaken();
       const patient = await PatientProfile.findOne({ userId: patientUserId }).session(session);
       if (!patient || String(patient._id) !== String(request.patientId)) throw httpError(409, "Patient profile no longer matches request.", "DATA_LOAD_FAILED");
       // Same request write as apply/cancel serializes those operations. Preserve original preferredTime.
       const assignedAt = new Date();
-      const changed = await PatientRequest.updateOne({ _id: request._id, patientUserId, type: "public", status: "open", assignedOfferId: null, assignedBookingId: null, expiresAt: { $gt: assignedAt } }, { $set: { status: "assigned", assignedOfferId: selectedOffer._id, assignedAt } }).session(session);
+      const changed = await PatientRequest.updateOne({ _id: request._id, patientUserId, type: request.type, status: "open", assignedOfferId: null, assignedBookingId: null, expiresAt: { $gt: assignedAt } }, { $set: { status: "assigned", assignedOfferId: selectedOffer._id, assignedAt } }).session(session);
       if (!changed.modifiedCount) throw httpError(409, "Request changed. Refresh and try again.", "CONCURRENT_MODIFICATION");
       const accepted = await Offer.updateOne({ _id: selectedOffer._id, requestId: request._id, status: "sent", availableAt: { $gt: assignedAt } }, { $set: { status: "accepted", acceptedAt: assignedAt } }).session(session);
       if (!accepted.modifiedCount) throw httpError(409, "Offer changed. Refresh and try again.", "CONCURRENT_MODIFICATION");
       const otherFilter = { requestId: request._id, _id: { $ne: selectedOffer._id }, status: "sent" };
       const others = await Offer.find(otherFilter).select("_id providerUserId").session(session).lean();
       await Offer.updateMany(otherFilter, { $set: { status: "closed", closedAt: assignedAt } }).session(session);
-      // Selection creates one unpaid booking; only the simulator can confirm it.
-      const [booking] = await Booking.create([{
-        patientId: patient._id, patientUserId, providerId: provider._id, providerUserId: provider.userId,
-        serviceId: null, catalogId: request.catalogId, requestId: request._id, offerId: selectedOffer._id,
-        scheduledAt: new Date(selectedOffer.availableAt), durationMinutes: selectedOffer.durationMinutes,
-        address: request.address, patientNotes: request.notes || null, priceSnapshot: selectedOffer.price,
-        currencySnapshot: request.currency || "EGP", price: selectedOffer.price, source: "request",
-        deliveryMode: "home_visit", paymentMethod: "visa_simulation", paymentStatus: "unpaid", status: "pending_payment", bookingType: "from_offer"
-      }], { session });
-      const linked = await PatientRequest.updateOne({ _id: request._id, assignedOfferId: selectedOffer._id }, { $set: { assignedBookingId: booking._id } }).session(session);
-      if (!linked.modifiedCount) throw httpError(409, "Booking link failed.", "CONCURRENT_MODIFICATION");
+      const booking = await createBookingFromAgreement({ session, request, offer: selectedOffer, provider, patient });
+      const note = paymentNote(booking);
       // Existing notification collection participates in the same transaction. Retries cannot create duplicates.
-      for (const user of [{ id: patientUserId, role: "patient" }, { id: provider.userId, role: "provider" }]) {
-        await sendNotification({ userId: user.id, role: user.role, type: "offer_accepted", title: "تم اختيار العرض", titleEn: "Offer selected", body: "في انتظار الدفع التجريبي.", bodyEn: "Awaiting simulated payment.", referenceType: "booking", referenceId: booking._id }, { session });
-      }
-      for (const other of others) {
-        await sendNotification({ userId: other.providerUserId, role: "provider", type: "offer_closed", title: "لم يتم اختيار العرض", titleEn: "Offer not selected", body: "تم اختيار مقدم خدمة آخر لهذا الطلب.", bodyEn: "Another provider was selected for this request.", referenceType: "offer", referenceId: other._id }, { session });
+      if (direct) {
+        await sendNotification({ userId: provider.userId, role: "provider", type: "counter_offer_accepted", title: "المريض وافق على اقتراحك", titleEn: "Your proposal was accepted", body: `المريض وافق على الميعاد والسعر اللي اقترحتهم. ${note.ar}`, bodyEn: `The patient accepted your proposed time and price. ${note.en}`, referenceType: "booking", referenceId: booking._id }, { session });
+        await sendNotification({ userId: patientUserId, role: "patient", type: "counter_offer_accepted", title: "اتعمل الحجز", titleEn: "Booking created", body: note.ar, bodyEn: note.en, referenceType: "booking", referenceId: booking._id }, { session });
+      } else {
+        for (const user of [{ id: patientUserId, role: "patient" }, { id: provider.userId, role: "provider" }]) {
+          await sendNotification({ userId: user.id, role: user.role, type: "offer_accepted", title: "تم اختيار العرض", titleEn: "Offer selected", body: note.ar, bodyEn: note.en, referenceType: "booking", referenceId: booking._id }, { session });
+        }
+        for (const other of others) {
+          await sendNotification({ userId: other.providerUserId, role: "provider", type: "offer_closed", title: "لم يتم اختيار العرض", titleEn: "Offer not selected", body: "تم اختيار مقدم خدمة آخر لهذا الطلب.", bodyEn: "Another provider was selected for this request.", referenceType: "offer", referenceId: other._id }, { session });
+        }
       }
       return { booking, request: selectionSummary(request, booking, selectedOffer, assignedAt), replayed: false };
     });
@@ -685,14 +759,52 @@ const selectOffer = async (requestId, offerId, patientUserId) => {
     throw error;
   } finally { await session.endSession(); }
   // Preserve the existing idempotent downstream integration; retry can repair a missed conversation.
-  // Do not open chat or implement Feature 09 UI here.
-  try { if (outcome.booking.status !== "pending_payment") await ensureConversation(outcome.booking); }
-  catch (error) { console.error("Failed to ensure booking conversation", error.code || error.name); }
-  if (!outcome.replayed) {
-    const booking = outcome.booking;
-    domainEvents.emit(domainEvents.EVENT_TYPES.BOOKING_CREATED, { bookingId: booking._id, requestId: booking.requestId, offerId: booking.offerId, providerId: booking.providerId, patientId: booking.patientId, catalogId: booking.catalogId, price: booking.priceSnapshot, scheduledAt: booking.scheduledAt, status: booking.status, source: "request", timestamp: new Date() });
-  }
+  await afterBookingCreated(outcome.booking, { emit: !outcome.replayed });
   return outcome;
+};
+
+/**
+ * Provider takes back an offer (public request) or a counter-proposal (direct request) the patient has not
+ * answered yet. The row stays (one row per provider and request): sending again reuses it.
+ */
+const withdrawOffer = async (offerId, providerUserId) => {
+  if (!isObjectId(offerId)) throw httpError(404, "Offer not found.", "OFFER_NOT_FOUND");
+  const session = await mongoose.startSession();
+  try {
+    return await session.withTransaction(async () => {
+      const offer = await Offer.findOne({ _id: offerId, providerUserId }).session(session);
+      if (!offer) throw httpError(404, "Offer not found.", "OFFER_NOT_FOUND");
+      if (offer.status !== "sent") throw httpError(409, "Only an offer waiting for the patient can be withdrawn.", "OFFER_NOT_WITHDRAWABLE");
+      const request = await PatientRequest.findOne({ _id: offer.requestId }).session(session);
+      if (!request || request.status !== "open" || request.assignedOfferId || request.assignedBookingId) {
+        throw httpError(409, "Request no longer open.", "REQUEST_NOT_OPEN");
+      }
+      const now = new Date();
+      const changed = await Offer.updateOne({ _id: offer._id, status: "sent" }, { $set: { status: "withdrawn", withdrawnAt: now } }).session(session);
+      if (!changed.modifiedCount) throw httpError(409, "Offer changed. Refresh and try again.", "CONCURRENT_MODIFICATION");
+      const direct = request.type === "direct";
+      if (direct) {
+        // Back to waiting for this provider's answer, until the patient's own time.
+        await PatientRequest.updateOne(
+          { _id: request._id, status: "open" },
+          { $set: { expiresAt: request.preferredTime?.from || request.expiresAt, providerResponse: { action: null, at: null, reason: null } } }
+        ).session(session);
+      } else {
+        await PatientRequest.updateOne({ _id: request._id, offersCount: { $gt: 0 } }, { $inc: { offersCount: -1 } }).session(session);
+      }
+      await sendNotification({
+        userId: request.patientUserId, role: "patient", type: direct ? "counter_offer_withdrawn" : "offer_withdrawn",
+        title: "مقدم خدمة سحب عرضه", titleEn: "An offer was withdrawn",
+        body: direct ? "البروفايدر سحب اقتراحه، وطلبك رجع مستني رده." : "سحب أحد مقدمي الخدمة عرضه على طلبك.",
+        bodyEn: direct ? "The provider withdrew the proposal; your request is waiting for their answer again." : "A provider withdrew their offer on your request.",
+        referenceType: "request", referenceId: request._id
+      }, { session });
+      return { offer: { id: offer._id, status: "withdrawn", withdrawnAt: now }, request: { id: request._id, type: request.type } };
+    });
+  } catch (error) {
+    if (error.code === 20 || error.codeName === "IllegalOperation") throw httpError(503, "This action requires a transaction-capable database.", "TRANSACTIONS_REQUIRED");
+    throw error;
+  } finally { await session.endSession(); }
 };
 
 function selectionSummary(request, booking, offer, assignedAt) {
@@ -701,6 +813,13 @@ function selectionSummary(request, booking, offer, assignedAt) {
 }
 
 module.exports = {
+  ACTIVE_BOOKING_STATUSES,
+  providerBusy,
+  slotTaken,
+  createBookingFromAgreement,
+  afterBookingCreated,
+  paymentNote,
+  acceptsCounter,
   checkProviderEligibility,
   getAvailableRequests,
   getRequestDetailForProvider,
@@ -710,6 +829,7 @@ module.exports = {
   getRequestOffers,
   offerSelectionSnapshots,
   acceptsOffers,
-  selectOffer
+  selectOffer,
+  withdrawOffer
 };
 

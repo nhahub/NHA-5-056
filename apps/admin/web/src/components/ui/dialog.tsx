@@ -32,6 +32,22 @@ const DialogOverlay = React.forwardRef<
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
+// Tailwind orders utilities of one property by their value, not by their place in the class list, so a caller's
+// `max-w-3xl` or `p-0` would lose to `max-w-lg` / `p-6` here and every wide dialog would stay 32rem wide. Each default
+// below therefore steps aside when the caller sets the same property (with or without a breakpoint prefix).
+const DIALOG_DEFAULTS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/(^|\s)([\w-]+:)*max-w-/, 'max-w-lg'],
+  [/(^|\s)([\w-]+:)*max-h-/, 'max-h-[90dvh]'],
+  [/(^|\s)([\w-]+:)*p-/, 'p-6'],
+  [/(^|\s)([\w-]+:)*overflow-/, 'overflow-y-auto'],
+  [/(^|\s)(flex|block|inline-flex)(\s|$)/, 'grid'],
+]
+
+function dialogDefaults(className: string | undefined): string {
+  const given = className ?? ''
+  return DIALOG_DEFAULTS.filter(([taken]) => !taken.test(given)).map(([, fallback]) => fallback).join(' ')
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
@@ -41,7 +57,8 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-1/2 top-1/2 z-50 grid max-h-[90dvh] w-[calc(100vw-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto border border-border bg-card p-6 text-card-foreground shadow-lg duration-200 sm:rounded-2xl',
+        'fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 border border-border bg-card text-card-foreground shadow-lg duration-200 sm:rounded-2xl',
+        dialogDefaults(className),
         className,
       )}
       {...props}

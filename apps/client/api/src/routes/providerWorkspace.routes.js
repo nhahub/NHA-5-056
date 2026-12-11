@@ -49,9 +49,22 @@ router.post("/requests/:id/offers", c.sendOffer);
 router.get("/offers", c.offers);
 router.patch("/offers/:id/withdraw", c.withdrawOffer);
 router.get("/direct-requests", c.directRequests);
+router.get("/direct-requests/:id", c.directRequest);
 router.post("/direct-requests/:id/accept", c.acceptDirect);
 router.post("/direct-requests/:id/decline", c.declineDirect);
 router.post("/direct-requests/:id/counter", c.counterDirect);
+
+// What the patient of an active booking shares for safe care (allergies, medications, mobility...). Private: only the
+// provider of that booking, only while it is active, and only when the patient allows it.
+router.get("/visits/:bookingId/care-info", async (req, res, next) => {
+  try {
+    res.set("Cache-Control", "private, no-store");
+    const data = await require("../services/patientProfile.service").careInfoForProvider(req.user, req.params.bookingId);
+    res.json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+});
 
 // v2: providers no longer create, edit or publish their own services
 const removed = c.gone("Providers no longer create services: apply for a catalog service at /api/provider/service-applications.");

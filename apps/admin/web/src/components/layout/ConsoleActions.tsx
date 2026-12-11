@@ -97,7 +97,7 @@ export function ConsoleActions({
         type="button"
         variant="ghost"
         size="icon"
-        className={cn(iconButtonClass, 'hidden sm:inline-flex')}
+        className={cn(iconButtonClass, 'max-sm:hidden')}
         onClick={onOpenPalette}
         aria-label={adminText("Search modules")}
         aria-keyshortcuts="Control+K Meta+K"
@@ -185,7 +185,7 @@ export function ConsoleActions({
         aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
       >
         <Globe aria-hidden="true" className="h-3.5 w-3.5" />
-        <span>{locale === 'ar' ? 'EN' : 'العربية'}</span>
+        <span className="hidden sm:inline">{locale === 'ar' ? 'EN' : 'العربية'}</span>
       </Button>
 
       <ThemeToggle className={cn(onHero && 'text-[var(--hero-fg)] hover:bg-[var(--glass)]')} />
@@ -213,7 +213,7 @@ export function ConsoleActions({
             {user && (
               <span className="hidden min-w-0 text-start leading-tight xl:block">
                 <span className="block truncate text-sm font-medium">{user.name}</span>
-                <span className="block truncate text-[11px] text-muted-foreground">
+                <span className={cn('block truncate text-[11px]', onHero ? 'text-[var(--hero-muted)]' : 'text-muted-foreground')}>
                   {adminText(ROLE_LABELS[user.role])}
                 </span>
               </span>
@@ -244,7 +244,7 @@ export function ConsoleActions({
       </DropdownMenu>
 
       {showPrimaryAction && (
-        <Button asChild size="sm" className="ms-1 hidden rounded-full px-4 lg:inline-flex">
+        <Button asChild size="sm" className="ms-1 rounded-full px-4 max-lg:hidden">
           <Link to={ROUTES.finance.topups}>
             <Plus aria-hidden="true" className="h-4 w-4" />{adminText("Record top-up")}</Link>
         </Button>

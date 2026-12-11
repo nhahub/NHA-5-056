@@ -13,6 +13,7 @@ import { providerApi } from '../../api/provider-api';
 import { providerKeys } from '../../api/query-keys';
 import { formatDate, formatTime } from '../../lib/format';
 import { providerErrorMessage } from '../../lib/error-message';
+import { useNow } from '../../hooks/useNow';
 import { SectionCard } from '../common/SectionCard';
 import { StatusBadge } from '../common/StatusBadge';
 
@@ -29,7 +30,8 @@ function Interview({ item, allowRescheduling, history = false }) {
   const [editing, setEditing] = useState(false);
   const refresh = () => Promise.all([providerKeys.verification(), providerKeys.application(), providerKeys.assessments()].map(queryKey => qc.invalidateQueries({queryKey})));
   const action = useMutation({ mutationFn: input => input === 'confirm' ? providerApi.confirmInterview(item.id) : providerApi.rescheduleInterview({id:item.id,reason:reason.trim(),preferredTimes:preferredTimes.trim()}), onSettled: refresh, onSuccess: () => {setEditing(false);setReason('');setPreferredTimes('');} });
-  const future = Date.parse(item.scheduledAt) > Date.now();
+  const now = useNow();
+  const future = Date.parse(item.scheduledAt) > now;
   const open = !history && future && ['scheduled','confirmed'].includes(item.status);
   const meeting = safeMeeting(item.meetingUrl);
   return <article className={cn('space-y-3 rounded-xl border p-4',tokens.border)}>

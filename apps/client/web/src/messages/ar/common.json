@@ -243,6 +243,9 @@
       "incorrect_information": "معلومات غير صحيحة",
       "harassment": "مضايقة أو إساءة",
       "safety": "مشكلة تتعلق بالسلامة",
+      "verbal_abuse": "إساءة بالكلام",
+      "fraud": "نصب أو احتيال",
+      "booking_issue": "مشكلة في الحجز",
       "other": "أخرى"
     },
     "events": {
@@ -337,6 +340,28 @@
       "account": "الحساب والتقديمات",
       "feedback": "التقييمات والشكاوى",
       "finance": "المحفظة"
+    }
+  },
+  "care": {
+    "needs": {
+      "wound_care": "غيار على الجروح",
+      "injections_iv": "حقن وكانيولا ومحاليل",
+      "vital_signs": "قياس الضغط والسكر والعلامات الحيوية",
+      "elderly_care": "رعاية كبار السن",
+      "post_surgery": "رعاية بعد العمليات",
+      "catheter_tubes": "قسطرة وأنابيب تغذية",
+      "chronic_followup": "متابعة مرض مزمن",
+      "physiotherapy": "علاج طبيعي وتأهيل",
+      "neuro_rehab": "تأهيل بعد الجلطة والأعصاب",
+      "mobility_support": "مساعدة في الحركة",
+      "medication_management": "تنظيم الأدوية",
+      "mother_baby": "رعاية الأم والطفل"
+    },
+    "mobility": {
+      "independent": "من غير مساعدة",
+      "needs_help": "مع مساعدة بسيطة",
+      "wheelchair": "كرسي متحرك",
+      "bedridden": "أغلب الوقت في السرير"
     }
   }
 }

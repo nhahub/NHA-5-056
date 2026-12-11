@@ -9,6 +9,9 @@ export const PATIENT_ROUTES = Object.freeze({
   following: '/patient/following',
   profile: '/patient/profile',
   verification: '/patient/verification',
+  reviews: '/patient/reviews',
+  // Public provider search (no sign-in needed)
+  providers: '/providers',
   // Public services page (no sign-in needed). Its screen is not built yet.
   browse: '/services',
 });

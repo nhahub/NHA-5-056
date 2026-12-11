@@ -17,4 +17,5 @@ export {
   useScheduleInterviewMutation,
   useUpdateInterviewMutation,
   useRescheduleInterviewMutation,
+  useSetProviderAccountMutation,
 } from './endpoints';

@@ -22,7 +22,8 @@
     "postman:build": "node src/dev-data/makePostman.js",
     "db:indexes": "node src/scripts/dbIndexes.js",
     "migrate:v3": "node src/scripts/migrateServicesV3.js",
-    "test:r2": "node --test \"tests/*.test.js\""
+    "test:r2": "node --test \"tests/*.test.js\"",
+    "test:patients": "node --test tests/patients-feature13.test.js"
   },
   "keywords": [],
   "author": "",

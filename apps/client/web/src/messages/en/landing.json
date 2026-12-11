@@ -1,0 +1,182 @@
+{
+  "meta": {
+    "title": "Healthcare at Your Doorstep",
+    "description": "Find trusted healthcare professionals for compassionate, convenient care at home."
+  },
+  "nav": {
+    "mainNavigation": "Main navigation",
+    "home": "Home",
+    "services": "Services",
+    "howItWorks": "How It Works",
+    "about": "About Us",
+    "provider": "Become a Provider",
+    "login": "Login",
+    "getStarted": "Get Started",
+    "dashboard": "Dashboard",
+    "profile": "Profile",
+    "logout": "Sign out",
+    "loggingOut": "Signing out…",
+    "checkingSession": "Checking session…",
+    "sessionUnavailable": "Unable to verify your session.",
+    "retry": "Retry",
+    "menu": "Open navigation menu",
+    "closeMenu": "Close navigation menu"
+  },
+  "intro": {
+    "ariaLabel": "Brand introduction",
+    "eyebrow": "Care that comes to you",
+    "headline": "Expert Care. Right at Your",
+    "emphasis": "Doorstep.",
+    "body": "Tabibi Go brings trusted healthcare professionals directly to your home, making quality care more accessible, comfortable, and convenient.",
+    "cta": "Explore Our Services"
+  },
+  "hero": {
+    "ariaLabel": "Healthcare at home",
+    "title": "Professional Healthcare. Delivered to Your Home.",
+    "body": "Book trusted healthcare professionals and receive personalized care without leaving the comfort of your home.",
+    "findProvider": "Find a Provider",
+    "exploreServices": "Explore Services",
+    "imageAlt": "A healthcare professional consults with an older man in a cozy indoor setting"
+  },
+  "search": {
+    "categoriesLabel": "Popular healthcare services",
+    "serviceLabel": "Search a healthcare service",
+    "servicePlaceholder": "Home nursing, doctor visit, physiotherapy, lab test...",
+    "locationLabel": "Governorate or area",
+    "locationPlaceholder": "Cairo, Maadi, Giza, Alexandria...",
+    "submit": "Search",
+    "loading": "Searching...",
+    "error": "We couldn't load services right now. Please try again.",
+    "empty": "No matching services found. Try another service or location.",
+    "resultsTitle": "Available services ({count})",
+    "categoriesError": "Service categories couldn't be loaded. Showing popular searches instead.",
+    "categoriesEmpty": "No service categories are available right now.",
+    "locationUnsupported": "Choose an Egyptian governorate or a supported district such as Maadi, Dokki, or Smouha.",
+    "viewService": "View service",
+    "fromPrice": "From {price}",
+    "duration": "{count} minutes"
+  },
+  "categories": [
+    "Home Nursing",
+    "Doctor Visits",
+    "Physiotherapy",
+    "Lab Tests"
+  ],
+  "providers": {
+    "title": "Top-Rated Healthcare Providers",
+    "description": "Every clinician on Tabibi Go is identity-checked, licensed in Egypt, and reviewed by patients after home visits.",
+    "viewAll": "View All Providers",
+    "verified": "Verified",
+    "viewProfile": "View Profile",
+    "reviewCount": "from {count} reviews",
+    "years": "{count} yrs exp.",
+    "loading": "Loading providers...",
+    "error": "Providers couldn't be loaded right now.",
+    "empty": "No rated providers are available yet.",
+    "retry": "Try again"
+  },
+  "services": {
+    "title": "Healthcare Services Designed for Home",
+    "description": "Comprehensive clinical care delivered in calm, familiar surroundings across Egypt.",
+    "explore": "Explore Service",
+    "loading": "Loading available services...",
+    "error": "We couldn't load services right now.",
+    "empty": "No published services are available right now.",
+    "retry": "Try again",
+    "fromPrice": "From {price}",
+    "duration": "{count} minutes"
+  },
+  "timeline": {
+    "title": "How Tabibi Go Works",
+    "description": "Three calm, transparent steps from finding care to welcoming a verified clinician at your door.",
+    "step": "Step {number}",
+    "items": [
+      {
+        "title": "Find Your Service",
+        "description": "Choose the healthcare service you need."
+      },
+      {
+        "title": "Choose Your Provider",
+        "description": "Explore trusted professionals and select the right provider."
+      },
+      {
+        "title": "Receive Care at Home",
+        "description": "Book your appointment and receive professional care at your doorstep."
+      }
+    ]
+  },
+  "why": {
+    "eyebrow": "Why Choose Tabibi Go",
+    "title": "Clinical standards, without the hospital waiting room.",
+    "description": "Built for Egyptian families who value dignity, clear communication, and verified medical care in the comfort of home.",
+    "licensedValue": "Verified",
+    "licensedLabel": "Provider credentials reviewed",
+    "ratingValue": "Reviewed",
+    "ratingLabel": "Patient ratings and feedback",
+    "items": [
+      {
+        "title": "Trusted Healthcare Professionals",
+        "description": "Every clinician undergoes thorough credential and background verification."
+      },
+      {
+        "title": "Healthcare at Your Doorstep",
+        "description": "Skip Cairo traffic and clinic queues with punctual in-home visits."
+      },
+      {
+        "title": "Easy and Convenient Booking",
+        "description": "Select your service, preferred clinician, and time slot in minutes."
+      },
+      {
+        "title": "Transparent Pricing",
+        "description": "Clear visit fees shown upfront before you confirm your booking."
+      },
+      {
+        "title": "Comfortable Home Care",
+        "description": "Thoughtful, dignified care tailored to recovery and elderly comfort."
+      },
+      {
+        "title": "Secure and Reliable Experience",
+        "description": "Protected patient records and verified appointment tracking."
+      }
+    ]
+  },
+  "recruitment": {
+    "eyebrow": "For Doctors, Nurses & Physiotherapists",
+    "title": "Your Expertise Deserves a Wider Reach.",
+    "description": "Join Tabibi Go and connect with patients who need your expertise. Grow your professional presence and make a meaningful difference through convenient home healthcare.",
+    "points": [
+      "Flexible service areas",
+      "Professional profile growth"
+    ],
+    "cta": "Become a Provider"
+  },
+  "finalCta": {
+    "title": "Better Healthcare Starts at Home.",
+    "description": "Discover a more comfortable way to receive professional healthcare.",
+    "cta": "Find Your Healthcare Provider"
+  },
+  "footer": {
+    "description": "Connecting families in Egypt with verified healthcare professionals for calm, dignified care at home.",
+    "platform": "Platform",
+    "care": "Care & Providers",
+    "contact": "Contact",
+    "city": "Across Egypt",
+    "email": "hello@tabibigo.com",
+    "copyright": "© 2026 Tabibi Go. All rights reserved."
+  },
+  "imageAlt": {
+    "elderPatient": "A caregiver serves tea to an older woman in a comfortable room",
+    "doctorVisit": "Portrait of a female physician wearing a white coat and stethoscope",
+    "nurseVisit": "Healthcare professionals spend time with older adults in a care setting",
+    "providerNadia": "Portrait of Dr. Nadia El-Masry, Internal Medicine Physician",
+    "providerKarim": "Portrait of Karim Hassan, Senior Home Care Nurse",
+    "providerSalma": "Portrait of Dr. Salma Mansour, Rehabilitation Physiotherapist",
+    "providerTarek": "Portrait of Dr. Tarek Abdel-Rahman, Geriatric Care Specialist",
+    "nursing": "A caregiver helps an older woman with medication in her kitchen",
+    "doctor": "A doctor discusses health records with a patient during a clinical consultation",
+    "physiotherapy": "A physiotherapist helps a patient exercise a leg indoors",
+    "laboratory": "A healthcare professional takes a blood sample from a patient in a clinic",
+    "recruitment": "A caregiver supports an older woman using a crutch in a cozy home",
+    "familyCare": "An older woman has her blood pressure checked at home"
+  }
+}

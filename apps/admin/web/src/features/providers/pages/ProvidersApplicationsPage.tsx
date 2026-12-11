@@ -79,7 +79,7 @@ export function ProvidersApplicationsPage() {
     <div className="space-y-6">
       <PageHeader
         title={adminText("Provider Applications")}
-        description={adminText("Verify credentials, inspect documents, schedule interviews & exams, and approve providers")}
+        description={adminText("Verify credentials, inspect documents, schedule interviews, and approve providers")}
       />
 
       <ProviderApplicationsTable filters={filters} onFiltersChange={setFilters} />

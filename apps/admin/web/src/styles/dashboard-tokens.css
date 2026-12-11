@@ -3,10 +3,11 @@
  * ------------------------------------------------------------------
  * Dashboard-only ALIASES for the Home page / console shell.
  *
- * This file declares NO new colour values. Every alias below points at a token
+ * This file declares NO new brand colours. Every alias below points at a token
  * that already exists in colors.css (which is loaded first) or derives one from
- * it with color-mix(). It exists so the "dark hero banner" and the frosted glass
- * surfaces can be written once and stay correct in BOTH themes:
+ * it with color-mix() (white is only used for translucent glass). It exists so
+ * the hero surfaces and the frosted glass can be written once and stay correct
+ * in BOTH themes:
  *
  *   light theme  -> hero is the dark brand colour, text is the light background
  *   dark theme   -> hero is the (already dark) background, text is the foreground
@@ -26,6 +27,36 @@
   --glass: color-mix(in srgb, var(--background) 14%, transparent);
   --glass-strong: color-mix(in srgb, var(--background) 24%, transparent);
   --glass-border: color-mix(in srgb, var(--background) 22%, transparent);
+
+  /* ── Home "sky": the teal gradient behind the navbar, greeting and the
+        first row of cards. Deep teal where the white text sits (≥ 4.5:1),
+        mint where the cards begin, then the page background. ──────────── */
+  --home-sky:
+    radial-gradient(55% 45% at 78% 34%, color-mix(in oklab, var(--chart-3) 26%, transparent), transparent 72%),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--primary-hover) 84%, var(--foreground)) 0%,
+      var(--primary) 54%,
+      color-mix(in oklab, var(--primary) 36%, var(--accent)) 78%,
+      var(--background) 100%
+    );
+  /* Frosted glass on the sky: near-white sheets with ink text in light mode. */
+  --home-glass: color-mix(in srgb, white 46%, transparent);
+  --home-glass-strong: color-mix(in srgb, white 82%, transparent);
+  --home-glass-border: color-mix(in srgb, white 72%, transparent);
+  --home-glass-fg: var(--foreground);
+  --home-glass-muted: color-mix(in srgb, var(--foreground) 74%, transparent);
+  --home-glass-track: color-mix(in srgb, var(--foreground) 12%, transparent);
+  --home-glass-fill: var(--primary);
+  --home-glass-chip: color-mix(in srgb, var(--primary) 12%, transparent);
+
+  /* ── Chart semantics (Dashboard analytics): one meaning, one colour ──── */
+  --chart-done: var(--chart-1);
+  --chart-rated: var(--chart-5);
+  --chart-open: var(--chart-3);
+  --chart-cancel: color-mix(in oklab, var(--destructive) 70%, white);
+  --chart-rejected: color-mix(in oklab, var(--warning-foreground) 50%, white);
+  --chart-muted: color-mix(in oklab, var(--muted-foreground) 32%, var(--card));
 }
 
 .dark {
@@ -37,4 +68,29 @@
   --glass: color-mix(in srgb, var(--foreground) 12%, transparent);
   --glass-strong: color-mix(in srgb, var(--foreground) 20%, transparent);
   --glass-border: color-mix(in srgb, var(--foreground) 20%, transparent);
+
+  --home-sky:
+    radial-gradient(55% 45% at 78% 34%, color-mix(in oklab, var(--primary) 20%, transparent), transparent 72%),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--primary) 36%, var(--background)) 0%,
+      color-mix(in oklab, var(--primary) 18%, var(--background)) 50%,
+      color-mix(in oklab, var(--primary) 6%, var(--background)) 78%,
+      var(--background) 100%
+    );
+  --home-glass: color-mix(in srgb, white 5%, transparent);
+  --home-glass-strong: color-mix(in srgb, white 9%, transparent);
+  --home-glass-border: color-mix(in srgb, white 15%, transparent);
+  --home-glass-fg: white;
+  --home-glass-muted: color-mix(in srgb, white 74%, transparent);
+  --home-glass-track: color-mix(in srgb, white 18%, transparent);
+  --home-glass-fill: white;
+  --home-glass-chip: color-mix(in srgb, white 12%, transparent);
+
+  --chart-done: var(--chart-1);
+  --chart-rated: var(--chart-2);
+  --chart-open: var(--chart-3);
+  --chart-cancel: color-mix(in oklab, var(--destructive) 82%, black);
+  --chart-rejected: color-mix(in oklab, var(--warning-foreground) 72%, black);
+  --chart-muted: color-mix(in oklab, var(--muted-foreground) 36%, var(--card));
 }

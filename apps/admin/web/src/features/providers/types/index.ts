@@ -20,19 +20,22 @@ export type ExamType = 'online' | 'offline';
 export type AssessmentStatus = 'scheduled' | 'completed' | 'cancelled' | 'rescheduled';
 export type AssessmentResult = 'pending' | 'passed' | 'failed';
 
-export type VerificationState = 'verified' | 'pending' | 'rejected';
+export type VerificationState = 'verified' | 'pending' | 'rejected' | 'not_required';
 export type RequiredDocumentState = 'approved' | 'pending' | 'rejected' | 'missing';
 
 export interface ProviderApplicationVerification {
   identity: VerificationState;
   license: VerificationState;
   experience: VerificationState;
-  skills: VerificationState;
+  interview?: VerificationState;
 }
 
 export interface ProviderRequiredDocument {
   documentType: string;
+  /** Arabic name of the document, as the provider app shows it. */
   label: string;
+  /** English name of the document, as the provider app shows it. */
+  labelEn?: string;
   state: RequiredDocumentState;
 }
 
@@ -96,6 +99,13 @@ export interface ProfessionSummary {
   nameAr: string;
   nameEn: string;
   requiredDocumentTypes?: string[];
+  verification?: {
+    interviewRequired?: boolean;
+    documentReviewRequired?: boolean;
+    interviewMode?: string;
+    interviewDurationMinutes?: number;
+    instructions?: string;
+  } | null;
 }
 
 export interface StaffActorSummary {
@@ -108,6 +118,11 @@ export interface StaffActorSummary {
 export interface ProviderApplicationDocument {
   id: string;
   documentType: string;
+  /** The provider type's requirement this file answers (the key the provider app uploads under). */
+  requirementKey?: string | null;
+  /** Arabic and English names of that requirement, as the provider app shows them. */
+  label?: string;
+  labelEn?: string;
   fileUrl: string;
   fileName?: string | null;
   status: DocumentStatus;
@@ -181,6 +196,8 @@ export interface ProviderApplication {
   reviewedBy?: StaffActorSummary | string | null;
   rejectionReason?: string | null;
   verification?: ProviderApplicationVerification;
+  interviewRequired?: boolean;
+  interviewPassed?: boolean;
   readyToApprove?: boolean;
   createdAt: string;
   updatedAt?: string;
@@ -240,6 +257,8 @@ export interface ProviderApplicationDetailResponse {
   profession: ProfessionSummary | null;
   requiredDocuments: ProviderRequiredDocument[];
   verification: ProviderApplicationVerification;
+  interviewRequired?: boolean;
+  interviewPassed?: boolean;
   blockers: string[];
   documents: ProviderApplicationDocument[];
   interviews: ProviderApplicationInterview[];

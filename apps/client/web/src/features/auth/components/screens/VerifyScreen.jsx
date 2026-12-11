@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { MailCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -17,6 +17,7 @@ import { useAuthFlow } from '../../hooks/useAuthFlow';
 import { useCountdownTo } from '../../hooks/useCountdown';
 import { useRequestOtp, useVerifyEmail } from '../../hooks/useAuthMutations';
 import { useFinishAuth } from '../../hooks/useFinishAuth';
+import { authApi } from '../../services/auth-api';
 import { errorToMessage } from '../../utils/error-message';
 import { formatSeconds, nextResendAt } from '../../utils/format-time';
 import { accentTags } from '../accent';
@@ -36,6 +37,9 @@ export function VerifyScreen() {
   const verifyEmail = useVerifyEmail();
   const finishAuth = useFinishAuth();
   const [formError, setFormError] = useState(null);
+  const [verified, setVerified] = useState(false);
+  const autoSentEmailRef = useRef(null);
+  const mountedRef = useRef(true);
   const secondsLeft = useCountdownTo(flow.verifyResendAvailableAt);
   const { ready, verifyEmail: email, verifyNeedsSend, go, update } = flow;
 
@@ -51,46 +55,65 @@ export function VerifyScreen() {
   });
 
   useEffect(() => {
-    if (ready && !email) go(AUTH_ROUTES.login, { replace: true });
-  }, [ready, email, go]);
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
-    if (!ready || !email || !verifyNeedsSend) return undefined;
-    let cancelled = false;
+    if (ready && !email && !verified) go(AUTH_ROUTES.login, { replace: true });
+  }, [ready, email, verified, go]);
+
+  useEffect(() => {
+    if (!ready || !email || !verifyNeedsSend || autoSentEmailRef.current === email) return undefined;
+    // Consume the flag synchronously so React StrictMode remounts never issue duplicate OTP requests.
+    autoSentEmailRef.current = email;
+    update({ verifyNeedsSend: false });
     requestOtp
       .mutateAsync({ email })
       .then(() => {
-        if (cancelled) return;
-        update({ verifyNeedsSend: false, verifyResendAvailableAt: nextResendAt(RESEND_SECONDS) });
+        update({ verifyResendAvailableAt: nextResendAt(RESEND_SECONDS) });
       })
       .catch((error) => {
-        if (cancelled) return;
+        if (error?.code === 'EMAIL_ALREADY_VERIFIED') {
+          if (mountedRef.current) go(AUTH_ROUTES.login, { replace: true });
+          return;
+        }
         update({
-          verifyNeedsSend: false,
           verifyResendAvailableAt:
             error?.status === 429 ? nextResendAt(error.retryAfter || RESEND_SECONDS) : null,
         });
-        if (error?.status !== 429) {
+        if (error?.status !== 429 && mountedRef.current) {
           setFormError(errorToMessage(error, t));
         }
       });
-    return () => {
-      cancelled = true;
-    };
     // Request once when arriving from an unverified login.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, email, verifyNeedsSend]);
 
-  if (!ready || !email) return <StepSkeleton />;
+  if (!ready || (!email && !verified)) return <StepSkeleton />;
 
   async function onSubmit(values) {
     setFormError(null);
     try {
       await verifyEmail.mutateAsync({ email, code: values.code });
-      flow.update({ verifyEmail: null, verifyResendAvailableAt: null, verifyNeedsSend: false });
+      setVerified(true);
       toast.success(t('verify.done'));
       await finishAuth();
     } catch (error) {
+      if (error?.code === 'EMAIL_ALREADY_VERIFIED') {
+        setVerified(true);
+        update({ verifyEmail: null, verifyResendAvailableAt: null, verifyNeedsSend: false });
+        const user = await authApi.getMe({ fresh: true }).catch(() => null);
+        if (user) {
+          await finishAuth();
+        } else {
+          go(AUTH_ROUTES.login, { replace: true });
+        }
+        return;
+      }
+      setVerified(false);
       setValue('code', '');
       setFormError(errorToMessage(error, t, { fallback: 'errors.otpInvalid' }));
     }
@@ -103,6 +126,9 @@ export function VerifyScreen() {
       flow.update({ verifyResendAvailableAt: nextResendAt(RESEND_SECONDS) });
       toast(t('verify.resent'));
     } catch (error) {
+      if (error?.status === 429) {
+        flow.update({ verifyResendAvailableAt: nextResendAt(error.retryAfter || RESEND_SECONDS) });
+      }
       setFormError(errorToMessage(error, t));
     }
   }

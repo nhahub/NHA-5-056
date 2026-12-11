@@ -2,34 +2,35 @@
 
 import {
   ArrowLeft,
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
-  MapPin,
   Search,
-  Star,
+  Stethoscope,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter, usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
-import { Button, buttonVariants } from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { tokens } from '@/components/ui/tokens';
 import { useMe } from '@/features/auth/hooks/useMe';
 import { ROLES } from '@/features/auth/constants';
 import { EmptyState } from '@/features/provider/components/common/EmptyState';
 import { GOVERNORATES, governorateLabel } from '@/features/provider/constants/egypt-areas';
-import { pickLocalized } from '@/features/provider/lib/catalog';
 import { SiteHeader } from '@/features/site/components/SiteHeader';
-import { Link } from '@/i18n/navigation';
+import { PageHero } from '@/features/site/components/PageHero';
 import { cn } from '@/lib/utils/cn';
-import { useProviders, useProviderReviews } from '../hooks/useProviders';
+import { usePatientProfileQuery, useRankedDirectory } from '@/features/patient-profile/hooks/usePatientProfile';
+import { useProviders } from '../hooks/useProviders';
+import { DEFAULT_RANKED_FILTERS, activeFilterCount, cleanRankedFilters, rankedQuery } from '../lib/ranked-filters.mjs';
 import { FollowScope } from '@/features/providers/components/FollowControl';
-import { ProviderCard } from './ProviderCard';
+import { ProviderCard, ProviderCardSkeleton } from './ProviderCard';
+import { RankedFilters } from './RankedFilters';
 
 const PAGE_SIZE = 12;
 const DEBOUNCE_MS = 350;
+const PUBLIC_SORTS = ['rating', 'experience', 'reviews'];
 
 function useDebounce(value, delay) {
   const [debounced, setDebounced] = useState(value);
@@ -40,54 +41,7 @@ function useDebounce(value, delay) {
   return debounced;
 }
 
-/** Skeleton card for the loading state - matches compact horizontal card design */
-function ProviderCardSkeleton() {
-  return (
-    <div
-      aria-hidden="true"
-      style={{
-        maxWidth: '400px',
-        padding: '16px',
-        borderRadius: '20px',
-        border: '1px solid #E5EEF0',
-        background: '#FFFFFF',
-        boxShadow: '0 4px 16px rgba(20, 65, 75, 0.08)',
-      }}
-      className="animate-pulse flex items-center gap-3"
-    >
-      {/* Left: circular image skeleton (76px like the card) */}
-      <div
-        className="shrink-0 rounded-full"
-        style={{
-          width: '76px',
-          height: '76px',
-          background: 'linear-gradient(135deg, #D4F5F0, #BEEEE9)',
-        }}
-      />
-
-      {/* Right: content skeleton */}
-      <div className="flex-1 min-w-0 flex flex-col gap-2">
-        {/* Top: name + rating */}
-        <div className="flex items-start justify-between gap-2">
-          <div className="h-5 w-36 rounded bg-gray-200" />
-          <div className="h-7 w-14 rounded-full bg-gray-200" />
-        </div>
-
-        {/* Specialty */}
-        <div className="h-4 w-32 rounded bg-gray-200" />
-
-        {/* Bottom: experience + location */}
-        <div className="flex items-center gap-3">
-          <div className="h-4 w-20 rounded bg-gray-200" />
-          <div className="h-4 w-16 rounded bg-gray-200" />
-        </div>
-      </div>
-
-      {/* Arrow */}
-      <div className="h-9 w-9 shrink-0 rounded-full bg-gray-200" />
-    </div>
-  );
-}
+/** Loading placeholder the size of a provider card (theme colors, so it works in dark mode too) */
 
 /** Page number pills */
 function Pagination({ page, totalPages, onPage, locale }) {
@@ -167,7 +121,7 @@ export function ProvidersSearchView({
   initialQ = '',
   initialGovernorate = '',
   initialMinRating = '',
-  initialSort = 'rating',
+  initialSort = '',
 } = {}) {
   const t = useTranslations('patient.serviceDetail');
   const td = useTranslations('patient.discovery');
@@ -176,19 +130,25 @@ export function ProvidersSearchView({
   const pathname = usePathname();
   const me = useMe();
   const isPatientSignedIn = me.data?.role === ROLES.PATIENT;
+  // Signed-in patients get the directory ranked for them (best match, nearest...); visitors get the public search.
+  const meReady = !me.isPending;
+  const rankedMode = meReady && isPatientSignedIn;
   const searchRef = useRef(null);
 
   const [searchText, setSearchText] = useState(initialQ);
   const [governorate, setGovernorate] = useState(initialGovernorate);
   const [minRating, setMinRating] = useState(initialMinRating);
-  const [sort, setSort] = useState(initialSort);
+  const [sort, setSort] = useState(PUBLIC_SORTS.includes(initialSort) ? initialSort : 'rating');
+  const [rankedFilters, setRankedFilters] = useState(() =>
+    cleanRankedFilters({ sort: initialSort || 'best_match', governorate: initialGovernorate, minRating: initialMinRating }),
+  );
   const [page, setPage] = useState(1);
 
   const debouncedSearch = useDebounce(searchText, DEBOUNCE_MS);
 
   // Reset page when filters change
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setPage(1); }, [debouncedSearch, governorate, minRating, sort]);
+  useEffect(() => { setPage(1); }, [debouncedSearch, governorate, minRating, sort, rankedFilters]);
 
   // Sync URL parameters
   const syncUrl = useCallback(
@@ -204,24 +164,40 @@ export function ProvidersSearchView({
     [pathname, router],
   );
 
+  const urlGovernorate = rankedMode ? rankedFilters.governorate : governorate;
+  const urlMinRating = rankedMode ? rankedFilters.minRating : minRating;
+  const urlSort = rankedMode ? (rankedFilters.sort === 'best_match' ? '' : rankedFilters.sort) : sort;
   useEffect(() => {
-    syncUrl({ q: debouncedSearch, governorate, minRating, sort });
-  }, [debouncedSearch, governorate, minRating, sort, syncUrl]);
+    if (!meReady) return;
+    syncUrl({ q: debouncedSearch, governorate: urlGovernorate, minRating: urlMinRating, sort: urlSort });
+  }, [meReady, debouncedSearch, urlGovernorate, urlMinRating, urlSort, syncUrl]);
 
-  const providersQuery = useProviders({
-    q: debouncedSearch.trim() || undefined,
-    governorate: governorate || undefined,
-    minRating: minRating ? parseInt(minRating, 10) : undefined,
-    sort: sort || undefined,
-    page,
-    limit: PAGE_SIZE,
-  });
+  const publicQuery = useProviders(
+    {
+      q: debouncedSearch.trim() || undefined,
+      governorate: governorate || undefined,
+      minRating: minRating ? parseInt(minRating, 10) : undefined,
+      sort: sort || undefined,
+      page,
+      limit: PAGE_SIZE,
+    },
+    { enabled: meReady && !rankedMode },
+  );
+  const rankedResult = useRankedDirectory(
+    rankedQuery(rankedFilters, { q: debouncedSearch.trim() || undefined, page, limit: PAGE_SIZE }),
+    { enabled: rankedMode },
+  );
+  const profileQuery = usePatientProfileQuery({ enabled: rankedMode });
+  const hasLocation = Boolean(profileQuery.data?.profile?.location?.governorate);
+  const providersQuery = rankedMode ? rankedResult : publicQuery;
 
   const providers = providersQuery.data?.providers ?? [];
   const total = providersQuery.data?.total ?? 0;
   const totalPages = Math.ceil(total / PAGE_SIZE);
 
-  const hasActiveFilter = !!(governorate || minRating || debouncedSearch.trim());
+  const hasActiveFilter = rankedMode
+    ? Boolean(activeFilterCount(rankedFilters) || debouncedSearch.trim())
+    : Boolean(governorate || minRating || debouncedSearch.trim());
 
   const governorateOptions = [
     { value: '', label: t('filterGovernorate') },
@@ -249,34 +225,27 @@ export function ProvidersSearchView({
     setGovernorate('');
     setMinRating('');
     setSort('rating');
+    setRankedFilters(DEFAULT_RANKED_FILTERS);
     setPage(1);
     searchRef.current?.focus();
   }
 
   return (
     <>
-      <SiteHeader signedIn={isPatientSignedIn} />
+      <SiteHeader />
       <main
         id="main"
         className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:py-12"
       >
-        {/* Page heading */}
-        <header className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className={cn('text-sm font-semibold tracking-wide', tokens.textBrand)}>
-              {td('directoryEyebrow')}
-            </p>
-            <Link href="/" className={cn('text-sm font-medium', tokens.quietLink)}>
-              {td('backHome')}
-            </Link>
-          </div>
-          <h1 className={cn('text-[28px] leading-9 font-semibold sm:text-[34px] sm:leading-10', tokens.text)}>
-            {td('directoryTitle')}
-          </h1>
-          <p className={cn('max-w-[60ch] text-base leading-7', tokens.textSecondary)}>
-            {td('directoryDescription')}
-          </p>
-        </header>
+        <PageHero
+          eyebrow={td('directoryEyebrow')}
+          title={td('directoryTitle')}
+          subtitle={td('directoryDescription')}
+          links={[
+            { href: '/services', label: td('browseServices'), icon: Stethoscope, solid: true },
+            { href: '/', label: td('backHome'), icon: ArrowLeft, flip: true },
+          ]}
+        />
 
         {/* Search + Filters panel */}
         <section
@@ -313,8 +282,10 @@ export function ProvidersSearchView({
             </div>
           </div>
 
-          {/* Filter row */}
-          <div className="grid gap-3 sm:grid-cols-3">
+          {/* Filter row: ranked for a signed-in patient, public otherwise */}
+          {rankedMode ? (
+            <RankedFilters idPrefix="directory" value={rankedFilters} onChange={setRankedFilters} hasLocation={hasLocation} />
+          ) : <div className="grid gap-3 sm:grid-cols-3">
             <Select
               aria-label={t('filterGovernorate')}
               value={governorate}
@@ -333,7 +304,7 @@ export function ProvidersSearchView({
               onChange={(e) => setSort(e.target.value)}
               options={sortOptions}
             />
-          </div>
+          </div>}
 
           {/* Clear filters button */}
           {hasActiveFilter ? (
@@ -349,7 +320,7 @@ export function ProvidersSearchView({
         </section>
 
         {/* Results */}
-        {providersQuery.isLoading ? (
+        {!meReady || providersQuery.isLoading ? (
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: PAGE_SIZE }).map((_, i) => (
               <ProviderCardSkeleton key={i} />

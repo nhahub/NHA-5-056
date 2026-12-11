@@ -26,6 +26,7 @@ const ServiceCatalog = require('../models/serviceCatalogModel');
 const ServiceCategory = require('../models/serviceCategoryModel');
 const ProviderServiceAccess = require('../models/providerServiceAccessModel');
 const PracticalExam = require('../models/practicalExamModel');
+const { defaultDocumentRequirements } = require('../constants/documentRequirements');
 
 loadEnv();
 
@@ -38,60 +39,9 @@ const log = (line) => {
   console.log(line);
 };
 
-// The documents of the old fixed lists (apps/client/api/src/config/documentRequirements.js), with Arabic names
-const DOC = (key, nameAr, nameEn, legacyType, required = true) => ({ key, nameAr, nameEn, legacyType, required });
-const LEGACY_REQUIREMENTS = {
-  nurse: [
-    DOC('national_id_front', 'بطاقة الرقم القومي (وش)', 'National ID - front', 'national_id'),
-    DOC('national_id_back', 'بطاقة الرقم القومي (ضهر)', 'National ID - back', 'national_id'),
-    DOC('nursing_graduation_certificate', 'شهادة التخرج (تمريض)', 'Nursing graduation certificate', 'degree'),
-    DOC('nursing_practice_license', 'ترخيص مزاولة مهنة التمريض', 'Nursing practice license', 'license'),
-    DOC('nursing_syndicate_card', 'كارنيه نقابة التمريض', 'Nursing syndicate card', 'syndicate_card'),
-    DOC('nursing_internship_certificate', 'شهادة الامتياز / التدريب', 'Internship certificate', 'internship', false),
-    DOC('bls_certificate', 'شهادة BLS', 'BLS certificate', 'bls'),
-    DOC('experience_certificate', 'شهادات الخبرة', 'Experience certificates', 'experience', false),
-    DOC('additional_training_certificate', 'شهادات تدريب إضافية', 'Additional training certificates', 'certificate', false),
-  ],
-  physiotherapist: [
-    DOC('national_id_front', 'بطاقة الرقم القومي (وش)', 'National ID - front', 'national_id'),
-    DOC('national_id_back', 'بطاقة الرقم القومي (ضهر)', 'National ID - back', 'national_id'),
-    DOC('pt_graduation_certificate', 'شهادة بكالوريوس العلاج الطبيعي', 'Physical therapy degree', 'degree'),
-    DOC('pt_internship_certificate', 'شهادة الامتياز', 'Internship certificate', 'internship'),
-    DOC('pt_practice_license', 'ترخيص مزاولة المهنة', 'Practice license', 'license'),
-    DOC('pt_syndicate_card', 'كارنيه نقابة العلاج الطبيعي', 'Syndicate card', 'syndicate_card'),
-    DOC('bls_certificate', 'شهادة BLS', 'BLS certificate', 'bls'),
-    DOC('experience_certificate', 'شهادات الخبرة', 'Experience certificates', 'experience', false),
-    DOC('postgraduate_specialization_certificate', 'شهادات الدراسات العليا والتخصص', 'Postgraduate certificates', 'certificate', false),
-  ],
-};
-const TYPE_NAMES = {
-  national_id: ['بطاقة الرقم القومي', 'National ID'],
-  degree: ['شهادة التخرج', 'Graduation certificate'],
-  internship: ['شهادة الامتياز', 'Internship certificate'],
-  license: ['ترخيص مزاولة المهنة', 'Practice license'],
-  syndicate_card: ['كارنيه النقابة', 'Syndicate card'],
-  bls: ['شهادة BLS', 'BLS certificate'],
-  experience: ['شهادة الخبرة', 'Experience certificate'],
-  certificate: ['شهادة', 'Certificate'],
-  other: ['مستند آخر', 'Other document'],
-};
-
-const legacyRequirementsFor = (profession) => {
-  const key = profession.code || '';
-  const name = `${profession.nameEn || ''} ${profession.name || ''}`;
-  const list =
-    LEGACY_REQUIREMENTS[key] ||
-    (/nurs/i.test(name) ? LEGACY_REQUIREMENTS.nurse : null) ||
-    (/physio|physical/i.test(name) ? LEGACY_REQUIREMENTS.physiotherapist : null);
-  const docs = list || (profession.requiredDocumentTypes || ['national_id']).map((type) => DOC(type, ...TYPE_NAMES[type] || [type, type], type));
-  return docs.map((doc, index) => ({
-    ...doc,
-    acceptedFormats: ['pdf', 'jpg', 'jpeg', 'png'],
-    maxSizeMb: 5,
-    expiryRequired: false,
-    displayOrder: index,
-  }));
-};
+// The documents of the old fixed lists: the default list of each provider type (constants/documentRequirements.js),
+// the same one the Client API shows until the list is saved here
+const legacyRequirementsFor = (profession) => defaultDocumentRequirements(profession);
 
 const write = async (collection, filter, update, label) => {
   if (!APPLY) return;

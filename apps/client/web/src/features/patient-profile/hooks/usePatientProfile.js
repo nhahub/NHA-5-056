@@ -1,81 +1,105 @@
+'use client';
+
 /**
- * usePatientProfile Hook
- * Manages patient profile data, loading states, and mutations
+ * The patient's profile: one query (profile, private medical section, completion, booking gate) and the mutations
+ * that change it. Every mutation answers with the whole profile, which replaces the cached one, and refreshes the
+ * recommendations (they follow the profile).
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { patientProfileApi } from '../api/patient-profile-api';
 import { patientProfileQueryKeys } from '../api/query-keys';
-import { PROFILE_ERROR_CODES } from '../schemas/patient-profile-schemas';
 
-/**
- * Query: Get patient profile
- * Returns: profile + completeness + identityStatus + bookingEligible
- */
-export function usePatientProfileQuery() {
+export function usePatientProfileQuery({ enabled = true } = {}) {
   return useQuery({
     queryKey: patientProfileQueryKeys.profile(),
     queryFn: ({ signal }) => patientProfileApi.getProfile({ signal }),
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 60_000,
     retry: 1,
-    networkMode: 'always',
+    enabled,
   });
 }
 
-/**
- * Mutation: Update patient profile
- * Handles: fullName, dateOfBirth, gender, location, healthInfo
- * Respects: profile lock after identity verification
- */
-export function useUpdatePatientProfileMutation() {
+function useProfileMutation(mutationFn) {
   const queryClient = useQueryClient();
-
   return useMutation({
-    mutationFn: (data) => patientProfileApi.updateProfile(data),
-    onSuccess: (updatedProfile) => {
-      // Invalidate and refetch profile query
-      queryClient.setQueryData(patientProfileQueryKeys.profile(), {
-        ...updatedProfile,
-      });
-    },
-    onError: (error) => {
-      // Transform backend error codes to user-friendly messages
-      if (error?.response?.data?.code && PROFILE_ERROR_CODES[error.response.data.code]) {
-        error.message = PROFILE_ERROR_CODES[error.response.data.code];
-      }
+    mutationFn,
+    retry: false,
+    onSuccess: (data) => {
+      queryClient.setQueryData(patientProfileQueryKeys.profile(), data);
+      queryClient.invalidateQueries({ queryKey: patientProfileQueryKeys.recommendations() });
+      queryClient.invalidateQueries({ queryKey: [...patientProfileQueryKeys.all, 'serviceProviders'] });
+      queryClient.invalidateQueries({ queryKey: [...patientProfileQueryKeys.all, 'directory'] });
     },
   });
 }
 
+export const useUpdatePersonal = () => useProfileMutation((data) => patientProfileApi.updateProfile(data));
+export const useUpdateMedical = () => useProfileMutation((data) => patientProfileApi.updateMedical(data));
+export const useUploadPhoto = () => useProfileMutation(({ file, onProgress }) => patientProfileApi.uploadPhoto(file, { onProgress }));
+export const useRemovePhoto = () => useProfileMutation(() => patientProfileApi.removePhoto());
+
 /**
- * Convenience hook: Get profile + update mutation + loading state
- * Usage:
- *   const { profile, completeness, identityStatus, bookingEligible, isPending, error, updateProfile } = usePatientProfile()
- *   updateProfile(data, { onSuccess: ..., onError: ... })
+ * Convenience: the profile and the booking gate, plus the older updateProfile(data, callbacks) call
  */
 export function usePatientProfile() {
   const profileQuery = usePatientProfileQuery();
-  const updateMutation = useUpdatePatientProfileMutation();
-
+  const update = useUpdatePersonal();
+  const data = profileQuery.data;
   return {
-    // Profile data
-    profile: profileQuery.data?.profile || null,
-    completeness: profileQuery.data?.completeness || { percentage: 0, missingFields: [] },
-    identityStatus: profileQuery.data?.identityStatus || 'none',
-    bookingEligible: profileQuery.data?.bookingEligible || false,
-
-    // Loading states
+    profile: data?.profile ?? null,
+    medical: data?.medical ?? null,
+    completion: data?.completion ?? null,
+    completeness: data?.completeness ?? { percentage: 0, missingFields: [] },
+    identityStatus: data?.identityStatus ?? 'none',
+    bookingEligible: data?.bookingEligible ?? false,
     isPending: profileQuery.isPending,
-    isLoading: profileQuery.isLoading,
     isError: profileQuery.isError,
     error: profileQuery.error,
-
-    // Mutation function - pass through to mutate
-    updateProfile: (data, options) => updateMutation.mutate(data, options),
-    isUpdating: updateMutation.isPending,
-    updateError: updateMutation.error,
-
-    // Refetch
     refetch: profileQuery.refetch,
+    isUpdating: update.isPending,
+    updateProfile: update.mutate,
   };
+}
+
+/** Services and providers that fit the patient (with reasons) */
+export function usePatientRecommendations({ enabled = true } = {}) {
+  return useQuery({
+    queryKey: patientProfileQueryKeys.recommendations(),
+    queryFn: ({ signal }) => patientProfileApi.recommendations({ signal }),
+    staleTime: 60_000,
+    enabled,
+  });
+}
+
+/** One service's providers, ranked for the signed-in patient */
+export function useRankedServiceProviders(idOrCode, filters, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: patientProfileQueryKeys.serviceProviders(idOrCode, filters),
+    queryFn: ({ signal }) => patientProfileApi.serviceProviders(idOrCode, filters, { signal }),
+    enabled: Boolean(idOrCode) && enabled,
+    staleTime: 15_000,
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** The provider directory, ranked for the signed-in patient */
+export function useRankedDirectory(filters, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: patientProfileQueryKeys.directory(filters),
+    queryFn: ({ signal }) => patientProfileApi.directory(filters, { signal }),
+    enabled,
+    staleTime: 15_000,
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** The reviews this patient wrote */
+export function useMyReviews(page) {
+  return useQuery({
+    queryKey: patientProfileQueryKeys.reviews(page),
+    queryFn: ({ signal }) => patientProfileApi.reviews({ page, signal }),
+    staleTime: 30_000,
+    placeholderData: (previous) => previous,
+  });
 }

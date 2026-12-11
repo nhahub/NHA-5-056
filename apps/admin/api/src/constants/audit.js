@@ -2,6 +2,11 @@
 // A new action must be added here first: the model refuses any other value.
 const AUDIT_ACTIONS = [
   'feedback.case_action', 'feedback.review_moderated',
+  // accounts (patients and providers): sign-in switched off or back on, with the reason
+  'patient.account_suspended', 'patient.account_reactivated',
+  'provider.account_suspended', 'provider.account_reactivated',
+  // a patient's private medical information was opened, or reviewed by a medically qualified admin
+  'patient.medical_viewed', 'patient.medical_reviewed',
   'login.success',
   'login.failed',
   'login.locked',
@@ -107,6 +112,7 @@ const AUDIT_TARGET_MODELS = [
   'BankTopup',
   'PlatformSetting',
   'ProviderProfile',
+  'PatientProfile',
   // v3
   'ServiceCategory',
   'OnlineExam',

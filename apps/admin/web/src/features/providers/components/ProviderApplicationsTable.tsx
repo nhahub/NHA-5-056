@@ -66,22 +66,20 @@ interface ProviderApplicationsTableProps {
   onFiltersChange: (next: ProviderApplicationFilters) => void;
 }
 
-const VERIFICATION_CHECKS = 4;
-
 /**
- * Four-segment progress track: a fast, at-a-glance read of how many credential
- * checks (identity, license, experience, skills) have been verified.
+ * Progress track showing how many applicable registration verification checks
+ * (identity, license, experience, and interview when required) have been verified.
  */
-function VerificationProgress({ verified }: { verified: number }) {
+function VerificationProgress({ verified, total }: { verified: number; total: number }) {
   const { text: adminText } = useAdminTextLocale()
 
   return (
     <div
       className="flex items-center gap-2"
-      aria-label={adminText("{p0} of {p1} credential checks verified", {p0: String(verified), p1: String(VERIFICATION_CHECKS)})}
+      aria-label={adminText("{p0} of {p1} credential checks verified", {p0: String(verified), p1: String(total)})}
     >
       <div className="flex items-center gap-1" aria-hidden="true">
-        {Array.from({ length: VERIFICATION_CHECKS }).map((_, index) => (
+        {Array.from({ length: total }).map((_, index) => (
           <span
             key={index}
             className={`h-1.5 w-4 rounded-full transition-colors ${
@@ -91,7 +89,7 @@ function VerificationProgress({ verified }: { verified: number }) {
         ))}
       </div>
       <span className="text-xs font-medium tabular-nums text-muted-foreground">
-        {verified}/{VERIFICATION_CHECKS}
+        {verified}/{total}
       </span>
     </div>
   );
@@ -333,11 +331,19 @@ export function ProviderApplicationsTable({
                     const profLabel = profObj?.nameEn || profObj?.nameAr || '—';
 
                     const verif = app.verification;
-                    const verifiedChecks = verif
-                      ? [verif.identity, verif.license, verif.experience, verif.skills].filter(
-                          (state) => state === 'verified',
-                        ).length
-                      : 0;
+                    const applicableChecks = verif
+                      ? [
+                          verif.identity,
+                          verif.license,
+                          verif.experience,
+                          ...(verif.interview && verif.interview !== 'not_required' ? [verif.interview] : []),
+                        ]
+                      : [];
+                    const totalChecks = applicableChecks.length || 3;
+                    const verifiedChecks = applicableChecks.filter((state) => state === 'verified').length;
+                    const passedInterview =
+                      app.status === 'interview_required' &&
+                      (app.interviewPassed || verif?.interview === 'verified');
 
                     return (
                       <TableRow key={app.id}>
@@ -391,7 +397,7 @@ export function ProviderApplicationsTable({
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <VerificationProgress verified={verifiedChecks} />
+                            <VerificationProgress verified={verifiedChecks} total={totalChecks} />
                             {app.readyToApprove ? (
                               <Badge variant="success" className="gap-1">
                                 <CheckCircle2 className="h-3 w-3" />{adminText("Ready")}</Badge>
@@ -402,8 +408,18 @@ export function ProviderApplicationsTable({
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={getStatusBadgeVariant(app.status)}>
-                            {adminText(formatEnumLabel(app.status))}
+                          <Badge
+                            variant={
+                              passedInterview
+                                ? app.readyToApprove
+                                  ? 'success'
+                                  : 'info'
+                                : getStatusBadgeVariant(app.status)
+                            }
+                          >
+                            {passedInterview
+                              ? adminText("Interview Passed")
+                              : adminText(formatEnumLabel(app.status))}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground whitespace-nowrap">

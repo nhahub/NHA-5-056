@@ -9,7 +9,38 @@ const r2 = require("./r2.service");
 const { R2_CONFIG, buildObjectKey } = require("../config/r2");
 const { PATIENT_DOCUMENTS_CONFIG } = require("../config/documentRequirements");
 const ProviderDocument = require("../models/ProviderDocument");
+const PatientVerification = require("../models/PatientVerification");
 const documentRules = require("./documentRules.service");
+const { mapDocumentType } = require("./providerDocument.service");
+
+// A rule whose key IS a v2 document type (a provider type that only has requiredDocumentTypes) is met by any upload
+// of that type, whatever its own key, exactly as the admin's checklist counts it
+const V2_TYPES = new Set(["national_id", "degree", "internship", "license", "syndicate_card", "bls", "experience", "certificate", "other"]);
+
+// A patient's two photos are decided by the admin on the identity submission that uses them (patientverifications):
+// that decision is what the patient sees on each photo
+const PATIENT_DECISION = { verified: "approved", rejected: "rejected", pending: "pending" };
+const patientDecisions = async (userId, docIds) => {
+  if (!docIds.length) return [];
+  const rows = await PatientVerification.find({
+    patientUserId: userId,
+    $or: [{ idDocumentId: { $in: docIds } }, { selfieDocumentId: { $in: docIds } }]
+  })
+    .select("idDocumentId selfieDocumentId status rejectionReason createdAt")
+    .sort({ createdAt: -1 })
+    .lean();
+  const seen = new Set();
+  const out = [];
+  rows.forEach((row) => {
+    [row.idDocumentId, row.selfieDocumentId].filter(Boolean).forEach((id) => {
+      const key = String(id);
+      if (seen.has(key)) return; // the newest submission that used this photo decides it
+      seen.add(key);
+      out.push({ _id: id, status: PATIENT_DECISION[row.status] || "pending", rejectionReason: row.rejectionReason || null });
+    });
+  });
+  return out;
+};
 const { httpError } = require("../utils/httpError");
 
 /**
@@ -51,11 +82,14 @@ const getRequiredDocumentsStatus = async (user) => {
   });
 
   // v3: the admin decides each document on the shared providerdocuments row (same _id as the uploaded version):
-  // its decision is what the provider must see (approved / rejected with the reason)
+  // its decision is what the provider must see (approved / rejected with the reason). A patient's photos are decided
+  // on their identity submission.
   const latestIds = uploadedDocs.map((doc) => doc._id);
-  const decisions = user.role === "provider" && latestIds.length
-    ? await ProviderDocument.find({ _id: { $in: latestIds } }).select("status rejectionReason").lean()
-    : [];
+  const decisions = !latestIds.length
+    ? []
+    : user.role === "provider"
+      ? await ProviderDocument.find({ _id: { $in: latestIds } }).select("status rejectionReason").lean()
+      : await patientDecisions(user._id, latestIds);
   const decisionOf = new Map(decisions.map((d) => [String(d._id), d]));
   const statusOf = (doc) => {
     const status = decisionOf.get(String(doc._id))?.status || doc.status;
@@ -71,6 +105,9 @@ const getRequiredDocumentsStatus = async (user) => {
     let docs = uploadedMap.get(def.type) || [];
     if (docs.length === 0 && def.legacyType) {
       docs = uploadedMap.get(def.legacyType) || [];
+    }
+    if (docs.length === 0 && user.role === "provider" && V2_TYPES.has(def.type)) {
+      docs = uploadedDocs.filter((doc) => mapDocumentType(doc.documentType) === def.type);
     }
 
     const latestDoc = docs.length > 0 ? docs[0] : null;
@@ -181,7 +218,11 @@ const persistUserDocument = async (
     if (previousDoc) {
       const decision = await ProviderDocument.findById(previousDoc._id).select("status").lean();
       if (["approved", "accepted"].includes(decision?.status || previousDoc.status)) {
-        throw httpError(400, "Approved documents cannot be replaced.", "DOCUMENT_APPROVED");
+        // An approved document stays as approved, except to renew it: once it expired, or when its type now needs
+        // an expiry date it was approved without. The renewal goes to the admin's review like any new version.
+        const expiresAt = previousDoc.expiresAt ? new Date(previousDoc.expiresAt).getTime() : null;
+        const renewal = (expiresAt !== null && expiresAt <= Date.now()) || (matchedRule.expiryRequired === true && expiresAt === null);
+        if (!renewal) throw httpError(400, "Approved documents cannot be replaced.", "DOCUMENT_APPROVED");
       }
     }
   }

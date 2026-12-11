@@ -85,6 +85,7 @@ app.use((err, req, res, next) => {
     success: false,
     ...(err.code ? { code: err.code } : {}),
     ...(err.retryAfter ? { retryAfter: err.retryAfter } : {}),
+    ...(status < 500 && typeof err.field === "string" ? { field: err.field } : {}),
     message: err.type === "entity.parse.failed" ? "Invalid JSON request." : status >= 500 ? "Internal server error." : (err.message || "Internal server error.")
   });
 });
@@ -98,6 +99,8 @@ const startServer = async () => {
   // Enforce unique conversation and message retry indexes before serving chat traffic.
   await Promise.all([require("./models/Conversation").createIndexes(), require("./models/ChatMessage").createIndexes(), require("./models/Rating").createIndexes(), require("./models/UserReport").createIndexes(), require("./models/SimulationTransaction").createIndexes()]);
   await seedInitialProfessions();
+  // Reminders and expiry for direct requests, and cancelling unpaid bookings whose time came (once a minute).
+  require("./services/requestTimers.service").start();
 
   const PORT = process.env.PORT || 5000;
 

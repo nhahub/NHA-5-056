@@ -4,11 +4,15 @@ import { createContext, useCallback, useContext, useMemo, useState, useSyncExter
 import { useSearchParams } from 'next/navigation';
 import { useMounted } from '@/hooks/useMounted';
 import { useRouter } from '@/i18n/navigation';
-import { INTENT_PROVIDER, SUCCESS_DELAY_MS } from '../constants';
+import { AUTH_ROUTES, INTENT_PROVIDER, SUCCESS_DELAY_MS } from '../constants';
 import { flowStore } from '../store/flow-store';
 import { safeReturnTo } from '../utils/safe-return-to';
 
 const AuthFlowContext = createContext(null);
+
+function sanitizeRoutePath(pathname) {
+  return typeof pathname === 'string' && pathname.startsWith('/') ? pathname : AUTH_ROUTES.login;
+}
 
 export function AuthFlowProvider({ children }) {
   const data = useSyncExternalStore(flowStore.subscribe, flowStore.getSnapshot, flowStore.getServerSnapshot);
@@ -24,7 +28,7 @@ export function AuthFlowProvider({ children }) {
 
   const hrefFor = useCallback(
     (pathname, extraQuery = {}) => ({
-      pathname,
+      pathname: sanitizeRoutePath(pathname),
       query: { ...(intent ? { intent } : {}), ...(returnTo ? { returnTo } : {}), ...extraQuery },
     }),
     [intent, returnTo],
@@ -32,8 +36,9 @@ export function AuthFlowProvider({ children }) {
 
   const go = useCallback(
     (pathname, { replace = false, query } = {}) => {
+      const safePath = sanitizeRoutePath(pathname);
       setUi((current) => ({ ...current, direction: 'forward', navCount: current.navCount + 1 }));
-      const target = hrefFor(pathname, query);
+      const target = hrefFor(safePath, query);
       if (replace) router.replace(target);
       else router.push(target);
     },
@@ -42,8 +47,9 @@ export function AuthFlowProvider({ children }) {
 
   const back = useCallback(
     (pathname) => {
+      const safePath = sanitizeRoutePath(pathname);
       setUi((current) => ({ ...current, direction: 'back', navCount: current.navCount + 1 }));
-      router.push(hrefFor(pathname));
+      router.push(hrefFor(safePath));
     },
     [router, hrefFor],
   );

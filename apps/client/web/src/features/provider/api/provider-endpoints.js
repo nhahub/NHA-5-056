@@ -53,6 +53,8 @@ export const PROVIDER_ENDPOINTS = {
   verification: { method: 'GET', path: () => '/provider/verification' },
   confirmInterview: { method: 'POST', path: (id) => `/provider/interviews/${id}/confirm` },
   rescheduleInterview: { method: 'POST', path: (id) => `/provider/interviews/${id}/reschedule-request`, body: (values) => values },
+  // The patient's care information for an active booking (only what the patient chose to share)
+  careInfo: { method: 'GET', path: (id) => `/provider/visits/${id}/care-info` },
   // Provider application — EXISTS
   applicationStatus: { method: 'GET', path: () => '/provider-applications/status' },
   // Interviews / practical exams scheduled by the Admin (read-only) — GET /api/provider-applications/assessments

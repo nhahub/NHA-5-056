@@ -59,10 +59,14 @@ export function LoginScreen() {
       if (error?.code === 'UNVERIFIED') {
         // The backend returns the user's email in the error data even when they logged in with a phone.
         const unverifiedEmail = error?.details?.data?.email || (identifier.includes('@') ? identifier.toLowerCase() : null);
+        if (!unverifiedEmail) {
+          setFormError(errorToMessage(error, t));
+          return;
+        }
         flow.update({
           verifyEmail: unverifiedEmail,
           verifyResendAvailableAt: null,
-          verifyNeedsSend: Boolean(unverifiedEmail),
+          verifyNeedsSend: true,
         });
         flow.go(AUTH_ROUTES.verify, { replace: true });
         return;

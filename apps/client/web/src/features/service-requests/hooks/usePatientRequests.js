@@ -78,3 +78,14 @@ export function useSelectPatientOffer(id) {
     },
   });
 }
+
+/** Decline the provider's counter-proposal (direct request). */
+export function useDeclineCounterOffer(id) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: offerId => requestsApi.declineOffer(id, offerId), retry: false,
+    onSettled: () => Promise.all([
+      qc.invalidateQueries({ queryKey: patientRequestKeys.all }),
+      qc.invalidateQueries({ queryKey: ['patient'] }),
+    ]),
+  });
+}

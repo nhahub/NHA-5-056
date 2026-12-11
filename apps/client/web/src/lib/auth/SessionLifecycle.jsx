@@ -8,6 +8,9 @@ import { toast } from 'sonner';
 import { requestApi } from '@/lib/api/client';
 import { API_PROXY_PATH } from '@/lib/api/config.mjs';
 import { resetSessionCache } from '@/lib/query/policy.mjs';
+import { fetchMePayload } from '@/features/auth/services/auth-api';
+import { adaptUser } from '@/features/auth/services/auth-endpoints';
+import { ME_QUERY_KEY } from '@/features/auth/hooks/useMe';
 import { tokens } from '@/components/ui/tokens';
 import { createSessionCoordinator } from './session-coordinator.mjs';
 import { isMeaningfulActivity, sessionLoginUrl } from './session-clock.mjs';
@@ -56,15 +59,24 @@ export function SessionLifecycle({ children }) {
       window.location.replace(destination);
     };
     let externalLogout = false;
+    let hasSession = false;
+    let initialBoot = true;
     const instance = createSessionCoordinator({
       read: async signal => {
+        const fresh = !initialBoot;
+        initialBoot = false;
         try {
-          const response = await withDeadline(signal, bounded => requestApi(API_PROXY_PATH, '/auth/me', { headers: webHeaders, signal: bounded }));
+          const response = await withDeadline(signal, bounded => fetchMePayload({ signal: bounded, fresh }));
           if (!response?.data?.user?.id || !response?.data?.session) throw new Error('Invalid session response.');
           externalLogout = false;
+          const adapted = adaptUser(response);
+          if (adapted) client.setQueryData(ME_QUERY_KEY, adapted);
           return { session: response.data.session };
         } catch (error) {
-          if ((error?.status === 401 || error?.status === 403) && error.code !== 'SESSION_ORIGIN_REJECTED') return { session: null, reason: externalLogout || error.code === 'SESSION_ENDED' ? 'ended' : error.code === 'SESSION_EXPIRED' ? 'expired' : 'guest' };
+          if ((error?.status === 401 || error?.status === 403) && error.code !== 'SESSION_ORIGIN_REJECTED') {
+            client.setQueryData(ME_QUERY_KEY, null);
+            return { session: null, reason: externalLogout || error.code === 'SESSION_ENDED' ? 'ended' : error.code === 'SESSION_EXPIRED' ? 'expired' : 'guest' };
+          }
           throw error;
         }
       },
@@ -80,7 +92,11 @@ export function SessionLifecycle({ children }) {
       visible,
       lock: (fn, signal) => withDeadline(signal, bounded => withSessionLock(fn, bounded)),
       onEnd: end,
-      onChange: snapshot => { setCurrentSessionId(snapshot?.id); setBooted(true); },
+      onChange: snapshot => {
+        hasSession = Boolean(snapshot?.id);
+        setCurrentSessionId(snapshot?.id);
+        setBooted(true);
+      },
       onBlocked: setBlocked,
       onAccountChange: () => { if (!redirecting.current) { redirecting.current = true; setEnding(true); void resetSessionCache(client); window.location.reload(); } },
     });
@@ -88,10 +104,19 @@ export function SessionLifecycle({ children }) {
     const activity = event => { if (isMeaningfulActivity(event)) instance.activity(); };
     const events = ['pointerdown', 'click', 'keydown', 'input', 'wheel', 'touchstart', 'touchmove'];
     for (const event of events) document.addEventListener(event, activity, { capture: true, passive: true });
-    const resume = event => { if (visible()) instance.revalidate({ discardActivity: true, fresh: event?.type === 'visibilitychange' || event?.persisted === true, confirm: event?.type === 'visibilitychange' || event?.persisted === true }); else instance.hidden(); };
+    const resume = event => {
+      // Do not re-hit /auth/me on focus/tab switches for confirmed unauthenticated guests.
+      if (!hasSession) return;
+      if (visible()) instance.revalidate({ discardActivity: true, fresh: event?.type === 'visibilitychange' || event?.persisted === true, confirm: event?.type === 'visibilitychange' || event?.persisted === true });
+      else instance.hidden();
+    };
     const storage = event => {
       if (event.key !== SESSION_SIGNAL_KEY) return;
-      try { externalLogout = JSON.parse(event.newValue)?.type === 'logout'; } catch { externalLogout = false; }
+      let type = null;
+      try { type = JSON.parse(event.newValue)?.type ?? null; } catch { type = null; }
+      externalLogout = type === 'logout';
+      if (!hasSession && type !== 'established') return;
+      void client.invalidateQueries({ queryKey: ME_QUERY_KEY });
       instance.revalidate({ discardActivity: true, fresh: true, allowHidden: true });
     };
     const unsubscribe = subscribeSessionEvents(event => {

@@ -4,6 +4,5 @@ export const patientKeys = {
   requests: () => ['patient', 'requests'],
   bookings: () => ['patient', 'bookings'],
   notifications: () => ['patient', 'notifications'],
-  featuredServices: () => ['patient', 'featured-services'],
   unreadMessages: () => ['patient', 'unread-messages'],
 };

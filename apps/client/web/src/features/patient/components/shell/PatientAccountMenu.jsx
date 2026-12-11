@@ -11,6 +11,7 @@ import { useMounted } from '@/hooks/useMounted';
 import { cn } from '@/lib/utils/cn';
 import { useSmoothLocale, useSmoothTheme } from '../../hooks/useSmoothSwitch';
 import { usePatientSession } from './session-context';
+import { usePatientProfileQuery } from '@/features/patient-profile/hooks/usePatientProfile';
 
 const itemClass = cn(
   'flex h-10 cursor-default items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium outline-none select-none',
@@ -24,6 +25,9 @@ export function PatientAccountMenu({ side = 'bottom', align = 'end', withLabel =
   const tc = useTranslations('common');
   const feedback = useTranslations('common.feedback');
   const user = usePatientSession();
+  // the profile photo (and the name as the patient edited it) come from the profile, shared with the profile page
+  const profile = usePatientProfileQuery().data?.profile;
+  const displayName = profile?.fullName || user?.fullName;
   const logout = useLogout();
   const { resolvedTheme, toggle: toggleTheme, useSystem } = useSmoothTheme();
   const { next: nextLocale, switchLocale } = useSmoothLocale();
@@ -46,7 +50,7 @@ export function PatientAccountMenu({ side = 'bottom', align = 'end', withLabel =
             tokens.focusRing,
           )}
         >
-          <ProviderAvatar name={user?.fullName} photoUrl={null} size={avatarSize} />
+          <ProviderAvatar name={displayName} photoUrl={profile?.photoUrl ?? null} size={avatarSize} />
           {withLabel ? (
             <span
               className={cn(
@@ -55,7 +59,7 @@ export function PatientAccountMenu({ side = 'bottom', align = 'end', withLabel =
                 expanded ? (centered ? 'opacity-100 delay-100' : 'max-w-[160px] opacity-100 delay-100') : centered ? 'opacity-0' : 'max-w-0 opacity-0',
               )}
             >
-              <span className={cn('block truncate text-xs leading-4 font-semibold', tokens.text)}>{user?.fullName}</span>
+              <span className={cn('block truncate text-xs leading-4 font-semibold', tokens.text)}>{displayName}</span>
               <span className={cn('block truncate text-[10px] leading-3', tokens.textMuted)} dir="ltr">
                 {user?.email}
               </span>
@@ -73,7 +77,7 @@ export function PatientAccountMenu({ side = 'bottom', align = 'end', withLabel =
           className={cn('z-50 w-64 rounded-xl border p-1.5 shadow-lg', tokens.overlaySurface, tokens.border)}
         >
           <DropdownMenu.Label className="px-2.5 pt-1.5 pb-2">
-            <span className={cn('block truncate text-sm font-semibold', tokens.text)}>{user?.fullName}</span>
+            <span className={cn('block truncate text-sm font-semibold', tokens.text)}>{displayName}</span>
             <span className={cn('block truncate text-xs', tokens.textMuted)} dir="ltr">
               {user?.email}
             </span>

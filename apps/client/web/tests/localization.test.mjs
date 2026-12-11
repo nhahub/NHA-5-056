@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { deliveryTypeKey } from '../src/features/provider/lib/delivery-type.mjs';
 import { pickMessages } from '../src/i18n/pick-messages.js';
+import { CARE_NEED_CODES, MOBILITY_LEVELS, MEDICAL_LISTS, NONE_LISTS } from '../src/features/patient-profile/lib/profile-form.mjs';
 
 const locales = ['ar', 'en'];
 const namespaces = ['common', 'auth', 'patient', 'provider', 'public'];
@@ -52,14 +53,26 @@ for (const locale of locales) {
       ...expand('provider.assessments.status',exams), ...expand('provider.assessments.result',results),
       ...expand('patient.verification.status',['none','pending','verified','rejected'],['title','description']),
       ...expand('patient.verification.history.status',['pending','verified','rejected']),
-      ...expand('patient.profile.fields',['fullName','dateOfBirth','gender','governorate','city','address']),
+      ...expand('patient.profile.fields',['fullName','dateOfBirth','gender','preferredLanguage','phone','email','governorate','area','street','building','floor','apartment','landmark','emergencyName','emergencyRelation','emergencyPhone']),
+      // the profile completion items and the medical vocabulary the API sends back
+      ...expand('patient.profile.items',['photo','fullName','dateOfBirth','gender','contact','preferredLanguage','governorate','area','address','emergencyContact','careNeeds','medicalBackground']),
+      ...expand('common.care.needs',CARE_NEED_CODES),
+      ...expand('common.care.mobility',MOBILITY_LEVELS),
+      ...expand('patient.profile.medical',MEDICAL_LISTS,['label','hint','placeholder']),
+      ...expand('patient.profile.medical.none',NONE_LISTS),
+      ...expand('patient.profile.header.identity',['none','pending','verified','rejected']),
+      // match labels and reason codes from the matching service
+      ...expand('patient.match.labels',['best_match','closest','near_you','relevant_specialty','highly_rated','available_for_service']),
+      ...expand('patient.match.reasons',['covers_governorate','serves_area','distance','specialty_fits','offers_relevant_services','experience','accepting_requests','rating','matches_need','mentions_condition','available_in_governorate','providers_nearby','providers_available','featured']),
+      ...expand('patient.welcome.actions',['browseServices','findProviders','myRequests','myBookings','myMessages','myReviews']),
       ...expand('patient.nav.items',['dashboard','requests','bookings','notifications','profile']),
       ...expand('patient.nav',['home','book','requests','skip']),
       ...expand('provider.nav.items',['home','setup','requests','visits','services','profile','availability','documents']),
       ...expand('patient.overview',['openRequests','newOffers','upcomingVisits','unreadMessages'],['title']),
       ...expand('provider.setup.steps',setup,['title','short','description','heading','subtitle']),
       ...expand('provider.setup.steps.status',['done','partial','todo','action']),
-      ...expand('provider.banner',['start','incomplete','ready','in_review','interview','needs_action','rejected','add_service'],['title','body','cta']),
+      ...expand('provider.meta',['home','setup','requests','visits','visit','services','profile','documents','availability','applications','application','assessments','schedule']),
+      ...expand('provider.banner',['start','incomplete','ready','in_review','interview','interview_passed','needs_action','rejected','add_service','service_in_progress'],['title','body','cta']),
       ...expand('provider.services.state',['archived','rejected','suspended','inReview','live','hidden','draft']),
       ...expand('provider.home.hero.greeting',['hello','morning','evening']),
       ...expand('provider.profile.links',['documents','availability'],['title','body']),

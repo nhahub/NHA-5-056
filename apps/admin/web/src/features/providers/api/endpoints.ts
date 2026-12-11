@@ -134,6 +134,25 @@ export const providersApi = baseApi.injectEndpoints({
     }),
 
     /**
+     * PATCH /provider-applications/:id/account { active, reason }
+     * Suspend (sign-in off, sessions end, left out of every list and match) or reactivate the provider's account.
+     * The reason is stored in the audit log. Requires 'providers' permission.
+     */
+    setProviderAccount: builder.mutation<ProviderApplicationDetailResponse, { id: string; data: { active: boolean; reason: string } }>({
+      query: ({ id, data }) => ({
+        url: `/provider-applications/${id}/account`,
+        method: 'PATCH',
+        body: data,
+      }),
+      transformResponse: (response: unknown) =>
+        unwrapSingle(response as SingleEnvelope<ProviderApplicationDetailResponse>),
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: 'ProviderApplication', id },
+        { type: 'ProviderApplications', id: 'LIST' },
+      ],
+    }),
+
+    /**
      * PATCH /provider-applications/:id/documents/:docId/approve
      * Approve a document.
      * Requires 'providers' permission.
@@ -245,4 +264,5 @@ export const {
   useScheduleInterviewMutation,
   useUpdateInterviewMutation,
   useRescheduleInterviewMutation,
+  useSetProviderAccountMutation,
 } = providersApi;

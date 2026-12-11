@@ -116,6 +116,8 @@ const selectOffer = async (req, res, next) => {
       throw error;
     }
 
+    // The patient must still be eligible (complete profile + verified identity) at the moment of agreement.
+    await require("../services/request.service").checkPatientEligibility(req.user.id);
     const result = await marketplaceService.selectOffer(req.params.id, offerId, req.user.id);
     
     res.status(result.replayed ? 200 : 201).json({

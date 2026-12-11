@@ -6,7 +6,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { patientProfileApi } from '../api/patient-profile-api';
 import { patientProfileQueryKeys } from '../api/query-keys';
-import { PROFILE_ERROR_CODES } from '../schemas/patient-profile-schemas';
 
 /**
  * Query: Get verification submissions
@@ -32,17 +31,12 @@ export function useSubmitIdentityVerificationMutation() {
 
   return useMutation({
     mutationFn: (data) => patientProfileApi.submitVerification(data),
+    // the page shows the error by its code (patient.verification.errors.codes)
     onSuccess: () => {
       // Invalidate verifications list
       queryClient.invalidateQueries({ queryKey: patientProfileQueryKeys.verifications() });
       // Invalidate profile (to update identityStatus to pending)
       queryClient.invalidateQueries({ queryKey: patientProfileQueryKeys.profile() });
-    },
-    onError: (error) => {
-      // Transform backend error codes to user-friendly messages
-      if (error?.response?.data?.code && PROFILE_ERROR_CODES[error.response.data.code]) {
-        error.message = PROFILE_ERROR_CODES[error.response.data.code];
-      }
     },
   });
 }

@@ -5,6 +5,7 @@ const ProviderProfile = require("../models/ProviderProfile");
 const verification = require("../services/verification.service");
 const applications = require("../services/serviceApplication.service");
 const marketplace = require("../services/marketplace.service");
+const directRequests_ = require("../services/directRequest.service");
 const { handle, httpError } = require("../utils/httpError");
 
 const ok = (res, data, status = 200, extra = {}) => res.status(status).json({ success: true, ...extra, data });
@@ -90,12 +91,16 @@ const requests = handle(async (req, res) => ok(res, await marketplace.getAvailab
 const request = handle(async (req, res) => ok(res, await marketplace.getRequestDetailForProvider(req.params.id, req.user.id)));
 const sendOffer = handle(async (req, res) => ok(res, await marketplace.applyToRequest(req.params.id, req.user.id, req.body || {}), 201));
 const offers = handle(async (req, res) => ok(res, await marketplace.getMyApplications(req.user.id, req.query)));
-const unsupported = handle(async () => { throw httpError(501, "This workflow is not implemented in the supplied client API.", "WORKFLOW_NOT_IMPLEMENTED"); });
-const withdrawOffer = unsupported;
-const directRequests = unsupported;
-const acceptDirect = unsupported;
-const declineDirect = unsupported;
-const counterDirect = unsupported;
+const withdrawOffer = handle(async (req, res) => ok(res, await marketplace.withdrawOffer(req.params.id, req.user.id)));
+// direct requests: a patient asked THIS provider for one of their approved services
+const directRequests = handle(async (req, res) => ok(res, await directRequests_.listDirectRequests(req.user, req.query)));
+const directRequest = handle(async (req, res) => ok(res, { request: await directRequests_.getDirectRequest(req.user, req.params.id) }));
+const acceptDirect = handle(async (req, res) => {
+  const result = await directRequests_.acceptDirectRequest(req.user, req.params.id, req.body || {});
+  ok(res, result, result.replayed ? 200 : 201);
+});
+const declineDirect = handle(async (req, res) => ok(res, await directRequests_.declineDirectRequest(req.user, req.params.id, req.body || {})));
+const counterDirect = handle(async (req, res) => ok(res, await directRequests_.counterDirectRequest(req.user, req.params.id, req.body || {}), 201));
 
 // ---------- the v2 workflow that v3 removed ----------
 const gone = (message) =>
@@ -132,6 +137,7 @@ module.exports = {
   offers,
   withdrawOffer,
   directRequests,
+  directRequest,
   acceptDirect,
   declineDirect,
   counterDirect,

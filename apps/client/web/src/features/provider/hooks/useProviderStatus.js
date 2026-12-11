@@ -34,7 +34,15 @@ export function useProviderStatus() {
     [profile, requirements, application],
   );
   const account = useMemo(
-    () => deriveAccountState({ profile, progress, application, publishedServices: verification?.services?.approved ?? 0 }),
+    () =>
+      deriveAccountState({
+        profile,
+        progress,
+        application,
+        publishedServices: verification?.services?.approved ?? 0,
+        inProgressServices: verification?.services?.inProgress ?? 0,
+        interviewPassed: Boolean(verification?.interview?.passed),
+      }),
     [profile, progress, application, verification],
   );
 

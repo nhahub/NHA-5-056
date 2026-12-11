@@ -20,6 +20,7 @@ import {
   useScheduleInterviewMutation,
   useUpdateInterviewMutation,
   useRescheduleInterviewMutation,
+  useSetProviderAccountMutation,
 } from '../api';
 
 export function useProviderApplications(params: ProviderApplicationListParams = {}) {
@@ -75,6 +76,7 @@ export function useProviderApplicationActions() {
   const [rejectTrigger, rejectResult] = useRejectApplicationMutation();
   const [approveDocumentTrigger] = useApproveDocumentMutation();
   const [rejectDocumentTrigger] = useRejectDocumentMutation();
+  const [setAccountTrigger] = useSetProviderAccountMutation();
 
   return {
     startReview: startReviewTrigger,
@@ -83,6 +85,8 @@ export function useProviderApplicationActions() {
     reject: rejectTrigger,
     approveDocument: approveDocumentTrigger,
     rejectDocument: rejectDocumentTrigger,
+    /** Suspend or reactivate the provider's account: { id, data: { active, reason } } */
+    setAccount: setAccountTrigger,
     isLoading:
       startReviewResult.isLoading ||
       requireInterviewResult.isLoading ||

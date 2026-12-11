@@ -5,12 +5,12 @@ import { formatDateTime, formatDateOnly } from '@/lib/format'
  * Detailed view for a patient with verifications history.
  */
 
-'use client';
 import { useAdminLocale as useAdminTextLocale } from '@/features/services/i18n'
 
 
 import { useState } from 'react';
-import { AlertCircle, MapPin } from 'lucide-react';
+import { AlertCircle, Languages, MapPin, PhoneCall, ShieldCheck, ShieldOff } from 'lucide-react';
+import { toast } from 'sonner';
 
 import {
   Card,
@@ -23,10 +23,19 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { AccountStatusDialog } from '@/components/shared/AccountStatusDialog';
 
 import { queryErrorMessage } from '@/lib/queryError';
 import type { PatientDetail } from '../types';
 import { getIdentityStatusBadgeClass, getGenderLabel, getVerificationStatusBadgeClass } from '../hooks/usePatients';
+import { useSetPatientAccountMutation } from '../api/endpoints';
+import { PatientMedicalPanel } from './PatientMedicalPanel';
+
+type DetailTab = 'overview' | 'medical' | 'verifications';
+
+const initialsOf = (name: string | null) =>
+  (name || '?').trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase();
 
 interface PatientDetailProps {
   patient: PatientDetail | null;
@@ -36,10 +45,12 @@ interface PatientDetailProps {
 }
 
 export function PatientDetail({ patient, isLoading, error, onRetry }: PatientDetailProps) {
-  const { text: adminText } = useAdminTextLocale()
+  const { text: adminText, t } = useAdminTextLocale()
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'verifications'>('overview');
+  const [activeTab, setActiveTab] = useState<DetailTab>('overview');
   const [nowMs] = useState(() => Date.now());
+  const [accountDialogOpen, setAccountDialogOpen] = useState(false);
+  const [setPatientAccount] = useSetPatientAccountMutation();
 
   if (error) {
     return (
@@ -87,12 +98,18 @@ export function PatientDetail({ patient, isLoading, error, onRetry }: PatientDet
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-4">
+        <Avatar className="h-16 w-16 shrink-0">
+          {patient.photoUrl ? <AvatarImage src={patient.photoUrl} alt="" className="object-cover" /> : null}
+          <AvatarFallback className="text-lg font-semibold">{initialsOf(patient.fullName)}</AvatarFallback>
+        </Avatar>
         <div className="min-w-0">
           <h2 className="break-words text-2xl font-bold">{patient.fullName || adminText("Unknown")}</h2>
           <p className="text-muted-foreground mt-1 break-words">
             {patient.gender ? `${getGenderLabel(patient.gender)}, ` : ''}
             {patient.dateOfBirth ? adminText("{p0} ({p1} years)", {p0: String(formatDateOnly(patient.dateOfBirth)), p1: String(Math.floor((nowMs - new Date(patient.dateOfBirth).getTime()) / (365.25 * 24 * 60 * 60 * 1000)))}) : adminText("Date of birth unknown")}
           </p>
+        </div>
         </div>
         <div className="flex flex-wrap gap-2">
           <Badge className={getIdentityStatusBadgeClass(patient.identityStatus)}>
@@ -109,9 +126,10 @@ export function PatientDetail({ patient, isLoading, error, onRetry }: PatientDet
       <hr className="border-border" />
 
       {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'overview' | 'verifications')} className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
+      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as DetailTab)} className="w-full">
+        <TabsList className={patient.medical.canView ? 'grid w-full grid-cols-3' : 'grid w-full grid-cols-2'}>
           <TabsTrigger value="overview">{adminText("Overview")}</TabsTrigger>
+          {patient.medical.canView ? <TabsTrigger value="medical">{t('Medical', 'البيانات الطبية')}</TabsTrigger> : null}
           <TabsTrigger value="verifications">{adminText("Verifications (")}{patient.verifications.length})</TabsTrigger>
         </TabsList>
 
@@ -156,6 +174,66 @@ export function PatientDetail({ patient, isLoading, error, onRetry }: PatientDet
             </Card>
           </div>
 
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Card className="min-w-0">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">{t('Preferred language', 'اللغة المفضلة')}</CardTitle>
+              </CardHeader>
+              <CardContent className="flex items-center gap-1.5">
+                <Languages className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                {patient.preferredLanguage === 'ar' ? t('Arabic', 'العربية') : patient.preferredLanguage === 'en' ? t('English', 'الإنجليزية') : '—'}
+              </CardContent>
+            </Card>
+            <Card className="min-w-0">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">{t('Emergency contact', 'جهة اتصال للطوارئ')}</CardTitle>
+              </CardHeader>
+              <CardContent className="min-w-0 break-words">
+                {patient.emergencyContact ? (
+                  <div className="space-y-0.5 text-sm">
+                    <p className="font-medium">
+                      <bdi>{patient.emergencyContact.name}</bdi>
+                      {patient.emergencyContact.relation ? <span className="font-normal text-muted-foreground"> · <bdi>{patient.emergencyContact.relation}</bdi></span> : null}
+                    </p>
+                    {patient.emergencyContact.phoneMasked ? (
+                      <p className="flex items-center gap-1.5 text-muted-foreground" dir="ltr">
+                        <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
+                        {patient.emergencyContact.phoneMasked}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : (
+                  <span className="text-muted-foreground">{t('Not added', 'غير مضاف')}</span>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {patient.user ? (
+            <Card>
+              <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 space-y-1">
+                  <p className="font-medium">
+                    {patient.user.isActive ? t('The account is active', 'الحساب نشط') : t('The account is suspended', 'الحساب موقوف')}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {patient.user.isActive
+                      ? t('Suspending signs the patient out everywhere until you reactivate the account.', 'يؤدي الإيقاف إلى تسجيل خروج المريض من جميع الأجهزة إلى أن يُعاد تفعيل الحساب.')
+                      : t('The patient cannot sign in. Reactivate the account to let them back in.', 'لا يستطيع المريض تسجيل الدخول. أعد تفعيل الحساب للسماح له بالعودة.')}
+                  </p>
+                </div>
+                <Button
+                  variant={patient.user.isActive ? 'outline' : 'default'}
+                  className={patient.user.isActive ? 'shrink-0 gap-2 whitespace-nowrap border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive' : 'shrink-0 gap-2 whitespace-nowrap'}
+                  onClick={() => setAccountDialogOpen(true)}
+                >
+                  {patient.user.isActive ? <ShieldOff className="h-4 w-4" aria-hidden="true" /> : <ShieldCheck className="h-4 w-4" aria-hidden="true" />}
+                  {patient.user.isActive ? t('Suspend account', 'إيقاف الحساب') : t('Reactivate account', 'تفعيل الحساب')}
+                </Button>
+              </CardContent>
+            </Card>
+          ) : null}
+
           <Card>
             <CardHeader>
               <CardTitle>{adminText("Account Details")}</CardTitle>
@@ -196,6 +274,12 @@ export function PatientDetail({ patient, isLoading, error, onRetry }: PatientDet
           </Card>
         </TabsContent>
 
+        {patient.medical.canView ? (
+          <TabsContent value="medical" className="space-y-4">
+            {activeTab === 'medical' ? <PatientMedicalPanel patientId={patient.id} /> : null}
+          </TabsContent>
+        ) : null}
+
         <TabsContent value="verifications" className="space-y-4">
           <Card>
             <CardHeader>
@@ -235,6 +319,26 @@ export function PatientDetail({ patient, isLoading, error, onRetry }: PatientDet
           </Card>
         </TabsContent>
       </Tabs>
+
+      {patient.user ? (
+        <AccountStatusDialog
+          open={accountDialogOpen}
+          onOpenChange={setAccountDialogOpen}
+          active={patient.user.isActive}
+          kind="patient"
+          name={patient.fullName || t('this patient', 'هذا المريض')}
+          onConfirm={async (reason) => {
+            const active = !patient.user?.isActive;
+            try {
+              await setPatientAccount({ id: patient.id, data: { active, reason } }).unwrap();
+              toast.success(active ? t('Account reactivated', 'تمت إعادة تفعيل الحساب') : t('Account suspended', 'تم إيقاف الحساب'));
+              return null;
+            } catch (error) {
+              return queryErrorMessage(error, t('The change could not be saved', 'تعذر حفظ التغيير'));
+            }
+          }}
+        />
+      ) : null}
     </div>
   );
 }

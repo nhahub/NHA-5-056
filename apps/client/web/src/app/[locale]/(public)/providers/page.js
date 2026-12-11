@@ -25,7 +25,7 @@ export default async function ProvidersPage({ params, searchParams }) {
     initialQ: resolved?.q || '',
     initialGovernorate: resolved?.governorate || '',
     initialMinRating: resolved?.minRating || '',
-    initialSort: resolved?.sort || 'rating',
+    initialSort: resolved?.sort || '',
   };
 
   return (

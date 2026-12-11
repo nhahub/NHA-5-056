@@ -262,7 +262,8 @@ const getBookingDetails = async (userId, bookingId) => {
   const booking = await Booking.findById(bookingId)
     .populate({
       path: "patientId",
-      select: "fullName gender dateOfBirth"
+      // photoUrl is the signed-in photo route (GET /api/profiles/patient-photo/:id), never a storage link
+      select: "fullName gender dateOfBirth photoUrl"
     })
     .populate({
       path: "providerId",

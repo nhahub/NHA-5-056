@@ -1,0 +1,446 @@
+/* Tabibi Go — the provider card in lists (directory, a service's providers, dashboard suggestions)
+   and the hero banner of the public profile. Banner colors come from four brand palettes. */
+
+@layer components {
+  .tg-pc,
+  .tg-ph {
+    --tg-pc-banner: linear-gradient(118deg, var(--brand-teal) 0%, var(--brand-teal-light) 60%, var(--brand-mist) 100%);
+    --tg-pc-glow: rgb(57 168 173 / 45%);
+  }
+  .tg-pc {
+    position: relative;
+    display: flex;
+    height: 100%;
+    min-width: 0;
+    flex-direction: column;
+    border-radius: 28px;
+    border: 1px solid var(--color-line-subtle);
+    background: var(--color-surface);
+    padding: 8px;
+    box-shadow: 0 1px 2px rgb(5 27 29 / 4%), 0 10px 30px -18px rgb(5 27 29 / 22%);
+    transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 320ms ease, border-color 320ms ease;
+  }
+  .tg-pc:hover,
+  .tg-pc:focus-within {
+    transform: translateY(-4px);
+    border-color: var(--color-line);
+    box-shadow: 0 2px 4px rgb(5 27 29 / 5%), 0 22px 44px -22px rgb(5 27 29 / 35%);
+  }
+
+  /* Large cards (a page's hero) stay put on hover */
+  .tg-pc--static:hover,
+  .tg-pc--static:focus-within {
+    transform: none;
+    border-color: var(--color-line-subtle);
+    box-shadow: 0 1px 2px rgb(5 27 29 / 4%), 0 24px 60px -40px rgb(5 27 29 / 45%);
+  }
+
+  .tg-pc--sunrise,
+  .tg-ph--sunrise {
+    --tg-pc-banner: linear-gradient(118deg, color-mix(in srgb, var(--accent-orange) 55%, #fff) 0%, var(--accent-orange) 55%, color-mix(in srgb, var(--accent-orange) 82%, var(--brand-ink)) 100%);
+    --tg-pc-glow: rgb(242 166 90 / 55%);
+  }
+  .tg-pc--lagoon,
+  .tg-ph--lagoon {
+    --tg-pc-banner: linear-gradient(118deg, var(--brand-deep) 0%, var(--brand-teal) 55%, var(--brand-teal-light) 100%);
+    --tg-pc-glow: rgb(57 168 173 / 50%);
+  }
+  .tg-pc--dusk,
+  .tg-ph--dusk {
+    --tg-pc-banner: linear-gradient(118deg, var(--brand-teal) 0%, var(--brand-teal-light) 50%, var(--accent-orange) 100%);
+    --tg-pc-glow: rgb(242 166 90 / 55%);
+  }
+
+  /* Banner: gradient, a soft line pattern that drifts on hover, and a light sweep */
+  .tg-pc-banner,
+  .tg-ph-banner {
+    position: relative;
+    overflow: hidden;
+    background: var(--tg-pc-banner);
+    isolation: isolate;
+  }
+  .tg-pc-banner {
+    height: 84px;
+    border-radius: 21px;
+  }
+  .tg-pc-banner::before,
+  .tg-ph-banner::before {
+    content: '';
+    position: absolute;
+    inset: -24px;
+    z-index: -1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120' fill='none' stroke='white' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M-10 92c26 0 30-34 58-34s30 40 58 40 24-58 56-58'/%3E%3Crect x='150' y='-30' width='64' height='64' rx='26'/%3E%3Cpath d='M30 -10c0 30 22 36 22 52'/%3E%3Ccircle cx='52' cy='52' r='9'/%3E%3Cpath d='M196 70c18 0 30 14 30 30s14 26 30 26'/%3E%3C/svg%3E");
+    background-size: 240px 120px;
+    opacity: 0.16;
+    transition: transform 1.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tg-pc-banner::after,
+  .tg-ph-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(120% 90% at 85% 0%, var(--tg-pc-glow), transparent 60%),
+      linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 28%) 45%, transparent 60%) no-repeat;
+    background-size: 100% 100%, 250% 100%;
+    background-position: 0 0, 130% 0;
+    transition: background-position 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tg-pc:hover .tg-pc-banner::before {
+    transform: translate3d(-18px, 6px, 0);
+  }
+  .tg-pc:hover .tg-pc-banner::after {
+    background-position: 0 0, -60% 0;
+  }
+
+  /* Avatar sits on the banner edge; the verified pill sits on the other side */
+  .tg-pc-head {
+    position: relative;
+    margin-top: -38px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    padding-inline: 14px;
+  }
+  .tg-pc-avatar {
+    position: relative;
+    border-radius: 9999px;
+    transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tg-pc:hover .tg-pc-avatar {
+    transform: scale(1.04) rotate(-2deg);
+  }
+  .tg-pc-dot {
+    position: absolute;
+    inset-block-end: 6px;
+    inset-inline-end: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    border: 3px solid var(--color-surface);
+    background: var(--color-status-success);
+  }
+  .tg-pc-dot[data-off] {
+    background: var(--color-status-inactive);
+  }
+  .tg-pc-pill {
+    margin-bottom: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 9999px;
+    background: var(--color-surface);
+    padding: 6px 12px 6px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-content);
+    box-shadow: 0 6px 18px -8px rgb(5 27 29 / 35%);
+  }
+  .tg-pc-pill-icon {
+    display: inline-flex;
+    width: 22px;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  /* Stats strip */
+  .tg-pc-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 18px;
+    border: 1px solid var(--color-line-subtle);
+    background: var(--color-surface-secondary);
+    padding: 12px 6px;
+  }
+  .tg-pc-stat {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+  }
+  .tg-pc-stat + .tg-pc-stat {
+    border-inline-start: 1px solid var(--color-line-subtle);
+  }
+
+  /* Footer: the main action and the follow button */
+  .tg-pc-cta {
+    display: inline-flex;
+    min-height: 48px;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 9999px;
+    background: var(--color-content);
+    padding-inline: 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-background);
+    transition: transform 200ms ease, opacity 200ms ease;
+  }
+  .tg-pc-cta:hover {
+    opacity: 0.92;
+  }
+  .tg-pc-cta:active {
+    transform: scale(0.98);
+  }
+  .tg-pc-cta-arrow {
+    transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tg-pc-cta:hover .tg-pc-cta-arrow {
+    transform: translateX(4px);
+  }
+  [dir='rtl'] .tg-pc-cta:hover .tg-pc-cta-arrow {
+    transform: translateX(-4px);
+  }
+  [dir] .tg-pc-cta:hover .tg-pc-cta-arrow--down {
+    transform: translateY(3px);
+  }
+
+  /* The list enters once, card after card */
+  .tg-pc-enter {
+    animation: tg-pc-in 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--tg-pc-i, 0) * 70ms);
+  }
+
+  /* Public profile hero */
+  .tg-ph-banner {
+    height: 168px;
+  }
+  @media (min-width: 640px) {
+    .tg-ph-banner {
+      height: 200px;
+    }
+  }
+  .tg-ph-banner::before {
+    inset: -24px -264px -24px -24px;
+    animation: tg-ph-drift 26s linear infinite;
+  }
+  /* The lanyard starts at the top edge of the hero, over the banner */
+  .tg-ph-badge {
+    margin-top: -168px;
+  }
+  @media (min-width: 640px) {
+    .tg-ph-badge {
+      margin-top: -200px;
+    }
+  }
+
+  /* ---------- Services (same card system) ---------- */
+  .tg-sc-media {
+    position: relative;
+    overflow: hidden;
+    border-radius: 21px;
+    aspect-ratio: 16 / 10;
+    isolation: isolate;
+  }
+  .tg-sc-media > .tg-pc-banner {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    border-radius: inherit;
+  }
+  .tg-sc-media-img {
+    position: absolute;
+    inset: 0;
+    transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tg-pc:hover .tg-sc-media-img {
+    transform: scale(1.05);
+  }
+  .tg-sc-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 55%, rgb(5 27 29 / 28%));
+  }
+  .tg-sc-icon {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: rgb(255 255 255 / 88%);
+    transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tg-pc:hover .tg-sc-icon {
+    transform: scale(1.08) rotate(-4deg);
+  }
+  .tg-sc-chip {
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline-start: 10px;
+    z-index: 1;
+    max-width: calc(100% - 20px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 86%);
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--brand-ink);
+    backdrop-filter: blur(6px);
+  }
+  .tg-sc-head {
+    position: relative;
+    z-index: 1;
+    margin-top: -20px;
+    display: flex;
+    justify-content: flex-end;
+    padding-inline: 14px;
+  }
+  .tg-sc-head .tg-pc-pill {
+    margin-bottom: 0;
+  }
+
+  /* Page heroes (services catalog, providers directory): dark brand banner, white text */
+  .tg-hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 32px;
+    background: linear-gradient(120deg, var(--brand-deep) 0%, var(--brand-teal) 45%, var(--brand-teal-light) 100%);
+    color: #fff;
+  }
+  .tg-hero::before {
+    content: '';
+    position: absolute;
+    inset: -24px -264px -24px -24px;
+    z-index: -1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120' fill='none' stroke='white' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M-10 92c26 0 30-34 58-34s30 40 58 40 24-58 56-58'/%3E%3Crect x='150' y='-30' width='64' height='64' rx='26'/%3E%3Cpath d='M30 -10c0 30 22 36 22 52'/%3E%3Ccircle cx='52' cy='52' r='9'/%3E%3Cpath d='M196 70c18 0 30 14 30 30s14 26 30 26'/%3E%3C/svg%3E");
+    background-size: 240px 120px;
+    opacity: 0.1;
+    animation: tg-ph-drift 30s linear infinite;
+  }
+  .tg-hero::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block-start: -40%;
+    inset-inline-end: -10%;
+    width: 46%;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgb(242 166 90 / 55%), transparent 65%);
+    animation: tg-hero-glow 9s ease-in-out infinite alternate;
+  }
+  .tg-hero-link {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 8px;
+    border-radius: 9999px;
+    border: 1px solid rgb(255 255 255 / 30%);
+    background: rgb(255 255 255 / 12%);
+    padding-inline: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    backdrop-filter: blur(6px);
+    transition: background-color 200ms ease, transform 200ms ease;
+  }
+  .tg-hero-link:hover {
+    background: rgb(255 255 255 / 22%);
+  }
+  .tg-hero-link:active {
+    transform: scale(0.98);
+  }
+  .tg-hero-link--solid {
+    border-color: transparent;
+    background: #fff;
+    color: var(--brand-teal);
+  }
+  .tg-hero-link--solid:hover {
+    background: var(--brand-mist);
+  }
+
+  /* A secondary pill next to the black one */
+  .tg-pc-ghost {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    padding-inline: 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-content);
+    transition: background-color 200ms ease, border-color 200ms ease, transform 200ms ease;
+  }
+  .tg-pc-ghost:hover {
+    border-color: var(--color-line-strong);
+    background: var(--color-surface-secondary);
+  }
+  .tg-pc-ghost:active {
+    transform: scale(0.98);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tg-pc,
+    .tg-pc-avatar,
+    .tg-pc-cta-arrow,
+    .tg-pc-banner::before,
+    .tg-pc-banner::after {
+      transition: none;
+    }
+    .tg-pc:hover,
+    .tg-pc:focus-within,
+    .tg-pc:hover .tg-pc-avatar {
+      transform: none;
+    }
+    .tg-pc-enter,
+    .tg-ph-banner::before,
+    .tg-hero::before,
+    .tg-hero::after {
+      animation: none;
+    }
+    .tg-sc-media-img,
+    .tg-sc-icon {
+      transition: none;
+    }
+    .tg-pc:hover .tg-sc-media-img,
+    .tg-pc:hover .tg-sc-icon {
+      transform: none;
+    }
+  }
+}
+
+@keyframes tg-pc-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tg-ph-drift {
+  to {
+    transform: translate3d(-240px, 0, 0);
+  }
+}
+
+@keyframes tg-hero-glow {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: translate3d(-14%, 18%, 0) scale(1.15);
+    opacity: 1;
+  }
+}

@@ -11,13 +11,14 @@ const Interview = require('../models/interviewModel');
 const PracticalExam = require('../models/practicalExamModel');
 const ProviderServiceAccess = require('../models/providerServiceAccessModel');
 const ServiceCatalog = require('../models/serviceCatalogModel');
+const Profession = require('../models/professionModel');
 const AppError = require('../utils/appError');
 const paginate = require('../utils/paginate');
 const inTransaction = require('../utils/inTransaction');
 const auditService = require('./auditService');
 const { notifyProvider, eventKey } = require('./notificationService');
 const { reviewsFor } = require('./verificationService');
-const { CHANGED_MEANWHILE, ACCESS_STATUSES, documentLabel } = require('../constants');
+const { CHANGED_MEANWHILE, ACCESS_STATUSES, documentLabel, effectiveDocumentRequirements } = require('../constants');
 
 // While an application is in one of these, its documents can be decided and it can be rejected
 const OPEN_STATUSES = ['under_review', 'interview_required'];
@@ -193,10 +194,10 @@ exports.list = async (query) => {
 
   const { reviews } = await reviewsFor(applications);
   const items = applications.map((app) => {
-    const { verification, blockers, interviewRequired } = reviews.get(String(app._id));
-    // v3: a provider type without the general interview is approved straight from under_review
-    const approvable = app.status === 'interview_required' || (!interviewRequired && app.status === 'under_review');
-    return { ...serializeApplication(app), verification, readyToApprove: blockers.length === 0 && approvable };
+    const { verification, blockers, interviewRequired, interviewPassed } = reviews.get(String(app._id));
+    // v3: a provider type without the general interview (or one that already passed) may be approved from under_review
+    const approvable = app.status === 'interview_required' || ((!interviewRequired || interviewPassed) && app.status === 'under_review');
+    return { ...serializeApplication(app), verification, interviewRequired, interviewPassed, readyToApprove: blockers.length === 0 && approvable };
   });
   return { applications: items, total, page };
 };
@@ -242,6 +243,8 @@ exports.detail = async (id) => {
     serviceAccessCounts[access.status] += 1;
   });
   const professionDoc = computed.professions.get(String(application.professionId));
+  // every document key gets its name from the provider type's requirements (saved or default), in both languages
+  const requirements = professionDoc ? effectiveDocumentRequirements(professionDoc).requirements : [];
   const profession = professionDoc
     ? {
         id: professionDoc._id,
@@ -249,12 +252,12 @@ exports.detail = async (id) => {
         nameAr: professionDoc.nameAr,
         nameEn: professionDoc.nameEn,
         requiredDocumentTypes: professionDoc.requiredDocumentTypes,
-        documentRequirements: professionDoc.documentRequirements || [],
+        documentRequirements: requirements,
         verification: professionDoc.verification || null,
       }
     : null;
-  // v3 document keys get their label from the provider type's requirements
-  const labelOf = new Map((professionDoc?.documentRequirements || []).map((item) => [item.key, item.nameAr]));
+  const labelOf = new Map(requirements.map((item) => [item.key, item.nameAr]));
+  const labelEnOf = new Map(requirements.map((item) => [item.key, item.nameEn]));
 
   return {
     application: serializeApplication(application),
@@ -264,7 +267,12 @@ exports.detail = async (id) => {
     documents: documents.map((doc) => {
       const shaped = serializeDocument(doc);
       const key = doc.requirementKey || doc.documentType;
-      return { ...shaped, requirementKey: doc.requirementKey || null, label: labelOf.get(key) || documentLabel(doc.documentType) };
+      return {
+        ...shaped,
+        requirementKey: doc.requirementKey || null,
+        label: labelOf.get(key) || documentLabel(doc.documentType),
+        labelEn: labelEnOf.get(key) || doc.documentType,
+      };
     }),
     interviews: interviews.map(serializeAssessment),
     practicalExams: practicalExams.map(serializeAssessment),
@@ -299,13 +307,19 @@ exports.requireInterview = async (ctx, id) => {
 };
 
 // PATCH /provider-applications/:id/approve   (interview_required -> approved)
-// Needs no blocker: every required document approved, nothing pending, an interview passed, nothing still open.
+// Needs no blocker: every required document approved, nothing pending, and required interview passed.
 // In ONE transaction: the application becomes approved and the provider profile gets isApproved = true.
 exports.approve = async (ctx, id) => {
   const application = await findSubmitted(id);
-  const { blockers, interviewRequired } = await reviewOne(application);
-  if (application.status === 'under_review' && interviewRequired) throw new AppError('Schedule and pass the interview first', 400);
-  checkStatus(application, interviewRequired ? ['interview_required'] : ['under_review', 'interview_required'], 'approve');
+  const { blockers, interviewRequired, interviewPassed } = await reviewOne(application);
+  if (application.status === 'under_review' && interviewRequired && !interviewPassed) {
+    throw new AppError('Schedule and pass the interview first', 400);
+  }
+  checkStatus(
+    application,
+    interviewRequired && !interviewPassed ? ['interview_required'] : ['under_review', 'interview_required'],
+    'approve'
+  );
   if (blockers.length) {
     throw new AppError('This application cannot be approved yet', 400, { code: 'NOT_READY_TO_APPROVE', details: blockers });
   }
@@ -382,11 +396,19 @@ exports.decideDocument = async (ctx, applicationId, documentId, status, rejectio
     meta: { status, previousStatus: document.status, documentType: updated.documentType, reason: rejectionReason || undefined },
   });
   if (status === 'rejected') {
+    // the provider reads the same name as on their upload screen (the requirement of their provider type)
+    const profession = application.professionId ? await Profession.findById(application.professionId).lean() : null;
+    const key = updated.requirementKey || updated.documentType;
+    const requirement = effectiveDocumentRequirements(profession).requirements.find((item) => item.key === key);
     await notifyProvider(application.providerId, 'document_rejected', {
       entityType: 'provider_document',
       entityId: updated._id,
       eventKey: eventKey('document_rejected', updated._id, updated.reviewedAt),
-      vars: { documentLabel: documentLabel(updated.documentType), reason: rejectionReason },
+      vars: {
+        documentLabel: requirement?.nameAr || documentLabel(updated.documentType),
+        documentLabelEn: requirement?.nameEn || updated.documentType,
+        reason: rejectionReason,
+      },
     });
   }
   return serializeDocument(updated);
@@ -404,4 +426,27 @@ exports.documentForDownload = async (applicationId, documentId) => {
   if (!document) throw new AppError('No document found with that ID in this application', 404);
 
   return serializeDocument(document);
+};
+
+// PATCH /provider-applications/:id/account { active, reason }   switch the provider's sign-in off (suspended) or back
+// on. The Client API checks isActive on every request and leaves suspended providers out of every list and match.
+exports.setAccountActive = async (ctx, id, { active, reason } = {}) => {
+  if (typeof active !== 'boolean') throw new AppError('active must be true or false', 400);
+  const text = typeof reason === 'string' ? reason.trim() : '';
+  if (text.length < 5 || text.length > 500) throw new AppError('Write the reason (5 to 500 characters)', 400);
+  const application = await ProviderApplication.findById(id).select('providerId').lean();
+  if (!application) throw new AppError('No application found with that ID', 404);
+  const provider = await ProviderProfile.findById(application.providerId).select('userId').lean();
+  if (!provider) throw new AppError('This provider has no profile', 404);
+  const User = require('../models/userModel');
+  const user = await User.findById(provider.userId).select('isActive role').lean();
+  if (!user || user.role !== 'provider') throw new AppError('This provider has no account to change', 404);
+  if (user.isActive === active) throw new AppError(active ? 'This account is already active' : 'This account is already suspended', 409);
+  await User.updateOne({ _id: user._id, role: 'provider' }, { $set: { isActive: active } });
+  await auditService.record(ctx, active ? 'provider.account_reactivated' : 'provider.account_suspended', {
+    target: provider._id,
+    targetModel: 'ProviderProfile',
+    meta: { reason: text, status: active ? 'active' : 'suspended' },
+  });
+  return exports.detail(id);
 };

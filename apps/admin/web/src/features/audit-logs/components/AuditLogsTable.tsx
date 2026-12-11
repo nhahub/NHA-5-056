@@ -24,6 +24,7 @@ import { formatDate } from '@/lib/format'
 import {
   type AuditLogEntry,
   getActionLabel,
+  ACTION_TEXT,
   getActionBadgeClass,
   type AuditLogsQueryParams,
 } from '../types'
@@ -47,7 +48,8 @@ export function AuditLogsTable({
   initialFilters,
   isLoading,
 }: AuditLogsTableProps) {
-  const { text: adminText } = useAdminTextLocale()
+  const { text: adminText, t } = useAdminTextLocale()
+  const actionText = (action: string) => (ACTION_TEXT[action] ? t(ACTION_TEXT[action].en, ACTION_TEXT[action].ar) : adminText(getActionLabel(action)))
 
   const [actionFilter, setActionFilter] = useState(initialFilters.action || 'all')
   const [actorFilter, setActorFilter] = useState(initialFilters.actor || '')
@@ -125,9 +127,10 @@ export function AuditLogsTable({
                     'mfa.enrolled',
                     'mfa.verified',
                     'mfa.disabled',
+                    ...Object.keys(ACTION_TEXT),
                   ].map((action) => (
                     <SelectItem key={action} value={action}>
-                      {adminText(getActionLabel(action))}
+                      {actionText(action)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -187,7 +190,7 @@ export function AuditLogsTable({
                     </TableCell>
                     <TableCell>
                       <Badge className={getActionBadgeClass(log.action)}>
-                        {adminText(getActionLabel(log.action))}
+                        {actionText(log.action)}
                       </Badge>
                     </TableCell>
                     <TableCell>

@@ -75,3 +75,8 @@ exports.getDocumentDownloadUrl = catchAsync(async (req, res) => {
     }
   });
 });
+
+// PATCH /provider-applications/:id/account { active, reason }   suspend or reactivate the provider's account
+exports.setProviderAccount = catchAsync(async (req, res) => {
+  res.status(200).json({ status: 'success', data: await providerApplicationService.setAccountActive(requestContext(req), req.params.id, req.body || {}) });
+});

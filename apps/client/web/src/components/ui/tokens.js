@@ -42,8 +42,8 @@ export const tokens = {
 
   // Buttons
   primaryButton: 'bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active',
-  // Ink = the text color used as a fill (near-black in light mode, near-white in dark mode)
-  inkButton: 'bg-content text-background hover:bg-content/85 active:bg-content/80',
+  // Strong call to action. Same brand fill as primary: the product has one action colour (Deep Teal).
+  inkButton: 'bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active',
   secondaryButton: 'border border-line-strong bg-surface text-content hover:bg-interactive-hover',
   ghostButton: 'text-content-secondary hover:bg-interactive-hover hover:text-content',
 
@@ -82,7 +82,7 @@ export const tokens = {
   navActive: 'bg-surface-secondary text-content',
   navIdle: 'text-content-secondary hover:bg-interactive-hover hover:text-content',
   countBadge: 'bg-primary text-on-primary',
-  scrim: 'bg-black/50',
+  scrim: 'bg-overlay',
   ringTrack: 'text-line',
   ringValue: 'text-primary',
   switchTrack: 'bg-line-strong data-[state=checked]:bg-primary',
@@ -91,7 +91,7 @@ export const tokens = {
   switchThumbOnDark: 'bg-white',
   // Floating tab bar on phones
   dockSurface: 'bg-surface/90 supports-[backdrop-filter]:bg-surface/75 backdrop-blur-xl',
-  dockActive: 'bg-content text-background',
+  dockActive: 'bg-primary text-on-primary',
   dockIdle: 'text-content-secondary hover:text-content',
   dotNeutral: 'bg-line-strong',
   dotBrand: 'bg-primary',

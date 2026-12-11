@@ -102,5 +102,93 @@ export const labels: Record<string, [string,string]> = {
   "admin": [
     "Admin",
     "إدارة"
+  ],
+  "verbal_abuse": [
+    "Verbal abuse",
+    "إساءة لفظية"
+  ],
+  "fraud": [
+    "Fraud",
+    "احتيال"
+  ],
+  "booking_issue": [
+    "Booking problem",
+    "مشكلة في الحجز"
+  ],
+  "admin_action": [
+    "Administrative action",
+    "إجراء إداري"
+  ],
+  "internal": [
+    "Internal",
+    "داخلي"
+  ],
+  "no_violation": [
+    "No violation found",
+    "لا توجد مخالفة"
+  ],
+  "warning_issued": [
+    "Warning issued",
+    "تم توجيه تحذير"
+  ],
+  "account_suspended": [
+    "Account suspended",
+    "تم إيقاف الحساب"
+  ],
+  "account_reactivated": [
+    "Account reactivated",
+    "تمت إعادة تفعيل الحساب"
+  ],
+  "booking_reviewed": [
+    "Booking reviewed",
+    "تمت مراجعة الحجز"
+  ],
+  "referred": [
+    "Referred to another team",
+    "تمت الإحالة إلى فريق آخر"
+  ],
+  "status_change": [
+    "Status changed",
+    "تغيير الحالة"
+  ],
+  "pending_provider": [
+    "Waiting for the provider",
+    "بانتظار مقدم الخدمة"
+  ],
+  "pending_payment": [
+    "Waiting for payment",
+    "بانتظار الدفع"
+  ],
+  "confirmed": [
+    "Confirmed",
+    "مؤكد"
+  ],
+  "upcoming": [
+    "Upcoming",
+    "قادم"
+  ],
+  "provider_on_the_way": [
+    "Provider on the way",
+    "مقدم الخدمة في الطريق"
+  ],
+  "arrived": [
+    "Provider arrived",
+    "وصل مقدم الخدمة"
+  ],
+  "in_progress": [
+    "In progress",
+    "قيد التنفيذ"
+  ],
+  "completed": [
+    "Completed",
+    "مكتمل"
+  ],
+  "provider_rejected": [
+    "Declined by the provider",
+    "رفضه مقدم الخدمة"
+  ],
+  "cancelled": [
+    "Cancelled",
+    "ملغي"
   ]
 }
