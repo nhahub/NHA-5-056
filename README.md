@@ -26,7 +26,13 @@
 ### Graduation Project Infographic
 
 <p align="center">
-  <a href="docs/readme-assets/project-infographic.png"><img src="docs/readme-assets/project-infographic.png" alt="Tabibi Go graduation project infographic — overview, outcomes, architecture, security, frontend and user journeys" width="100%" /></a>
+  <a href="docs/readme-assets/ss.png">
+    <img
+      src="docs/readme-assets/ss.png"
+      alt="Tabibi Go — Complete Project Infographic"
+      width="100%"
+    />
+  </a>
 </p>
 
 *Presentation infographic supplied by the project team. The 279/280 (99.6%) figure is a historical reported check result, not current acceptance evidence. The six security controls figure is a presentation-level grouping, not an exhaustive inventory or security certification. See [security and privacy](#10-security-and-privacy) and [quality assurance](#16-quality-assurance-and-release-readiness) for source-level details and limitations.*
