@@ -24,7 +24,7 @@ Software Development — React Frontend Web Developer
 ![Payments](https://img.shields.io/badge/Payments-simulated-F59E0B?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-development%20candidate-F59E0B?style=flat-square)
 
-[**Watch the demo**](https://drive.google.com/file/d/1z9amVfNLEzvEjJx4eOiuCxfEiJjaI2OG/view?usp=drivesdk) · [Documentation](docs/graduation/Project_Documentation.pdf) · [Architecture atlas](docs/graduation/Architecture_Atlas.pdf) · [Presentation](docs/graduation/Final_Presentation.pdf) · [Manual](docs/graduation/User_and_Technical_Manual.pdf)
+[**Watch the demo**](https://drive.google.com/drive/folders/1OA9MQCnIMm4aYBt2WMaX8r1YdnYsSEor) · [Documentation](docs/graduation/Project_Documentation.pdf) · [Architecture atlas](docs/graduation/Architecture_Atlas.pdf) · [Presentation](docs/graduation/Final_Presentation.pdf) · [Manual](docs/graduation/User_and_Technical_Manual.pdf)
 
 </div>
 
@@ -560,7 +560,7 @@ Some integration tests need an isolated replica set and explicit guard flags —
 
 ## 14. Demo guide
 
-[▶ Watch the project demo on Google Drive](https://drive.google.com/file/d/1z9amVfNLEzvEjJx4eOiuCxfEiJjaI2OG/view?usp=drivesdk) · [Arabic demo script](docs/graduation/DEMO_SCRIPT_AR.md)
+[▶ Watch the project demo on Google Drive](https://drive.google.com/drive/folders/1OA9MQCnIMm4aYBt2WMaX8r1YdnYsSEor) · [Arabic demo script](docs/graduation/DEMO_SCRIPT_AR.md)
 
 | # | Show | It proves |
 | --- | --- | --- |
