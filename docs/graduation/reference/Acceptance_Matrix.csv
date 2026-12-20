@@ -1,0 +1,57 @@
+﻿Case,Domain,Scenario,Expected,Source or runbook,Live status
+AT-001,Foundation,"Install supported Node/Python, verify all manifests and locks","All pins resolve, 4 npm ci succeed, no mismatched root declarations",scripts/verification/check-dependency-locks.cjs,NOT RUN - live acceptance
+AT-002,Foundation,Lint/build Client and Admin with isolated config,Both production builds and typechecks exit 0,scripts/verification/run-release-gates.cjs,NOT RUN - live acceptance
+AT-003,Foundation,Start core services and check health,Expected ready/alive and correct configured ports,scripts/verification/check-operational-health.cjs,NOT RUN - live acceptance
+AT-004,Auth,Register patient and provider; verify OTP; login,"Correct role/account, no OTP disclosure",apps/client/api/src/routes/auth.routes.js,NOT RUN - live acceptance
+AT-005,Auth,Wrong credentials and repeated attempts across replicas,Rate bound/429; no unauthorized session,scripts/verification/security-mongo.integration.cjs,NOT RUN - live acceptance
+AT-006,Auth,Reset password while old sessions active,Atomic update; old tokens rejected; retry safe,scripts/verification/security-mongo.integration.cjs,NOT RUN - live acceptance
+AT-007,Auth,Google valid and wrong audience; missing config,Only valid configured identity accepted; no auto-link password account,apps/client/api/src/controllers/googleAuth.controller.js,NOT RUN - live acceptance
+AT-008,Auth,Idle timeout/refresh/logout across tabs,30-min configured server deadline and revocation honored,apps/client/api/tests/session-policy.test.cjs,NOT RUN - live acceptance
+AT-009,Staff,MFA and denied scope; privileged reauth,"Authorized actions only, audit and session state correct",apps/admin/api/src/middlewares/authorize.js,NOT RUN - live acceptance
+AT-010,Staff,Admin rate limit across two replicas,Shared counter and fail-closed behavior,scripts/verification/admin-rate-mongo.integration.cjs,NOT RUN - live acceptance
+AT-011,Patient,Incomplete profile or unverified identity attempts request,"Booking eligibility false, unauthorized request denied",apps/client/api/src/services/patientVerificationPolicy.js,NOT RUN - live acceptance
+AT-012,Patient,"Upload front/back and valid selfie, submit verification","One pending record, profile/revision updated, owned private evidence",apps/client/api/src/services/patientVerificationSubmission.service.js,NOT RUN - live acceptance
+AT-013,Patient,"Foreign, duplicate, reused or wrong MIME evidence",Rejected without approval/record corruption,apps/client/api/tests/patient-evidence-t14b03.test.cjs,NOT RUN - live acceptance
+AT-014,Camera,Current-device laptop permission/capture/preview/retake,Same wizard receives owned documentId; tracks stop,docs/verification/TASK-12-SAME-DEVICE-CAMERA.md,NOT RUN - live acceptance
+AT-015,Camera,"Permission denied, no camera, cancel/reissue","Clear recovery, no stale completion or camera leak",docs/verification/TASK-12-SAME-DEVICE-CAMERA.md,NOT RUN - live acceptance
+AT-016,Camera,"Trusted HTTPS QR on physical phone, same account",Owned receipt reflected on laptop; no forced upload bypass,scripts/verification/browser-capture.integration.py,NOT RUN - live acceptance
+AT-017,Camera,"Foreign account, expired/replayed capture credentials","Rejected; one-use credential, no unauthorized evidence",apps/client/api/tests/patient-capture-t14b05.test.cjs,NOT RUN - live acceptance
+AT-018,Patient,"Admin pending decision approve/reject, concurrent draft edit",Current revision only; patient status sync; audit,scripts/verification/patient-mongo.integration.cjs,NOT RUN - live acceptance
+AT-019,Patient,Selective evidence resubmission/assistance if enabled,Only reviewed eligible slots reused; scoped staff help,docs/verification/T14I.5-Final-Verification-Improvements.md,NOT RUN - live acceptance
+AT-020,AI,Consent off/withdrawn; model unavailable,"No unauthorized processing; manual review, no auto-approval",apps/client/api/src/verification-ai/privacy.js,NOT RUN - live acceptance
+AT-021,AI,Camera -> R2 -> queue -> real AI -> Admin decision,"Same current evidence, sanitized advice, human decision only",docs/verification/Task-13-Final-Acceptance.md,NOT RUN - live acceptance
+AT-022,AI,Real model smoke with labelled fixtures,Expected checks measured; unavailable not counted pass,scripts/verification/identity-model-acceptance.py,NOT RUN - live acceptance
+AT-023,AI,"Representative labelled cohort, device and Arabic OCR",Rates/unknowns/latency measured against approved targets,scripts/verification/identity-cohort-acceptance.py,NOT RUN - live acceptance
+AT-024,AI,"Tampered or stale evidence, worker retry/recovery",Digest/revision rejected; no stale advisory approval,scripts/verification/identity-linked-workflow.cjs,NOT RUN - live acceptance
+AT-025,AI,Provider identity and document advisory opt-in,Scope/current revision enforced; no professional/service approval by AI,docs/verification/T14C-Provider-Identity-Pilot.md,NOT RUN - live acceptance
+AT-026,AI,Professional/service document classification and malformed PDF,Bounded processing/manual fallback; no raw OCR or issuer assertion,docs/verification/T14I.4-Service-Document-Advisories.md,NOT RUN - live acceptance
+AT-027,Provider,Professional registration and staff interview/decision,General approval synchronized; no automatic service access,apps/client/api/tests/provider-registration-live.integration.cjs,NOT RUN - live acceptance
+AT-028,Provider,"Apply service, document review, practical schedule/result",Specific approved ServiceAccess only after required gates,apps/client/api/tests/provider-service-feature06.test.cjs,NOT RUN - live acceptance
+AT-029,Provider,"Practical failure, retake, revoke or wrong service",Unapproved/revoked service not eligible,apps/admin/api/src/routes/serviceApplicationRoutes.js,NOT RUN - live acceptance
+AT-030,Catalog,Publish/unpublish service and upload catalog image,Public catalog updates; bucket separated; private evidence inaccessible,apps/admin/api/tests/catalog-media.test.js,NOT RUN - live acceptance
+AT-031,Matching,"Rank >500 providers with eligibility, filters and pagination",No fixed truncation; inactive/unapproved excluded; latency measured,apps/client/api/tests/personalized-matching-regression.test.cjs,NOT RUN - live acceptance
+AT-032,Marketplace,Public request and multiple eligible offers,Only authorized eligible providers see/offer; valid pricing,apps/client/api/tests/marketplace-feature04-live.integration.cjs,NOT RUN - live acceptance
+AT-033,Marketplace,Withdraw and re-offer before selection,Single provider/request row and correct notification/cache,apps/client/api/src/services/marketplace.service.js,NOT RUN - live acceptance
+AT-034,Marketplace,Concurrent select two offers,"One accepted offer and one booking, other offers closed",scripts/verification/multi-replica-mongo.integration.cjs,NOT RUN - live acceptance
+AT-035,Marketplace,Direct accept/decline/counter and stale counter,Target only; consistent request/offer snapshot,apps/client/api/src/services/directRequest.service.js,NOT RUN - live acceptance
+AT-036,Booking,"Time proposal, overlap, visit state progression",Legal server transitions; unauthorized skip denied,apps/client/api/tests/provider-schedule-live.integration.cjs,NOT RUN - live acceptance
+AT-037,Payment,Simulation success/decline/insufficient/expiry,Correct status and journal; no real payment,apps/client/api/tests/payment-simulation.test.cjs,NOT RUN - live acceptance
+AT-038,Payment,Duplicate payment/settlement/withdraw/refund,"Idempotent success, correct pending/available minor-unit balances",scripts/verification/finance-database-regression.test.cjs,NOT RUN - live acceptance
+AT-039,Finance,"Admin top-up, Client commission, repeat key","Canonical balance and ledger agree, no duplicate effect",scripts/verification/finance-database-regression.test.cjs,NOT RUN - live acceptance
+AT-040,Booking,Concurrent cancellation/payment and expiry,"Conditional state and journal consistent, request reopened only if eligible",scripts/verification/multi-replica-mongo.integration.cjs,NOT RUN - live acceptance
+AT-041,Chat,"Before/after payment, participant/foreign, retry/read",Access gated; message and unread/delivered receipts consistent,apps/client/api/tests/chat-feature10-live.integration.cjs,NOT RUN - live acceptance
+AT-042,Notification,"Offer withdraw, review and booking notifications","Correct role/destination, read/unread and no duplicate",apps/client/api/tests/notifications-feature11.test.cjs,NOT RUN - live acceptance
+AT-043,Feedback,"Completed booking review/report, wrong user","Scoped feedback, staff moderation and scanner controls",apps/client/api/tests/feedback-live.integration.cjs,NOT RUN - live acceptance
+AT-044,Community,"Guest/read, patient interaction, denied publish",Public read; authorized interactions; no patient post,apps/client/api/tests/community-policy.test.cjs,NOT RUN - live acceptance
+AT-045,Community,"Approved provider publication, suspended/unapproved denied",Professional approval checked; service stage not required,apps/client/api/tests/community-policy.test.cjs,NOT RUN - live acceptance
+AT-046,Community,Post/comments/likes/saves/report and staff moderation,Owned interactions unique; authorized removal/cache refresh,apps/client/api/tests/community-hardening.test.cjs,NOT RUN - live acceptance
+AT-047,Community,"Media queue, WebP derivatives, R2 separation",Scoped stage/worker; no private bucket reuse; recovery,apps/client/api/src/community/worker.js,NOT RUN - live acceptance
+AT-048,Community,Redis cache/rate/queue outages and outbox retry,Read fallback as designed; writes fail closed; no duplicate notifications,scripts/verification/redis-queue.integration.cjs,NOT RUN - live acceptance
+AT-049,Storage,"Private evidence signed URL, foreign access, expiry",Authorized read only; no public private files,apps/admin/api/tests/legacy-private-access-t14f.test.js,NOT RUN - live acceptance
+AT-050,Storage,"Oversized/malformed uploads, quota, low disk, ClamAV",Rejected safely; allowed formats remain functional,scripts/verification/upload-protection.test.cjs,NOT RUN - live acceptance
+AT-051,Operations,Worker/DB/Redis interruption and recovery,Readiness 503/recover; no sensitive output; job correctness separately,docs/OPERATIONAL-HEALTH-11.2.md,NOT RUN - live acceptance
+AT-052,Operations,Two API replicas / worker concurrency,"Correct atomic writes, leases, retries, no lost or duplicated effects",scripts/verification/multi-replica-mongo.integration.cjs,NOT RUN - live acceptance
+AT-053,UX,"Arabic/English, RTL/LTR, theme, responsive and a11y",All key role flows visually/keyboard/screen-reader checked,apps/client/web/tests/localization.test.mjs,NOT RUN - live acceptance
+AT-054,Performance,Representative traffic and media/AI job load,"Measured p50/p95, memory, DB/Redis pressure, backlog vs approved targets",docs/MULTI-REPLICA-11.5.md,NOT RUN - live acceptance
+AT-055,Privacy,"Read-only evidence reconciliation, consent/retention review","Authorized inventory, no unintended deletion, approved policy",apps/client/api/scripts/reconcile-verification-evidence.cjs,NOT RUN - live acceptance
+AT-056,Release,Complete live scenario and sign-off,All critical gates pass or features disabled under approved scope,docs/verification/Task-13-Final-Acceptance.md,NOT RUN - live acceptance

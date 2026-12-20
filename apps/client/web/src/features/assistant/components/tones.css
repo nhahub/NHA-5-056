@@ -1,0 +1,84 @@
+/*
+ * The colors of Go (جو), the assistant, all in one place.
+ *
+ * ASSISTANT_TONE in features/assistant/theme.js picks the set. The first set (orange) is also the default.
+ * Components read only the --asst-* names below, never the site's colors directly, so changing a set here
+ * recolors the mascot, the chat, the cards and the teaser together.
+ * Light and dark mode come from the site's own tokens (--text-primary, --background...), so one set covers both.
+ *
+ * Change the main color: edit --asst-hue. Add a set: copy the teal block, rename it, and use the name in theme.js.
+ */
+
+/* Orange: the swirl at the end of the Tabibi Go logo (public/images/brand/wordmark.png) */
+.asst-widget-root {
+  --asst-hue: #fc7008;
+  /* Deeper shades of the same orange, dark enough for white text (4.5:1 and up) */
+  --asst-strong: color-mix(in oklab, var(--asst-hue) 82%, black);
+  --asst-stronger: color-mix(in oklab, var(--asst-hue) 76%, black);
+
+  /* Send and confirm buttons, typing dots, focus borders: deep orange, white text */
+  --asst-accent: var(--asst-strong);
+  --asst-accent-hover: var(--asst-stronger);
+  --asst-on-accent: white;
+  --asst-accent-soft: color-mix(in srgb, var(--asst-hue) 13%, transparent);
+  /* Orange text on cards and links: darker in light mode, lighter in dark mode, readable in both */
+  --asst-accent-text: color-mix(in srgb, var(--asst-hue) 62%, var(--text-primary));
+  --asst-focus: var(--asst-accent-text);
+
+  /* The user's messages: a soft peach, easy on the eyes, with the normal text color */
+  --asst-user-bubble: color-mix(in srgb, var(--asst-hue) 14%, var(--asst-bg));
+  --asst-user-text: var(--asst-text);
+  --asst-user-border: color-mix(in srgb, var(--asst-hue) 32%, transparent);
+
+  /* Chat header and teaser: orange with white text. The header is deepest under the name (the start side) */
+  --asst-header: linear-gradient(var(--asst-to-end), var(--asst-stronger) 0%, var(--asst-strong) 45%, color-mix(in oklab, var(--asst-hue) 90%, black) 100%);
+  --asst-teaser: linear-gradient(180deg, color-mix(in oklab, var(--asst-hue) 86%, black) 0%, var(--asst-stronger) 100%);
+  --asst-teaser-end: var(--asst-stronger);
+  --asst-on-header: white;
+  --asst-on-header-dim: white;
+  --asst-online: var(--accent);
+  --asst-panel-glow: radial-gradient(70% 45% at 50% 0%, color-mix(in srgb, var(--asst-hue) 9%, transparent), transparent 70%);
+  --asst-shadow-tint: color-mix(in srgb, var(--asst-stronger) 30%, transparent);
+
+  /* Unread count on the mascot: the logo's teal, so it stands out on the orange body */
+  --asst-badge: var(--brand-teal);
+  --asst-on-badge: white;
+
+  /* The 3D mascot and its flat fallback: the logo's bright orange (ears in the logo's dark teal) */
+  --asst-mascot-shell: var(--asst-hue);
+  --asst-mascot-shell-deep: color-mix(in srgb, var(--asst-hue) 86%, black);
+  --asst-mascot-glow: color-mix(in srgb, var(--asst-hue) 40%, white);
+  --asst-mascot-swirl-deep: color-mix(in srgb, var(--asst-hue) 55%, var(--brand-ink));
+  --asst-mascot-detail: var(--brand-deep);
+  --asst-mascot-ink: var(--brand-ink);
+}
+
+/* Teal: the site's main color (the assistant's first look) */
+.asst-widget-root[data-tone='teal'] {
+  --asst-hue: var(--brand-teal-light);
+  --asst-accent: var(--primary);
+  --asst-accent-hover: var(--primary-hover);
+  --asst-on-accent: var(--on-primary);
+  --asst-accent-soft: var(--primary-soft);
+  --asst-accent-text: var(--text-link);
+  --asst-focus: var(--focus-ring);
+  --asst-user-bubble: var(--primary);
+  --asst-user-text: var(--on-primary);
+  --asst-user-border: transparent;
+  --asst-header: var(--gradient-brand);
+  --asst-teaser: linear-gradient(180deg, var(--brand-teal) 0%, var(--brand-deep) 100%);
+  --asst-teaser-end: var(--brand-deep);
+  --asst-on-header: white;
+  --asst-on-header-dim: color-mix(in srgb, white 85%, transparent);
+  --asst-online: var(--accent);
+  --asst-panel-glow: var(--gradient-glow);
+  --asst-shadow-tint: color-mix(in srgb, var(--brand-deep) 35%, transparent);
+  --asst-badge: var(--accent-orange);
+  --asst-on-badge: var(--on-accent-orange);
+  --asst-mascot-shell: var(--brand-teal-light);
+  --asst-mascot-shell-deep: var(--brand-teal);
+  --asst-mascot-glow: var(--accent);
+  --asst-mascot-swirl-deep: var(--brand-deep);
+  --asst-mascot-detail: var(--brand-deep);
+  --asst-mascot-ink: var(--brand-ink);
+}

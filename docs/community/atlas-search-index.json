@@ -1,0 +1,9 @@
+{
+  "mappings": {
+    "dynamic": false,
+    "fields": {
+      "title": {"type": "string", "analyzer": "lucene.standard"},
+      "content": {"type": "string", "analyzer": "lucene.standard"}
+    }
+  }
+}

@@ -1,0 +1,49 @@
+digraph Tabibi {
+graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", fontsize=14, pad=0.22, nodesep=0.34, ranksep=0.55, splines=polyline, compound=true, newrank=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+edge [fontname="DejaVu Sans", fontsize=9, color="#537482", fontcolor="#345969", arrowsize=0.65, penwidth=1.15];
+"submit" [label="Patient / provider\nconsented evidence", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"durable" [label="Mongo records\nqueued / lease / retry", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"q" [label="Verification Redis / BullMQ\nID-only jobs", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+"w" [label="Verification worker\nvalidate current revision", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"r2" [label="Private R2\nbounded evidence download", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"sha" [label="Check digest / type / size\nreject stale input", fillcolor="#EAF0F7", color="#66849A", fontcolor="#16354B"];
+"http" [label="FastAPI internal endpoints\n/v1/identity; /v1/document-advisory", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"quality" [label="OpenCV image quality\nDeepFace face / passive spoof", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+"ocr" [label="PaddleOCR + document rules\noptional PDF text / raster", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+"safe" [label="Sanitized status + checks\nno raw OCR / embeddings", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"admin" [label="Authorized Admin\nmanual decision", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"manual" [label="Unavailable / stale / no consent\nmanual fallback", fillcolor="#FFF4E7", color="#D98638", fontcolor="#7C4013"];
+"pilot" [label="Offline movement pilot\nnot connected to production", fillcolor="#FFF4E7", color="#D98638", fontcolor="#7C4013"];
+"submit" -> "durable" [label="opt-in", constraint=false];
+"durable" -> "q" [label="dispatch", constraint=false];
+"q" -> "w" [label="consume", constraint=false];
+"w" -> "r2" [label="signed read", constraint=false];
+"r2" -> "sha" [label="verify bytes", constraint=false];
+"sha" -> "http" [label="private secret", constraint=false];
+"http" -> "quality" [label="identity", constraint=false];
+"http" -> "ocr" [label="OCR / advisory", constraint=false];
+"quality" -> "safe" [label="check result", constraint=false];
+"ocr" -> "safe" [label="check result", constraint=false];
+"safe" -> "admin" [label="current result", constraint=false];
+"sha" -> "manual" [label="reject", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+"safe" -> "manual" [label="unavailable", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+"manual" -> "admin" [label="manual", constraint=false];
+{rank=same; "submit"; "durable"; "q";}
+"submit" -> "durable" [style=invis, weight=20];
+"durable" -> "q" [style=invis, weight=20];
+{rank=same; "w"; "r2"; "sha";}
+"w" -> "r2" [style=invis, weight=20];
+"r2" -> "sha" [style=invis, weight=20];
+{rank=same; "http"; "quality"; "ocr";}
+"http" -> "quality" [style=invis, weight=20];
+"quality" -> "ocr" [style=invis, weight=20];
+{rank=same; "safe"; "manual"; "admin";}
+"safe" -> "manual" [style=invis, weight=20];
+"manual" -> "admin" [style=invis, weight=20];
+{rank=same; "pilot";}
+"submit" -> "w" [style=invis, weight=30];
+"w" -> "http" [style=invis, weight=30];
+"http" -> "safe" [style=invis, weight=30];
+"safe" -> "pilot" [style=invis, weight=30];
+}

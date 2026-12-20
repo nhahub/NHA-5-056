@@ -1,0 +1,232 @@
+/*
+ * src/styles/colors.css
+ * ------------------------------------------------------------------
+ * Tabibi Go Console — Brand Color System
+ *
+ * Official Color Palette (approved):
+ * | Color Name        | HEX       | Purpose                                      |
+ * |-------------------|-----------|----------------------------------------------|
+ * | Primary Teal      | #298288   | Primary buttons and interactive elements     |
+ * | Primary Hover     | #236F75   | Hover and active states                      |
+ * | Deep Teal         | #2D6975   | Secondary elements and surfaces              |
+ * | Brand Dark        | #072027   | Dark theme background, primary dark surfaces |
+ * | Soft Mint         | #C3D9D7   | Accents and supporting elements              |
+ * | Light Background  | #F2F8F7   | Light theme supporting backgrounds           |
+ * | Off White         | #F9FAFC   | Main light surfaces and cards                |
+ * | Pale Mint         | #EAF3F1   | Subtle backgrounds and selected states       |
+ * | Muted Text        | #55777B   | Secondary visual elements (WCAG AA compliant)                    |
+ * | Border            | #DCE8E7   | Borders and dividers                         |
+ *
+ * Design Direction:
+ * - Professional medical administration dashboard
+ * - Modern, clean, elegant, minimal
+ * - Calm medical-inspired visual identity
+ * - Bright, spacious, comfortable to use
+ * - White/off-white dominates; Teal for hierarchy and interactions
+ *
+ * LIGHT THEME: Predominantly white with teal for visual hierarchy.
+ * DARK THEME: Based on Brand Dark (#072027) with Deep Teal elements.
+ * ------------------------------------------------------------------
+ */
+
+/* ─────────────────────────────────────────────────────────────────
+   LIGHT THEME
+   Predominantly white with teal for visual hierarchy.
+   ───────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ── Background System ────────────────────────────────────────── */
+  --background: #F2F8F7;           /* Light Background - main application background */
+  --card: #F9FAFC;                 /* Off White - cards and panels */
+  --popover: #F9FAFC;             /* Off White - popover backgrounds */
+  --popover-foreground: #072027;  /* Brand Dark - text on light surfaces */
+
+  /* Light theme supporting sections */
+  --muted: #F2F8F7;               /* Light Background */
+  --accent: #C3D9D7;              /* Soft Mint - accents */
+  --secondary: #EAF3F1;           /* Pale Mint - subtle backgrounds */
+
+  /* ── Text Colors ──────────────────────────────────────────────── */
+  --foreground: #072027;          /* Brand Dark - primary text */
+  --card-foreground: #072027;    /* Brand Dark - card text */
+  --muted-foreground: #55777B;    /* Muted Teal (adjusted for WCAG AA on light) */
+  --secondary-foreground: #2D6975; /* Deep Teal - secondary text/actions */
+
+  /* ── Primary Brand Colors ─────────────────────────────────────── */
+  --primary: #298288;             /* Primary Teal - primary buttons */
+  --primary-foreground: #FFFFFF;   /* White - text on primary */
+  --primary-hover: #236F75;       /* Primary Hover - hover states */
+
+  /* ── Accent Colors ───────────────────────────────────────────── */
+  --accent-foreground: #072027;   /* Brand Dark - text on accent */
+
+  /* ── Status Colors ───────────────────────────────────────────── */
+  --destructive: #B91C1C;         /* Deep red for destructive actions (AA) */
+  --destructive-foreground: #FFFFFF; /* White text on destructive */
+  --success: #E7F6EC;             /* Success surface (pairs with success-foreground) */
+  --success-foreground: #14532D;  /* Success text/icon on success surface (AA) */
+  --warning: #FEF3E2;             /* Warning surface (pairs with warning-foreground) */
+  --warning-foreground: #7C2D12;  /* Warning text/icon on warning surface (AA) */
+  --info: #E0F2FE;                /* Info surface (pairs with info-foreground) */
+  --info-foreground: #075985;     /* Info text/icon on info surface (AA) */
+
+  /* ── Borders & Inputs ────────────────────────────────────────── */
+  --border: #DCE8E7;              /* Border - dividers */
+  --input: #55777B;               /* Muted Teal - input borders (better visibility) */
+  --ring: #1e5155;               /* Focus ring color (Primary Teal) */
+
+  /* ── Sidebar Colors ─────────────────────────────────────────── */
+  --sidebar: #F9FAFC;            /* Off White */
+  --sidebar-foreground: #072027; /* Brand Dark - text */
+  --sidebar-primary: #298288;   /* Primary Teal */
+  --sidebar-primary-foreground: #FFFFFF; /* White on primary (WCAG AA) */
+  --sidebar-accent: #C3D9D7;     /* Soft Mint */
+  --sidebar-accent-foreground: #072027; /* Brand Dark on accent (11.43:1 WCAG AA) */
+  --sidebar-border: #DCE8E7;     /* Border */
+  --sidebar-ring: #298288;       /* Focus ring */
+
+  /* ── Chart Colors ───────────────────────────────────────────── */
+  --chart-1: #298288;            /* Primary Teal (was bg color - fixed) */
+  --chart-2: #236F75;            /* Primary Hover */
+  --chart-3: #5AC0B6;            /* Lighter Primary Teal */
+  --chart-4: #C3D9D7;            /* Soft Mint */
+  --chart-5: #2D6975;            /* Deep Teal */
+
+  /* ── Role Identity Colors ───────────────────────────────────────
+     Owner = GOLD · Super Admin = VIOLET · Admin = BLUE.
+     Each role exposes the same four slots (accent / surface / foreground /
+     border) so every identity surface (badge, avatar, chip, card) stays
+     consistent and passes WCAG AA in both themes. */
+  --role-owner: #9A6B00;            /* Gold accent — text/icon/ring */
+  --role-owner-surface: #FBF3D6;    /* Pale gold — badge/chip background */
+  --role-owner-foreground: #6B4E00; /* Deep bronze — text on the surface (AA) */
+  --role-owner-border: #E3CE86;     /* Gold — border/outline */
+  --role-super-admin: #7C3AED;            /* Violet accent */
+  --role-super-admin-surface: #F1E9FE;    /* Pale violet */
+  --role-super-admin-foreground: #5B21B6; /* Deep violet text (AA) */
+  --role-super-admin-border: #D6C2F7;     /* Violet border */
+  --role-admin: #2563EB;            /* Blue accent */
+  --role-admin-surface: #E3EEFE;    /* Pale blue */
+  --role-admin-foreground: #1D4ED8; /* Deep blue text (AA) */
+  --role-admin-border: #BFD6FA;     /* Blue border */
+
+  /* ── Radius ─────────────────────────────────────────────────── */
+  --radius: 0.625rem;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   DARK THEME
+   Sophisticated, neutral, premium dark theme.
+   Main background: deep charcoal. Cards: dark graphite. Borders: subtle gray.
+   Teal is reserved for the brand accent only — no large teal/cyan surfaces.
+   ───────────────────────────────────────────────────────────────── */
+
+.dark {
+  /* ── Main Background (deep charcoal) ─────────────────────────── */
+  --background: #0A0E11;           /* Deep charcoal - main dark background */
+  --foreground: #F4F6F7;           /* Off-white - primary text */
+
+  /* ── Cards & Elevated Surfaces (dark graphite) ───────────────── */
+  --card: #141A1E;                 /* Dark graphite - cards and panels */
+  --card-foreground: #F4F6F7;      /* Off-white - text on cards */
+
+  /* ── Popovers & Floating Elements ────────────────────────────── */
+  --popover: #171E23;              /* Graphite - floating elements */
+  --popover-foreground: #F4F6F7;   /* Off-white - text on popovers */
+
+  /* ── Supporting Surfaces ─────────────────────────────────────── */
+  --muted: #1A2126;               /* Elevated graphite - muted sections */
+  --accent: #232C33;              /* Neutral graphite - hover/selected surfaces */
+  --secondary: #1C2429;           /* Graphite - icon wells and chips */
+
+  /* ── Text Colors ──────────────────────────────────────────────── */
+  --foreground: #F4F6F7;           /* Off-white - primary text */
+  --card-foreground: #F4F6F7;     /* Off-white - card text */
+  --muted-foreground: #9AA6AE;    /* Muted gray - secondary text (AA on graphite) */
+  --secondary-foreground: #E7ECEE; /* Off-white - text on secondary (dark) */
+
+  /* ── Primary Brand Colors (brand teal accent) ────────────────── */
+  --primary: #298288;             /* Primary Teal - primary buttons */
+  --primary-foreground: #FFFFFF;   /* White - text on primary (WCAG AA) */
+  --primary-hover: #33A0A7;       /* Primary Hover - lighter for dark surfaces */
+
+  /* ── Accent Colors ───────────────────────────────────────────── */
+  --accent-foreground: #F4F6F7;    /* Off-white - text on accent */
+
+  /* ── Status Colors ─────────────────────────────────────────── */
+  --destructive: #F87171;         /* Lighter red for dark theme (AA) */
+  --destructive-foreground: #1A0404; /* Dark text on destructive */
+  --success: #123524;             /* Success surface (dark) */
+  --success-foreground: #86EFAC;  /* Success text/icon on success surface (AA) */
+  --warning: #3B2A0F;             /* Warning surface (dark) */
+  --warning-foreground: #FCD34D;  /* Warning text/icon on warning surface (AA) */
+  --info: #0B2E43;                /* Info surface (dark) */
+  --info-foreground: #7DD3FC;     /* Info text/icon on info surface (AA) */
+
+  /* ── Borders & Inputs (subtle gray) ─────────────────────────── */
+  --border: #262F36;               /* Subtle gray - borders and dividers */
+  --input: #333E46;               /* Input border (visible on graphite) */
+  --ring: #4FBEC4;                /* Focus ring color (soft teal) */
+
+  /* ── Sidebar Colors ─────────────────────────────────────────── */
+  --sidebar: #0D1216;            /* Deeper than background - rail depth */
+  --sidebar-foreground: #E9EDEF;  /* Off-white - text on sidebar */
+  --sidebar-primary: #298288;     /* Primary Teal */
+  --sidebar-primary-foreground: #FFFFFF; /* White on primary (WCAG AA) */
+  --sidebar-accent: #1E272D;      /* Neutral graphite - active/hover capsule */
+  --sidebar-accent-foreground: #FFFFFF; /* White on graphite accent (WCAG AA) */
+  --sidebar-border: #1E262C;      /* Subtle rail border */
+  --sidebar-ring: #4FBEC4;        /* Focus ring (soft teal) */
+
+  /* ── Chart Colors (crisp on charcoal) ───────────────────────── */
+  --chart-1: #38B2B9;            /* Bright teal */
+  --chart-2: #2A8F96;            /* Mid teal */
+  --chart-3: #7DD3D8;            /* Light teal (second segment) */
+  --chart-4: #9AA6AE;            /* Neutral gray */
+  --chart-5: #C3D9D7;            /* Soft Mint */
+
+  /* ── Role Identity Colors (owner=gold · super-admin=violet · admin=blue) ── */
+  --role-owner: #E8C25A;            /* Gold accent */
+  --role-owner-surface: #372B08;    /* Deep gold surface */
+  --role-owner-foreground: #F5D77A; /* Gold text on surface (AA) */
+  --role-owner-border: #6B5410;     /* Gold border */
+  --role-super-admin: #A78BFA;            /* Violet accent */
+  --role-super-admin-surface: #2A1E45;    /* Deep violet surface */
+  --role-super-admin-foreground: #C9B0F7; /* Violet text on surface (AA) */
+  --role-super-admin-border: #453172;     /* Violet border */
+  --role-admin: #60A5FA;            /* Blue accent */
+  --role-admin-surface: #14243D;    /* Deep blue surface */
+  --role-admin-foreground: #93C5FD; /* Blue text on surface (AA) */
+  --role-admin-border: #2A4570;     /* Blue border */
+
+  /* ── Radius ─────────────────────────────────────────────────── */
+  --radius: 0.625rem;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   ACCESSIBILITY NOTES
+
+   All color pairs verified to meet WCAG AA (4.5:1 minimum contrast ratio).
+
+   LIGHT THEME key contrasts:
+   - #072027 on #F9FAFC: 16.15:1 ✓ (primary text)
+   - #55777B on #F9FAFC: 4.66:1 ✓ (muted text)
+   - #FFFFFF on #298288: 4.52:1 ✓ (primary foreground)
+   - #072027 on #C3D9D7: 11.43:1 ✓ (accent foreground)
+   - #FFFFFF on #B91C1C: 6.47:1 ✓ (destructive foreground)
+   - #14532D on #E7F6EC: 8.15:1 ✓ (success foreground)
+   - #7C2D12 on #FEF3E2: 8.54:1 ✓ (warning foreground)
+
+   DARK THEME key contrasts:
+   - #F4F6F7 on #0A0E11: 17.1:1 ✓ (primary text on charcoal)
+   - #F4F6F7 on #141A1E: 15.3:1 ✓ (card text on graphite)
+   - #9AA6AE on #141A1E: 6.87:1 ✓ (muted text on graphite)
+   - #F4F6F7 on #232C33: 11.9:1 ✓ (accent foreground on graphite)
+   - #E7ECEE on #1C2429: 13.6:1 ✓ (secondary foreground)
+   - #FFFFFF on #298288: 4.52:1 ✓ (primary foreground)
+   - #1A0404 on #F87171: 7.14:1 ✓ (destructive foreground)
+   - #86EFAC on #123524: 9.58:1 ✓ (success foreground)
+   - #FCD34D on #3B2A0F: 9.56:1 ✓ (warning foreground)
+
+   All values meet or exceed WCAG AA (4.5:1) requirements.
+   ───────────────────────────────────────────────────────────────── */

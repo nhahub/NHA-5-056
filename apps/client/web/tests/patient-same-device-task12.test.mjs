@@ -1,0 +1,18 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { patientCameraAvailability, isLoopbackHost } from '../src/features/patient-profile/lib/camera-availability.mjs';
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+const capability = (protocol, hostname, secureContext, mediaAvailable = true) => patientCameraAvailability({ protocol, hostname, secureContext, mediaAvailable });
+test('HTTP localhost permits same-device camera but not QR', () => assert.deepEqual(capability('http:', 'localhost', true), { sameDevice: true, qr: false }));
+test('HTTPS localhost does not advertise unusable phone QR', () => assert.deepEqual(capability('https:', '127.0.0.1', true), { sameDevice: true, qr: false }));
+test('all supported loopback names are blocked for QR', () => { for (const host of ['localhost','LOCALHOST.','app.localhost','127.0.0.2','[::1]','0.0.0.0','[::]']) assert(isLoopbackHost(host), host); });
+test('HTTPS reachable origin can offer both methods', () => assert.deepEqual(capability('https:', 'tabibi.example', true), { sameDevice: true, qr: true }));
+test('insecure LAN blocks browser camera and QR', () => assert.deepEqual(capability('http:', '192.168.1.20', false), { sameDevice: false, qr: false }));
+test('missing camera API keeps QR available on HTTPS', () => assert.deepEqual(capability('https:', 'tabibi.example', true, false), { sameDevice: false, qr: true }));
+test('both languages provide patient choices and error text', () => { for (const lang of ['en','ar']) { const c = JSON.parse(read(`../src/messages/${lang}/patient.json`)).verification.capture; for (const k of ['deviceTitle','deviceHint','qrTitle','qrHint','retakeDevice','qrUnavailable','secureDeviceRequired','deviceUnavailable','deviceInvalid','deviceCameraError','deviceSendError','cameraStopped']) assert(c[k], `${lang}.${k}`); } });
+test('same-device uses the same issued credentials in memory, not a gallery or new endpoint', () => { const s=read('../src/features/patient-profile/components/SecureSelfieField.jsx'); assert(s.includes('await createCapture(role)')); assert(s.includes("mode: 'direct'")); assert(s.includes('embedded sessionCredentials={session.credentials} onComplete={receive}')); assert(!s.includes('localStorage')); assert(!s.includes('sessionStorage')); assert(!s.includes('type="file"')); assert(s.includes('QRCode.toDataURL')); });
+test('embedded camera retains consent, explicit camera request, review, upload and cleanup', () => { const s=read('../src/features/patient-profile/pages/PatientCameraCapturePage.jsx'); for (const fragment of ['disabled={!consent}', 'getUserMedia({ audio: false', 'canvas.toBlob', "'image/jpeg'", 'uploadCapture(credentials.current', 'onComplete?.(result)', 'controller.abort(); stop();', 'URL.revokeObjectURL(url)', 'signal.aborted']) assert(s.includes(fragment), fragment); });
+test('verification form waits until capture is finished; completion keeps original document ID contract', () => { const s=read('../src/features/patient-profile/components/IdentityVerificationForm.jsx'); assert(s.includes('onCaptureActive={setCaptureActive}')); assert(s.includes('(!selfie || captureActive)')); assert(s.includes('selfieDocumentId: selfie.documentId')); });
+
+test('cancelling inline capture unmounts the camera before API response', () => { const s=read('../src/features/patient-profile/components/SecureSelfieField.jsx'); assert(s.indexOf("if (session.mode === 'direct') setCancelRequested(true)") < s.indexOf('await cancelCapture(session.captureId, role)')); assert(s.includes('cancelRequested ? <p')); });

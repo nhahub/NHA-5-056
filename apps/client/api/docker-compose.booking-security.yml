@@ -1,0 +1,32 @@
+services:
+  booking-security-redis:
+    image: redis:7-alpine
+    container_name: tabibi-booking-security-redis
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --save
+      - "60"
+      - "1000"
+      - --maxmemory
+      - 96mb
+      - --maxmemory-policy
+      - noeviction
+    ports:
+      - "127.0.0.1:6384:6379"
+    volumes:
+      - booking-security-redis-data:/data
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  booking-security-redis-data:
+    name: tabibi-booking-security-redis-data

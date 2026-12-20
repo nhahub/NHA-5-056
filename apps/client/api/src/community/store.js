@@ -1,0 +1,22 @@
+const mongoose=require('mongoose');
+const {categories,fail}=require('./policy');
+const {Schema}=mongoose;const O=Schema.Types.ObjectId;
+let opening;
+function modelSet(c){
+ const make=(name,fields,indexes=[])=>{const s=new Schema(fields,{timestamps:true,versionKey:false,strict:'throw',autoIndex:false});for(const [keys,opts] of indexes)s.index(keys,opts);return c.model(name,s,`community_${name.toLowerCase()}`);};
+ const Post=make('Post',{authorId:{type:O,required:true},providerId:{type:O,required:true},category:{type:String,required:true},title:{type:String,required:true},slug:String,content:String,excerpt:String,language:{type:String,enum:['ar','en']},images:[{_id:false,key:String,thumbKey:String,feedKey:String,width:Number,height:Number,bytes:Number}],status:{type:String,enum:['published','removed'],default:'published'},indexable:{type:Boolean,default:false},locked:{type:Boolean,default:false},likeCount:{type:Number,default:0},commentCount:{type:Number,default:0},hotScore:{type:Number,default:0},moderationFence:{type:Number,default:0},removedAt:Date},[[{status:1,_id:-1}],[{status:1,indexable:1,_id:-1}],[{status:1,category:1,_id:-1}],[{providerId:1,status:1,_id:-1}],[{authorId:1,status:1,_id:-1}],[{status:1,hotScore:-1,_id:-1}],[{status:1,likeCount:-1,_id:-1}],[{status:1,language:1,indexable:1,_id:-1}],[{title:'text',content:'text'},{default_language:'none',language_override:'searchLanguage',weights:{title:5,content:1}}]]);
+ const Comment=make('Comment',{postId:{type:O,required:true},authorId:O,parentId:{type:O,default:null},depth:{type:Number,default:0},content:String,status:{type:String,default:'published'}},[[{postId:1,parentId:1,_id:-1}],[{postId:1,status:1,_id:-1}]]);
+ const Reaction=make('Reaction',{userId:O,postId:O},[[{userId:1,postId:1},{unique:true}],[{postId:1}]]);
+ const Bookmark=make('Bookmark',{userId:O,postId:O},[[{userId:1,postId:1},{unique:true}],[{userId:1,_id:-1}],[{postId:1}]]);
+ const Follow=make('Follow',{userId:O,kind:{type:String,enum:['author','category']},target:String},[[{userId:1,kind:1,target:1},{unique:true}],[{userId:1,_id:-1}]]);
+ const Category=make('Category',{slug:{type:String,required:true},nameEn:String,nameAr:String,active:{type:Boolean,default:true}},[[{slug:1},{unique:true}]]);
+ const Report=make('Report',{reporterId:O,postId:O,reason:String,details:String,status:{type:String,default:'pending'},resolvedBy:O,resolvedAt:Date},[[{reporterId:1,postId:1},{unique:true}],[{status:1,_id:-1}],[{postId:1,status:1}]]);
+ const Audit=make('Audit',{actorId:O,action:String,postId:O,reportId:O},[]);
+ const Outbox=make('Outbox',{eventKey:String,kind:String,postId:O,userId:O,reportId:O,doneAt:Date,nextAttempt:{type:Date,default:Date.now},attempts:{type:Number,default:0},lease:String,leaseUntil:Date},[[{eventKey:1},{unique:true}],[{doneAt:1,nextAttempt:1,_id:1}],[{doneAt:1},{expireAfterSeconds:604800}]]);
+ const Upload=make('Upload',{userId:O,status:{type:String,default:'pending'},key:String,thumbKey:String,feedKey:String,width:Number,height:Number,bytes:Number,postId:O,expiresAt:Date,error:String},[[{userId:1,status:1,_id:-1}],[{expiresAt:1}]]);
+ return {Post,Comment,Reaction,Bookmark,Follow,Category,Report,Audit,Outbox,Upload};
+}
+function communityDbName(){const name=process.env.COMMUNITY_DB_NAME||'tabibi_go_community';if(process.env.NODE_ENV==='test'&&!/^tabibi_go_community_test(?:_[a-zA-Z0-9]+)*$/.test(name))throw fail(503,'Community tests require an isolated COMMUNITY_DB_NAME');return name;}
+async function getStore(){if(process.env.COMMUNITY_ENABLED!=='true')throw fail(503,'Community is disabled');if(!process.env.COMMUNITY_MONGODB_URI)throw fail(503,'Community database not configured');if(!opening){opening=(async()=>{const c=mongoose.createConnection(process.env.COMMUNITY_MONGODB_URI,{dbName:communityDbName(),maxPoolSize:10,minPoolSize:0,serverSelectionTimeoutMS:5000,autoIndex:false});try{await c.asPromise();const m=modelSet(c);for(const model of Object.values(m)){try{await model.createCollection();}catch(e){if(e.code!==48)throw e;}await model.createIndexes();}for(const [slug,nameEn,nameAr] of categories)await m.Category.updateOne({slug},{$setOnInsert:{slug,nameEn,nameAr,active:true}},{upsert:true});return {c,...m};}catch(e){await c.close().catch(()=>{});throw e;}})().catch(e=>{opening=null;throw e;});}return opening;}
+async function tx(store,fn){const s=await store.c.startSession();try{return await s.withTransaction(()=>fn(s));}finally{await s.endSession();}}
+module.exports={getStore,modelSet,tx};

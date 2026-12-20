@@ -1,0 +1,50 @@
+=== Client API ===
+not ok 109 - mounted route registrations run after patient-only auth middleware
+not ok 155 - text matching normalises Arabic spelling and matches whole words
+not ok 156 - a patient's own notes link to services by meaningful words only (not "the" or "على")
+not ok 157 - services: fit the care needs, leave out what is not covered or has nobody nearby
+not ok 158 - provider labels say only what the data supports
+not ok 159 - filters are cleaned: unknown sorts fall back, numbers are clamped, ids and names are checked
+not ok 160 - ranking uses approved providers with active accounts only, then filters, sorts and labels
+not ok 161 - suggestions leave out providers who stopped taking requests; browse lists keep them, marked
+not ok 26 - tests/seed-demo.test.cjs
+# tests 300
+# pass 291
+# fail 9
+# skipped 0
+=== Admin API ===
+not ok 38 - patient detail: photo link, language, masked emergency phone; the medical flag follows the permission
+not ok 39 - medical section: every read is audited; care needs come with their names in both languages
+not ok 40 - medical review: vouches for the content as read, and refuses when the patient changed it meanwhile
+not ok 41 - patient account: suspend and reactivate with a reason, only for patient accounts, audited
+not ok 42 - provider account: suspend and reactivate from the application, audited on the provider profile
+not ok 10 - tests/r2.config.test.js
+# tests 112
+# pass 106
+# fail 6
+# skipped 0
+=== Client Web ===
+not ok 5 - tests/feature00-query-runtime.test.mjs
+# tests 141
+# pass 140
+# fail 1
+# skipped 0
+=== Admin Web ===
+# tests 12
+# pass 12
+# fail 0
+# skipped 0
+=== Python AI ===
+Ran 23 tests in 5.357s
+OK
+=== Loopback HTTP integration ===
+# tests 7
+# pass 7
+# fail 0
+# skipped 0
+
+JS/TS syntax-only parsed: 1201; diagnostics: 0
+Python AST parsed: 19; no errors
+Browser fixture guard: 5 passed
+Mongo/Redis: 2 skipped, no real service test
+Registry ping: EAI_AGAIN

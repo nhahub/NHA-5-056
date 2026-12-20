@@ -1,0 +1,45 @@
+digraph Tabibi {
+graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", fontsize=14, pad=0.22, nodesep=0.34, ranksep=0.55, splines=polyline, compound=true, newrank=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+edge [fontname="DejaVu Sans", fontsize=9, color="#537482", fontcolor="#345969", arrowsize=0.65, penwidth=1.15];
+"register" [label="Provider registration\nprofession / profile / credentials", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"application" [label="ProviderApplication\ndraft → submitted", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"review" [label="Staff review\nunder_review / interview_required", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"prof" [label="Stage 1\nprofessional approved", fillcolor="#EAF0F7", color="#66849A", fontcolor="#16354B"];
+"reject" [label="Rejected / missing info\nresubmit as allowed", fillcolor="#FFF4E7", color="#D98638", fontcolor="#7C4013"];
+"community" [label="Community publication\nactive + isApproved", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"catalog" [label="Published service catalog\nrequirements by profession", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"access" [label="ServiceAccess\nprovider + catalog", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"requirements" [label="Review documents\nrequest information", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"exam" [label="Practical assessment\nschedule / confirm / result", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"approved" [label="Stage 2\nservice-specific approved", fillcolor="#EAF0F7", color="#66849A", fontcolor="#16354B"];
+"eligible" [label="Offer / direct request eligibility\nactive + approved + coverage", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"register" -> "application" [label="submit", constraint=false];
+"application" -> "review" [label="staff", constraint=false];
+"review" -> "prof" [label="approve", constraint=false];
+"review" -> "reject" [label="reject", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+"prof" -> "community" [label="publish", constraint=false];
+"prof" -> "access" [label="apply", constraint=false];
+"catalog" -> "access" [label="requirements", constraint=false];
+"access" -> "requirements" [label="review", constraint=false];
+"requirements" -> "exam" [label="if required", constraint=false];
+"exam" -> "approved" [label="pass + approval", constraint=false];
+"requirements" -> "approved" [label="if no exam", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+"approved" -> "eligible" [label="eligibility", constraint=false];
+"requirements" -> "reject" [label="rejection", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+{rank=same; "register"; "application"; "review";}
+"register" -> "application" [style=invis, weight=20];
+"application" -> "review" [style=invis, weight=20];
+{rank=same; "reject"; "prof"; "community";}
+"reject" -> "prof" [style=invis, weight=20];
+"prof" -> "community" [style=invis, weight=20];
+{rank=same; "catalog"; "access"; "requirements";}
+"catalog" -> "access" [style=invis, weight=20];
+"access" -> "requirements" [style=invis, weight=20];
+{rank=same; "exam"; "approved"; "eligible";}
+"exam" -> "approved" [style=invis, weight=20];
+"approved" -> "eligible" [style=invis, weight=20];
+"register" -> "reject" [style=invis, weight=30];
+"reject" -> "catalog" [style=invis, weight=30];
+"catalog" -> "exam" [style=invis, weight=30];
+}

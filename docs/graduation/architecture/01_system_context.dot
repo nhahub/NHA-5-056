@@ -1,0 +1,43 @@
+digraph Tabibi {
+graph [rankdir=LR, bgcolor="transparent", fontname="DejaVu Sans", fontsize=14, pad=0.22, nodesep=0.34, ranksep=0.55, splines=polyline, compound=true, newrank=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+edge [fontname="DejaVu Sans", fontsize=9, color="#537482", fontcolor="#345969", arrowsize=0.65, penwidth=1.15];
+subgraph cluster_0 {label="Presentation"; labelloc=t; labeljust=l; fontsize=11; color="#B7D2D4"; fontcolor="#146A73"; style="rounded,dashed"; margin=14;
+"cw" [label="Client Web\nNext.js 16 / React", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"aw" [label="Admin Web\nReact / Vite", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+}
+subgraph cluster_1 {label="Core services"; labelloc=t; labeljust=l; fontsize=11; color="#B7D2D4"; fontcolor="#146A73"; style="rounded,dashed"; margin=14;
+"ca" [label="Client API\nExpress 5", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"aa" [label="Admin API\nExpress 4", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+}
+subgraph cluster_2 {label="Data plane"; labelloc=t; labeljust=l; fontsize=11; color="#B7D2D4"; fontcolor="#146A73"; style="rounded,dashed"; margin=14;
+"core" [label="Core MongoDB\nshared records", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"cm" [label="Community MongoDB\nseparate database", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"r2" [label="Cloudflare R2\nprivate evidence / public media", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+}
+subgraph cluster_3 {label="Async processing"; labelloc=t; labeljust=l; fontsize=11; color="#B7D2D4"; fontcolor="#146A73"; style="rounded,dashed"; margin=14;
+"work" [label="Dedicated workers\nCommunity + Verification", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"redis" [label="Redis + BullMQ\nseparate queue/cache roles", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+"ai" [label="FastAPI verification\nOpenCV / optional models", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+}
+"guest" [label="Guest / Patient / Provider", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"staff" [label="Authorized staff", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"mail" [label="SMTP / Google OAuth\noptional integrations", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+"guest" -> "cw" [label="HTTPS"];
+"staff" -> "aw" [label="HTTPS"];
+"cw" -> "ca" [label="same-origin proxy"];
+"aw" -> "aa" [label="same-origin proxy"];
+"ca" -> "core" [label="read/write"];
+"aa" -> "core" [label="review / manage"];
+"ca" -> "cm" [label="community"];
+"aa" -> "cm" [label="moderate"];
+"ca" -> "r2" [label="uploads"];
+"aa" -> "r2" [label="authorized retrieval"];
+"ca" -> "work" [label="durable work", style=dashed, color="#D17E38", fontcolor="#9C591F"];
+"work" -> "core" [label="state"];
+"work" -> "cm" [label="outbox"];
+"work" -> "redis" [label="jobs"];
+"work" -> "r2" [label="media / evidence"];
+"work" -> "ai" [label="private HTTP", style=dashed, color="#D17E38", fontcolor="#9C591F"];
+"ca" -> "mail" [label="auth / mail", style=dashed, color="#D17E38", fontcolor="#9C591F"];
+}

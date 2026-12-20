@@ -1,0 +1,21 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {buildIsolatedEnv}=require('../scripts/isolated-test-env.cjs');
+const opt={cwd:'/clean-copy', exists:()=>false, makeTemp:()=>'/tmp/synthetic-uploads'};
+const enabled={TABIBI_LOCAL_SUITE_TEST:'1'};
+test('requires explicit opt in',()=>assert.throws(()=>buildIsolatedEnv({},opt),/Opt in/));
+test('refuses production',()=>assert.throws(()=>buildIsolatedEnv({...enabled,NODE_ENV:'production'},opt),/production/));
+test('refuses existing env file',()=>assert.throws(()=>buildIsolatedEnv(enabled,{...opt,exists:p=>p.endsWith('/.env')}),/clean test copy/));
+test('rejects URI injection through port',()=>assert.throws(()=>buildIsolatedEnv({...enabled,TABIBI_TEST_MONGO_PORT:'27017,remote:27017'},opt),/port/));
+test('rejects out of range port',()=>assert.throws(()=>buildIsolatedEnv({...enabled,TABIBI_TEST_MONGO_PORT:'65536'},opt),/port/));
+test('rejects replica option injection',()=>assert.throws(()=>buildIsolatedEnv({...enabled,TABIBI_TEST_REPLICA_SET:'rs0&tls=true'},opt),/replica/));
+test('isolates credentials, database, external integrations and uploads',()=>{
+ const result=buildIsolatedEnv({...enabled,MONGO_URI:'mongodb+srv://example.invalid',MONGO_DB_NAME:'prod',SMTP_EMAIL:'external@example.invalid',R2_ENDPOINT:'https://example.invalid',INTERNAL_REPLAY_REDIS_URL:'redis://example.invalid',COMMUNITY_ENABLED:'true',STORAGE_PATH:'/prod/uploads',DOTENV_CONFIG_PATH:'/prod/.env',JWT_ACCESS_SECRET:'inherited',NODE_OPTIONS:'--require unsafe'},opt);
+ assert.equal(result.MONGO_URI,'mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true');
+ assert.match(result.MONGO_DB_NAME,/^tabibi_suite_test_[a-f0-9]{32}$/);
+ assert.equal(result.COMMUNITY_ENABLED,'false');assert.equal(result.STORAGE_PATH,'/tmp/synthetic-uploads');
+ assert.notEqual(result.JWT_ACCESS_SECRET,'inherited');
+ for(const key of ['SMTP_EMAIL','R2_ENDPOINT','INTERNAL_REPLAY_REDIS_URL','DOTENV_CONFIG_PATH','NODE_OPTIONS'])assert.equal(result[key],undefined);
+});
+test('uses unique database and secret per run',()=>{const a=buildIsolatedEnv(enabled,opt),b=buildIsolatedEnv(enabled,opt);assert.notEqual(a.MONGO_DB_NAME,b.MONGO_DB_NAME);assert.notEqual(a.OTP_SECRET,b.OTP_SECRET);});

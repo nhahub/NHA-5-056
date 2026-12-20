@@ -1,0 +1,34 @@
+digraph Tabibi {
+graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", fontsize=14, pad=0.22, nodesep=0.34, ranksep=0.55, splines=polyline, compound=true, newrank=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+edge [fontname="DejaVu Sans", fontsize=9, color="#537482", fontcolor="#345969", arrowsize=0.65, penwidth=1.15];
+"patient" [label="Patient", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"provider" [label="Provider", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"book" [label="Authorized booking\nstate + participants", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"chat" [label="Conversation + ChatMessage\nretry/read indexes", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"event" [label="Domain event / notification\nbooking + offer + review", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"list" [label="User notification center\nunread / deep links", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"rating" [label="Rating / UserReport\nbooking-scoped", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"staff" [label="Admin feedback / reports\nmoderation permissions", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"audit" [label="Audit / staff notifications", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"patient" -> "book" [label="owns", constraint=false];
+"provider" -> "book" [label="assigned", constraint=false];
+"book" -> "chat" [label="eligible state", constraint=false];
+"chat" -> "event" [label="message", constraint=false];
+"book" -> "event" [label="lifecycle", constraint=false];
+"event" -> "list" [label="route", constraint=false];
+"book" -> "rating" [label="feedback", constraint=false];
+"rating" -> "staff" [label="review / report", constraint=false];
+"staff" -> "audit" [label="action", constraint=false];
+{rank=same; "patient"; "provider"; "book";}
+"patient" -> "provider" [style=invis, weight=20];
+"provider" -> "book" [style=invis, weight=20];
+{rank=same; "chat"; "event"; "list";}
+"chat" -> "event" [style=invis, weight=20];
+"event" -> "list" [style=invis, weight=20];
+{rank=same; "rating"; "staff"; "audit";}
+"rating" -> "staff" [style=invis, weight=20];
+"staff" -> "audit" [style=invis, weight=20];
+"patient" -> "chat" [style=invis, weight=30];
+"chat" -> "rating" [style=invis, weight=30];
+}

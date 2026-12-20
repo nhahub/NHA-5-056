@@ -1,0 +1,109 @@
+﻿File,Lines,Named function declarations,Named exports
+apps/admin/api/src/services/accessReviewService.js,17,,getBlockers
+apps/admin/api/src/services/adminNotificationService.js,35,combine | revision | wait,list | markRead | markAllRead | changes
+apps/admin/api/src/services/assessmentService.js,275,,interviews | exams
+apps/admin/api/src/services/auditService.js,84,,record | list
+apps/admin/api/src/services/authService.js,103,,login | verifyCurrentPassword | changePassword
+apps/admin/api/src/services/balanceService.js,129,,listProviders | providerDetail | adjust | reconciliation
+apps/admin/api/src/services/bookingService.js,129,,list | detail
+apps/admin/api/src/services/catalogMediaService.js,52,config | encodeImage | uploadCatalogImage | performUpload,
+apps/admin/api/src/services/commissionService.js,49,,current | update
+apps/admin/api/src/services/dashboardService.js,320,,build
+apps/admin/api/src/services/documentAdvisoryReview.js,66,ruleSnapshot | project | projectResult | loadDocumentAdvisories,
+apps/admin/api/src/services/ledgerService.js,94,,postLedgerEntry | shapeEntries | list | latestOf | sumsByProvider
+apps/admin/api/src/services/mfaService.js,252,,verifyLogin | enrollStart | enrollConfirm | setup | enable | disable | regenerateRecoveryCodes | resetMfa
+apps/admin/api/src/services/notificationService.js,103,,
+apps/admin/api/src/services/onlineExamService.js,699,,list | get | preview | create | update | publish | archive | attempts | attempt | grade | releaseAttempt
+apps/admin/api/src/services/patientAiReview.js,20,publicAiReview,
+apps/admin/api/src/services/patientEvidenceReuse.js,26,eligibleSlots | validateSelection | selectedSlots,
+apps/admin/api/src/services/patientRequestService.js,140,,list | detail
+apps/admin/api/src/services/patientService.js,166,photoOf | shapeMedical,list | detail | medical | reviewMedical | setAccountActive
+apps/admin/api/src/services/patientVerificationService.js,245,,list | detail | approve | reject
+apps/admin/api/src/services/professionService.js,141,,list | get | create | update | setActive
+apps/admin/api/src/services/providerApplicationService.js,490,,populateReviewer | findSubmitted | list | detail | startReview | requireInterview | approve | reject | decideDocument | documentForDownload | setAccountActive | identitySelfie
+apps/admin/api/src/services/providerIdentityPolicy.js,14,current,
+apps/admin/api/src/services/providerIdentityReview.js,31,loadCurrent | providerIdentityReview | selfieForReview,
+apps/admin/api/src/services/questionBankService.js,193,,list | create | update | archive
+apps/admin/api/src/services/r2.service.js,108,,
+apps/admin/api/src/services/ratingSummaryService.js,7,getSummary | updateSummary | batchSummary,
+apps/admin/api/src/services/reportService.js,164,,overview | bookings | revenue | topServices | topProviders
+apps/admin/api/src/services/serviceAccessService.js,492,,list | detail | scheduleExam | updateExam | completeExam | cancelExam | approve | reject | revoke
+apps/admin/api/src/services/serviceApplicationService.js,1526,,list | detail | startReview | approveRequirements | requestInfo | setAssessment | schedulePractical | updatePractical | startPractical | recordPracticalResult | cancelPractical | reviewPracticalReschedule | allowRetake | approve | reject | revoke | documentForDownload | approveDocument | rejectDocument | addInternalNote
+apps/admin/api/src/services/serviceCardService.js,51,,list
+apps/admin/api/src/services/serviceCatalogService.js,319,,list | get | create | update | publish | activate | deactivate | archive
+apps/admin/api/src/services/serviceCategoryService.js,99,,readBody | list | get | create | update
+apps/admin/api/src/services/serviceDocumentAdvisoryReview.js,34,allowed | project | load,
+apps/admin/api/src/services/sessionService.js,214,,SESSION_ENDED | cleanupDate | endsAt | timeLeft | aliveConditions | checkSession | createSession | finishLogin | restartSessions | authenticate | rotate | listMine | revokeOne | logout | logoutAll
+apps/admin/api/src/services/staffService.js,161,,create | list | get | updatePermissions | updateRole | deactivate | reactivate | resetMfa
+apps/admin/api/src/services/topupService.js,172,,list | get | recordDirect | record | reject
+apps/admin/api/src/services/verificationAssistanceService.js,33,authorize | list | act,
+apps/admin/api/src/services/verificationService.js,151,,requirementsOf | reviewOf | reviewsFor
+apps/client/api/src/services/assessment.service.js,71,,
+apps/client/api/src/services/auth.service.js,189,,
+apps/client/api/src/services/balance.service.js,56,,
+apps/client/api/src/services/booking.service.js,828,,
+apps/client/api/src/services/catalog.service.js,401,,
+apps/client/api/src/services/chat.service.js,167,transaction | ensureConversation | loadConversation | ownedBookings | bookingInboxPipeline | shapeConversations | listConversations | unreadCount | getConversation | getByBooking | listMessages | sendMessage | markReceipt | revisionFor | changes,
+apps/client/api/src/services/directRequest.service.js,374,,
+apps/client/api/src/services/document.service.js,659,retireDraftEvidence,
+apps/client/api/src/services/documentRules.service.js,102,,
+apps/client/api/src/services/documentUpload.service.js,20,initiateDocumentUpload | completeDocumentUpload | proxyDocumentUpload,
+apps/client/api/src/services/domainEvents.service.js,116,,
+apps/client/api/src/services/email.service.js,34,,
+apps/client/api/src/services/evidenceReferences.js,34,queries | isReferenced,
+apps/client/api/src/services/follow.service.js,62,ensureIndexes | countsFor | states | follow | unfollow | following,
+apps/client/api/src/services/internalReview.service.js,684,,
+apps/client/api/src/services/marketplace.service.js,841,offerSelectionSnapshots | selectionSummary,
+apps/client/api/src/services/matching.service.js,544,normalizeText | wordForms | conditionWordsOf | containsKeyword | professionKind | patientContext | needsOfService | scoreService | eligibleProvidersByService | recommendServices | distanceKm | scoreProvider | labelProviders | readFilters | loadProviderCandidates | rankProviders | recommendationsFor | rankServiceProviders | rankDirectory,
+apps/client/api/src/services/notification.service.js,129,revisionFor | changes,
+apps/client/api/src/services/onlineExam.service.js,553,,
+apps/client/api/src/services/otp.service.js,308,,
+apps/client/api/src/services/patientCapture.service.js,77,ensureEnabled | issue | status | inspect | cancel | upload,
+apps/client/api/src/services/patientCapturePolicy.js,24,assertOpen | publicStatus,
+apps/client/api/src/services/patientEvidenceReuse.js,31,allowedSlots | canReuse,
+apps/client/api/src/services/patientIdentityFields.js,16,identityChanged | identityWriteGuard,
+apps/client/api/src/services/patientIdentityMutation.service.js,33,lockPatientDraft | withPatientDraft,
+apps/client/api/src/services/patientProfile.service.js,488,ageOn | readText | readList | medicalContent | shapeMedical | shapeProfile | completionOf | findOrCreate | readProfile | updatePersonal | updateMedical | uploadPhoto | removePhoto | canSeePatientPhoto | photoLink | careInfoForProvider,
+apps/client/api/src/services/patientVerificationPolicy.js,51,evaluatePatientEligibility | effectiveVerificationStatus | validFrontType | draftFromDocuments,
+apps/client/api/src/services/patientVerificationSubmission.service.js,77,submitPatientVerification,
+apps/client/api/src/services/paymentSimulation.service.js,75,pay | move | history | totals | summarize | wallet | withdraw,
+apps/client/api/src/services/profile.service.js,310,,
+apps/client/api/src/services/providerApplication.service.js,221,,
+apps/client/api/src/services/providerDocument.service.js,248,,
+apps/client/api/src/services/providerEligibility.service.js,103,,
+apps/client/api/src/services/providerEvidenceMutation.service.js,12,lockProviderEvidence,
+apps/client/api/src/services/providerIdentityCapture.service.js,85,disabled | context | manifest | summary | issue | lookup | status | inspect | cancel | upload,
+apps/client/api/src/services/providerPhoto.service.js,16,removeProviderPhoto,
+apps/client/api/src/services/r2.service.js,135,,
+apps/client/api/src/services/ratingSummary.service.js,16,getSummary | updateSummary | batchSummary | publicRows,
+apps/client/api/src/services/request.service.js,582,directExtras,
+apps/client/api/src/services/requestTimers.service.js,224,,
+apps/client/api/src/services/service.service.js,620,,
+apps/client/api/src/services/serviceApplication.service.js,870,,
+apps/client/api/src/services/staffNotification.service.js,3,notifyStaff,
+apps/client/api/src/services/token.service.js,102,parseDurationMs | signForSession | issueSession | verifyAccessToken | decodeSessionCredential | findLiveSession | renewSessionActivity | rotateRefreshToken | revokeRefreshToken | revokeSessionCredential,
+apps/client/api/src/services/verification.service.js,106,,
+apps/client/api/src/services/verificationAssistance.service.js,36,scope | requireEnabled | status | request | cancel,
+apps/client/api/src/verification-ai/contract.js,19,initialState | sanitizeResult,
+apps/client/api/src/verification-ai/evidence.js,30,isImage | downloadEvidence,
+apps/client/api/src/verification-ai/privacy.js,41,activeConsent | expiredFilter | purgeExpired | withdrawExisting | models,
+apps/client/api/src/verification-ai/providerEvidence.js,15,currentEvidence,
+apps/client/api/src/verification-ai/providerPolicy.js,23,current | canRecapture,
+apps/client/api/src/verification-ai/recovery.js,68,availableSlots | rotate | deliver | isBusy | liveLease | busyUpdate | readJson,
+apps/client/api/src/verification-ai/worker.js,108,config | processRow | main | scan | stop,
+apps/client/api/src/document-ai/advisory.js,21,sanitize | due | eligible | retry,
+apps/client/api/src/document-ai/background.js,76,context | processDocument | prepareDispatch | listForUser,
+apps/client/api/src/document-ai/preflight.js,40,candidatesFor | sanitize | makeLimiter | analyze,
+apps/client/api/src/document-ai/serviceScope.js,19,rulesFor | scopeMatches,
+apps/admin/api/src/community/policy.js,13,id | text | publicText | limit | canPublish | slug | cursor | encodeCursor,
+apps/admin/api/src/community/routes.js,17,page,
+apps/admin/api/src/community/store.js,22,modelSet | communityDbName | getStore | tx,
+apps/client/api/src/community/cache.js,23,redis | candidates | rateRedis | rate | invalidateFeed | authorSummaries,
+apps/client/api/src/community/image-transform.js,19,imageKeys,
+apps/client/api/src/community/media-admission.js,30,checkImage | config | validateAdmission,
+apps/client/api/src/community/media.js,29,queueConnection | getQueue | s3 | processImage | removeImage | url,
+apps/client/api/src/community/outbox-lease.js,34,claim | finish | retry | drain,
+apps/client/api/src/community/policy.js,13,id | text | publicText | limit | canPublish | slug | cursor | encodeCursor,
+apps/client/api/src/community/routes.js,51,approved | authors | loadAuthors | dto | post | event | feed | boundUploads,
+apps/client/api/src/community/store.js,22,modelSet | communityDbName | getStore | tx,
+apps/client/api/src/community/worker.js,11,deliver | main,

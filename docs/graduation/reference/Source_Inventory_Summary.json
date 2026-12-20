@@ -1,0 +1,12 @@
+{
+  "baseline_files": 1521,
+  "resolved_registrations": 415,
+  "literal_registrations": 423,
+  "model_files": 78,
+  "model_index_declarations": 182,
+  "frontend_patterns": 60,
+  "service_files": 108,
+  "env_keys": 122,
+  "dependency_declarations": 114,
+  "test_files": 139
+}

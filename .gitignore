@@ -1,0 +1,30 @@
+**/node_modules/
+**/.next/
+**/dist/
+**/build/
+**/coverage/
+**/.env
+**/.env.*
+!**/.env.example
+**/*.tsbuildinfo
+**/*.log
+**/.cache/
+**/storage/documents/
+.run/
+
+# Community local credentials, staging and test output
+.env
+.env.*
+!.env.example
+community-media-stage/
+
+# Local-only files: snapshots, Python caches, model weights, logs, stale archives
+_to_delete/
+**/__pycache__/
+*.py[cod]
+**/.deepface/
+**/logs/
+apps/ai/verification.zip
+.DS_Store
+Thumbs.db
+

@@ -1,0 +1,44 @@
+digraph Tabibi {
+graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", fontsize=14, pad=0.22, nodesep=0.34, ranksep=0.55, splines=polyline, compound=true, newrank=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+edge [fontname="DejaVu Sans", fontsize=9, color="#537482", fontcolor="#345969", arrowsize=0.65, penwidth=1.15];
+"browser" [label="Client browser\nuser session", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"staff" [label="Staff browser\nindependent MFA/session", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"edge" [label="TLS reverse proxy\ntrusted forwarded headers", fillcolor="#EAF0F7", color="#66849A", fontcolor="#16354B"];
+"ca" [label="Client API\nJWT / role / owner / idle", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"aa" [label="Admin API\nRBAC / MFA / reauth", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"rate" [label="Mongo rate counters\nTTL / HMAC keys", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"core" [label="Core DB\ntransactions / audit / revocation", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"private" [label="Private evidence storage\nscoped signed retrieval", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"scan" [label="Upload validation\nsize / MIME / ClamAV*", fillcolor="#EAF0F7", color="#66849A", fontcolor="#16354B"];
+"ai" [label="AI worker + internal secret\nsanitized advice", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+"audit" [label="Staff review / audit\nmanual approval", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"browser" -> "edge" [label="HTTPS", constraint=false];
+"staff" -> "edge" [label="HTTPS", constraint=false];
+"edge" -> "ca" [label="CORS / proxy", constraint=false];
+"edge" -> "aa" [label="Helmet / CORS", constraint=false];
+"ca" -> "rate" [label="auth limits", constraint=false];
+"aa" -> "rate" [label="distributed limits", constraint=false];
+"ca" -> "core" [label="session / domain", constraint=false];
+"aa" -> "core" [label="permissions", constraint=false];
+"ca" -> "scan" [label="private upload", constraint=false];
+"scan" -> "private" [label="authorized write", constraint=false];
+"aa" -> "private" [label="signed read", constraint=false];
+"private" -> "ai" [label="bounded digest-checked", constraint=false];
+"ai" -> "audit" [label="advisory", constraint=false];
+"aa" -> "audit" [label="decisions", constraint=false];
+{rank=same; "browser"; "staff"; "edge";}
+"browser" -> "staff" [style=invis, weight=20];
+"staff" -> "edge" [style=invis, weight=20];
+{rank=same; "ca"; "aa"; "rate";}
+"ca" -> "aa" [style=invis, weight=20];
+"aa" -> "rate" [style=invis, weight=20];
+{rank=same; "core"; "scan"; "private";}
+"core" -> "scan" [style=invis, weight=20];
+"scan" -> "private" [style=invis, weight=20];
+{rank=same; "ai"; "audit";}
+"ai" -> "audit" [style=invis, weight=20];
+"browser" -> "ca" [style=invis, weight=30];
+"ca" -> "core" [style=invis, weight=30];
+"core" -> "ai" [style=invis, weight=30];
+}

@@ -1,0 +1,28 @@
+digraph Tabibi {
+graph [rankdir=LR, bgcolor="transparent", fontname="DejaVu Sans", fontsize=14, pad=0.22, nodesep=0.34, ranksep=0.55, splines=polyline, compound=true, newrank=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+edge [fontname="DejaVu Sans", fontsize=9, color="#537482", fontcolor="#345969", arrowsize=0.65, penwidth=1.15];
+"post" [label="Post\nstatus / author / category", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"comment" [label="Comment\npostId / parentId / depth", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"react" [label="Reaction\nunique user + post", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"save" [label="Bookmark\nunique user + post", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"follow" [label="Follow\nunique user + kind + target", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"cat" [label="Category\nunique slug", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"report" [label="Report\nunique reporter + post", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"audit" [label="Audit\nactor / action", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"out" [label="Outbox\nunique eventKey / lease", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"upload" [label="Upload\nkeys / status / expiry", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"user" [label="Core user / provider ID\ncross-database logical reference", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"user" -> "post" [label="authorId"];
+"cat" -> "post" [label="category"];
+"post" -> "comment" [label="postId"];
+"post" -> "react" [label="postId"];
+"post" -> "save" [label="postId"];
+"post" -> "report" [label="postId"];
+"post" -> "upload" [label="media"];
+"post" -> "out" [label="event"];
+"report" -> "audit" [label="moderation"];
+"user" -> "follow" [label="userId"];
+"user" -> "react" [label="userId"];
+"user" -> "save" [label="userId"];
+}

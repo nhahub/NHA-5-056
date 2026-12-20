@@ -1,0 +1,264 @@
+{
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "how": "How it works",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "signIn": "Sign in",
+    "join": "Create account",
+    "joinProvider": "Join as a provider",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "hero": {
+    "eyebrow": "Medical care at home",
+    "title": "Care that <accent>comes to you</accent>",
+    "body": "Physiotherapy, nursing and home check-ups across Egypt — booked with licensed providers you can trust.",
+    "primary": "Book care",
+    "secondary": "I'm a provider"
+  },
+  "about": {
+    "title": "About Tabibi Go",
+    "body": "We connect patients with verified nurses and physiotherapists for visits at home. Every provider completes identity, license and professional checks before they appear here."
+  },
+  "services": {
+    "title": "Our services",
+    "nursing": {
+      "title": "Home nursing",
+      "body": "Wound care, injections, vitals and follow-up visits with licensed nurses."
+    },
+    "physio": {
+      "title": "Physiotherapy",
+      "body": "Recovery sessions at home after injury, surgery or chronic pain."
+    },
+    "checkup": {
+      "title": "Home check-ups",
+      "body": "Scheduled visits so you or your family get care without the trip to a clinic."
+    }
+  },
+  "how": {
+    "title": "How it works",
+    "step1": {
+      "title": "Tell us what you need",
+      "body": "Create an account and describe the care, area and preferred time."
+    },
+    "step2": {
+      "title": "Choose a provider",
+      "body": "See licensed professionals, reviews and a clear price before you confirm."
+    },
+    "step3": {
+      "title": "Care at your door",
+      "body": "The provider arrives at the agreed time. You can follow the visit in your account."
+    }
+  },
+  "faq": {
+    "title": "Questions",
+    "q1": {
+      "q": "Are providers verified?",
+      "a": "Yes. Identity documents, professional licenses and our review team sit behind every public profile."
+    },
+    "q2": {
+      "q": "Where do you operate?",
+      "a": "We serve homes across Egypt. Each provider lists the governorates and districts they cover."
+    },
+    "q3": {
+      "q": "How do I pay?",
+      "a": "Prices are shown in Egyptian pounds on the service. Payment details are confirmed with the booking."
+    },
+    "q4": {
+      "q": "Can I use the app in English or Arabic?",
+      "a": "Yes. Switch language any time from the header. Your session and bookings stay as they are."
+    }
+  },
+  "contact": {
+    "title": "Contact",
+    "body": "For account help, write to us. We reply in Arabic or English.",
+    "emailLabel": "Email"
+  },
+  "footer": {
+    "tagline": "Medical care at home.",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "rights": "© {year} Tabibi Go"
+  },
+  "marketing": {
+    "breadcrumbLabel": "Breadcrumb",
+    "about": {
+      "meta": {
+        "title": "About Tabibi Go | Home Healthcare",
+        "description": "Learn how Tabibi Go helps patients discover published home-care services, review providers, and manage requests and bookings."
+      },
+      "hero": {
+        "kicker": "About Tabibi Go",
+        "title": "Care, closer to home",
+        "description": "A bilingual platform for finding and arranging available home healthcare services.",
+        "ctaLabel": "Explore services"
+      },
+      "breadcrumbs": {
+        "home": "Home",
+        "current": "About Tabibi Go"
+      },
+      "intro": {
+        "eyebrow": "About Tabibi Go",
+        "title": "A clearer way to find home care",
+        "body": "Tabibi Go is a digital platform that helps people explore published healthcare services and connect with providers for care at home. It brings service information, provider profiles, requests, offers, and bookings into one place.",
+        "problemTitle": "The challenge we address",
+        "problemBody": "Finding suitable care can involve searching across different sources, comparing limited information, and coordinating several steps. Tabibi Go is designed to make those steps easier to follow, while keeping service availability and booking details visible in the platform.",
+        "connectionTitle": "How people connect",
+        "connectionBody": "Patients can browse the service catalog, review available provider information, and use the request and booking features available for a service. Providers manage their profiles, qualifications, service applications, and requests through their accounts."
+      },
+      "mission": {
+        "title": "Our mission",
+        "body": "Make home healthcare easier to discover and organize through a convenient, understandable digital experience for patients, families, and qualified providers."
+      },
+      "vision": {
+        "title": "Our vision",
+        "body": "Help more people access trusted home-care options by improving how service information, provider review, and care coordination work together."
+      },
+      "services": {
+        "eyebrow": "Published service catalog",
+        "title": "Explore available services",
+        "description": "These categories come from the live public catalog. Availability depends on the services currently published in the platform.",
+        "empty": "There are no published service categories to show right now.",
+        "unavailable": "We couldn't load the service categories. You can still browse the services page.",
+        "link": "Browse all services"
+      },
+      "workflow": {
+        "title": "How Tabibi Go works",
+        "description": "The exact steps depend on the service and the options shown in your account.",
+        "steps": [
+          { "title": "Create an account", "body": "Register as a patient to access the account features used for requests and bookings." },
+          { "title": "Complete required checks", "body": "Complete profile details and submit identity information when the platform requests verification." },
+          { "title": "Choose a published service", "body": "Browse the live catalog and review the service details available for your area." },
+          { "title": "Send a service request", "body": "Describe what you need and provide the requested location and scheduling details." },
+          { "title": "Review provider offers", "body": "When providers respond to a request, compare the offer details shown in your account before choosing." },
+          { "title": "Confirm and follow the booking", "body": "Follow the booking steps shown in the platform. The current checkout is a simulation and does not charge a real card." },
+          { "title": "Coordinate and receive care", "body": "Use the booking conversation when it is available, then follow the visit details in your account." }
+        ]
+      },
+      "trust": {
+        "title": "Trust, review, and privacy",
+        "description": "The platform uses review steps and account controls; no automated check can guarantee a person's identity or the quality of care.",
+        "items": [
+          { "title": "Provider identity and qualifications", "body": "Provider onboarding includes identity and professional-document steps. Submitted applications are subject to review and administrative approval before provider features are unlocked." },
+          { "title": "Service review", "body": "Provider service applications can include platform-defined assessments and approval steps before a service becomes available to the provider." },
+          { "title": "Patient identity checks", "body": "Patients can submit identity documents and a selfie through the verification flow. The account displays the current review status." },
+          { "title": "AI-assisted checks, when offered", "body": "Some verification flows may offer AI-assisted document or capture checks when enabled. Use is subject to the consent shown in the flow; an automated check is not a guarantee of authenticity or a replacement for review." },
+          { "title": "Booking communication", "body": "Messages are available through account-protected conversations for eligible bookings. Do not send sensitive medical or identity information to the general contact email." }
+        ]
+      },
+      "advantages": {
+        "title": "Why use Tabibi Go?",
+        "items": [
+          { "title": "Convenient discovery", "body": "Review the services currently published in one searchable catalog." },
+          { "title": "More context before a request", "body": "Read the service and provider information available before moving through the request flow." },
+          { "title": "Organized coordination", "body": "Keep request, offer, booking, and visit updates connected to your account." },
+          { "title": "Arabic and English", "body": "Use the public experience in Arabic or English, with right-to-left and left-to-right layouts." }
+        ]
+      },
+      "audience": {
+        "title": "Who the platform is for",
+        "items": [
+          { "title": "Patients", "body": "People looking for home-care services that are currently listed in the catalog." },
+          { "title": "Older adults and people with disabilities", "body": "People and families exploring care options that may be arranged at home." },
+          { "title": "Families and caregivers", "body": "Those helping a loved one review service information and coordinate a request." },
+          { "title": "Healthcare professionals", "body": "Qualified providers who want to complete onboarding and apply to offer services." }
+        ]
+      },
+      "technology": {
+        "title": "Technology that supports the care journey",
+        "body": "Tabibi Go brings a bilingual service catalog, provider profiles, account verification, requests, bookings, and booking conversations together in a web experience. It is designed to make each step easier to understand; it does not replace medical advice or emergency services."
+      },
+      "faq": {
+        "title": "About Tabibi Go: common questions",
+        "items": [
+          { "q": "Are all services available everywhere?", "a": "No. The service catalog and provider coverage shown in the platform determine what is currently available." },
+          { "q": "Does verification guarantee a provider's work?", "a": "No. Verification and review steps provide checks, but they cannot guarantee identity authenticity, clinical outcomes, or service quality." },
+          { "q": "Is the checkout a real card payment?", "a": "The current checkout is explicitly marked as simulation mode and does not charge real money." },
+          { "q": "Can I use Tabibi Go in Arabic?", "a": "Yes. Arabic and English are available from the language control, and the page layout follows the selected direction." },
+          { "q": "Can I use the platform for an emergency?", "a": "No. Tabibi Go is not an emergency service. Contact local emergency services for urgent medical help." }
+        ]
+      },
+      "cta": {
+        "title": "Explore the platform",
+        "body": "Browse the live service catalog or choose the account path that fits you.",
+        "services": "Explore services",
+        "register": "Get started",
+        "provider": "Become a provider",
+        "contact": "Contact us"
+      },
+      "imageAlt": "A home-care professional supporting a patient during a visit"
+    },
+    "contact": {
+      "meta": {
+        "title": "Contact Tabibi Go",
+        "description": "Contact Tabibi Go by email for account, verification, booking, provider, payment-simulation, or technical support enquiries."
+      },
+      "hero": {
+        "kicker": "Contact and support",
+        "title": "How can we help?",
+        "description": "Reach our team by email for questions about using Tabibi Go.",
+        "ctaLabel": "View contact options"
+      },
+      "breadcrumbs": {
+        "home": "Home",
+        "current": "Contact"
+      },
+      "intro": {
+        "title": "Contact Tabibi Go",
+        "body": "Use the email address below for general enquiries and help with accounts, verification, service requests, bookings, provider onboarding, or technical issues. Include only the information needed to explain your question."
+      },
+      "channels": {
+        "title": "Contact options",
+        "emailLabel": "General enquiries and support",
+        "emailBody": "Email is the currently listed contact channel. We do not publish a support phone number, postal address, opening hours, or response-time promise here."
+      },
+      "support": {
+        "title": "Choose a topic for your message",
+        "items": [
+          { "key": "account", "title": "Account and login", "body": "Tell us whether you cannot sign in, register, or access an account feature.", "subject": "Account and login help" },
+          { "key": "patientVerification", "title": "Patient identity verification", "body": "Ask about the verification steps or a status displayed in your account. Do not attach identity documents to email.", "subject": "Patient verification question" },
+          { "key": "provider", "title": "Provider registration", "body": "Ask about provider onboarding, submitted documents, assessments, or application status.", "subject": "Provider onboarding question" },
+          { "key": "booking", "title": "Service requests and bookings", "body": "Include the request or booking reference if available; do not include sensitive medical details.", "subject": "Request or booking question" },
+          { "key": "payment", "title": "Payment enquiries", "body": "The checkout currently identifies itself as a simulation and does not charge real money. You can ask about a payment-simulation result.", "subject": "Payment simulation question" },
+          { "key": "technical", "title": "Technical support", "body": "Describe what you were doing, what you expected, and the error message you saw.", "subject": "Technical support" },
+          { "key": "community", "title": "Community support", "body": "Ask about using the community features, if they are available in your region and account.", "subject": "Community support" }
+        ]
+      },
+      "form": {
+        "title": "Write to us",
+        "name": "Your name",
+        "email": "Your email address",
+        "message": "How can we help?",
+        "required": "Required",
+        "submit": "Open email app",
+        "notice": "This form prepares a message in your email application; it does not submit to a website server. Review and send the message in that application. Do not include passwords, identity documents, or sensitive medical information.",
+        "requiredError": "Please complete this field.",
+        "invalidEmail": "Enter a valid email address.",
+        "tooLong": "This field is longer than allowed."
+      },
+      "faq": {
+        "title": "Contact and support questions",
+        "items": [
+          { "q": "How do I reset my password?", "a": "Use the password-recovery option on the sign-in page. If you still cannot access your account, email support without sending your password." },
+          { "q": "What should I do if verification is pending?", "a": "Check the status and any instructions in your account. Email us with the status and a reference if available; do not email your documents." },
+          { "q": "How do I ask about a booking or offer?", "a": "Include the request or booking reference and describe the issue without adding unnecessary medical information." },
+          { "q": "Can support take a card payment by email?", "a": "No. The current in-app checkout is a simulation and does not charge real money. Never send card details by email." },
+          { "q": "How can a provider ask about an application?", "a": "Use the email channel and include the account email and application reference, if available. Do not attach identity or qualification documents." },
+          { "q": "Can I contact Tabibi Go for an emergency?", "a": "No. General support and the platform are not emergency medical services. Contact local emergency services for urgent help." }
+        ]
+      },
+      "emergency": {
+        "title": "Need urgent medical help?",
+        "body": "Tabibi Go's contact channels are not for emergencies and are not monitored as an emergency response service. Contact your local emergency services or go to the nearest emergency department."
+      },
+      "links": {
+        "title": "Useful pages",
+        "about": "About Tabibi Go",
+        "services": "Browse services",
+        "provider": "Become a provider"
+      }
+    }
+  }
+}

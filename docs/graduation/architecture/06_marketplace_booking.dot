@@ -1,0 +1,43 @@
+digraph Tabibi {
+graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", fontsize=14, pad=0.22, nodesep=0.34, ranksep=0.55, splines=polyline, compound=true, newrank=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+edge [fontname="DejaVu Sans", fontsize=9, color="#537482", fontcolor="#345969", arrowsize=0.65, penwidth=1.15];
+"p" [label="Verified patient\npublished catalog service", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"open" [label="Public request\neligible providers", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"direct" [label="Direct request\nchosen provider", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"offers" [label="Offer / withdraw / re-offer\naccept / decline / counter", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"select" [label="Select one offer\ntransaction + unique index", fillcolor="#EAF0F7", color="#66849A", fontcolor="#16354B"];
+"pending" [label="Booking\npending_payment", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"pay" [label="Cash or Visa simulation\nno real gateway", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+"confirm" [label="Confirmed / upcoming", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"visit" [label="On the way → arrived\n→ in_progress → completed", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"after" [label="Settlement / review\ncomplaint / chat closure", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"exception" [label="Decline / expiry / cancellation\nrefund / reopen as eligible", fillcolor="#FFF4E7", color="#D98638", fontcolor="#7C4013"];
+"p" -> "open" [label="public", constraint=false];
+"p" -> "direct" [label="direct", constraint=false];
+"open" -> "offers" [label="eligible", constraint=false];
+"direct" -> "offers" [label="target only", constraint=false];
+"offers" -> "select" [label="selection", constraint=false];
+"select" -> "pending" [label="one booking", constraint=false];
+"pending" -> "pay" [label="pay", constraint=false];
+"pay" -> "confirm" [label="success / cash", constraint=false];
+"confirm" -> "visit" [label="progress", constraint=false];
+"visit" -> "after" [label="complete", constraint=false];
+"pending" -> "exception" [label="expire / cancel", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+"confirm" -> "exception" [label="cancel rules", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+"offers" -> "exception" [label="no accepted offer", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+{rank=same; "p"; "open"; "direct";}
+"p" -> "open" [style=invis, weight=20];
+"open" -> "direct" [style=invis, weight=20];
+{rank=same; "offers"; "select"; "pending";}
+"offers" -> "select" [style=invis, weight=20];
+"select" -> "pending" [style=invis, weight=20];
+{rank=same; "pay"; "confirm"; "visit";}
+"pay" -> "confirm" [style=invis, weight=20];
+"confirm" -> "visit" [style=invis, weight=20];
+{rank=same; "exception"; "after";}
+"exception" -> "after" [style=invis, weight=20];
+"p" -> "offers" [style=invis, weight=30];
+"offers" -> "pay" [style=invis, weight=30];
+"pay" -> "exception" [style=invis, weight=30];
+}

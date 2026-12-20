@@ -1,0 +1,13 @@
+﻿Service,Method,Path,Source,Note
+Client API,GET,/health/live,apps/client/api/src/config/operationalHealth.js:51,Configured API health
+Client API,GET,/health/ready,apps/client/api/src/config/operationalHealth.js:52,Configured API health
+Admin API,GET,/health/live,apps/admin/api/src/config/operationalHealth.js:42,Configured API health
+Admin API,GET,/health/ready,apps/admin/api/src/config/operationalHealth.js:43,Configured API health
+Private AI,GET,/health,apps/ai/verification/main.py:39,Internal only; verify service transport/secret policy
+Private AI,POST,/v1/identity,apps/ai/verification/main.py:45,Internal only; verify service transport/secret policy
+Private AI,POST,/v1/document,apps/ai/verification/main.py:80,Internal only; verify service transport/secret policy
+Private AI,POST,/v1/document-advisory,apps/ai/verification/main.py:81,Internal only; verify service transport/secret policy
+Community worker,GET,/health/live,apps/client/api/src/config/operationalHealth.js,Optional configured listener
+Community worker,GET,/health/ready,apps/client/api/src/config/operationalHealth.js,Optional configured listener
+Verification worker,GET,/health/live,apps/client/api/src/config/operationalHealth.js,Optional configured listener
+Verification worker,GET,/health/ready,apps/client/api/src/config/operationalHealth.js,Optional configured listener

@@ -1,0 +1,46 @@
+digraph Tabibi {
+graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", fontsize=14, pad=0.22, nodesep=0.34, ranksep=0.55, splines=polyline, compound=true, newrank=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+edge [fontname="DejaVu Sans", fontsize=9, color="#537482", fontcolor="#345969", arrowsize=0.65, penwidth=1.15];
+"c" [label="Client browser\nApp Router / next-intl", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"a" [label="Admin browser\nReact Router / Redux Toolkit", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"cp" [label="Client Web proxy\n/api/v1 → /api", fillcolor="#EAF0F7", color="#66849A", fontcolor="#16354B"];
+"ap" [label="Admin proxy\n/api/v1 → /api/v1", fillcolor="#EAF0F7", color="#66849A", fontcolor="#16354B"];
+"cm" [label="Client middleware\nJWT / role / upload / CORS", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"am" [label="Admin middleware\nJWT / permission / MFA / rate", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"cr" [label="Client routes + controllers", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"ar" [label="Admin routes + controllers", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"cs" [label="Domain services\nmarketplace / booking / identity", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"ass" [label="Staff services\nreview / catalog / finance", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"db" [label="Core Mongoose models\ntransactions and indexes", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"community" [label="Community routes / store\nseparate connection", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"c" -> "cp" [label="requests", constraint=false];
+"a" -> "ap" [label="requests", constraint=false];
+"cp" -> "cm" [label="forward", constraint=false];
+"ap" -> "am" [label="forward", constraint=false];
+"cm" -> "cr" [label="authorize", constraint=false];
+"am" -> "ar" [label="authorize", constraint=false];
+"cr" -> "cs" [label="validate", constraint=false];
+"ar" -> "ass" [label="validate", constraint=false];
+"cs" -> "db" [label="read/write", constraint=false];
+"ass" -> "db" [label="read/write", constraint=false];
+"cr" -> "community" [label="feature flag", constraint=false];
+"ar" -> "community" [label="permission", constraint=false];
+{rank=same; "c"; "a";}
+"c" -> "a" [style=invis, weight=20];
+{rank=same; "cp"; "ap";}
+"cp" -> "ap" [style=invis, weight=20];
+{rank=same; "cm"; "am";}
+"cm" -> "am" [style=invis, weight=20];
+{rank=same; "cr"; "ar";}
+"cr" -> "ar" [style=invis, weight=20];
+{rank=same; "cs"; "ass"; "community";}
+"cs" -> "ass" [style=invis, weight=20];
+"ass" -> "community" [style=invis, weight=20];
+{rank=same; "db";}
+"c" -> "cp" [style=invis, weight=30];
+"cp" -> "cm" [style=invis, weight=30];
+"cm" -> "cr" [style=invis, weight=30];
+"cr" -> "cs" [style=invis, weight=30];
+"cs" -> "db" [style=invis, weight=30];
+}

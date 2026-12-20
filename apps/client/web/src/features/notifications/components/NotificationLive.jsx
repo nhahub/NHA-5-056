@@ -1,0 +1,8 @@
+'use client';
+import {useEffect} from 'react';
+import {useQueryClient} from '@tanstack/react-query';
+import {subscribeSessionEvents} from '@/lib/auth/session-events.mjs';
+import {notificationChanges} from '../services/notification-api';
+import {refreshNotifications} from '../hooks/useNotifications';
+function delay(ms,signal){return new Promise(resolve=>{let timer;const done=()=>{clearTimeout(timer);signal.removeEventListener('abort',done);resolve();};timer=setTimeout(done,ms);signal.addEventListener('abort',done,{once:true});if(signal.aborted)done();});}
+export function NotificationLive(){const qc=useQueryClient();useEffect(()=>{let controller=null,disposed=false;const stop=()=>{controller?.abort();controller=null;};async function loop(signal){let cursor;while(!signal.aborted&&!disposed){try{const r=await notificationChanges(cursor,signal);if(signal.aborted)return;if(cursor!==r.revision){cursor=r.revision;await refreshNotifications(qc);}}catch(e){if(signal.aborted||[401,403].includes(e.status))return;await delay(5000,signal);}}}const resume=()=>{if(disposed||document.visibilityState!=='visible'||!navigator.onLine){stop();return;}if(controller)return;controller=new AbortController();void loop(controller.signal);};const unsub=subscribeSessionEvents(e=>{if(['logout','revalidate','established'].includes(e.type)){stop();disposed=true;}});document.addEventListener('visibilitychange',resume);window.addEventListener('online',resume);window.addEventListener('offline',stop);resume();return()=>{disposed=true;stop();unsub();document.removeEventListener('visibilitychange',resume);window.removeEventListener('online',resume);window.removeEventListener('offline',stop);};},[qc]);return null;}

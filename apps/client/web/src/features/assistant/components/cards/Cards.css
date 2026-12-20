@@ -1,0 +1,456 @@
+/*
+ * Global CSS with the "asst-card-" prefix, read through Cards.styles.js (s.foo -> "asst-card-foo").
+ * Not a CSS module on purpose: the project's Turbopack rule ('*.css' as '*.css') turns *.module.css into global CSS
+ * with empty class names, so every class here carries the prefix instead.
+ */
+/* Cards inside the assistant's answers. Shapes are documented in apps/client/api/src/assistant/cards.js */
+.asst-card-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 12px;
+  border: 1px solid var(--asst-border);
+  border-radius: 16px;
+  background: var(--asst-bg);
+  box-shadow: var(--shadow-sm);
+  animation: asst-card-card-in 0.3s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+.asst-card-cardTitle {
+  margin: 0 0 8px;
+  color: var(--asst-text-dim);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.asst-card-subtitle {
+  margin: -4px 0 10px;
+  color: var(--asst-text-dim);
+  font-size: 13px;
+}
+
+.asst-card-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.asst-card-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--asst-border);
+  border-radius: 12px;
+  background: var(--asst-surface);
+}
+
+.asst-card-itemHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.asst-card-itemBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.asst-card-itemTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.asst-card-itemSubtitle {
+  margin: 2px 0 0;
+  color: var(--asst-text-dim);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.asst-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  color: var(--asst-text-dim);
+  font-size: 12.5px;
+  list-style: none;
+}
+
+.asst-card-metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.asst-card-star {
+  color: var(--accent-orange);
+}
+
+.asst-card-badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.asst-card-tone-success {
+  background: var(--status-success-bg);
+  color: var(--status-success);
+}
+.asst-card-tone-warning {
+  background: var(--status-warning-bg);
+  color: var(--status-warning);
+}
+.asst-card-tone-error {
+  background: var(--status-error-bg);
+  color: var(--status-error);
+}
+.asst-card-tone-info {
+  background: var(--status-info-bg);
+  color: var(--status-info);
+}
+.asst-card-tone-brand {
+  background: var(--asst-accent-soft);
+  color: var(--asst-accent-text);
+}
+.asst-card-tone-neutral {
+  background: var(--status-inactive-bg);
+  color: var(--status-inactive);
+}
+
+.asst-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.asst-card-action,
+.asst-card-linkButton,
+.asst-card-primary,
+.asst-card-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.asst-card-action {
+  border: 1px solid color-mix(in srgb, var(--asst-accent) 45%, transparent);
+  background: var(--asst-accent-soft);
+  color: var(--asst-accent-text);
+}
+
+.asst-card-action:hover:not(:disabled) {
+  border-color: var(--asst-accent);
+}
+
+.asst-card-linkButton,
+.asst-card-secondary {
+  border: 1px solid var(--asst-border-strong);
+  background: var(--asst-bg);
+  color: var(--asst-text);
+}
+
+.asst-card-linkButton:hover,
+.asst-card-secondary:hover:not(:disabled) {
+  background: var(--asst-surface-2);
+}
+
+.asst-card-primary {
+  border: 1px solid transparent;
+  background: var(--asst-accent);
+  color: var(--asst-on-accent);
+}
+
+.asst-card-primary:hover:not(:disabled) {
+  background: var(--asst-accent-hover);
+}
+
+.asst-card-action:active:not(:disabled),
+.asst-card-primary:active:not(:disabled),
+.asst-card-secondary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.asst-card-action:disabled,
+.asst-card-primary:disabled,
+.asst-card-secondary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.asst-card-action:focus-visible,
+.asst-card-linkButton:focus-visible,
+.asst-card-primary:focus-visible,
+.asst-card-secondary:focus-visible,
+.asst-card-time:focus-visible,
+.asst-card-footerLink:focus-visible {
+  outline: 2px solid var(--asst-focus);
+  outline-offset: 2px;
+}
+
+.asst-card-footerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  color: var(--asst-accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.asst-card-footerLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── Free times ────────────────────────────────────────────────────────── */
+.asst-card-day + .asst-card-day {
+  margin-top: 10px;
+}
+
+.asst-card-dayLabel {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.asst-card-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.asst-card-time {
+  min-width: 64px;
+  padding: 6px 10px;
+  border: 1px solid var(--asst-border-strong);
+  border-radius: 10px;
+  background: var(--asst-surface);
+  color: var(--asst-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.asst-card-time:hover:not(:disabled) {
+  border-color: var(--asst-accent);
+  background: var(--asst-accent-soft);
+}
+
+.asst-card-time:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ── Confirmation ──────────────────────────────────────────────────────── */
+.asst-card-confirm {
+  border-color: color-mix(in srgb, var(--asst-accent) 45%, var(--asst-border));
+}
+
+.asst-card-confirmTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.asst-card-lines {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.asst-card-lines dt {
+  color: var(--asst-text-dim);
+  white-space: nowrap;
+}
+
+.asst-card-lines dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.asst-card-note {
+  margin: 10px 0 0;
+  color: var(--asst-text-dim);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.asst-card-confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.asst-card-confirmActions .asst-card-primary {
+  flex: 1;
+  min-height: 38px;
+  font-size: 14px;
+}
+
+.asst-card-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.asst-card-inlineError {
+  margin: 8px 0 0;
+  color: var(--asst-danger);
+  font-size: 12.5px;
+}
+
+/* ── Result, progress, documents ───────────────────────────────────────── */
+.asst-card-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.asst-card-resultText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.asst-card-resultIcon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.asst-card-bar {
+  height: 6px;
+  margin: 4px 0 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--asst-surface-2);
+}
+
+.asst-card-barValue {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--asst-accent);
+  transition: width 0.6s ease;
+}
+
+.asst-card-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.asst-card-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+}
+
+.asst-card-notes {
+  margin: 10px 0 0;
+  padding-inline-start: 1.1em;
+  color: var(--asst-text-dim);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.asst-card-notes li + li {
+  margin-top: 2px;
+}
+
+.asst-card-linksRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.asst-card-emergency {
+  border-color: color-mix(in srgb, var(--status-error) 45%, transparent);
+  background: var(--status-error-bg);
+}
+
+.asst-card-emergencyTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--status-error);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.asst-card-call {
+  width: 100%;
+  min-height: 40px;
+  border: 0;
+  background: var(--status-error);
+  color: white;
+  font-size: 15px;
+}
+
+.asst-card-call:hover {
+  filter: brightness(1.05);
+}
+
+@keyframes asst-card-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asst-card-card {
+    animation: none;
+  }
+}
+
+/* CardView's wrapper: only carries dir="auto", no box of its own */
+.asst-card-slot {
+  display: contents;
+}

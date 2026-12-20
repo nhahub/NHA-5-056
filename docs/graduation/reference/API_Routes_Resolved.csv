@@ -1,0 +1,416 @@
+﻿Application,Method,Path,Source:line,Handler or initial arguments (literal excerpt)
+Client,GET,/uploads/:owner/:filename,apps/client/api/src/routes/legacyPrivateFiles.routes.js:10,"(req,res,next)=>{"
+Client,POST,/api/auth/register,apps/client/api/src/routes/auth.routes.js:45,
+Client,POST,/api/auth/login,apps/client/api/src/routes/auth.routes.js:54,
+Client,POST,/api/auth/refresh-token,apps/client/api/src/routes/auth.routes.js:63,
+Client,POST,/api/auth/refresh,apps/client/api/src/routes/auth.routes.js:67,
+Client,POST,/api/auth/google,apps/client/api/src/routes/auth.routes.js:73,
+Client,POST,/api/auth/logout,apps/client/api/src/routes/auth.routes.js:80,
+Client,GET,/api/auth/me,apps/client/api/src/routes/auth.routes.js:86,
+Client,POST,/api/auth/send-verification-otp,apps/client/api/src/routes/auth.routes.js:93,
+Client,POST,/api/auth/otp/request,apps/client/api/src/routes/auth.routes.js:100,
+Client,POST,/api/auth/verify-email,apps/client/api/src/routes/auth.routes.js:108,
+Client,POST,/api/auth/otp/verify,apps/client/api/src/routes/auth.routes.js:115,
+Client,POST,/api/auth/forgot-password,apps/client/api/src/routes/auth.routes.js:124,
+Client,POST,/api/auth/verify-password-reset,apps/client/api/src/routes/auth.routes.js:133,
+Client,POST,/api/auth/reset-password,apps/client/api/src/routes/auth.routes.js:142,
+Client,GET,/api/profiles/professions,apps/client/api/src/routes/profile.routes.js:15,listProfessions)
+Client,GET,/api/profiles/photo/:profileId,apps/client/api/src/routes/profile.routes.js:18,servePhoto)
+Client,GET,/api/profiles/patient-photo/:profileId,apps/client/api/src/routes/profile.routes.js:22,"authenticate, async (req, res, next) => {"
+Client,GET,/api/profiles/me,apps/client/api/src/routes/profile.routes.js:33,"authenticate, getMyProfile)"
+Client,PUT,/api/profiles/me,apps/client/api/src/routes/profile.routes.js:34,"authenticate, updateMyProfile)"
+Client,POST,/api/profiles/me/photo,apps/client/api/src/routes/profile.routes.js:36,"authenticate, authorizeRoles(""provider""), handleAvatarUpload, uploadMyPhoto)"
+Client,POST,/api/profiles/patient,apps/client/api/src/routes/profile.routes.js:39,"authenticate, authorizeRoles(""patient""), completePatientProfile)"
+Client,POST,/api/profiles/provider,apps/client/api/src/routes/profile.routes.js:40,"authenticate, authorizeRoles(""provider""), completeProviderProfile)"
+Client,GET,/api/documents/smart/config,apps/client/api/src/routes/document.routes.js:27,"authorizeRoles('provider'), (req,res)=>{res.set('Cache-Control','private, no-store');res.json({success:true,data:{enabled:smart.enabled(),background:require('.."
+Client,POST,/api/documents/smart/preflight,apps/client/api/src/routes/document.routes.js:28,"authorizeRoles('provider'), smart.makeLimiter(), handleSmartDocumentUpload, handle(async(req,res)=>{"
+Client,GET,/api/documents/smart/status,apps/client/api/src/routes/document.routes.js:36,"authorizeRoles('provider'), handle(async(req,res)=>{"
+Client,GET,/api/documents/requirements,apps/client/api/src/routes/document.routes.js:43,getRequiredDocuments)
+Client,POST,/api/documents/upload,apps/client/api/src/routes/document.routes.js:46,"handleMemoryDocumentUpload, uploadDocument)"
+Client,POST,/api/documents/upload-url,apps/client/api/src/routes/document.routes.js:49,getUploadUrl)
+Client,POST,/api/documents/complete-upload,apps/client/api/src/routes/document.routes.js:50,completeUpload)
+Client,POST,/api/documents/proxy-upload,apps/client/api/src/routes/document.routes.js:53,"handleMemoryDocumentUpload, proxyUpload)"
+Client,GET,/api/documents/my-documents,apps/client/api/src/routes/document.routes.js:57,getMyDocuments)
+Client,GET,/api/documents/:documentId,apps/client/api/src/routes/document.routes.js:60,getDocumentMetadata)
+Client,GET,/api/documents/:documentId/download-url,apps/client/api/src/routes/document.routes.js:63,getDocumentDownloadUrl)
+Client,GET,/api/documents/:documentId/download,apps/client/api/src/routes/document.routes.js:66,downloadDocument)
+Client,DELETE,/api/documents/:documentId,apps/client/api/src/routes/document.routes.js:69,deleteDocument)
+Client,GET,/api/provider-applications/status,apps/client/api/src/routes/providerApplication.routes.js:14,getApplicationStatus)
+Client,POST,/api/provider-applications/identity/ai/withdraw,apps/client/api/src/routes/providerApplication.routes.js:17,"handle(async (req,res) => {"
+Client,GET,/api/provider-applications/identity/summary,apps/client/api/src/routes/providerApplication.routes.js:21,"handle(async (req,res) => {res.set('Cache-Control','private, no-store');res.json({success:true,data:await identity.summary(req.user._id)});}))"
+Client,GET,/api/provider-applications/identity/capture/assistance,apps/client/api/src/routes/patientCapture.routes.js:11,"handle(async (req,res) => response(res,await assistance.status(req.user))))"
+Client,POST,/api/provider-applications/identity/capture/assistance,apps/client/api/src/routes/patientCapture.routes.js:12,"handle(async (req,res) => response(res,await assistance.request(req.user))))"
+Client,POST,/api/provider-applications/identity/capture/assistance/cancel,apps/client/api/src/routes/patientCapture.routes.js:13,"handle(async (req,res) => response(res,await assistance.cancel(req.user,req.body?.revision))))"
+Client,POST,/api/provider-applications/identity/capture/sessions,apps/client/api/src/routes/patientCapture.routes.js:14,"handle(async (req, res) => response(res, await service.issue(req.user._id), 201)))"
+Client,GET,/api/provider-applications/identity/capture/sessions/:id,apps/client/api/src/routes/patientCapture.routes.js:15,"handle(async (req, res) => response(res, await service.status(req.user._id, req.params.id))))"
+Client,DELETE,/api/provider-applications/identity/capture/sessions/:id,apps/client/api/src/routes/patientCapture.routes.js:16,"handle(async (req, res) => response(res, await service.cancel(req.user._id, req.params.id))))"
+Client,POST,/api/provider-applications/identity/capture/inspect,apps/client/api/src/routes/patientCapture.routes.js:17,"handle(async (req, res) => response(res, await service.inspect(req.user._id, credentials(req)))))"
+Client,POST,/api/provider-applications/identity/capture/upload,apps/client/api/src/routes/patientCapture.routes.js:18,"handle(async (req, res, next) => { if (req.get('x-capture-consent') !== 'true') throw httpError(400, 'Capture consent is required.', 'CAPTURE_CONSENT_REQUIRED')"
+Client,POST,/api/provider-applications/submit,apps/client/api/src/routes/providerApplication.routes.js:23,createApplication)
+Client,GET,/api/provider-applications/assessments,apps/client/api/src/routes/providerApplication.routes.js:25,getAssessments)
+Client,GET,/api/internal/reviews/applications,apps/client/api/src/routes/internalReview.routes.js:26,listApplications)
+Client,GET,/api/internal/reviews/applications/:applicationId,apps/client/api/src/routes/internalReview.routes.js:29,getApplication)
+Client,GET,/api/internal/reviews/documents/:documentId,apps/client/api/src/routes/internalReview.routes.js:32,getDocumentInfo)
+Client,GET,/api/internal/reviews/documents/:documentId/download,apps/client/api/src/routes/internalReview.routes.js:35,downloadDocument)
+Client,PATCH,/api/internal/reviews/documents/:documentId/review,apps/client/api/src/routes/internalReview.routes.js:39,retired)
+Client,PATCH,/api/internal/reviews/providers/:providerId/verification/:stageName,apps/client/api/src/routes/internalReview.routes.js:42,retired)
+Client,PATCH,/api/internal/reviews/applications/:applicationId/decide,apps/client/api/src/routes/internalReview.routes.js:45,retired)
+Client,GET,/api/internal/reviews/providers/:providerId/history,apps/client/api/src/routes/internalReview.routes.js:48,getAuditHistory)
+Client,GET,/api/internal/reviews/services,apps/client/api/src/routes/internalReview.routes.js:52,listServices)
+Client,GET,/api/internal/reviews/services/:id,apps/client/api/src/routes/internalReview.routes.js:55,getService)
+Client,PATCH,/api/internal/reviews/services/:id/review,apps/client/api/src/routes/internalReview.routes.js:58,submitServiceReview)
+Client,PATCH,/api/internal/reviews/services/:id/suspend,apps/client/api/src/routes/internalReview.routes.js:61,submitServiceSuspension)
+Client,PATCH,/api/internal/reviews/services/:id/restore,apps/client/api/src/routes/internalReview.routes.js:64,submitServiceRestoration)
+Client,GET,/api/internal/reviews/services/:id/history,apps/client/api/src/routes/internalReview.routes.js:67,getServiceAuditHistory)
+Client,GET,/api/internal/reviews/exceptional-cancellations,apps/client/api/src/routes/internalReview.routes.js:71,listExceptionalCancellations)
+Client,GET,/api/internal/reviews/exceptional-cancellations/:id,apps/client/api/src/routes/internalReview.routes.js:74,getExceptionalCancellation)
+Client,PATCH,/api/internal/reviews/exceptional-cancellations/:id/decide,apps/client/api/src/routes/internalReview.routes.js:77,submitExceptionalCancellationDecision)
+Client,MOUNT,/api/services,apps/client/api/src/app.js:50,servicesGone)
+Client,MOUNT,/api/service-requests,apps/client/api/src/app.js:51,serviceRequestsGone)
+Client,POST,/api/uploads,apps/client/api/src/routes/upload.routes.js:8,"authenticate, handleDocumentUpload, uploadGenericFile)"
+Client,GET,/api/patient/profile,apps/client/api/src/routes/patient.routes.js:18,getPatientProfile)
+Client,PATCH,/api/patient/profile,apps/client/api/src/routes/patient.routes.js:19,updatePatientProfile)
+Client,PUT,/api/patient/profile/medical,apps/client/api/src/routes/patient.routes.js:20,updatePatientMedical)
+Client,POST,/api/patient/profile/photo,apps/client/api/src/routes/patient.routes.js:21,"handleAvatarUpload, uploadPatientPhoto)"
+Client,DELETE,/api/patient/profile/photo,apps/client/api/src/routes/patient.routes.js:22,removePatientPhoto)
+Client,MOUNT,/api/patient/verification,apps/client/api/src/routes/patient.routes.js:24,"(req,res,next)=>{require(""../utils/privateLocalFile"").privateHeaders(res);next();})"
+Client,GET,/api/patient/verification/capture/assistance,apps/client/api/src/routes/patientCapture.routes.js:11,"handle(async (req,res) => response(res,await assistance.status(req.user))))"
+Client,POST,/api/patient/verification/capture/assistance,apps/client/api/src/routes/patientCapture.routes.js:12,"handle(async (req,res) => response(res,await assistance.request(req.user))))"
+Client,POST,/api/patient/verification/capture/assistance/cancel,apps/client/api/src/routes/patientCapture.routes.js:13,"handle(async (req,res) => response(res,await assistance.cancel(req.user,req.body?.revision))))"
+Client,POST,/api/patient/verification/capture/sessions,apps/client/api/src/routes/patientCapture.routes.js:14,"handle(async (req, res) => response(res, await service.issue(req.user._id), 201)))"
+Client,GET,/api/patient/verification/capture/sessions/:id,apps/client/api/src/routes/patientCapture.routes.js:15,"handle(async (req, res) => response(res, await service.status(req.user._id, req.params.id))))"
+Client,DELETE,/api/patient/verification/capture/sessions/:id,apps/client/api/src/routes/patientCapture.routes.js:16,"handle(async (req, res) => response(res, await service.cancel(req.user._id, req.params.id))))"
+Client,POST,/api/patient/verification/capture/inspect,apps/client/api/src/routes/patientCapture.routes.js:17,"handle(async (req, res) => response(res, await service.inspect(req.user._id, credentials(req)))))"
+Client,POST,/api/patient/verification/capture/upload,apps/client/api/src/routes/patientCapture.routes.js:18,"handle(async (req, res, next) => { if (req.get('x-capture-consent') !== 'true') throw httpError(400, 'Capture consent is required.', 'CAPTURE_CONSENT_REQUIRED')"
+Client,GET,/api/patient/verification,apps/client/api/src/routes/patient.routes.js:26,getPatientVerifications)
+Client,POST,/api/patient/verification,apps/client/api/src/routes/patient.routes.js:27,submitPatientVerification)
+Client,POST,/api/patient/verification/ai/withdraw,apps/client/api/src/routes/patient.routes.js:32,"handle(async (req, res) => {"
+Client,GET,/api/patient/recommendations,apps/client/api/src/routes/patient.routes.js:36,"handle(async (req, res) => {"
+Client,GET,/api/patient/services/:idOrCode/providers,apps/client/api/src/routes/patient.routes.js:42,"handle(async (req, res) => {"
+Client,GET,/api/patient/providers,apps/client/api/src/routes/patient.routes.js:49,"handle(async (req, res) => {"
+Client,GET,/api/patient/reviews,apps/client/api/src/routes/patient.routes.js:56,"handle(async (req, res) => {"
+Client,GET,/api/patient/following,apps/client/api/src/routes/patient.routes.js:90,follows.following)
+Client,GET,/api/patient/following/status,apps/client/api/src/routes/patient.routes.js:91,follows.states)
+Client,PUT,/api/patient/following/:providerId,apps/client/api/src/routes/patient.routes.js:92,follows.follow)
+Client,DELETE,/api/patient/following/:providerId,apps/client/api/src/routes/patient.routes.js:93,follows.unfollow)
+Client,GET,/api/provider/verification,apps/client/api/src/routes/providerWorkspace.routes.js:13,c.getVerification)
+Client,PATCH,/api/provider/availability,apps/client/api/src/routes/providerWorkspace.routes.js:14,c.setAvailability)
+Client,POST,/api/provider/interviews/:id/confirm,apps/client/api/src/routes/providerWorkspace.routes.js:15,c.confirmInterview)
+Client,POST,/api/provider/interviews/:id/reschedule-request,apps/client/api/src/routes/providerWorkspace.routes.js:16,c.rescheduleInterview)
+Client,GET,/api/provider/services/available,apps/client/api/src/routes/providerWorkspace.routes.js:19,c.availableServices)
+Client,GET,/api/provider/services/available/:catalogId,apps/client/api/src/routes/providerWorkspace.routes.js:20,c.availableService)
+Client,POST,/api/provider/services/:catalogId/documents/:requirementKey/upload,apps/client/api/src/routes/providerWorkspace.routes.js:21,"handleMemoryDocumentUpload, c.uploadServiceDocument)"
+Client,GET,/api/provider/services/approved,apps/client/api/src/routes/providerWorkspace.routes.js:22,c.approvedServices)
+Client,GET,/api/provider/service-applications,apps/client/api/src/routes/providerWorkspace.routes.js:25,c.myApplications)
+Client,POST,/api/provider/service-applications,apps/client/api/src/routes/providerWorkspace.routes.js:26,c.apply)
+Client,GET,/api/provider/service-applications/:id,apps/client/api/src/routes/providerWorkspace.routes.js:27,c.myApplication)
+Client,POST,/api/provider/service-applications/:id/documents/:requirementKey/replace,apps/client/api/src/routes/providerWorkspace.routes.js:28,"handleMemoryDocumentUpload, c.replaceApplicationDocument)"
+Client,POST,/api/provider/service-applications/:id/documents/:requirementKey/upload,apps/client/api/src/routes/providerWorkspace.routes.js:29,"handleMemoryDocumentUpload, c.replaceApplicationDocument)"
+Client,POST,/api/provider/service-applications/:id/info-response,apps/client/api/src/routes/providerWorkspace.routes.js:30,c.infoResponse)
+Client,GET,/api/provider/practical-exams,apps/client/api/src/routes/providerWorkspace.routes.js:32,c.myPracticalAssessments)
+Client,POST,/api/provider/practical-exams/:id/confirm,apps/client/api/src/routes/providerWorkspace.routes.js:33,c.confirmPractical)
+Client,POST,/api/provider/practical-exams/:id/reschedule-request,apps/client/api/src/routes/providerWorkspace.routes.js:34,c.reschedulePractical)
+Client,GET,/api/provider/online-exams,apps/client/api/src/routes/providerWorkspace.routes.js:38,removedOnline)
+Client,GET,/api/provider/online-exams/attempts/:attemptId,apps/client/api/src/routes/providerWorkspace.routes.js:39,removedOnline)
+Client,PUT,/api/provider/online-exams/attempts/:attemptId/answers,apps/client/api/src/routes/providerWorkspace.routes.js:40,removedOnline)
+Client,POST,/api/provider/online-exams/attempts/:attemptId/submit,apps/client/api/src/routes/providerWorkspace.routes.js:41,removedOnline)
+Client,GET,/api/provider/online-exams/:applicationId,apps/client/api/src/routes/providerWorkspace.routes.js:42,removedOnline)
+Client,POST,/api/provider/online-exams/:applicationId/start,apps/client/api/src/routes/providerWorkspace.routes.js:43,removedOnline)
+Client,GET,/api/provider/requests,apps/client/api/src/routes/providerWorkspace.routes.js:46,c.requests)
+Client,GET,/api/provider/requests/:id,apps/client/api/src/routes/providerWorkspace.routes.js:47,c.request)
+Client,POST,/api/provider/requests/:id/offers,apps/client/api/src/routes/providerWorkspace.routes.js:48,c.sendOffer)
+Client,GET,/api/provider/offers,apps/client/api/src/routes/providerWorkspace.routes.js:49,c.offers)
+Client,PATCH,/api/provider/offers/:id/withdraw,apps/client/api/src/routes/providerWorkspace.routes.js:50,c.withdrawOffer)
+Client,GET,/api/provider/direct-requests,apps/client/api/src/routes/providerWorkspace.routes.js:51,c.directRequests)
+Client,GET,/api/provider/direct-requests/:id,apps/client/api/src/routes/providerWorkspace.routes.js:52,c.directRequest)
+Client,POST,/api/provider/direct-requests/:id/accept,apps/client/api/src/routes/providerWorkspace.routes.js:53,c.acceptDirect)
+Client,POST,/api/provider/direct-requests/:id/decline,apps/client/api/src/routes/providerWorkspace.routes.js:54,c.declineDirect)
+Client,POST,/api/provider/direct-requests/:id/counter,apps/client/api/src/routes/providerWorkspace.routes.js:55,c.counterDirect)
+Client,GET,/api/provider/visits/:bookingId/care-info,apps/client/api/src/routes/providerWorkspace.routes.js:59,"async (req, res, next) => {"
+Client,POST,/api/provider/service-requests,apps/client/api/src/routes/providerWorkspace.routes.js:71,removed)
+Client,GET,/api/provider/services,apps/client/api/src/routes/providerWorkspace.routes.js:72,c.approvedServices)
+Client,PATCH,/api/provider/services/:id,apps/client/api/src/routes/providerWorkspace.routes.js:73,removed)
+Client,POST,/api/provider/services/:id/publish,apps/client/api/src/routes/providerWorkspace.routes.js:74,removed)
+Client,POST,/api/provider/services/:id/unpublish,apps/client/api/src/routes/providerWorkspace.routes.js:75,removed)
+Client,GET,/api/provider/wallet/simulation,apps/client/api/src/routes/provider.routes.js:50,"simHandler(async(req,res)=>res.json({success:true,data:await simFinance.wallet(req.user.id)})))"
+Client,GET,/api/provider/wallet/simulation/history,apps/client/api/src/routes/provider.routes.js:51,"simHandler(async(req,res)=>res.json({success:true,data:await simFinance.history(req.user.id,'provider',req.query)})))"
+Client,POST,/api/provider/wallet/simulation/withdraw,apps/client/api/src/routes/provider.routes.js:52,"simHandler(async(req,res)=>res.json({success:true,data:await simFinance.withdraw(req.user.id,req.body||{})})))"
+Client,GET,/api/provider/profile,apps/client/api/src/routes/provider.routes.js:55,getProviderProfile)
+Client,PATCH,/api/provider/profile,apps/client/api/src/routes/provider.routes.js:56,updateProviderProfile)
+Client,POST,/api/provider/profile/photo/upload-url,apps/client/api/src/routes/provider.routes.js:57,generateProviderPhotoUploadUrl)
+Client,POST,/api/provider/profile/photo/complete,apps/client/api/src/routes/provider.routes.js:58,completeProviderPhotoUpload)
+Client,DELETE,/api/provider/profile/photo,apps/client/api/src/routes/provider.routes.js:59,removeProviderPhoto)
+Client,GET,/api/provider/application,apps/client/api/src/routes/provider.routes.js:60,getProviderApplication)
+Client,PUT,/api/provider/application,apps/client/api/src/routes/provider.routes.js:61,saveProviderApplicationDraft)
+Client,POST,/api/provider/application/submit,apps/client/api/src/routes/provider.routes.js:62,submitProviderApplication)
+Client,GET,/api/provider/documents,apps/client/api/src/routes/provider.routes.js:63,listProviderDocuments)
+Client,POST,/api/provider/documents,apps/client/api/src/routes/provider.routes.js:64,addProviderDocument)
+Client,DELETE,/api/provider/documents/:id,apps/client/api/src/routes/provider.routes.js:65,removeProviderDocument)
+Client,GET,/api/provider/assessments,apps/client/api/src/routes/provider.routes.js:66,listProviderAssessments)
+Client,GET,/api/provider/services/available,apps/client/api/src/routes/provider.routes.js:69,listAvailableCatalogServices)
+Client,POST,/api/provider/service-requests,apps/client/api/src/routes/provider.routes.js:70,requestServiceAccess)
+Client,GET,/api/provider/services,apps/client/api/src/routes/provider.routes.js:71,listProviderServices)
+Client,PATCH,/api/provider/services/:id,apps/client/api/src/routes/provider.routes.js:72,editProviderService)
+Client,POST,/api/provider/services/:id/publish,apps/client/api/src/routes/provider.routes.js:73,publishProviderService)
+Client,POST,/api/provider/services/:id/unpublish,apps/client/api/src/routes/provider.routes.js:74,unpublishProviderService)
+Client,GET,/api/provider/bookings,apps/client/api/src/routes/provider.routes.js:77,listProviderBookings)
+Client,GET,/api/provider/bookings/:id,apps/client/api/src/routes/provider.routes.js:78,"require(""../controllers/booking.controller"").getBooking)"
+Client,PATCH,/api/provider/bookings/:id/accept,apps/client/api/src/routes/provider.routes.js:79,acceptProviderBooking)
+Client,PATCH,/api/provider/bookings/:id/reject,apps/client/api/src/routes/provider.routes.js:80,rejectProviderBooking)
+Client,PATCH,/api/provider/bookings/:id/on-the-way,apps/client/api/src/routes/provider.routes.js:86,"visitStage(""provider_on_the_way""))"
+Client,PATCH,/api/provider/bookings/:id/arrive,apps/client/api/src/routes/provider.routes.js:87,"visitStage(""arrived""))"
+Client,PATCH,/api/provider/bookings/:id/start,apps/client/api/src/routes/provider.routes.js:88,startProviderBooking)
+Client,PATCH,/api/provider/bookings/:id/complete,apps/client/api/src/routes/provider.routes.js:89,completeProviderBooking)
+Client,PATCH,/api/provider/bookings/:id/cancel,apps/client/api/src/routes/provider.routes.js:90,cancelProviderBooking)
+Client,POST,/api/provider/bookings/:id/propose-time,apps/client/api/src/routes/provider.routes.js:91,proposeProviderBookingTime)
+Client,GET,/api/provider/requests,apps/client/api/src/routes/provider.routes.js:94,listOpenMarketplaceRequests)
+Client,GET,/api/provider/requests/:id,apps/client/api/src/routes/provider.routes.js:95,getMarketplaceRequestDetail)
+Client,POST,/api/provider/requests/:id/offers,apps/client/api/src/routes/provider.routes.js:96,sendOffer)
+Client,GET,/api/provider/offers,apps/client/api/src/routes/provider.routes.js:97,listOwnOffers)
+Client,PATCH,/api/provider/offers/:id/withdraw,apps/client/api/src/routes/provider.routes.js:98,withdrawOffer)
+Client,GET,/api/provider/balance,apps/client/api/src/routes/provider.routes.js:101,getProviderBalance)
+Client,GET,/api/provider/ledger,apps/client/api/src/routes/provider.routes.js:102,getProviderLedger)
+Client,POST,/api/provider/top-up-notices,apps/client/api/src/routes/provider.routes.js:103,createTopUpNotice)
+Client,GET,/api/catalog/provider-types,apps/client/api/src/routes/catalog.routes.js:7,controller.providerTypes)
+Client,GET,/api/catalog/provider-types/:id,apps/client/api/src/routes/catalog.routes.js:8,controller.providerType)
+Client,GET,/api/catalog/categories,apps/client/api/src/routes/catalog.routes.js:9,controller.categories)
+Client,GET,/api/catalog/services,apps/client/api/src/routes/catalog.routes.js:10,controller.services)
+Client,GET,/api/catalog/services/:idOrCode,apps/client/api/src/routes/catalog.routes.js:11,controller.service)
+Client,GET,/api/catalog/services/:idOrCode/providers,apps/client/api/src/routes/catalog.routes.js:12,controller.serviceProviders)
+Client,GET,/api/catalog/professions,apps/client/api/src/routes/catalog.routes.js:15,controller.providerTypes)
+Client,GET,/api/catalog/service-types,apps/client/api/src/routes/catalog.routes.js:16,controller.services)
+Client,POST,/api/bookings,apps/client/api/src/routes/booking.routes.js:17,"(req, res) =>"
+Client,GET,/api/bookings,apps/client/api/src/routes/booking.routes.js:20,getMyBookings)
+Client,GET,/api/bookings/payments/history,apps/client/api/src/routes/booking.routes.js:21,"require('../utils/httpError').handle(async(req,res)=>res.json({success:true,data:await require('../services/paymentSimulation.service').history(req.user.id,'pat"
+Client,POST,/api/bookings/:id/payment,apps/client/api/src/routes/booking.routes.js:22,"require('../utils/httpError').handle(async(req,res)=>{"
+Client,GET,/api/bookings/:id,apps/client/api/src/routes/booking.routes.js:28,getBooking)
+Client,PATCH,/api/bookings/:id/cancel,apps/client/api/src/routes/booking.routes.js:29,cancelPatientBooking)
+Client,POST,/api/bookings/:id/rating,apps/client/api/src/routes/booking.routes.js:30,rateBooking)
+Client,PATCH,/api/bookings/:id/time-proposal,apps/client/api/src/routes/booking.routes.js:31,answerTimeProposal)
+Client,POST,/api/requests,apps/client/api/src/routes/request.routes.js:14,requestController.createRequest)
+Client,POST,/api/requests/direct,apps/client/api/src/routes/request.routes.js:17,requestController.createDirectRequest)
+Client,GET,/api/requests,apps/client/api/src/routes/request.routes.js:20,requestController.listRequests)
+Client,GET,/api/requests/:id,apps/client/api/src/routes/request.routes.js:23,requestController.getRequest)
+Client,GET,/api/requests/:id/offers,apps/client/api/src/routes/request.routes.js:26,marketplaceController.getRequestOffers)
+Client,GET,/api/requests/:id/offers/:offerId,apps/client/api/src/routes/request.routes.js:27,marketplaceController.getRequestOffer)
+Client,POST,/api/requests/:id/select,apps/client/api/src/routes/request.routes.js:31,marketplaceController.selectOffer)
+Client,POST,/api/requests/:id/offers/:offerId/decline,apps/client/api/src/routes/request.routes.js:34,requestController.declineOffer)
+Client,POST,/api/requests/:id/cancel,apps/client/api/src/routes/request.routes.js:37,requestController.cancelRequest)
+Client,GET,/api/marketplace/requests,apps/client/api/src/routes/marketplace.routes.js:13,marketplaceController.getAvailableRequests)
+Client,GET,/api/marketplace/requests/:id,apps/client/api/src/routes/marketplace.routes.js:16,marketplaceController.getRequestDetail)
+Client,POST,/api/marketplace/requests/:id/apply,apps/client/api/src/routes/marketplace.routes.js:19,marketplaceController.applyToRequest)
+Client,GET,/api/marketplace/applications,apps/client/api/src/routes/marketplace.routes.js:22,marketplaceController.getMyApplications)
+Client,GET,/api/marketplace/applications/:id,apps/client/api/src/routes/marketplace.routes.js:23,marketplaceController.getMyApplication)
+Client,GET,/api/notifications/changes,apps/client/api/src/routes/notification.routes.js:12,"waitForChanges, authenticate, authorizeRoles(""patient"",""provider""), changes)"
+Client,GET,/api/notifications,apps/client/api/src/routes/notification.routes.js:14,listNotifications)
+Client,PATCH,/api/notifications/:id/read,apps/client/api/src/routes/notification.routes.js:15,markNotificationRead)
+Client,PATCH,/api/notifications/read-all,apps/client/api/src/routes/notification.routes.js:16,markAllNotificationsRead)
+Client,GET,/api/providers/public,apps/client/api/src/routes/publicProvider.routes.js:9,controller.publicProviders)
+Client,GET,/api/providers,apps/client/api/src/routes/publicProvider.routes.js:11,controller.searchProviders)
+Client,GET,/api/providers/:id,apps/client/api/src/routes/publicProvider.routes.js:12,controller.publicProvider)
+Client,GET,/api/providers/:id/reviews,apps/client/api/src/routes/publicProvider.routes.js:13,controller.providerReviews)
+Client,GET,/api/chat/changes,apps/client/api/src/routes/chat.routes.js:10,"controller.waitForChanges, authenticate, authorizeRoles(""patient"", ""provider""), controller.changes)"
+Client,GET,/api/chat/conversations,apps/client/api/src/routes/chat.routes.js:12,controller.conversations)
+Client,GET,/api/chat/unread-count,apps/client/api/src/routes/chat.routes.js:13,controller.unread)
+Client,GET,/api/chat/by-booking/:bookingId,apps/client/api/src/routes/chat.routes.js:14,controller.byBooking)
+Client,GET,/api/chat/conversations/:id,apps/client/api/src/routes/chat.routes.js:15,controller.conversation)
+Client,GET,/api/chat/conversations/:id/messages,apps/client/api/src/routes/chat.routes.js:16,controller.messages)
+Client,POST,/api/chat/conversations/:id/messages,apps/client/api/src/routes/chat.routes.js:17,controller.send)
+Client,POST,/api/chat/conversations/:id/read,apps/client/api/src/routes/chat.routes.js:18,controller.read)
+Client,POST,/api/chat/conversations/:id/delivered,apps/client/api/src/routes/chat.routes.js:19,controller.delivered)
+Client,GET,/api/feedback/categories,apps/client/api/src/routes/feedback.routes.js:29,"(req,res)=>ok(res,reportCategories[req.user.role==='patient'?'provider':'patient']))"
+Client,GET,/api/feedback/my-reviews,apps/client/api/src/routes/feedback.routes.js:30,"authorizeRoles('provider'),handle(async(req,res)=>{const provider=await Provider.findOne({userId:req.user._id}).select('_id').lean();if(!provider)fail(404,'Prov"
+Client,GET,/api/feedback/reports,apps/client/api/src/routes/feedback.routes.js:31,"handle(async(req,res)=>{const {page,limit,skip}=pageOf(req.query);const filter=accessFilter(req.user);const [items,total]=await Promise.all([Report.find(filter)"
+Client,POST,/api/feedback/reports,apps/client/api/src/routes/feedback.routes.js:32,"parseUpload,handle(async(req,res)=>{const {bookingId,category}=req.body||{};const description=readText(req.body?.description,'description',{required:true,min:10"
+Client,GET,/api/feedback/reports/:id,apps/client/api/src/routes/feedback.routes.js:33,"handle(async(req,res)=>ok(res,userCase(await owned(req.user,req.params.id),req.user._id))))"
+Client,POST,/api/feedback/reports/:id/replies,apps/client/api/src/routes/feedback.routes.js:34,"parseUpload,handle(async(req,res)=>{const c=await owned(req.user,req.params.id);if(!canReply(c,req.user._id))fail(409,'No reply requested.');if(c.events.length>"
+Client,GET,/api/feedback/reports/:id/evidence/:attachmentId,apps/client/api/src/routes/feedback.routes.js:35,"handle(async(req,res)=>{const c=await owned(req.user,req.params.id);const audience=String(c.reporterUserId)===String(req.user._id)?'reporter':'reported';const a"
+Client,GET,/api/community/posts,apps/client/api/src/community/routes.js:23,wrap(feed))
+Client,GET,/api/community/sitemap,apps/client/api/src/community/routes.js:24,"wrap(async(req,res,s)=>{const n=P.limit(req.query.limit,100,100),cur=P.cursor(req.query.cursor);const rows=await s.Post.find({status:'published',indexable:true,"
+Client,GET,/api/community/categories,apps/client/api/src/community/routes.js:25,"wrap(async(req,res,s)=>send(res,await s.Category.find({active:true}).select('slug nameEn nameAr -_id').limit(50).lean())))"
+Client,GET,/api/community/posts/:id,apps/client/api/src/community/routes.js:26,"wrap(async(req,res,s)=>send(res,(await dto([await post(s,req.params.id)],true))[0])))"
+Client,GET,/api/community/posts/:id/comments,apps/client/api/src/community/routes.js:27,"wrap(async(req,res,s)=>{await post(s,req.params.id);const n=P.limit(req.query.limit,30,15),cur=P.cursor(req.query.cursor);const f={postId:O(req.params.id),statu"
+Client,GET,/api/community/search,apps/client/api/src/community/routes.js:28,"wrap(async(req,res,s)=>{const q=P.text(req.query.q,100,2),n=P.limit(req.query.limit,20,12);const f={status:'published'};if(req.query.category)f.category=P.text("
+Client,GET,/api/community/me,apps/client/api/src/community/routes.js:29,"...auth,wrap(async(req,res,s)=>{const p=req.userRole==='provider'?await Provider.findOne({userId:req.userId}).select('isApproved _id').lean():null;send(res,{can"
+Client,POST,/api/community/comment-states,apps/client/api/src/community/routes.js:30,"...write('states',120),wrap(async(req,res,s)=>{const ids=req.body.ids;if(!Array.isArray(ids)||ids.length>30)throw P.fail(400,'Invalid IDs');const rows=await s.C"
+Client,POST,/api/community/states,apps/client/api/src/community/routes.js:31,"...write('states',120),wrap(async(req,res,s)=>{const ids=req.body.ids;if(!Array.isArray(ids)||ids.length>30)throw P.fail(400,'Invalid IDs');const postIds=ids.ma"
+Client,GET,/api/community/saved,apps/client/api/src/community/routes.js:32,"...auth,wrap(async(req,res,s)=>{const n=P.limit(req.query.limit),cur=P.cursor(req.query.cursor);const rows=await s.Bookmark.find({userId:req.userId,...(cur?{_id"
+Client,GET,/api/community/following,apps/client/api/src/community/routes.js:33,"...auth,wrap(async(req,res,s)=>{const n=P.limit(req.query.limit),cur=P.cursor(req.query.cursor);const follows=await s.Follow.find({userId:req.userId}).limit(100"
+Client,GET,/api/community/follows,apps/client/api/src/community/routes.js:34,"...auth,wrap(async(req,res,s)=>send(res,await s.Follow.find({userId:req.userId}).select('kind target -_id').limit(100).lean())))"
+Client,PUT,/api/community/follows,apps/client/api/src/community/routes.js:35,"...write('follow'),wrap(async(req,res,s)=>{const {kind,target,active}=req.body;if(!['author','category'].includes(kind)||typeof active!=='boolean')throw P.fail("
+Client,POST,/api/community/posts,apps/client/api/src/community/routes.js:36,"...write('publish',5),wrap(async(req,res,s)=>{const p=await approved(req),title=P.publicText(req.body.title,160,5),content=P.publicText(req.body.content,6000,10"
+Client,PATCH,/api/community/posts/:id,apps/client/api/src/community/routes.js:37,"...write('publish',5),wrap(async(req,res,s)=>{await approved(req);const title=P.publicText(req.body.title,160,5),content=P.publicText(req.body.content,6000,10);"
+Client,DELETE,/api/community/posts/:id,apps/client/api/src/community/routes.js:38,"...write('publish',5),wrap(async(req,res,s)=>{const r=await tx(s,async session=>{const row=await s.Post.findOneAndUpdate({_id:O(req.params.id),authorId:req.user"
+Client,PUT,/api/community/posts/:id/like,apps/client/api/src/community/routes.js:39,"...write('like',90),wrap(async(req,res,s)=>{if(typeof req.body.active!=='boolean')throw P.fail(400,'Invalid reaction');const active=req.body.active;const result"
+Client,PUT,/api/community/posts/:id/save,apps/client/api/src/community/routes.js:40,"...write('save',90),wrap(async(req,res,s)=>{if(typeof req.body.active!=='boolean')throw P.fail(400,'Invalid bookmark');const active=req.body.active;await tx(s,a"
+Client,POST,/api/community/posts/:id/comments,apps/client/api/src/community/routes.js:41,"...write('comment',15),wrap(async(req,res,s)=>{const content=P.publicText(req.body.content,1500);const c=await tx(s,async session=>{const row=await post(s,req.p"
+Client,PATCH,/api/community/comments/:id,apps/client/api/src/community/routes.js:42,"...write('comment',15),wrap(async(req,res,s)=>{const c=await s.Comment.findOne({_id:O(req.params.id),authorId:req.userId,status:'published'});if(!c)throw P.fail"
+Client,DELETE,/api/community/comments/:id,apps/client/api/src/community/routes.js:43,"...write('comment',15),wrap(async(req,res,s)=>{await tx(s,async session=>{const c=await s.Comment.findOneAndUpdate({_id:O(req.params.id),authorId:req.userId,sta"
+Client,POST,/api/community/posts/:id/report,apps/client/api/src/community/routes.js:44,"...write('report',5),wrap(async(req,res,s)=>{const reason=req.body.reason;if(!P.reasons.includes(reason))throw P.fail(400,'Invalid reason');const details=req.bo"
+Client,POST,/api/community/uploads,apps/client/api/src/community/routes.js:48,"...write('upload',8),async(req,res,next)=>{try{await approved(req);next();}catch(e){next(e);}},boundUploads,upload,wrap(async(req,res,s)=>{if(!req.file||!['imag"
+Client,GET,/api/community/uploads/:id,apps/client/api/src/community/routes.js:49,"...auth,wrap(async(req,res,s)=>{const row=await s.Upload.findOne({_id:O(req.params.id),userId:req.userId}).select('status').lean();if(!row)throw P.fail(404,'Ima"
+Client,GET,/,apps/client/api/src/app.js:72,"(req, res) => {"
+Admin,GET,/api/v1/health,apps/admin/api/src/routes/index.js:27,healthController.getHealth)
+Admin,POST,/api/v1/auth/login,apps/admin/api/src/routes/authRoutes.js:18,"loginLimiter, authValidator.login, authController.login)"
+Admin,POST,/api/v1/auth/mfa/verify,apps/admin/api/src/routes/authRoutes.js:19,"mfaLimiter, mfaController.verify); // second step: mfaToken from login + the code"
+Admin,POST,/api/v1/auth/mfa/enroll/start,apps/admin/api/src/routes/authRoutes.js:21,"mfaLimiter, mfaController.enrollStart)"
+Admin,POST,/api/v1/auth/mfa/enroll/confirm,apps/admin/api/src/routes/authRoutes.js:22,"mfaLimiter, mfaController.enrollConfirm)"
+Admin,POST,/api/v1/auth/refresh,apps/admin/api/src/routes/authRoutes.js:23,"checkOrigin, authController.refresh)"
+Admin,GET,/api/v1/auth/me,apps/admin/api/src/routes/authRoutes.js:27,authController.getMe)
+Admin,PATCH,/api/v1/auth/change-password,apps/admin/api/src/routes/authRoutes.js:28,"reauthLimiter, reauthenticate, authValidator.changePassword, authController.changeMyPassword)"
+Admin,POST,/api/v1/auth/logout,apps/admin/api/src/routes/authRoutes.js:29,authController.logout)
+Admin,POST,/api/v1/auth/logout-all,apps/admin/api/src/routes/authRoutes.js:30,authController.logoutAll)
+Admin,GET,/api/v1/auth/sessions,apps/admin/api/src/routes/authRoutes.js:31,authController.getMySessions)
+Admin,DELETE,/api/v1/auth/sessions/:id,apps/admin/api/src/routes/authRoutes.js:32,authController.revokeSession)
+Admin,POST,/api/v1/auth/mfa/setup,apps/admin/api/src/routes/authRoutes.js:35,"reauthLimiter, reauthenticate, mfaController.setup)"
+Admin,POST,/api/v1/auth/mfa/enable,apps/admin/api/src/routes/authRoutes.js:36,"mfaLimiter, mfaController.enable)"
+Admin,POST,/api/v1/auth/mfa/disable,apps/admin/api/src/routes/authRoutes.js:37,"reauthLimiter, reauthenticate, mfaController.disable)"
+Admin,POST,/api/v1/auth/mfa/recovery-codes,apps/admin/api/src/routes/authRoutes.js:38,"reauthLimiter, reauthenticate, mfaController.regenerateRecoveryCodes)"
+Admin,GET,/api/v1/staff/:id,apps/admin/api/src/routes/staffRoutes.js:25,staffController.getStaff)
+Admin,PATCH,/api/v1/staff/:id/permissions,apps/admin/api/src/routes/staffRoutes.js:26,"sensitive, staffValidator.permissions, staffController.updatePermissions)"
+Admin,PATCH,/api/v1/staff/:id/role,apps/admin/api/src/routes/staffRoutes.js:27,"sensitive, staffValidator.role, staffController.updateRole)"
+Admin,PATCH,/api/v1/staff/:id/deactivate,apps/admin/api/src/routes/staffRoutes.js:28,"sensitive, staffController.deactivateStaff)"
+Admin,PATCH,/api/v1/staff/:id/reactivate,apps/admin/api/src/routes/staffRoutes.js:29,"sensitive, staffController.reactivateStaff)"
+Admin,PATCH,/api/v1/staff/:id/mfa/reset,apps/admin/api/src/routes/staffRoutes.js:30,"sensitive, staffController.resetMfa)"
+Admin,GET,/api/v1/audit-logs,apps/admin/api/src/routes/auditRoutes.js:12,"protect, restrictTo('owner'), auditValidator.list, auditController.getAuditLogs)"
+Admin,GET,/api/v1/provider-applications/assistance,apps/admin/api/src/routes/providerApplicationRoutes.js:23,"review, assistance.list('provider'))"
+Admin,PATCH,/api/v1/provider-applications/assistance/:id,apps/admin/api/src/routes/providerApplicationRoutes.js:24,"review, assistance.act('provider'))"
+Admin,GET,/api/v1/provider-applications,apps/admin/api/src/routes/providerApplicationRoutes.js:25,"review, applicationValidator.list, controller.getAllApplications)"
+Admin,GET,/api/v1/provider-applications/:id,apps/admin/api/src/routes/providerApplicationRoutes.js:26,"review, controller.getApplication)"
+Admin,POST,/api/v1/provider-applications/:id/identity-selfie,apps/admin/api/src/routes/providerApplicationRoutes.js:27,"review, controller.getIdentitySelfie)"
+Admin,PATCH,/api/v1/provider-applications/:id/start-review,apps/admin/api/src/routes/providerApplicationRoutes.js:29,"review, controller.startReview)"
+Admin,PATCH,/api/v1/provider-applications/:id/require-interview,apps/admin/api/src/routes/providerApplicationRoutes.js:30,"review, controller.requireInterview)"
+Admin,PATCH,/api/v1/provider-applications/:id/approve,apps/admin/api/src/routes/providerApplicationRoutes.js:31,"review, controller.approveApplication)"
+Admin,PATCH,/api/v1/provider-applications/:id/reject,apps/admin/api/src/routes/providerApplicationRoutes.js:32,"review, applicationValidator.reject, controller.rejectApplication)"
+Admin,PATCH,/api/v1/provider-applications/:id/account,apps/admin/api/src/routes/providerApplicationRoutes.js:33,"legacyProvider, controller.setProviderAccount)"
+Admin,PATCH,/api/v1/provider-applications/:id/documents/:docId/approve,apps/admin/api/src/routes/providerApplicationRoutes.js:35,"review, controller.approveDocument)"
+Admin,PATCH,/api/v1/provider-applications/:id/documents/:docId/reject,apps/admin/api/src/routes/providerApplicationRoutes.js:36,"review, applicationValidator.reject, controller.rejectDocument)"
+Admin,GET,/api/v1/provider-applications/:id/documents/:docId/download-url,apps/admin/api/src/routes/providerApplicationRoutes.js:38,"review, controller.getDocumentDownloadUrl)"
+Admin,POST,/api/v1/provider-applications/:id/interviews,apps/admin/api/src/routes/providerApplicationRoutes.js:41,"interview, assessmentValidator.schedule('interviewType', 'interview'), interviews.schedule)"
+Admin,PATCH,/api/v1/provider-applications/:id/interviews/:itemId,apps/admin/api/src/routes/providerApplicationRoutes.js:42,"interview, assessmentValidator.update, interviews.update)"
+Admin,POST,/api/v1/provider-applications/:id/interviews/:itemId/reschedule,apps/admin/api/src/routes/providerApplicationRoutes.js:43,"interview, interviews.reschedule)"
+Admin,PATCH,/api/v1/provider-applications/:id/interviews/:itemId/reschedule-request,apps/admin/api/src/routes/providerApplicationRoutes.js:44,"interview, assessmentValidator.reviewReschedule, interviews.reviewReschedule)"
+Admin,POST,/api/v1/provider-applications/:id/exams,apps/admin/api/src/routes/providerApplicationRoutes.js:46,"legacyProvider, assessmentValidator.schedule('examType', 'practical exam'), exams.schedule)"
+Admin,PATCH,/api/v1/provider-applications/:id/exams/:itemId,apps/admin/api/src/routes/providerApplicationRoutes.js:47,"legacyProvider, assessmentValidator.update, exams.update)"
+Admin,POST,/api/v1/provider-applications/:id/exams/:itemId/reschedule,apps/admin/api/src/routes/providerApplicationRoutes.js:48,"legacyProvider, exams.reschedule)"
+Admin,GET,/api/v1/interview-workspace,apps/admin/api/src/routes/interviewWorkspaceRoutes.js:16,"catchAsync(async(req,res)=>{"
+Admin,GET,/api/v1/interview-workspace/:id,apps/admin/api/src/routes/interviewWorkspaceRoutes.js:21,"catchAsync(async(req,res)=>{"
+Admin,PATCH,/api/v1/professions/:id/activate,apps/admin/api/src/routes/professionRoutes.js:25,"editors, controller.activateProfession)"
+Admin,PATCH,/api/v1/professions/:id/deactivate,apps/admin/api/src/routes/professionRoutes.js:26,"editors, controller.deactivateProfession)"
+Admin,GET,/api/v1/dashboard,apps/admin/api/src/routes/dashboardRoutes.js:10,"protect, dashboardController.getDashboard)"
+Admin,GET,/api/v1/notifications/changes,apps/admin/api/src/routes/notificationRoutes.js:9,"controller.waitForChanges,protect,controller.changes)"
+Admin,GET,/api/v1/notifications,apps/admin/api/src/routes/notificationRoutes.js:11,controller.list)
+Admin,PATCH,/api/v1/notifications/read-all,apps/admin/api/src/routes/notificationRoutes.js:12,controller.markAllRead)
+Admin,PATCH,/api/v1/notifications/:id/read,apps/admin/api/src/routes/notificationRoutes.js:13,controller.markRead)
+Admin,GET,/api/v1/patient-verifications/assistance,apps/admin/api/src/routes/patientVerificationRoutes.js:19,assistance.list('patient'))
+Admin,PATCH,/api/v1/patient-verifications/assistance/:id,apps/admin/api/src/routes/patientVerificationRoutes.js:20,assistance.act('patient'))
+Admin,GET,/api/v1/patient-verifications,apps/admin/api/src/routes/patientVerificationRoutes.js:21,"patientValidator.listVerifications, controller.getAllVerifications)"
+Admin,GET,/api/v1/patient-verifications/:id,apps/admin/api/src/routes/patientVerificationRoutes.js:22,controller.getVerification)
+Admin,PATCH,/api/v1/patient-verifications/:id/approve,apps/admin/api/src/routes/patientVerificationRoutes.js:23,controller.approveVerification)
+Admin,PATCH,/api/v1/patient-verifications/:id/reject,apps/admin/api/src/routes/patientVerificationRoutes.js:24,"patientValidator.reject, controller.rejectVerification)"
+Admin,GET,/api/v1/patients,apps/admin/api/src/routes/patientRoutes.js:15,"patientValidator.listPatients, controller.getAllPatients)"
+Admin,GET,/api/v1/patients/:id,apps/admin/api/src/routes/patientRoutes.js:16,controller.getPatient)
+Admin,GET,/api/v1/patients/:id/medical,apps/admin/api/src/routes/patientRoutes.js:17,"requirePermission('medical'), controller.getPatientMedical)"
+Admin,POST,/api/v1/patients/:id/medical/review,apps/admin/api/src/routes/patientRoutes.js:18,"requirePermission('medical'), controller.reviewPatientMedical)"
+Admin,PATCH,/api/v1/patients/:id/account,apps/admin/api/src/routes/patientRoutes.js:19,controller.setPatientAccount)
+Admin,PATCH,/api/v1/service-categories/:id/activate,apps/admin/api/src/routes/serviceCategoryRoutes.js:16,"editors, controller.activate)"
+Admin,PATCH,/api/v1/service-categories/:id/deactivate,apps/admin/api/src/routes/serviceCategoryRoutes.js:17,"editors, controller.deactivate)"
+Admin,PATCH,/api/v1/service-catalog/:id/publish,apps/admin/api/src/routes/serviceCatalogRoutes.js:18,"editors, controller.publishItem)"
+Admin,PATCH,/api/v1/service-catalog/:id/activate,apps/admin/api/src/routes/serviceCatalogRoutes.js:19,"editors, controller.activateItem)"
+Admin,PATCH,/api/v1/service-catalog/:id/deactivate,apps/admin/api/src/routes/serviceCatalogRoutes.js:20,"editors, controller.deactivateItem)"
+Admin,PATCH,/api/v1/service-catalog/:id/archive,apps/admin/api/src/routes/serviceCatalogRoutes.js:21,"editors, controller.archiveItem)"
+Admin,POST,/api/v1/catalog-media,apps/admin/api/src/routes/catalogMediaRoutes.js:10,"protect, requirePermission('services'), restrictTo('owner','super-admin')"
+Admin,GET,/api/v1/service-applications,apps/admin/api/src/routes/serviceApplicationRoutes.js:18,"read, validator.list, controller.list)"
+Admin,GET,/api/v1/service-applications/:id,apps/admin/api/src/routes/serviceApplicationRoutes.js:19,"read, controller.detail)"
+Admin,GET,/api/v1/service-applications/:id/documents/:docId/download-url,apps/admin/api/src/routes/serviceApplicationRoutes.js:22,"review, controller.getDocumentDownloadUrl)"
+Admin,PATCH,/api/v1/service-applications/:id/documents/:docId/approve,apps/admin/api/src/routes/serviceApplicationRoutes.js:23,"review, controller.approveDocument)"
+Admin,PATCH,/api/v1/service-applications/:id/documents/:docId/accept,apps/admin/api/src/routes/serviceApplicationRoutes.js:24,"review, controller.approveDocument)"
+Admin,PATCH,/api/v1/service-applications/:id/documents/:docId/reject,apps/admin/api/src/routes/serviceApplicationRoutes.js:25,"review, validator.rejectDocument, controller.rejectDocument)"
+Admin,POST,/api/v1/service-applications/:id/notes,apps/admin/api/src/routes/serviceApplicationRoutes.js:26,"review, validator.addNote, controller.addNote)"
+Admin,PATCH,/api/v1/service-applications/:id/start-review,apps/admin/api/src/routes/serviceApplicationRoutes.js:29,"review, controller.startReview)"
+Admin,PATCH,/api/v1/service-applications/:id/requirements/approve,apps/admin/api/src/routes/serviceApplicationRoutes.js:30,"review, validator.approveRequirements, controller.approveRequirements)"
+Admin,PATCH,/api/v1/service-applications/:id/request-info,apps/admin/api/src/routes/serviceApplicationRoutes.js:31,"review, validator.requestInfo, controller.requestInfo)"
+Admin,PATCH,/api/v1/service-applications/:id/assessment,apps/admin/api/src/routes/serviceApplicationRoutes.js:32,"review, practical, validator.setAssessment, controller.setAssessment)"
+Admin,POST,/api/v1/service-applications/:id/practical-exams,apps/admin/api/src/routes/serviceApplicationRoutes.js:35,"practical, validator.schedulePractical, controller.schedulePractical)"
+Admin,PATCH,/api/v1/service-applications/:id/practical-exams/:examId,apps/admin/api/src/routes/serviceApplicationRoutes.js:36,"practical, validator.schedulePractical, controller.updatePractical)"
+Admin,PATCH,/api/v1/service-applications/:id/practical-exams/:examId/reschedule,apps/admin/api/src/routes/serviceApplicationRoutes.js:37,"practical, validator.schedulePractical, controller.updatePractical)"
+Admin,POST,/api/v1/service-applications/:id/practical-exams/:examId/reschedule,apps/admin/api/src/routes/serviceApplicationRoutes.js:38,"practical, validator.schedulePractical, controller.updatePractical)"
+Admin,PATCH,/api/v1/service-applications/:id/practical-exams/:examId/start,apps/admin/api/src/routes/serviceApplicationRoutes.js:39,"practical, controller.startPractical)"
+Admin,PATCH,/api/v1/service-applications/:id/practical-exams/:examId/result,apps/admin/api/src/routes/serviceApplicationRoutes.js:40,"practical, validator.recordResult, controller.recordPracticalResult)"
+Admin,PATCH,/api/v1/service-applications/:id/practical-exams/:examId/cancel,apps/admin/api/src/routes/serviceApplicationRoutes.js:41,"practical, controller.cancelPractical)"
+Admin,PATCH,/api/v1/service-applications/:id/practical-exams/:examId/reschedule-request,apps/admin/api/src/routes/serviceApplicationRoutes.js:42,"practical, validator.reviewReschedule, controller.reviewPracticalReschedule)"
+Admin,POST,/api/v1/service-applications/:id/online-exam,apps/admin/api/src/routes/serviceApplicationRoutes.js:45,"review, controller.onlineExamDeprecated)"
+Admin,PATCH,/api/v1/service-applications/:id/retake,apps/admin/api/src/routes/serviceApplicationRoutes.js:48,"review, practical, validator.retake, controller.allowRetake)"
+Admin,PATCH,/api/v1/service-applications/:id/approve,apps/admin/api/src/routes/serviceApplicationRoutes.js:49,"review, controller.approve)"
+Admin,PATCH,/api/v1/service-applications/:id/reject,apps/admin/api/src/routes/serviceApplicationRoutes.js:50,"review, validator.reject, controller.reject)"
+Admin,PATCH,/api/v1/service-applications/:id/revoke,apps/admin/api/src/routes/serviceApplicationRoutes.js:51,
+Admin,GET,/api/v1/service-accesses,apps/admin/api/src/routes/serviceApplicationRoutes.js:18,"read, validator.list, controller.list)"
+Admin,GET,/api/v1/service-accesses/:id,apps/admin/api/src/routes/serviceApplicationRoutes.js:19,"read, controller.detail)"
+Admin,GET,/api/v1/service-accesses/:id/documents/:docId/download-url,apps/admin/api/src/routes/serviceApplicationRoutes.js:22,"review, controller.getDocumentDownloadUrl)"
+Admin,PATCH,/api/v1/service-accesses/:id/documents/:docId/approve,apps/admin/api/src/routes/serviceApplicationRoutes.js:23,"review, controller.approveDocument)"
+Admin,PATCH,/api/v1/service-accesses/:id/documents/:docId/accept,apps/admin/api/src/routes/serviceApplicationRoutes.js:24,"review, controller.approveDocument)"
+Admin,PATCH,/api/v1/service-accesses/:id/documents/:docId/reject,apps/admin/api/src/routes/serviceApplicationRoutes.js:25,"review, validator.rejectDocument, controller.rejectDocument)"
+Admin,POST,/api/v1/service-accesses/:id/notes,apps/admin/api/src/routes/serviceApplicationRoutes.js:26,"review, validator.addNote, controller.addNote)"
+Admin,PATCH,/api/v1/service-accesses/:id/start-review,apps/admin/api/src/routes/serviceApplicationRoutes.js:29,"review, controller.startReview)"
+Admin,PATCH,/api/v1/service-accesses/:id/requirements/approve,apps/admin/api/src/routes/serviceApplicationRoutes.js:30,"review, validator.approveRequirements, controller.approveRequirements)"
+Admin,PATCH,/api/v1/service-accesses/:id/request-info,apps/admin/api/src/routes/serviceApplicationRoutes.js:31,"review, validator.requestInfo, controller.requestInfo)"
+Admin,PATCH,/api/v1/service-accesses/:id/assessment,apps/admin/api/src/routes/serviceApplicationRoutes.js:32,"review, practical, validator.setAssessment, controller.setAssessment)"
+Admin,POST,/api/v1/service-accesses/:id/practical-exams,apps/admin/api/src/routes/serviceApplicationRoutes.js:35,"practical, validator.schedulePractical, controller.schedulePractical)"
+Admin,PATCH,/api/v1/service-accesses/:id/practical-exams/:examId,apps/admin/api/src/routes/serviceApplicationRoutes.js:36,"practical, validator.schedulePractical, controller.updatePractical)"
+Admin,PATCH,/api/v1/service-accesses/:id/practical-exams/:examId/reschedule,apps/admin/api/src/routes/serviceApplicationRoutes.js:37,"practical, validator.schedulePractical, controller.updatePractical)"
+Admin,POST,/api/v1/service-accesses/:id/practical-exams/:examId/reschedule,apps/admin/api/src/routes/serviceApplicationRoutes.js:38,"practical, validator.schedulePractical, controller.updatePractical)"
+Admin,PATCH,/api/v1/service-accesses/:id/practical-exams/:examId/start,apps/admin/api/src/routes/serviceApplicationRoutes.js:39,"practical, controller.startPractical)"
+Admin,PATCH,/api/v1/service-accesses/:id/practical-exams/:examId/result,apps/admin/api/src/routes/serviceApplicationRoutes.js:40,"practical, validator.recordResult, controller.recordPracticalResult)"
+Admin,PATCH,/api/v1/service-accesses/:id/practical-exams/:examId/cancel,apps/admin/api/src/routes/serviceApplicationRoutes.js:41,"practical, controller.cancelPractical)"
+Admin,PATCH,/api/v1/service-accesses/:id/practical-exams/:examId/reschedule-request,apps/admin/api/src/routes/serviceApplicationRoutes.js:42,"practical, validator.reviewReschedule, controller.reviewPracticalReschedule)"
+Admin,POST,/api/v1/service-accesses/:id/online-exam,apps/admin/api/src/routes/serviceApplicationRoutes.js:45,"review, controller.onlineExamDeprecated)"
+Admin,PATCH,/api/v1/service-accesses/:id/retake,apps/admin/api/src/routes/serviceApplicationRoutes.js:48,"review, practical, validator.retake, controller.allowRetake)"
+Admin,PATCH,/api/v1/service-accesses/:id/approve,apps/admin/api/src/routes/serviceApplicationRoutes.js:49,"review, controller.approve)"
+Admin,PATCH,/api/v1/service-accesses/:id/reject,apps/admin/api/src/routes/serviceApplicationRoutes.js:50,"review, validator.reject, controller.reject)"
+Admin,PATCH,/api/v1/service-accesses/:id/revoke,apps/admin/api/src/routes/serviceApplicationRoutes.js:51,
+Admin,GET,/api/v1/online-exams/attempts,apps/admin/api/src/routes/onlineExamRoutes.js:17,"validator.attempts, controller.attempts)"
+Admin,GET,/api/v1/online-exams/attempts/:attemptId,apps/admin/api/src/routes/onlineExamRoutes.js:18,controller.attempt)
+Admin,PATCH,/api/v1/online-exams/attempts/:attemptId/grade,apps/admin/api/src/routes/onlineExamRoutes.js:19,"validator.grade, controller.grade)"
+Admin,PATCH,/api/v1/online-exams/attempts/:attemptId/release,apps/admin/api/src/routes/onlineExamRoutes.js:20,controller.releaseAttempt)
+Admin,PATCH,/api/v1/online-exams/question-bank/:questionId/archive,apps/admin/api/src/routes/onlineExamRoutes.js:24,"editors, controller.bankArchive)"
+Admin,GET,/api/v1/online-exams/:id/preview,apps/admin/api/src/routes/onlineExamRoutes.js:28,controller.preview)
+Admin,PATCH,/api/v1/online-exams/:id/publish,apps/admin/api/src/routes/onlineExamRoutes.js:29,"editors, controller.publish)"
+Admin,PATCH,/api/v1/online-exams/:id/archive,apps/admin/api/src/routes/onlineExamRoutes.js:30,"editors, controller.archive)"
+Admin,GET,/api/v1/patient-requests,apps/admin/api/src/routes/patientRequestRoutes.js:12,controller.list)
+Admin,GET,/api/v1/patient-requests/:id,apps/admin/api/src/routes/patientRequestRoutes.js:13,controller.detail)
+Admin,GET,/api/v1/service-cards,apps/admin/api/src/routes/serviceCardRoutes.js:12,"validator.listCards, controller.getAllCards)"
+Admin,GET,/api/v1/balance/providers,apps/admin/api/src/routes/balanceRoutes.js:21,"validator.listProviders, controller.getProviders)"
+Admin,GET,/api/v1/balance/providers/:providerId,apps/admin/api/src/routes/balanceRoutes.js:22,controller.getProvider)
+Admin,POST,/api/v1/balance/providers/:providerId/adjustments,apps/admin/api/src/routes/balanceRoutes.js:23,"seniors, movesMoney, validator.adjustment, controller.adjust)"
+Admin,GET,/api/v1/balance/ledger,apps/admin/api/src/routes/balanceRoutes.js:25,"validator.ledger, controller.getLedger)"
+Admin,GET,/api/v1/balance/top-ups,apps/admin/api/src/routes/balanceRoutes.js:27,"validator.listTopups, controller.getTopups)"
+Admin,POST,/api/v1/balance/top-ups,apps/admin/api/src/routes/balanceRoutes.js:28,"movesMoney, validator.recordDirect, controller.recordDirect)"
+Admin,GET,/api/v1/balance/top-ups/:id,apps/admin/api/src/routes/balanceRoutes.js:29,controller.getTopup)
+Admin,PATCH,/api/v1/balance/top-ups/:id/record,apps/admin/api/src/routes/balanceRoutes.js:30,"movesMoney, validator.record, controller.recordTopup)"
+Admin,PATCH,/api/v1/balance/top-ups/:id/reject,apps/admin/api/src/routes/balanceRoutes.js:31,"validator.rejectTopup, controller.rejectTopup)"
+Admin,GET,/api/v1/balance/reconciliation,apps/admin/api/src/routes/balanceRoutes.js:33,"seniors, controller.getReconciliation)"
+Admin,GET,/api/v1/simulation-finance,apps/admin/api/src/routes/simulationFinanceRoutes.js:9,"catchAsync(async(req,res)=>{"
+Admin,GET,/api/v1/bookings,apps/admin/api/src/routes/bookingRoutes.js:15,"bookingValidator.list, controller.getAllBookings)"
+Admin,GET,/api/v1/bookings/:id,apps/admin/api/src/routes/bookingRoutes.js:16,controller.getBooking)
+Admin,GET,/api/v1/reports/overview,apps/admin/api/src/routes/reportRoutes.js:13,"reportValidator.range, controller.getOverview)"
+Admin,GET,/api/v1/reports/bookings,apps/admin/api/src/routes/reportRoutes.js:14,"reportValidator.series, controller.getBookings)"
+Admin,GET,/api/v1/reports/revenue,apps/admin/api/src/routes/reportRoutes.js:15,"reportValidator.series, controller.getRevenue)"
+Admin,GET,/api/v1/reports/top-services,apps/admin/api/src/routes/reportRoutes.js:16,"reportValidator.top, controller.getTopServices)"
+Admin,GET,/api/v1/reports/top-providers,apps/admin/api/src/routes/reportRoutes.js:17,"reportValidator.top, controller.getTopProviders)"
+Admin,GET,/api/v1/feedback/reports,apps/admin/api/src/routes/feedbackRoutes.js:29,"wrap(async(req,res)=>{const {page,limit,skip}=pageOf(req.query),f={};for(const [key,allowed] of Object.entries({status:states,category:categories,reporterRole:["
+Admin,GET,/api/v1/feedback/reports/:id,apps/admin/api/src/routes/feedbackRoutes.js:30,"wrap(async(req,res)=>{const c=await getCase(req.params.id);const booking=await Booking.findById(c.bookingId).select('status scheduledAt catalogId serviceId pati"
+Admin,PATCH,/api/v1/feedback/reports/:id,apps/admin/api/src/routes/feedbackRoutes.js:31,"wrap(async(req,res)=>{const id=req.params.id;const result=await transaction(async session=>{const c=await getCase(id,session);if(c.events.length>=300)fail(409,'"
+Admin,GET,/api/v1/feedback/reports/:id/evidence/:attachmentId,apps/admin/api/src/routes/feedbackRoutes.js:32,"wrap(async(req,res)=>{const c=await getCase(req.params.id);const a=c.events.flatMap(e=>e.attachments||[]).find(a=>String(a._id)===req.params.attachmentId);if(!a"
+Admin,GET,/api/v1/feedback/reviews,apps/admin/api/src/routes/feedbackRoutes.js:33,"wrap(async(req,res)=>{const {page,limit,skip}=pageOf(req.query),f={};if(req.query.visibility){if(!['published','hidden','rejected'].includes(req.query.visibilit"
+Admin,GET,/api/v1/feedback/reviews/:id,apps/admin/api/src/routes/feedbackRoutes.js:34,"wrap(async(req,res)=>{if(!validId(req.params.id))fail(404,'Review not found.');const r=await Rating.findById(req.params.id).populate('providerProfileId','fullNa"
+Admin,PATCH,/api/v1/feedback/reviews/:id,apps/admin/api/src/routes/feedbackRoutes.js:35,"wrap(async(req,res)=>{if(!validId(req.params.id))fail(404,'Review not found.');const next=req.body?.visibility;if(!['published','hidden','rejected'].includes(ne"
+Admin,GET,/api/v1/community/posts,apps/admin/api/src/community/routes.js:7,"wrap(async(req,res,s)=>{const n=P.limit(req.query.limit,30,20);send(res,result(await s.Post.find(page(req,{status:'published'})).select('title category language"
+Admin,GET,/api/v1/community/reports,apps/admin/api/src/community/routes.js:8,"requirePermission('community_reports'),wrap(async(req,res,s)=>{const n=P.limit(req.query.limit,30,20);const status=req.query.status||'pending';if(!['pending','r"
+Admin,GET,/api/v1/community/posts/:id,apps/admin/api/src/community/routes.js:9,"wrap(async(req,res,s)=>{const post=await s.Post.findById(O(req.params.id)).lean();if(!post||(post.status!=='published'&&!['community_reports','community_delete_"
+Admin,DELETE,/api/v1/community/posts/:id,apps/admin/api/src/community/routes.js:10,"requirePermission('community_delete_posts'),wrap(async(req,res,s)=>{await tx(s,async session=>{const p=await s.Post.findOneAndUpdate({_id:O(req.params.id),statu"
+Admin,POST,/api/v1/community/reports/:id/dismiss,apps/admin/api/src/community/routes.js:11,"requirePermission('community_reports'),wrap(async(req,res,s)=>{await tx(s,async session=>{const r=await s.Report.findOneAndUpdate({_id:O(req.params.id),status:'"
+Admin,PATCH,/api/v1/community/posts/:id,apps/admin/api/src/community/routes.js:12,"wrap(async(req,res,s)=>{const patch={};if(typeof req.body?.locked==='boolean'){if(!req.staff.hasPermission('community_lock'))throw P.fail(403,'Insufficient perm"
+Admin,DELETE,/api/v1/community/comments/:id,apps/admin/api/src/community/routes.js:13,"requirePermission('community_delete_comments'),wrap(async(req,res,s)=>{await tx(s,async session=>{const c=await s.Comment.findOneAndUpdate({_id:O(req.params.id)"
+Admin,GET,/api/v1/community/audit,apps/admin/api/src/community/routes.js:14,"requirePermission('community_audit'),restrictTo('owner','super-admin'),wrap(async(req,res,s)=>{const n=P.limit(req.query.limit,30,20);send(res,result(await s.Au"
+Admin,GET,/api/v1/community/categories,apps/admin/api/src/community/routes.js:15,"wrap(async(req,res,s)=>send(res,await s.Category.find().limit(50).lean())))"
+Admin,PUT,/api/v1/community/categories/:slug,apps/admin/api/src/community/routes.js:16,"requirePermission('community_categories'),wrap(async(req,res,s)=>{const slug=P.text(req.params.slug,50);if(!/^[a-z0-9-]+$/.test(slug)||typeof req.body?.active!="

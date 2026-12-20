@@ -1,0 +1,274 @@
+/* Tabibi Go — Authentication: photo mosaic, accent type and step motion.
+   Colors come only from tokens (mosaic tokens in globals.css, see tokens-to-add.css). */
+
+/* Inside the components layer, so Tailwind utilities (e.g. lg:hidden) still win. */
+@layer components {
+  /* ---------- Accent word in titles ---------- */
+  .auth-accent {
+    font-family: var(--font-accent-en), serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.12em;
+    letter-spacing: -0.01em;
+  }
+
+  :lang(ar) .auth-accent {
+    font-family: var(--font-accent-ar), serif;
+    font-style: normal;
+    font-size: 1.15em;
+    letter-spacing: 0;
+  }
+
+  /* ---------- Mosaic panel (desktop) ---------- */
+  .auth-mosaic-panel {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding: 16px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .auth-mosaic {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    width: min(calc((100dvh - 32px) * 0.75), 48vw);
+    aspect-ratio: 3 / 4;
+  }
+
+  /* ---------- Tiles ---------- */
+  .auth-tile {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--tile);
+  }
+
+  .auth-tone--mist {
+    --tile: var(--mosaic-mist);
+  }
+  .auth-tone--teal {
+    --tile: var(--mosaic-teal);
+  }
+  .auth-tone--deep {
+    --tile: var(--mosaic-teal-deep);
+  }
+  .auth-tone--peach {
+    --tile: var(--mosaic-peach);
+  }
+
+  /* Shapes use logical corners (start/end), so the mosaic mirrors in RTL. */
+  .auth-tile--circle {
+    border-radius: 50%;
+  }
+  .auth-tile--arch {
+    border-start-start-radius: 50%;
+    border-start-end-radius: 50%;
+  }
+  .auth-tile--bowl {
+    border-end-start-radius: 50%;
+    border-end-end-radius: 50%;
+  }
+  .auth-tile--leaf-ss {
+    border-start-start-radius: 100%;
+  }
+  .auth-tile--leaf-se {
+    border-start-end-radius: 100%;
+  }
+  .auth-tile--leaf-es {
+    border-end-start-radius: 100%;
+  }
+  .auth-tile--leaf-ee {
+    border-end-end-radius: 100%;
+  }
+  .auth-tile--petal {
+    border-start-start-radius: 100%;
+    border-end-end-radius: 100%;
+  }
+  /* Two cells wide: a quarter circle the size of one cell */
+  .auth-tile--wide {
+    border-start-start-radius: 50% 100%;
+  }
+
+  /* ---------- Strip (phones and tablets) ---------- */
+  .auth-strip {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .auth-strip .auth-tile {
+    width: 56px;
+    height: 56px;
+    flex: none;
+  }
+
+  /* ---------- Hand-drawn arrow ---------- */
+  .auth-squiggle {
+    position: absolute;
+    inset-inline-start: 18%;
+    top: 34%;
+    width: 36%;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  [dir='rtl'] .auth-squiggle {
+    transform: scaleX(-1);
+  }
+
+  /* ---------- Motion (state changes only; off with reduced motion) ---------- */
+  :root {
+    --auth-shift: 12px;
+  }
+
+  [dir='rtl'] {
+    --auth-shift: -12px;
+  }
+
+  .auth-loader path {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .auth-tile {
+      animation: auth-tile-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--i, 0) * 55ms);
+    }
+
+    .auth-photo {
+      animation: auth-fade 600ms ease-out both;
+    }
+
+    .auth-squiggle path {
+      stroke-dasharray: 1;
+      animation: auth-draw-in 1400ms cubic-bezier(0.65, 0, 0.35, 1) 700ms both;
+    }
+
+    .auth-squiggle .auth-squiggle-head {
+      animation-delay: 1900ms;
+      animation-duration: 300ms;
+    }
+
+    .auth-step {
+      animation: auth-step-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .auth-step-back {
+      animation: auth-step-in-back 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .auth-shake {
+      animation: auth-shake 220ms ease-in-out;
+    }
+
+    .auth-success-badge {
+      animation: auth-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .auth-loader path {
+      animation: auth-loop 1.6s ease-in-out infinite;
+    }
+
+    .auth-caret {
+      animation: auth-blink 1s steps(2, start) infinite;
+    }
+  }
+}
+
+@keyframes auth-tile-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes auth-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auth-draw-in {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes auth-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--auth-shift));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes auth-step-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--auth-shift) * -1));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes auth-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes auth-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes auth-loop {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  50% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes auth-blink {
+  to {
+    visibility: hidden;
+  }
+}

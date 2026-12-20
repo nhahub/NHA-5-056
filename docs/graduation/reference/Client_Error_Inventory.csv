@@ -1,0 +1,377 @@
+﻿Literal code,HTTP status,Literal message,Source,Line
+ACCOUNT_INACTIVE,403,Your account is not active.,apps/client/api/src/services/providerEligibility.service.js,61
+ALREADY_APPLIED,409,You already applied for this service.,apps/client/api/src/services/serviceApplication.service.js,502
+ALREADY_REQUESTED,409,You already asked for another time.,apps/client/api/src/services/serviceApplication.service.js,790
+ALREADY_SUBMITTED,409,This attempt was already submitted.,apps/client/api/src/services/onlineExam.service.js,511
+ALREADY_VERIFIED,400,Your identity is already verified.,apps/client/api/src/services/patientVerificationSubmission.service.js,24
+ALREADY_VERIFIED,409,Your identity is already verified.,apps/client/api/src/services/patientIdentityMutation.service.js,11
+APPLICATION_ALREADY_EXISTS,409,You have already applied to this request.,apps/client/api/src/services/marketplace.service.js,404
+APPLICATION_ALREADY_EXISTS,409,You have already applied to this request.,apps/client/api/src/services/marketplace.service.js,439
+APPLICATION_ALREADY_EXISTS,409,You have already applied to this request.,apps/client/api/src/services/marketplace.service.js,471
+APPLICATION_FAILED,409,You cannot automatically reapply after failing a practical assessment for this service.,apps/client/api/src/services/serviceApplication.service.js,452
+AREA_NOT_COVERED,403,This address is outside your service areas.,apps/client/api/src/services/directRequest.service.js,183
+AREA_NOT_COVERED,403,This provider does not serve this governorate.,apps/client/api/src/services/request.service.js,266
+ASSISTANCE_CHANGED,409,Assistance request changed. Refresh and try again.,apps/client/api/src/services/verificationAssistance.service.js,27
+ASSISTANCE_CHANGED,409,Assistance request changed. Refresh and try again.,apps/client/api/src/services/verificationAssistance.service.js,33
+ASSISTANCE_COOLDOWN,429,Please wait before requesting assistance again.,apps/client/api/src/services/verificationAssistance.service.js,19
+ASSISTANCE_DISABLED,404,Assistance is not enabled.,apps/client/api/src/services/verificationAssistance.service.js,10
+ATTEMPT_CONFLICT,409,Withdrawal attempt amount changed.,apps/client/api/src/services/paymentSimulation.service.js,70
+ATTEMPT_EXPIRED,400,The time of this attempt is over.,apps/client/api/src/services/onlineExam.service.js,380
+ATTEMPT_EXPIRED,400,The time of this attempt is over.,apps/client/api/src/services/onlineExam.service.js,497
+ATTEMPT_EXPIRED,400,The time of this attempt is over.,apps/client/api/src/services/onlineExam.service.js,504
+ATTEMPT_RUNNING,409,An attempt is already running. Reload the page.,apps/client/api/src/services/onlineExam.service.js,425
+AUTH_REQUIRED,401,Authentication required.,apps/client/api/src/middleware/uploadProtection.js,43
+AUTH_REQUIRED,401,Authentication required.,apps/client/api/src/utils/uploadStorageProtection.js,16
+BOOKING_NOT_PAYABLE,409,Booking is not payable.,apps/client/api/src/services/paymentSimulation.service.js,21
+BOOKING_NOT_PAYABLE,409,Provider changed.,apps/client/api/src/services/paymentSimulation.service.js,25
+CAMERA_CAPTURE_REQUIRED,400,Use the secure camera capture session.,apps/client/api/src/services/document.service.js,392
+CAMERA_CAPTURE_REQUIRED,409,Capture a new selfie through the secure camera flow.,apps/client/api/src/services/patientVerificationSubmission.service.js,39
+CAPTURE_CONSENT_REQUIRED,400,Capture consent is required.,apps/client/api/src/routes/patientCapture.routes.js,18
+CAPTURE_DISABLED,404,Capture is not enabled.,apps/client/api/src/services/patientCapture.service.js,8
+CAPTURE_DISABLED,404,Provider identity pilot is disabled.,apps/client/api/src/services/providerIdentityCapture.service.js,14
+CAPTURE_PROCESSING_UNAVAILABLE,503,Camera processing is unavailable.,apps/client/api/src/services/patientCapture.service.js,52
+CAPTURE_RATE_LIMIT,429,Wait before generating another QR code.,apps/client/api/src/services/patientCapture.service.js,17
+CAPTURE_RATE_LIMIT,429,Wait before generating another code.,apps/client/api/src/services/providerIdentityCapture.service.js,46
+CAPTURE_UNAVAILABLE,409,A recent or completed capture already exists.,apps/client/api/src/services/providerIdentityCapture.service.js,55
+CAPTURE_UNAVAILABLE,409,Capture session is unavailable. Generate a new QR code.,apps/client/api/src/services/patientCapturePolicy.js,14
+CAPTURE_UNAVAILABLE,409,Current secure ID images are required. Manual review remains available.,apps/client/api/src/services/providerIdentityCapture.service.js,41
+CHANGED_MEANWHILE,409,Application changed.,apps/client/api/src/services/serviceApplication.service.js,468
+CHANGED_MEANWHILE,409,Application changed.,apps/client/api/src/services/serviceApplication.service.js,578
+CHANGED_MEANWHILE,409,Application changed.,apps/client/api/src/services/serviceApplication.service.js,603
+CHANGED_MEANWHILE,409,Document changed.,apps/client/api/src/services/serviceApplication.service.js,588
+CHANGED_MEANWHILE,409,Service eligibility changed.,apps/client/api/src/services/serviceApplication.service.js,426
+CHANGED_MEANWHILE,409,Service eligibility changed.,apps/client/api/src/services/serviceApplication.service.js,466
+CHANGED_MEANWHILE,409,Service eligibility changed.,apps/client/api/src/services/serviceApplication.service.js,469
+CHANGED_MEANWHILE,409,This application changed meanwhile. Reload and try again.,apps/client/api/src/services/serviceApplication.service.js,486
+CHANGED_MEANWHILE,409,This application changed meanwhile. Reload and try again.,apps/client/api/src/services/serviceApplication.service.js,734
+CHANGED_MEANWHILE,409,This appointment changed meanwhile. Reload and try again.,apps/client/api/src/services/serviceApplication.service.js,782
+CHANGED_MEANWHILE,409,This appointment changed meanwhile. Reload and try again.,apps/client/api/src/services/serviceApplication.service.js,796
+CHAT_CLOSED,409,This conversation is closed.,apps/client/api/src/services/chat.service.js,133
+CHAT_UNAVAILABLE,409,Chat is not available for this booking.,apps/client/api/src/services/chat.service.js,42
+CHAT_UNAVAILABLE,409,Chat is not available for this booking.,apps/client/api/src/utils/chatPolicy.js,14
+CONCURRENT_MODIFICATION,409,Booking link failed.,apps/client/api/src/services/marketplace.service.js,63
+CONCURRENT_MODIFICATION,409,Offer changed. Refresh and try again.,apps/client/api/src/services/marketplace.service.js,739
+CONCURRENT_MODIFICATION,409,Offer changed. Refresh and try again.,apps/client/api/src/services/marketplace.service.js,790
+CONCURRENT_MODIFICATION,409,Request changed. Refresh and try again.,apps/client/api/src/services/directRequest.service.js,196
+CONCURRENT_MODIFICATION,409,Request changed. Refresh and try again.,apps/client/api/src/services/directRequest.service.js,241
+CONCURRENT_MODIFICATION,409,Request changed. Refresh and try again.,apps/client/api/src/services/directRequest.service.js,275
+CONCURRENT_MODIFICATION,409,Request changed. Refresh and try again.,apps/client/api/src/services/directRequest.service.js,322
+CONCURRENT_MODIFICATION,409,Request changed. Refresh and try again.,apps/client/api/src/services/directRequest.service.js,330
+CONCURRENT_MODIFICATION,409,Request changed. Refresh and try again.,apps/client/api/src/services/directRequest.service.js,354
+CONCURRENT_MODIFICATION,409,Request changed. Refresh and try again.,apps/client/api/src/services/marketplace.service.js,737
+CONCURRENT_MODIFICATION,409,Request changed. Refresh and try again.,apps/client/api/src/services/marketplace.service.js,761
+DATA_LOAD_FAILED,409,Patient profile no longer matches request.,apps/client/api/src/services/directRequest.service.js,233
+DATA_LOAD_FAILED,409,Patient profile no longer matches request.,apps/client/api/src/services/marketplace.service.js,733
+DESCRIPTION_TOO_LONG,400,Description must not exceed 2000 characters.,apps/client/api/src/services/request.service.js,44
+DIRECT_REQUEST_EXISTS,409,You already have an open request with this provider for this service.,apps/client/api/src/services/request.service.js,273
+DIRECT_UPLOAD_RETIRED,410,Direct evidence upload is retired. Use the secure multipart upload.,apps/client/api/src/services/document.service.js,331
+DIRECT_UPLOAD_RETIRED,410,Direct evidence upload is retired. Use the secure multipart upload.,apps/client/api/src/services/documentUpload.service.js,9
+DOCUMENTS_CHANGED,409,Required service documents changed. Upload again.,apps/client/api/src/services/serviceApplication.service.js,515
+DOCUMENT_AI_BUSY,429,Document assistance busy. Continue manually or retry later.,apps/client/api/src/document-ai/preflight.js,21
+DOCUMENT_AI_CONSENT_REQUIRED,400,Explicit consent is required.,apps/client/api/src/routes/document.routes.js,30
+DOCUMENT_AI_DISABLED,404,Document assistance unavailable.,apps/client/api/src/document-ai/preflight.js,17
+DOCUMENT_APPROVED,400,Approved documents cannot be replaced.,apps/client/api/src/services/document.service.js,226
+DOCUMENT_APPROVED,400,Approved documents cannot be replaced.,apps/client/api/src/services/serviceApplication.service.js,583
+DOCUMENT_CHANGED,409,Document changed. Refresh and try again.,apps/client/api/src/services/document.service.js,601
+DOCUMENT_CHANGED,409,Document changed; refresh and retry.,apps/client/api/src/services/document.service.js,638
+DOCUMENT_CHANGED,409,Registration changed; refresh and retry.,apps/client/api/src/services/document.service.js,437
+DOCUMENT_CHANGED,409,Registration changed; refresh and retry.,apps/client/api/src/services/document.service.js,619
+DOCUMENT_CHANGED,409,Registration changed; refresh and retry.,apps/client/api/src/services/providerEvidenceMutation.service.js,8
+DOCUMENT_EXPIRED,400,Invalid or expired document.,apps/client/api/src/services/serviceApplication.service.js,396
+DOCUMENT_EXPIRED,400,This document is already expired.,apps/client/api/src/services/document.service.js,190
+DOCUMENT_EXPIRED,400,This document is already expired.,apps/client/api/src/services/document.service.js,405
+DOCUMENT_IN_REVIEW,400,Use the service application document workflow.,apps/client/api/src/services/document.service.js,623
+DOCUMENT_IN_REVIEW,409,Identity documents are under review.,apps/client/api/src/services/patientIdentityMutation.service.js,13
+DOCUMENT_IN_REVIEW,409,Referenced evidence cannot be deleted. Contact support.,apps/client/api/src/services/document.service.js,584
+DOCUMENT_IN_REVIEW,409,Submitted documents cannot be deleted; replace them when permitted.,apps/client/api/src/services/document.service.js,626
+DOCUMENT_IN_REVIEW,409,Submitted identity documents cannot be deleted.,apps/client/api/src/services/document.service.js,597
+DOCUMENT_IN_REVIEW,409,Submitted identity documents cannot be deleted.,apps/client/api/src/services/document.service.js,627
+DOCUMENT_IN_REVIEW,409,Submitted identity documents cannot be deleted.,apps/client/api/src/services/document.service.js,628
+DOCUMENT_SLOT_CHANGED,409,Document requirements changed; refresh and retry.,apps/client/api/src/services/document.service.js,444
+DOCUMENT_SLOT_CHANGED,409,Document slot changed; refresh the checklist.,apps/client/api/src/services/document.service.js,231
+DOCUMENT_SLOT_CHANGED,409,Document slot changed; refresh the checklist.,apps/client/api/src/services/document.service.js,388
+DOCUMENT_SLOT_CHANGED,409,Document slot changed; refresh the checklist.,apps/client/api/src/services/document.service.js,445
+DUPLICATE_EVIDENCE,400,Use distinct ID and selfie images.,apps/client/api/src/services/patientVerificationSubmission.service.js,42
+EVIDENCE_ALREADY_SUBMITTED,409,Upload new evidence for this verification attempt.,apps/client/api/src/services/patientVerificationSubmission.service.js,47
+EVIDENCE_ALREADY_SUBMITTED,409,Upload new evidence for this verification attempt.,apps/client/api/src/services/patientVerificationSubmission.service.js,52
+EVIDENCE_REUPLOAD_REQUIRED,409,Please re-upload your documents using secure identity upload.,apps/client/api/src/services/patientVerificationSubmission.service.js,41
+EVIDENCE_SCAN_UNAVAILABLE,503,Evidence scanning is temporarily unavailable.,apps/client/api/src/utils/evidenceScanner.js,7
+EVIDENCE_UNSAFE,422,This file cannot be accepted. Please upload a clean copy.,apps/client/api/src/utils/evidenceScanner.js,34
+EXPIRY_REQUIRED,400,Document expiry is required.,apps/client/api/src/services/serviceApplication.service.js,395
+EXPIRY_REQUIRED,400,This document needs its expiry date.,apps/client/api/src/services/document.service.js,189
+EXPIRY_REQUIRED,400,This document needs its expiry date.,apps/client/api/src/services/document.service.js,408
+FILE_REQUIRED,400,Please attach a document file.,apps/client/api/src/services/serviceApplication.service.js,403
+FILE_REQUIRED,400,Please select a replacement file to upload.,apps/client/api/src/services/serviceApplication.service.js,554
+FINANCE_CONFIGURATION,409,Commission precision exceeds two decimal percentage places.,apps/client/api/src/utils/paymentSimulation.js,18
+FINANCE_CONFIGURATION,409,Invalid booking amount.,apps/client/api/src/utils/paymentSimulation.js,24
+FINANCE_CONFIGURATION,409,Invalid booking amount.,apps/client/api/src/utils/paymentSimulation.js,26
+FINANCE_CONFIGURATION,409,Invalid financial configuration.,apps/client/api/src/utils/paymentSimulation.js,16
+FINANCE_INCONSISTENT,409,Missing payment allocation.,apps/client/api/src/services/paymentSimulation.service.js,50
+FINANCE_INCONSISTENT,409,Payment already settled or refunded.,apps/client/api/src/services/paymentSimulation.service.js,51
+FORBIDDEN,403,Chat is only available to booking participants.,apps/client/api/src/utils/chatPolicy.js,7
+FORBIDDEN,403,Identity assistance is not available for this account.,apps/client/api/src/services/verificationAssistance.service.js,7
+FORBIDDEN,403,Patient access required.,apps/client/api/src/services/patientCapture.service.js,46
+FORBIDDEN,403,Provider access required.,apps/client/api/src/services/document.service.js,611
+FORBIDDEN,403,Provider access required.,apps/client/api/src/services/providerIdentityCapture.service.js,67
+GOVERNORATE_NOT_COVERED,400,This service is not available in your governorate.,apps/client/api/src/services/request.service.js,63
+ID_BACK_REQUIRED,400,Upload the back of your national ID.,apps/client/api/src/services/patientVerificationSubmission.service.js,12
+ID_DOCUMENT_NOT_FOUND,404,ID document not found.,apps/client/api/src/services/patientVerificationSubmission.service.js,34
+INCOMPLETE_ADDRESS,400,"Complete address (governorate, city, street) is required.",apps/client/api/src/services/request.service.js,53
+INSUFFICIENT_AVAILABLE,409,Insufficient available simulated balance.,apps/client/api/src/services/paymentSimulation.service.js,71
+INVALID_BUDGET,400,Budget must be a positive number.,apps/client/api/src/services/request.service.js,98
+INVALID_BUDGET,400,Write the amount you want to pay.,apps/client/api/src/services/request.service.js,249
+INVALID_CAPTURE,400,Capture must be a JPEG image.,apps/client/api/src/services/patientCapture.service.js,47
+INVALID_CAPTURE,400,Use a clear JPEG camera image.,apps/client/api/src/services/providerIdentityCapture.service.js,71
+INVALID_CAPTURE,400,Use a clear camera image and try again.,apps/client/api/src/services/patientCapture.service.js,58
+INVALID_CATALOG_ID,400,Invalid service ID.,apps/client/api/src/services/request.service.js,137
+INVALID_CATALOG_ID,400,Invalid service ID.,apps/client/api/src/services/request.service.js,247
+INVALID_DESCRIPTION,400,Description must be at least 10 characters.,apps/client/api/src/services/request.service.js,40
+INVALID_DOCUMENT_ID,400,Invalid document ID.,apps/client/api/src/services/document.service.js,591
+INVALID_DOCUMENT_IDS,400,Two distinct document IDs are required.,apps/client/api/src/services/patientVerificationSubmission.service.js,15
+INVALID_DOCUMENT_IDS,400,Use distinct documents.,apps/client/api/src/services/patientVerificationSubmission.service.js,18
+INVALID_DURATION,400,Duration must be a whole number of minutes between 15 and 600.,apps/client/api/src/services/directRequest.service.js,167
+INVALID_DURATION,400,Duration must be at least 15 minutes.,apps/client/api/src/services/marketplace.service.js,371
+INVALID_EVIDENCE_SIZE,400,Invalid evidence size.,apps/client/api/src/utils/evidenceScanner.js,10
+INVALID_EXPIRY,400,Invalid expiration date.,apps/client/api/src/utils/paymentSimulation.js,9
+INVALID_GOVERNORATE,400,Choose a valid governorate.,apps/client/api/src/services/request.service.js,58
+INVALID_ID,400,Invalid request or offer ID.,apps/client/api/src/services/marketplace.service.js,702
+INVALID_ID_BACK,400,Invalid ID back document.,apps/client/api/src/services/patientVerificationSubmission.service.js,13
+INVALID_ID_BACK,400,The back of the ID must be an image.,apps/client/api/src/services/document.service.js,395
+INVALID_ID_BACK,400,Upload a valid image of the back of your ID.,apps/client/api/src/services/patientVerificationSubmission.service.js,32
+INVALID_ID_DOCUMENT,400,The front of the ID must be an accepted image for two-sided verification.,apps/client/api/src/services/document.service.js,394
+INVALID_ID_DOCUMENT,400,Upload the front of your national ID.,apps/client/api/src/services/patientVerificationSubmission.service.js,36
+INVALID_OFFER_STATUS,409,Offer is no longer available.,apps/client/api/src/services/marketplace.service.js,727
+INVALID_OFFER_STATUS,409,This proposal is no longer waiting for your answer.,apps/client/api/src/services/directRequest.service.js,351
+INVALID_PREFERRED_TIME,400,Preferred start time is required.,apps/client/api/src/services/request.service.js,68
+INVALID_PRICE,400,Price must be a positive number.,apps/client/api/src/services/directRequest.service.js,299
+INVALID_PRICE,400,Price must be a positive number.,apps/client/api/src/services/marketplace.service.js,351
+INVALID_PROVIDER_ID,400,Choose a provider.,apps/client/api/src/services/request.service.js,246
+INVALID_SCHEDULE_RANGE,400,"Invalid schedule range. Use YYYY-MM-DD dates, up to 30 days.",apps/client/api/src/utils/scheduleRange.js,4
+INVALID_SCOPE,400,Use the service-specific document upload endpoint.,apps/client/api/src/services/documentUpload.service.js,14
+INVALID_SCOPE,400,Use the service-specific document workflow.,apps/client/api/src/services/document.service.js,185
+INVALID_SCOPE,400,Use the service-specific document workflow.,apps/client/api/src/services/document.service.js,218
+INVALID_SCOPE,400,Use the service-specific document workflow.,apps/client/api/src/services/document.service.js,329
+INVALID_SCOPE,400,Use the service-specific document workflow.,apps/client/api/src/services/document.service.js,380
+INVALID_SELFIE,400,The selfie must be an image.,apps/client/api/src/services/document.service.js,397
+INVALID_SELFIE,400,The selfie must be an image.,apps/client/api/src/services/patientVerificationSubmission.service.js,37
+INVALID_STATUS,400,Nothing was requested on this application.,apps/client/api/src/services/serviceApplication.service.js,723
+INVALID_STORAGE,400,Documents must be in private cloud storage.,apps/client/api/src/services/patientVerificationSubmission.service.js,40
+INVALID_TEST_CARD,400,Use only the documented simulation test credentials.,apps/client/api/src/utils/paymentSimulation.js,4
+INVALID_TIME,400,Available time is required.,apps/client/api/src/services/marketplace.service.js,355
+INVALID_TIME_FORMAT,400,Choose a valid date and time.,apps/client/api/src/services/directRequest.service.js,303
+INVALID_TIME_FORMAT,400,Invalid available time format.,apps/client/api/src/services/marketplace.service.js,358
+INVALID_TIME_FORMAT,400,Invalid available time format.,apps/client/api/src/services/marketplace.service.js,361
+INVALID_TIME_FORMAT,400,Invalid preferred time format.,apps/client/api/src/services/request.service.js,76
+INVALID_TIME_RANGE,400,Invalid preferred time range.,apps/client/api/src/services/request.service.js,87
+INVALID_TIME_RANGE,400,Preferred end time must be after start time.,apps/client/api/src/services/request.service.js,90
+MESSAGE_CONFLICT,409,Message reference was already used.,apps/client/api/src/services/chat.service.js,130
+NOTES_TOO_LONG,400,Notes must not exceed 1000 characters.,apps/client/api/src/services/request.service.js,48
+NOT_ELIGIBLE,403,Request outside provider coverage or availability.,apps/client/api/src/services/marketplace.service.js,275
+NOT_ELIGIBLE,403,Request outside provider coverage or availability.,apps/client/api/src/services/marketplace.service.js,391
+NOT_ELIGIBLE,403,Request outside provider coverage or availability.,apps/client/api/src/services/marketplace.service.js,424
+NOT_ELIGIBLE,403,You cannot upload documents for this service yet.,apps/client/api/src/services/serviceApplication.service.js,410
+NOT_ELIGIBLE,409,The provider is no longer eligible.,apps/client/api/src/services/marketplace.service.js,730
+NOT_FOUND,404,Application not found.,apps/client/api/src/services/marketplace.service.js,595
+NOT_FOUND,404,Application not found.,apps/client/api/src/services/marketplace.service.js,597
+NOT_FOUND,404,Application not found.,apps/client/api/src/services/onlineExam.service.js,81
+NOT_FOUND,404,Application not found.,apps/client/api/src/services/onlineExam.service.js,84
+NOT_FOUND,404,Application not found.,apps/client/api/src/services/serviceApplication.service.js,279
+NOT_FOUND,404,Application not found.,apps/client/api/src/services/serviceApplication.service.js,281
+NOT_FOUND,404,Attempt not found.,apps/client/api/src/services/onlineExam.service.js,477
+NOT_FOUND,404,Attempt not found.,apps/client/api/src/services/onlineExam.service.js,480
+NOT_FOUND,404,Attempt not found.,apps/client/api/src/services/onlineExam.service.js,482
+NOT_FOUND,404,Booking not found.,apps/client/api/src/services/booking.service.js,662
+NOT_FOUND,404,Booking not found.,apps/client/api/src/services/booking.service.js,669
+NOT_FOUND,404,Booking not found.,apps/client/api/src/services/chat.service.js,105
+NOT_FOUND,404,Booking not found.,apps/client/api/src/services/chat.service.js,107
+NOT_FOUND,404,Booking not found.,apps/client/api/src/services/patientProfile.service.js,442
+NOT_FOUND,404,Booking not found.,apps/client/api/src/services/patientProfile.service.js,444
+NOT_FOUND,404,Booking not found.,apps/client/api/src/services/patientProfile.service.js,446
+NOT_FOUND,404,Booking not found.,apps/client/api/src/services/paymentSimulation.service.js,11
+NOT_FOUND,404,Booking not found.,apps/client/api/src/services/paymentSimulation.service.js,16
+NOT_FOUND,404,Conversation not found.,apps/client/api/src/services/chat.service.js,52
+NOT_FOUND,404,Conversation not found.,apps/client/api/src/utils/chatPolicy.js,13
+NOT_FOUND,404,Document not found or access denied.,apps/client/api/src/routes/legacyPrivateFiles.routes.js,9
+NOT_FOUND,404,Document not found or access denied.,apps/client/api/src/services/document.service.js,205
+NOT_FOUND,404,Document not found or access denied.,apps/client/api/src/services/document.service.js,594
+NOT_FOUND,404,Document not found or access denied.,apps/client/api/src/services/document.service.js,622
+NOT_FOUND,404,Document not found or access denied.,apps/client/api/src/utils/privateLocalFile.js,6
+NOT_FOUND,404,Exam not found.,apps/client/api/src/services/serviceApplication.service.js,801
+NOT_FOUND,404,Exam not found.,apps/client/api/src/services/serviceApplication.service.js,804
+NOT_FOUND,404,Exam not found.,apps/client/api/src/services/serviceApplication.service.js,806
+NOT_FOUND,404,Interview not found.,apps/client/api/src/services/serviceApplication.service.js,815
+NOT_FOUND,404,Interview not found.,apps/client/api/src/services/serviceApplication.service.js,819
+NOT_FOUND,404,Notification not found.,apps/client/api/src/services/notification.service.js,89
+NOT_FOUND,404,Patient profile not found.,apps/client/api/src/services/patientProfile.service.js,407
+NOT_FOUND,404,Photo not found.,apps/client/api/src/services/patientProfile.service.js,432
+NOT_FOUND,404,Photo not found.,apps/client/api/src/services/patientProfile.service.js,434
+NOT_FOUND,404,Provider not found or not currently active.,apps/client/api/src/services/catalog.service.js,321
+NOT_FOUND,404,Provider not found or not currently active.,apps/client/api/src/services/catalog.service.js,323
+NOT_FOUND,404,Provider not found.,apps/client/api/src/services/catalog.service.js,317
+NOT_FOUND,404,Provider not found.,apps/client/api/src/services/catalog.service.js,345
+NOT_FOUND,404,Provider not found.,apps/client/api/src/services/catalog.service.js,347
+NOT_FOUND,404,Provider not found.,apps/client/api/src/services/catalog.service.js,349
+NOT_FOUND,404,Provider profile not found.,apps/client/api/src/services/paymentSimulation.service.js,64
+NOT_FOUND,404,Provider profile not found.,apps/client/api/src/services/paymentSimulation.service.js,68
+NOT_FOUND,404,Provider profile not found.,apps/client/api/src/services/providerPhoto.service.js,7
+NOT_FOUND,404,Provider type not found.,apps/client/api/src/services/catalog.service.js,140
+NOT_FOUND,404,Request not found or no longer available.,apps/client/api/src/services/marketplace.service.js,270
+NOT_FOUND,404,Request not found.,apps/client/api/src/services/directRequest.service.js,141
+NOT_FOUND,404,Request not found.,apps/client/api/src/services/directRequest.service.js,145
+NOT_FOUND,404,Request not found.,apps/client/api/src/services/directRequest.service.js,348
+NOT_FOUND,404,Request not found.,apps/client/api/src/services/marketplace.service.js,257
+NOT_FOUND,404,Request not found.,apps/client/api/src/services/marketplace.service.js,343
+NOT_FOUND,404,Request not found.,apps/client/api/src/services/marketplace.service.js,377
+NOT_FOUND,404,Request not found.,apps/client/api/src/services/marketplace.service.js,610
+NOT_FOUND,404,Request not found.,apps/client/api/src/services/marketplace.service.js,709
+NOT_FOUND,404,Request not found.,apps/client/api/src/services/request.service.js,433
+NOT_FOUND,404,Request not found.,apps/client/api/src/services/request.service.js,442
+NOT_FOUND,404,Request not found.,apps/client/api/src/services/request.service.js,503
+NOT_FOUND,404,Request not found.,apps/client/api/src/services/request.service.js,516
+NOT_FOUND,404,Request or offer not found.,apps/client/api/src/services/directRequest.service.js,344
+NOT_FOUND,404,Request or offer not found.,apps/client/api/src/services/marketplace.service.js,607
+NOT_VERIFIED,403,Finish your general verification first (documents and interview).,apps/client/api/src/services/providerEligibility.service.js,63
+NO_EXAM,400,No online exam is assigned to this application.,apps/client/api/src/services/onlineExam.service.js,90
+NO_EXAM,400,The exam of this application no longer exists.,apps/client/api/src/services/onlineExam.service.js,92
+OFFER_ALREADY_SELECTED,409,Another offer has already been selected.,apps/client/api/src/services/marketplace.service.js,713
+OFFER_EXPIRED,409,The proposed appointment has passed.,apps/client/api/src/services/marketplace.service.js,728
+OFFER_NOT_FOUND,404,Offer not found.,apps/client/api/src/services/marketplace.service.js,613
+OFFER_NOT_FOUND,404,Offer not found.,apps/client/api/src/services/marketplace.service.js,722
+OFFER_NOT_FOUND,404,Offer not found.,apps/client/api/src/services/marketplace.service.js,774
+OFFER_NOT_FOUND,404,Offer not found.,apps/client/api/src/services/marketplace.service.js,779
+OFFER_NOT_WITHDRAWABLE,409,Only an offer waiting for the patient can be withdrawn.,apps/client/api/src/services/marketplace.service.js,780
+OUTSIDE_PROVIDER_HOURS,403,This time is outside your working hours.,apps/client/api/src/services/directRequest.service.js,185
+PATIENT_NOT_VERIFIED,400,Identity verification required. Please verify your identity.,apps/client/api/src/services/request.service.js,27
+PENDING_EXISTS,409,You already have a verification submission pending review.,apps/client/api/src/services/patientVerificationSubmission.service.js,26
+PENDING_EXISTS,409,You already have a verification submission pending review.,apps/client/api/src/services/patientVerificationSubmission.service.js,70
+PHOTO_CHANGED,409,Profile photo changed. Refresh and try again.,apps/client/api/src/services/patientProfile.service.js,397
+PHOTO_CHANGED,409,Profile photo changed. Refresh and try again.,apps/client/api/src/services/patientProfile.service.js,413
+PHOTO_CHANGED,409,Profile photo changed. Refresh and try again.,apps/client/api/src/services/providerPhoto.service.js,10
+PRICE_REQUIRED,409,This request has no price to accept. Send a proposal with your price.,apps/client/api/src/services/directRequest.service.js,223
+PRICE_TOO_LOW,400,Price below the request minimum.,apps/client/api/src/services/marketplace.service.js,394
+PRICE_TOO_LOW,400,Price is below the service minimum.,apps/client/api/src/services/directRequest.service.js,300
+PROFILE_INCOMPLETE,400,Complete your name and date of birth first.,apps/client/api/src/services/patientVerificationSubmission.service.js,23
+PROFILE_INCOMPLETE,400,Profile incomplete. Please complete all required fields.,apps/client/api/src/services/request.service.js,24
+PROFILE_LOCKED,400,Date of birth is locked and cannot be modified after identity verification.,apps/client/api/src/services/patientProfile.service.js,250
+PROFILE_LOCKED,400,Full name is locked and cannot be modified after identity verification.,apps/client/api/src/services/patientProfile.service.js,241
+PROFILE_LOCKED,409,Identity details are locked during review or after approval.,apps/client/api/src/services/patientIdentityFields.js,9
+PROFILE_MISSING,404,Complete your provider profile first.,apps/client/api/src/controllers/providerWorkspace.controller.js,24
+PROFILE_MISSING,404,Complete your provider profile first.,apps/client/api/src/services/providerEligibility.service.js,54
+PROFILE_NOT_FOUND,400,Patient profile not found. Please complete your profile first.,apps/client/api/src/services/request.service.js,21
+PROFILE_NOT_FOUND,400,Provider profile not found.,apps/client/api/src/services/marketplace.service.js,89
+PROFILE_NOT_FOUND,404,Complete your profile first.,apps/client/api/src/services/patientIdentityMutation.service.js,10
+PROFILE_NOT_FOUND,404,Complete your profile first.,apps/client/api/src/services/providerEvidenceMutation.service.js,6
+PROVIDER_NOT_APPROVED,403,Provider account is inactive.,apps/client/api/src/services/marketplace.service.js,86
+PROVIDER_NOT_APPROVED,403,Your provider account is not approved yet.,apps/client/api/src/services/marketplace.service.js,93
+PROVIDER_NOT_FOUND,404,Provider not found.,apps/client/api/src/services/request.service.js,260
+PROVIDER_UNAVAILABLE,403,This provider is not accepting requests right now.,apps/client/api/src/services/request.service.js,265
+PROVIDER_UNAVAILABLE,403,Turn on accepting requests first.,apps/client/api/src/services/directRequest.service.js,181
+PROVIDER_UNAVAILABLE,404,Provider unavailable.,apps/client/api/src/services/follow.service.js,36
+REASON_REQUIRED,400,Cancellation reason must be at least 5 characters.,apps/client/api/src/services/request.service.js,507
+REASON_REQUIRED,400,Write a reason between 5 and 500 characters.,apps/client/api/src/services/directRequest.service.js,264
+REQUEST_CLOSED,409,This request was already accepted.,apps/client/api/src/utils/httpError.js,2
+REQUEST_EXPIRED,400,This request has expired.,apps/client/api/src/services/marketplace.service.js,385
+REQUEST_EXPIRED,409,This request has expired.,apps/client/api/src/services/directRequest.service.js,161
+REQUEST_NOT_OPEN,409,Request is no longer open.,apps/client/api/src/services/marketplace.service.js,720
+REQUEST_NOT_OPEN,409,Request no longer open.,apps/client/api/src/services/marketplace.service.js,422
+REQUEST_NOT_OPEN,409,Request no longer open.,apps/client/api/src/services/marketplace.service.js,783
+REQUEST_NOT_OPEN,409,Request no longer open.,apps/client/api/src/services/marketplace.service.js,787
+REQUEST_NOT_OPEN,409,Request no longer open.,apps/client/api/src/services/request.service.js,528
+REQUEST_NOT_OPEN,409,This request is no longer waiting for an answer.,apps/client/api/src/services/directRequest.service.js,159
+REQUEST_NOT_OPEN,409,This request is no longer waiting for an answer.,apps/client/api/src/services/directRequest.service.js,215
+RESCHEDULE_NOT_ALLOWED,400,Rescheduling is not allowed for this interview.,apps/client/api/src/services/serviceApplication.service.js,847
+REVIEW_EXISTS,409,Booking already reviewed.,apps/client/api/src/services/booking.service.js,671
+REVIEW_EXISTS,409,Booking already reviewed.,apps/client/api/src/services/booking.service.js,683
+REVIEW_NOT_ELIGIBLE,409,Booking cannot be reviewed.,apps/client/api/src/services/booking.service.js,670
+REVIEW_NOT_ELIGIBLE,409,Provider is unavailable.,apps/client/api/src/services/booking.service.js,674
+SECURE_UPLOAD_REQUIRED,400,Use secure identity upload.,apps/client/api/src/services/document.service.js,330
+SECURE_UPLOAD_REQUIRED,400,Use secure identity upload.,apps/client/api/src/services/document.service.js,343
+SECURE_UPLOAD_REQUIRED,400,Use secure identity upload.,apps/client/api/src/services/documentUpload.service.js,8
+SELECTION_INCONSISTENT,409,Selection record requires reconciliation.,apps/client/api/src/services/marketplace.service.js,716
+SELFIE_NOT_FOUND,404,Selfie not found.,apps/client/api/src/services/patientVerificationSubmission.service.js,35
+SELF_REQUEST,400,You cannot request your own service.,apps/client/api/src/services/request.service.js,261
+SERVICE_NOT_AUTHORIZED,403,This service is no longer published.,apps/client/api/src/services/marketplace.service.js,109
+SERVICE_NOT_AUTHORIZED,403,You are not authorized to offer this service.,apps/client/api/src/services/marketplace.service.js,104
+SERVICE_NOT_AVAILABLE,400,This service is not currently available for booking.,apps/client/api/src/services/request.service.js,150
+SERVICE_NOT_AVAILABLE,400,This service is not currently available for booking.,apps/client/api/src/services/request.service.js,256
+SERVICE_NOT_FOUND,404,Service not found.,apps/client/api/src/services/catalog.service.js,188
+SERVICE_NOT_FOUND,404,Service not found.,apps/client/api/src/services/matching.service.js,516
+SERVICE_NOT_FOUND,404,Service not found.,apps/client/api/src/services/request.service.js,146
+SERVICE_NOT_FOUND,404,Service not found.,apps/client/api/src/services/request.service.js,255
+SERVICE_NOT_FOUND,404,Service not found.,apps/client/api/src/services/serviceApplication.service.js,357
+SERVICE_NOT_FOUND,404,Service not found.,apps/client/api/src/services/serviceApplication.service.js,360
+SERVICE_NOT_FOUND,404,Service not found.,apps/client/api/src/services/serviceApplication.service.js,402
+SERVICE_NOT_FOUND,404,Service not found.,apps/client/api/src/services/serviceApplication.service.js,406
+SERVICE_NOT_FOUND,404,Service not found.,apps/client/api/src/services/serviceApplication.service.js,445
+SERVICE_NOT_FOUND,404,Service not found.,apps/client/api/src/services/serviceApplication.service.js,562
+SIMULATION_DISABLED,503,Payment simulator is disabled.,apps/client/api/src/services/paymentSimulation.service.js,7
+SLOT_COLLISION,409,Appointment no longer available.,apps/client/api/src/services/paymentSimulation.service.js,30
+SLOT_TAKEN,409,The provider already has a visit at this time.,apps/client/api/src/services/marketplace.service.js,43
+STATUS_CHANGED,409,Booking changed.,apps/client/api/src/services/paymentSimulation.service.js,39
+STORAGE_UNAVAILABLE,503,Object storage is not configured.,apps/client/api/src/services/documentUpload.service.js,15
+TIME_TOO_SOON,400,Available time must be at least 2 hours from now.,apps/client/api/src/services/marketplace.service.js,367
+TIME_TOO_SOON,400,Preferred time must be at least 2 hours from now.,apps/client/api/src/services/request.service.js,80
+TIME_TOO_SOON,400,The proposed time must be at least 2 hours from now.,apps/client/api/src/services/directRequest.service.js,304
+TOO_LATE,400,This appointment already passed.,apps/client/api/src/services/serviceApplication.service.js,776
+TRANSACTIONS_REQUIRED,503,Chat requires a transaction-capable database.,apps/client/api/src/services/chat.service.js,33
+TRANSACTIONS_REQUIRED,503,Selection requires a transaction-capable database.,apps/client/api/src/services/marketplace.service.js,760
+TRANSACTIONS_REQUIRED,503,Simulation requires a transaction-capable database.,apps/client/api/src/services/paymentSimulation.service.js,8
+TRANSACTIONS_REQUIRED,503,This action requires a transaction-capable database.,apps/client/api/src/services/directRequest.service.js,195
+TRANSACTIONS_REQUIRED,503,This action requires a transaction-capable database.,apps/client/api/src/services/marketplace.service.js,811
+TRANSACTIONS_REQUIRED,503,Verification requires a transaction-capable database.,apps/client/api/src/services/patientIdentityMutation.service.js,27
+TRANSACTIONS_REQUIRED,503,Verification requires a transaction-capable database.,apps/client/api/src/services/patientVerificationSubmission.service.js,71
+UNDER_MINIMUM_AGE,400,Patient must be at least 16 years of age.,apps/client/api/src/services/patientProfile.service.js,253
+UNKNOWN_REQUIREMENT,400,Unknown document requirement for this service.,apps/client/api/src/services/serviceApplication.service.js,391
+UNKNOWN_REQUIREMENT,400,Unknown document requirement for this service.,apps/client/api/src/services/serviceApplication.service.js,564
+UPLOAD_BUSY,429,Upload service busy. Please retry.,apps/client/api/src/middleware/uploadProtection.js,44
+UPLOAD_QUOTA_EXCEEDED,429,Upload allowance reached. Please retry later.,apps/client/api/src/middleware/uploadProtection.js,57
+UPLOAD_QUOTA_UNAVAILABLE,503,Upload protection temporarily unavailable.,apps/client/api/src/middleware/uploadProtection.js,60
+UPLOAD_STORAGE_QUOTA_EXCEEDED,429,Local upload storage allowance reached.,apps/client/api/src/utils/uploadStorageProtection.js,32
+UPLOAD_STORAGE_UNAVAILABLE,503,Upload storage temporarily unavailable.,apps/client/api/src/utils/uploadStorageProtection.js,13
+UPLOAD_STORAGE_UNAVAILABLE,503,Upload storage temporarily unavailable.,apps/client/api/src/utils/uploadStorageProtection.js,37
+UPLOAD_TOO_LARGE,413,Upload request too large.,apps/client/api/src/middleware/uploadProtection.js,72
+VALIDATION_ERROR,400,A true/false answer must be true or false.,apps/client/api/src/services/onlineExam.service.js,462
+VALIDATION_ERROR,400,An answer points at an unknown option.,apps/client/api/src/services/onlineExam.service.js,450
+VALIDATION_ERROR,400,An answer points at an unknown option.,apps/client/api/src/services/onlineExam.service.js,457
+VALIDATION_ERROR,400,An answer points at an unknown question.,apps/client/api/src/services/onlineExam.service.js,445
+VALIDATION_ERROR,400,At most 50 provider IDs are allowed.,apps/client/api/src/services/follow.service.js,22
+VALIDATION_ERROR,400,Invalid application status.,apps/client/api/src/services/marketplace.service.js,493
+VALIDATION_ERROR,400,Invalid attachment.,apps/client/api/src/routes/feedback.routes.js,24
+VALIDATION_ERROR,400,Invalid attempt reference.,apps/client/api/src/services/paymentSimulation.service.js,12
+VALIDATION_ERROR,400,Invalid change cursor.,apps/client/api/src/services/chat.service.js,164
+VALIDATION_ERROR,400,Invalid change cursor.,apps/client/api/src/services/notification.service.js,120
+VALIDATION_ERROR,400,Invalid chat filter.,apps/client/api/src/services/chat.service.js,86
+VALIDATION_ERROR,400,Invalid marketplace filters.,apps/client/api/src/services/marketplace.service.js,120
+VALIDATION_ERROR,400,Invalid marketplace scope.,apps/client/api/src/services/marketplace.service.js,505
+VALIDATION_ERROR,400,Invalid message cursor.,apps/client/api/src/services/chat.service.js,114
+VALIDATION_ERROR,400,Invalid message cursor.,apps/client/api/src/services/chat.service.js,118
+VALIDATION_ERROR,400,Invalid message reference.,apps/client/api/src/utils/chatPolicy.js,23
+VALIDATION_ERROR,400,Invalid message.,apps/client/api/src/services/directRequest.service.js,174
+VALIDATION_ERROR,400,Invalid message.,apps/client/api/src/services/marketplace.service.js,393
+VALIDATION_ERROR,400,Invalid notification category.,apps/client/api/src/services/notification.service.js,61
+VALIDATION_ERROR,400,Invalid notification filter.,apps/client/api/src/services/notification.service.js,57
+VALIDATION_ERROR,400,Invalid offer payload.,apps/client/api/src/services/marketplace.service.js,341
+VALIDATION_ERROR,400,Invalid payload.,apps/client/api/src/services/directRequest.service.js,208
+VALIDATION_ERROR,400,Invalid payload.,apps/client/api/src/services/directRequest.service.js,293
+VALIDATION_ERROR,400,Invalid provider ID.,apps/client/api/src/services/follow.service.js,7
+VALIDATION_ERROR,400,Invalid provider type id.,apps/client/api/src/services/catalog.service.js,138
+VALIDATION_ERROR,400,Invalid request payload.,apps/client/api/src/services/request.service.js,131
+VALIDATION_ERROR,400,Invalid request payload.,apps/client/api/src/services/request.service.js,243
+VALIDATION_ERROR,400,Invalid request revision.,apps/client/api/src/services/verificationAssistance.service.js,31
+VALIDATION_ERROR,400,Invalid scope.,apps/client/api/src/services/directRequest.service.js,116
+VALIDATION_ERROR,400,Invalid simulated withdrawal.,apps/client/api/src/services/paymentSimulation.service.js,66
+VALIDATION_ERROR,400,No file provided.,apps/client/api/src/services/documentUpload.service.js,16
+VALIDATION_ERROR,400,Page offset is too large.,apps/client/api/src/utils/httpError.js,29
+VALIDATION_ERROR,400,Provide 1 to 100 message IDs.,apps/client/api/src/utils/chatPolicy.js,18
+VALIDATION_ERROR,400,Provider IDs required.,apps/client/api/src/controllers/follow.controller.js,6
+VALIDATION_ERROR,400,Stars must be an integer between 1 and 5.,apps/client/api/src/services/booking.service.js,663
+VALIDATION_ERROR,400,answers must be a list.,apps/client/api/src/services/onlineExam.service.js,440
+VALIDATION_ERROR,400,catalogId is required.,apps/client/api/src/services/serviceApplication.service.js,441
+VALIDATION_ERROR,400,expiresAt must be a date (YYYY-MM-DD).,apps/client/api/src/services/document.service.js,404
+VALIDATION_ERROR,400,isAvailable must be true or false.,apps/client/api/src/controllers/providerWorkspace.controller.js,18
+VERIFICATION_CHANGED,409,Identity state changed. Refresh and try again.,apps/client/api/src/services/patientProfile.service.js,323
+VERIFICATION_CHANGED,409,Identity state changed. Refresh and try again.,apps/client/api/src/services/profile.service.js,118
+VERIFICATION_CHANGED,409,Profile already created. Refresh and try again.,apps/client/api/src/services/profile.service.js,104
+VERIFICATION_CHANGED,409,Refresh your profile and try again.,apps/client/api/src/services/patientIdentityMutation.service.js,16
+VERIFICATION_CHANGED,409,Your verification state changed. Refresh and try again.,apps/client/api/src/services/patientVerificationSubmission.service.js,56
+WORKFLOW_REMOVED,410,Online exams for service applications have been removed. View scheduled practical assessments at /api/provider/practical-exams.,apps/client/api/src/controllers/providerWorkspace.controller.js,76

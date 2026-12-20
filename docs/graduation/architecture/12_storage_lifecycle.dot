@@ -1,0 +1,38 @@
+digraph Tabibi {
+graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", fontsize=14, pad=0.22, nodesep=0.34, ranksep=0.55, splines=polyline, compound=true, newrank=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+edge [fontname="DejaVu Sans", fontsize=9, color="#537482", fontcolor="#345969", arrowsize=0.65, penwidth=1.15];
+"owner" [label="Patient / provider\nprivate evidence", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"validation" [label="API authentication + scope\nMIME / size / quota / scanner", fillcolor="#EAF0F7", color="#66849A", fontcolor="#16354B"];
+"private" [label="Private R2\nobject key + checksum", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"meta" [label="UserDocument / provider docs\nactive version + ownership", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"review" [label="Authorized reviewer\nshort-lived signed access", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"retire" [label="EvidenceRetirement\nretention / reconciliation", fillcolor="#FFF4E7", color="#D98638", fontcolor="#7C4013"];
+"admin" [label="Staff catalog upload", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"catalog" [label="Catalog media bucket\npublic service images", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"post" [label="Community author upload", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"stage" [label="Private stage / queue\nWebP transform", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"community" [label="Community media bucket\npublic derivatives", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"owner" -> "validation" [label="multipart", constraint=false];
+"validation" -> "private" [label="store", constraint=false];
+"private" -> "meta" [label="reference", constraint=false];
+"meta" -> "review" [label="permission", constraint=false];
+"meta" -> "retire" [label="superseded / orphan", constraint=false];
+"admin" -> "catalog" [label="separate bucket", constraint=false];
+"post" -> "stage" [label="admit", constraint=false];
+"stage" -> "community" [label="transform", constraint=false];
+{rank=same; "owner"; "admin"; "post";}
+"owner" -> "admin" [style=invis, weight=20];
+"admin" -> "post" [style=invis, weight=20];
+{rank=same; "validation"; "catalog"; "stage";}
+"validation" -> "catalog" [style=invis, weight=20];
+"catalog" -> "stage" [style=invis, weight=20];
+{rank=same; "private"; "meta"; "community";}
+"private" -> "meta" [style=invis, weight=20];
+"meta" -> "community" [style=invis, weight=20];
+{rank=same; "review"; "retire";}
+"review" -> "retire" [style=invis, weight=20];
+"owner" -> "validation" [style=invis, weight=30];
+"validation" -> "private" [style=invis, weight=30];
+"private" -> "review" [style=invis, weight=30];
+}

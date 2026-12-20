@@ -1,0 +1,22 @@
+-r requirements.txt
+# Model build (Dockerfile INSTALL_MODELS=true). Weights and transitive licences require review.
+# Install with the lock: pip install -r requirements-models.txt -c constraints-models.txt
+deepface==0.0.93
+tensorflow==2.16.2
+tf-keras==2.16.0
+# CPU PyTorch, needed by DeepFace anti-spoofing (MiniFASNet). Without it the face check never runs.
+# Install it first from the official CPU index (the Dockerfile does):
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1+cpu
+torch==2.5.1+cpu
+paddlepaddle==3.0.0
+paddleocr==3.0.3
+# paddleocr 3.0.3 accepts any paddlex >= 3.0.3, but newer paddlex breaks it at start-up
+# (TypeError in PaddlePredictorOption), so it is pinned.
+paddlex==3.0.3
+# paddlex 3.0.3 imports langchain.docstore at start-up, which langchain 1.x removed
+# (ModuleNotFoundError). Keep the 0.3 line it was released with.
+langchain==0.3.25
+langchain-community==0.3.24
+langchain-core==0.3.65
+langchain-openai==0.3.24
+langchain-text-splitters==0.3.8

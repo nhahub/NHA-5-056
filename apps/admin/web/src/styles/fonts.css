@@ -1,0 +1,78 @@
+/*
+ * fonts.css
+ * ------------------------------------------------------------------
+ * Font family definitions and typography variables for the
+ * Tabibi Go Admin Frontend.
+ *
+ * Responsibilities:
+ *  - Font family definitions
+ *  - Font-related variables
+ *  - Font weights when needed
+ *  - Bi-lingual (English/Arabic) typography support
+ *
+ * Typography Stack:
+ *  - Primary: Geist Variable (English)
+ *  - Arabic: Cairo (Google Fonts) or system Arabic fallback
+ *
+ * The admin console should support both languages seamlessly.
+ * Geist Variable provides excellent English rendering, and
+ * we prepare for Arabic text to render properly with Cairo.
+ * ------------------------------------------------------------------
+ */
+
+/*
+ * Cairo font import is handled at the top of index.css to ensure
+ * @import rules precede all other rules in the bundled output.
+ * Cairo provides excellent Arabic typography for the Egyptian market.
+ */
+
+@theme inline {
+  /* English primary font - Geist Variable */
+  --font-sans: 'Geist Variable', 'Cairo', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Arabic font stack - Cairo for proper Arabic typography */
+  --font-arabic: 'Cairo', 'Segoe UI Arabic', 'Tahoma', 'Arial', sans-serif;
+
+  /* Font stacks for bilingual content */
+  --font-sans-en: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans-ar: 'Cairo', 'Segoe UI Arabic', 'Tahoma', 'Arial', sans-serif;
+
+  /* Heading font (same as body for clean admin UI) */
+  --font-heading: var(--font-sans);
+
+  /* Serif — used ONLY for the Home hero greeting (no colour, alias-free stack) */
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+}
+
+/*
+ * RTL-specific font handling
+ * When dir="rtl" is set on an element, use Arabic-optimized font
+ */
+[dir="rtl"] {
+  font-family: var(--font-arabic);
+}
+
+/*
+ * Language-specific overrides
+ * Use html[lang="ar"] to apply Arabic fonts globally
+ */
+html[lang="ar"] {
+  font-family: var(--font-arabic);
+}
+
+/*
+ * Mixed content handling
+ * For elements that may contain both English and Arabic text,
+ * use the mixed font stack to ensure both scripts render well
+ */
+.font-bilingual {
+  font-family: var(--font-sans);
+}
+
+.font-en {
+  font-family: var(--font-sans-en);
+}
+
+.font-ar {
+  font-family: var(--font-arabic);
+}

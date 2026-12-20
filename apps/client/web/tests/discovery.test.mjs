@@ -1,0 +1,25 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {initials} from '../src/features/provider/lib/format.js';
+import {adaptPublicProvider} from '../src/features/provider/api/adapters.js';
+const id='123456789012345678901234';
+test('V3 public provider response retains title, approved services, follower count, public credentials and coverage',()=>{const raw={data:{provider:{id,fullName:'Sara Ali',title:{nameAr:'تمريض',nameEn:'Nurse'},generallyVerified:true,coverage:['cairo'],ratingCount:0,ratingAvg:null,followerCount:4,certifications:[{name:'Test'}]},approvedServices:[{id:'abc',nameAr:'خدمة',nameEn:'Service',minPrice:null}]}};const result=adaptPublicProvider(raw);assert.equal(result.provider.id,id);assert.equal(result.provider.generallyVerified,true);assert.equal(result.provider.followerCount,4);assert.equal(result.provider.ratingAvg,null);assert.equal(result.provider.profession.key,'nurse');assert.equal(result.provider.certifications.length,1);assert.equal(result.services[0].nameEn,'Service');assert.equal(result.services[0].minPrice,null);});
+test('initials support Arabic, English and multi-codepoint graphemes',()=>{assert.equal(initials('سارة إبراهيم'),'سإ');assert.equal(initials('Sara Ali'),'SA');assert.equal(initials('سارة'),'سا');assert.equal(initials('A\u0301na'),'A\u0301N');assert.equal(initials(''),'');});
+test('Arabic/English discovery namespaces have parity and all nav labels exist',()=>{const read=locale=>JSON.parse(fs.readFileSync(new URL(`../src/messages/${locale}/patient.json`,import.meta.url)));const ar=read('ar'),en=read('en');assert.deepEqual(Object.keys(ar.discovery).sort(),Object.keys(en.discovery).sort());assert.ok(ar.nav.items.following&&en.nav.items.following);function walk(a,b){assert.deepEqual(Object.keys(a).sort(),Object.keys(b).sort());for(const key of Object.keys(b)){if(typeof b[key]==='object')walk(a[key],b[key]);else{assert.ok(a[key].trim());assert.ok(b[key].trim());}}}walk(ar.discovery,en.discovery);});
+
+async function loadApi(relativePath, transport) {
+  // Import actual feature module with only the shared transport replaced by an isolated test double.
+  const file = fs.readFileSync(new URL(relativePath,import.meta.url),'utf8');
+  globalThis.__discoveryTransport=transport;
+  const source=file.replace("import { ApiError, apiRequest } from '@/lib/api/client';", "const apiRequest = globalThis.__discoveryTransport; class ApiError extends Error {constructor(options){super(options.message);Object.assign(this,options)}};");
+  return import(`data:text/javascript;base64,${Buffer.from(source+'\n// '+Math.random()).toString('base64')}`);
+}
+test('catalog client calls active service and service-provider routes, passes query and AbortSignal',async()=>{
+ const calls=[];const signal=new AbortController().signal;const {catalogApi}=await loadApi('../src/features/service-catalog/services/catalog-api.js',async(path,options)=>{calls.push([path,options]);return {success:true,data:{services:[],providers:[],service:{id}},total:0,page:2,limit:12}});
+ await catalogApi.listServices({q:'علاج منزلي',page:2},{signal});await catalogApi.getService(id,{signal});await catalogApi.listServiceProviders(id,{page:2},{signal});assert.equal(new URLSearchParams(calls[0][0].split('?')[1]).get('q'),'علاج منزلي');assert.equal(calls[1][0],`/catalog/services/${id}`);assert.equal(calls[2][0],`/catalog/services/${id}/providers?page=2`);assert.ok(calls.every(call=>call[1].signal===signal));
+});
+test('catalog rejects malformed successful response instead of presenting empty results',async()=>{const {catalogApi}=await loadApi('../src/features/service-catalog/services/catalog-api.js',async()=>({success:true,data:{}}));await assert.rejects(catalogApi.listServices(),{code:'INVALID_RESPONSE'});});
+test('follow client sends one batch status call, private paginated read and idempotent PUT/DELETE, no supplied patient ID',async()=>{
+ const calls=[];const state={providerId:id,isFollowing:true,followerCount:1};const {followApi}=await loadApi('../src/features/providers/services/follow-api.js',async(path,options)=>{calls.push([path,options]);return {success:true,data:path.endsWith('/status')?{states:[state]}:path==='/patient/following'?{providers:[]}:{...state,isFollowing:options.method==='PUT'},total:0};});
+ await followApi.states([id]);await followApi.list(3);await followApi.set(id,true);await followApi.set(id,false);assert.deepEqual(calls.map(c=>c[0]),['/patient/following/status','/patient/following',`/patient/following/${id}`,`/patient/following/${id}`]);assert.equal(calls[0][1].query.ids,id);assert.equal(calls[1][1].query.page,3);assert.deepEqual(calls.slice(2).map(c=>c[1].method),['PUT','DELETE']);assert.ok(calls.every(c=>!c[1].body));
+});
+test('follow client fails closed on invalid server state',async()=>{const {followApi}=await loadApi('../src/features/providers/services/follow-api.js',async()=>({success:true,data:{states:[]}}));await assert.rejects(followApi.states([id]),{code:'INVALID_RESPONSE'});});

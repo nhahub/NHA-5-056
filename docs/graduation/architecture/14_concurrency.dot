@@ -1,0 +1,35 @@
+digraph Tabibi {
+graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", fontsize=14, pad=0.22, nodesep=0.34, ranksep=0.55, splines=polyline, compound=true, newrank=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+edge [fontname="DejaVu Sans", fontsize=9, color="#537482", fontcolor="#345969", arrowsize=0.65, penwidth=1.15];
+"caller" [label="Patient / provider / worker\nconcurrent attempts", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"id" [label="Idempotency keys\nunique compound indexes", fillcolor="#EAF0F7", color="#66849A", fontcolor="#16354B"];
+"txn" [label="Mongo transaction\nconditional state transition", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"success" [label="Committed domain state\nbooking / ledger / review", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"notify" [label="Notification / outbox event\nunique key", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"lease" [label="Worker lease\nclaim → execute → finalize", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"recover" [label="Expired lease / retry\nbounded attempts", fillcolor="#FFF4E7", color="#D98638", fontcolor="#7C4013"];
+"guard" [label="Current revision / digest\nrecheck before storing", fillcolor="#EAF0F7", color="#66849A", fontcolor="#16354B"];
+"manual" [label="Unavailable or stale\nmanual handling", fillcolor="#FFF4E7", color="#D98638", fontcolor="#7C4013"];
+"caller" -> "id" [label="dedupe", constraint=false];
+"id" -> "txn" [label="conditional write", constraint=false];
+"txn" -> "success" [label="commit", constraint=false];
+"success" -> "notify" [label="durable event", constraint=false];
+"notify" -> "lease" [label="claim", constraint=false];
+"lease" -> "guard" [label="recheck", constraint=false];
+"guard" -> "success" [label="finalize", constraint=false];
+"lease" -> "recover" [label="failure / expiry", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+"recover" -> "lease" [label="retry", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+"guard" -> "manual" [label="stale / unavailable", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+{rank=same; "caller"; "id"; "txn";}
+"caller" -> "id" [style=invis, weight=20];
+"id" -> "txn" [style=invis, weight=20];
+{rank=same; "success"; "notify"; "lease";}
+"success" -> "notify" [style=invis, weight=20];
+"notify" -> "lease" [style=invis, weight=20];
+{rank=same; "recover"; "guard"; "manual";}
+"recover" -> "guard" [style=invis, weight=20];
+"guard" -> "manual" [style=invis, weight=20];
+"caller" -> "success" [style=invis, weight=30];
+"success" -> "recover" [style=invis, weight=30];
+}

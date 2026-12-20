@@ -1,0 +1,8 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {canSelectOffer,selectedOffer,offerMoney,selectionErrorKey} from '../src/features/service-requests/lib/offer-display.mjs';
+const now=Date.now(), request={status:'open',acceptingOffers:true}, offer={id:'one',status:'sent',selectable:true,availableAt:new Date(now+60000).toISOString()};
+test('selection action only available for a current server-authorized sent offer',()=>{assert.equal(canSelectOffer(request,offer,now),true);for(const r of [{...request,status:'assigned'},{...request,acceptingOffers:false},{...request,assignedOfferId:'other'}])assert.equal(canSelectOffer(r,offer,now),false);for(const o of [{...offer,status:'closed'},{...offer,selectable:false},{...offer,availableAt:new Date(now).toISOString()},null])assert.equal(canSelectOffer(request,o,now),false);});
+test('selected summary derives from server accepted offer',()=>{assert.equal(selectedOffer({assignedOfferId:'one'},[{...offer,status:'accepted'}]).id,'one');assert.equal(selectedOffer({assignedOfferId:'one'},[offer]),null);});
+test('actual currency formatted and missing quote stays missing',()=>{assert.match(offerMoney(150,'EGP','en'),/150/);assert.equal(offerMoney(null,'EGP','ar'),'—');assert.equal(offerMoney(Infinity,'EGP','en'),'—');});
+test('selection conflicts and network errors have localized key mapping',()=>{assert.equal(selectionErrorKey({code:'OFFER_ALREADY_SELECTED'}),'selectionChanged');assert.equal(selectionErrorKey({status:401}),'accessError');assert.equal(selectionErrorKey({code:'NETWORK_ERROR'}),'networkError');assert.equal(selectionErrorKey({status:500}),'operationError');});

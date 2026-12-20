@@ -1,0 +1,197 @@
+[
+  {
+    "id": "01_system_context",
+    "title": "System context",
+    "subtitle": "Four applications, three user journeys and optional supporting infrastructure.",
+    "refs": [
+      "apps/client/api/src/app.js",
+      "apps/admin/api/src/app.js",
+      "apps/client/api/src/community/worker.js",
+      "apps/client/api/src/verification-ai/worker.js",
+      "apps/ai/verification/main.py"
+    ],
+    "notes": "Core APIs share the same configured database. Community is a separate data boundary, not a fifth public web app. AI and workers are supporting processes; their readiness is independent of the core API."
+  },
+  {
+    "id": "02_application_layers",
+    "title": "Application and API layers",
+    "subtitle": "Browser state is separate from authorization, domain rules and persistence.",
+    "refs": [
+      "apps/client/web/src/lib/api",
+      "apps/client/web/src/proxy.js",
+      "apps/admin/web/vite.config.ts",
+      "apps/admin/web/src/lib/api.ts",
+      "apps/client/api/src/app.js",
+      "apps/admin/api/src/routes/index.js"
+    ],
+    "notes": "UI visibility is convenience, never an authorization boundary. Client and staff tokens are separate. Resolve route contracts against the literal source registrations in the reference tables."
+  },
+  {
+    "id": "03_identity_capture",
+    "title": "Patient identity and secure camera",
+    "subtitle": "Same-device capture works on localhost; QR requires a reachable trusted HTTPS origin.",
+    "refs": [
+      "apps/client/api/src/routes/patientCapture.routes.js",
+      "apps/client/api/src/services/patientCapturePolicy.js",
+      "apps/client/api/src/services/patientVerificationSubmission.service.js",
+      "apps/client/web/src/features/patient-profile/pages/PatientVerificationPage.jsx",
+      "docs/verification/TASK-12-SAME-DEVICE-CAMERA.md"
+    ],
+    "notes": "* Back image is required only when the corresponding flag is enabled. Same-device camera is acquisition, not proof of liveness. The server keeps a 10-minute consumed receipt for status recovery; the open credential remains five minutes."
+  },
+  {
+    "id": "04_ai_pipeline",
+    "title": "AI verification and document intelligence",
+    "subtitle": "Consent-bound, asynchronous advisories for identity and professional/service documents.",
+    "refs": [
+      "apps/client/api/src/verification-ai/worker.js",
+      "apps/client/api/src/document-ai/background.js",
+      "apps/ai/verification/engine.py",
+      "apps/ai/verification/document_intelligence.py",
+      "docs/verification/Task-13-Final-Acceptance.md"
+    ],
+    "notes": "Actual model weights and accuracy are not accepted. The offline Active Liveness pilot is deliberately disconnected; neither it nor AI advisories can approve identity, service access or professional status."
+  },
+  {
+    "id": "05_provider_eligibility",
+    "title": "Provider onboarding and service eligibility",
+    "subtitle": "Professional approval and catalog-service access are two distinct gates.",
+    "refs": [
+      "apps/client/api/src/models/ProviderApplication.js",
+      "apps/client/api/src/models/ServiceAccess.js",
+      "apps/admin/api/src/routes/providerApplicationRoutes.js",
+      "apps/admin/api/src/routes/serviceApplicationRoutes.js",
+      "apps/client/api/src/services/providerEligibility.service.js",
+      "apps/client/api/src/community/policy.js"
+    ],
+    "notes": "No new provider online exam execution: retired routes remain for compatibility/history. Practical assessment is service-specific. General approval suffices for Community publication but not marketplace service eligibility."
+  },
+  {
+    "id": "06_marketplace_booking",
+    "title": "Marketplace and booking lifecycle",
+    "subtitle": "Open and direct requests converge on an authorized booking lifecycle.",
+    "refs": [
+      "apps/client/api/src/services/marketplace.service.js",
+      "apps/client/api/src/services/directRequest.service.js",
+      "apps/client/api/src/models/Booking.js",
+      "apps/client/api/src/models/Offer.js",
+      "apps/client/api/src/services/requestTimers.service.js",
+      "apps/client/api/src/services/paymentSimulation.service.js"
+    ],
+    "notes": "Booking states include legacy pending_provider and provider_rejected. Exact transitions are guarded in service methods; this is the principal current flow, not an exhaustive state machine."
+  },
+  {
+    "id": "07_core_data_model",
+    "title": "Core logical data model",
+    "subtitle": "Principal references and cardinalities across shared Client/Admin models.",
+    "refs": [
+      "apps/client/api/src/models",
+      "apps/admin/api/src/models",
+      "reference/Model_Inventory.csv",
+      "reference/Schema_Field_Reference.md"
+    ],
+    "notes": "Logical model, not a physical Atlas snapshot. * ProviderApplication has a unique providerId declaration; actual index creation must be checked. Models and aliases are retained on both sides; the inventory enumerates literal declarations."
+  },
+  {
+    "id": "08_finance_integrity",
+    "title": "Financial integrity and simulation",
+    "subtitle": "Keep the legacy provider-balance ledger distinct from the simulation journal.",
+    "refs": [
+      "apps/client/api/src/services/balance.service.js",
+      "apps/admin/api/src/services/balanceService.js",
+      "apps/client/api/src/services/paymentSimulation.service.js",
+      "apps/client/api/src/models/Ledger.js",
+      "apps/client/api/src/models/SimulationTransaction.js",
+      "docs/audit"
+    ],
+    "notes": "Example only: EGP 150 simulated payment at 10% commission yields EGP 135 pending, then available after settlement. No real card processing or banking integration. Live transaction/reconciliation acceptance remains open."
+  },
+  {
+    "id": "09_community",
+    "title": "Community and search infrastructure",
+    "subtitle": "Public discovery, role-based publication and isolated asynchronous media.",
+    "refs": [
+      "apps/client/api/src/community/routes.js",
+      "apps/client/api/src/community/store.js",
+      "apps/client/api/src/community/worker.js",
+      "apps/admin/api/src/community/routes.js",
+      "docs/community/SETUP.md"
+    ],
+    "notes": "Do not treat public content as medical advice. Public text checks discourage private contacts/identity data, but moderation is still required. Shared stage must be accessible to API and worker if deployed separately."
+  },
+  {
+    "id": "10_community_data",
+    "title": "Community logical data model",
+    "subtitle": "Separate records with interaction uniqueness and moderation/outbox history.",
+    "refs": [
+      "apps/client/api/src/community/store.js",
+      "apps/admin/api/src/community/store.js"
+    ],
+    "notes": "The store defines ten models on a distinct connection. These are logical joins, not cross-database foreign keys. Index declaration presence does not prove deployed index state."
+  },
+  {
+    "id": "11_security_trust",
+    "title": "Security and privacy architecture",
+    "subtitle": "Controls at ingress, application boundaries and data retrieval.",
+    "refs": [
+      "docs/SECURITY-DEPLOYMENT-10.3.md",
+      "docs/ADMIN-DISTRIBUTED-RATE-LIMIT-11.3.md",
+      "docs/UPLOAD-PROTECTION-11.4.md",
+      "apps/client/api/src/config/httpSecurity.js",
+      "apps/admin/api/src/middlewares"
+    ],
+    "notes": "* Scanner enforcement is configuration-dependent. 30-minute default idle deadline is server-owned. HMAC protects rate-counter identifiers, not data encryption; audit logging is not a tamper-proof guarantee. Deployment security needs live validation."
+  },
+  {
+    "id": "12_storage_lifecycle",
+    "title": "Storage and evidence lifecycle",
+    "subtitle": "Separate private identity evidence from public catalog and Community media.",
+    "refs": [
+      "apps/client/api/src/services/documentUpload.service.js",
+      "apps/client/api/src/services/r2.service.js",
+      "apps/client/api/src/models/EvidenceRetirement.js",
+      "apps/admin/api/src/services/catalogMediaService.js",
+      "apps/client/api/src/community/media.js",
+      "docs/UPLOAD-PROTECTION-11.4.md"
+    ],
+    "notes": "5 MB file limit and local quota policies are initial configured safeguards. R2 lifetime quota and retention require separate governance. Do not delete evidence solely from a partial reconciliation scan."
+  },
+  {
+    "id": "13_deployment_operations",
+    "title": "Deployment and operational readiness",
+    "subtitle": "Process topology, health probes and explicit acceptance gates.",
+    "refs": [
+      "docs/OPERATIONAL-HEALTH-11.2.md",
+      "scripts/verification/check-operational-health.cjs",
+      "scripts/verification/run-release-gates.cjs",
+      "docs/verification/Task-13-Final-Acceptance.md"
+    ],
+    "notes": "Ports are documented defaults, not deployment assignments. Worker readiness needs a successful recent cycle; AI /health is liveness only. Production topology requires protected internal network, isolated services and measured capacity."
+  },
+  {
+    "id": "14_concurrency",
+    "title": "Concurrency, retries and failure containment",
+    "subtitle": "Prevent common duplicate operations while preserving retries and manual recovery.",
+    "refs": [
+      "docs/MULTI-REPLICA-11.5.md",
+      "apps/client/api/src/services/requestTimers.service.js",
+      "apps/client/api/src/community/outbox-lease.js",
+      "apps/client/api/src/verification-ai/recovery.js",
+      "apps/client/api/src/services/paymentSimulation.service.js"
+    ],
+    "notes": "Some operations rely on unique indexes and transaction-capable Mongo. Multi-replica database and shared staging tests remain release gates; a bounded lease is not exactly-once delivery."
+  },
+  {
+    "id": "15_communication",
+    "title": "Communication, feedback and audit",
+    "subtitle": "Booking-scoped communication and event routing.",
+    "refs": [
+      "apps/client/api/src/services/chat.service.js",
+      "apps/client/api/src/services/notification.service.js",
+      "apps/client/api/src/services/domainEvents.service.js",
+      "apps/client/api/src/routes/feedback.routes.js",
+      "apps/admin/api/src/routes/feedbackRoutes.js"
+    ],
+    "notes": "Chat participant/state checks are server enforced; UI and polling behavior require real browser tests. Community notification events are separate from booking events but use the core notification store."
+  }
+]

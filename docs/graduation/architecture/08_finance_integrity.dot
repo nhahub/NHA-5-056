@@ -1,0 +1,41 @@
+digraph Tabibi {
+graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", fontsize=14, pad=0.22, nodesep=0.34, ranksep=0.55, splines=polyline, compound=true, newrank=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+edge [fontname="DejaVu Sans", fontsize=9, color="#537482", fontcolor="#345969", arrowsize=0.65, penwidth=1.15];
+"staff" [label="Admin top-up / adjustment", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"bal" [label="ProviderProfile.balance\ncanonical cash balance (piastres)", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"led" [label="Ledger\nidempotencyKey unique", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"cash" [label="Cash booking commission", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"pay" [label="Simulated Visa payment", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"journal" [label="SimulationTransaction\nminor units / unique success", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"pending" [label="Pending earnings", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"avail" [label="Available earnings", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"withdraw" [label="Simulated withdrawal\nunique attempt key", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"refund" [label="Simulated refund\nconditional state / journal", fillcolor="#FFF4E7", color="#D98638", fontcolor="#7C4013"];
+"report" [label="Admin finance views\ncommission / balance / journal", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"staff" -> "bal" [label="transaction", constraint=false];
+"cash" -> "bal" [label="deduct", constraint=false];
+"bal" -> "led" [label="same transaction", constraint=false];
+"pay" -> "journal" [label="payment", constraint=false];
+"journal" -> "pending" [label="net of commission", constraint=false];
+"pending" -> "avail" [label="settlement", constraint=false];
+"avail" -> "withdraw" [label="if sufficient", constraint=false];
+"withdraw" -> "journal" [label="append", constraint=false];
+"journal" -> "refund" [label="eligible refund", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+"led" -> "report" [label="legacy", constraint=false];
+"journal" -> "report" [label="simulation", constraint=false];
+{rank=same; "staff"; "cash"; "pay";}
+"staff" -> "cash" [style=invis, weight=20];
+"cash" -> "pay" [style=invis, weight=20];
+{rank=same; "bal"; "led"; "journal";}
+"bal" -> "led" [style=invis, weight=20];
+"led" -> "journal" [style=invis, weight=20];
+{rank=same; "report"; "pending"; "refund";}
+"report" -> "pending" [style=invis, weight=20];
+"pending" -> "refund" [style=invis, weight=20];
+{rank=same; "avail"; "withdraw";}
+"avail" -> "withdraw" [style=invis, weight=20];
+"staff" -> "bal" [style=invis, weight=30];
+"bal" -> "report" [style=invis, weight=30];
+"report" -> "avail" [style=invis, weight=30];
+}

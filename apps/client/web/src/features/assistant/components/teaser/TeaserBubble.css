@@ -1,0 +1,209 @@
+/*
+ * Global CSS with the "asst-teaser-" prefix, read through TeaserBubble.styles.js (s.foo -> "asst-teaser-foo").
+ * Not a CSS module on purpose: the project's Turbopack rule ('*.css' as '*.css') turns *.module.css into global CSS
+ * with empty class names, so every class here carries the prefix instead.
+ */
+.asst-teaser-region {
+  position: absolute;
+  bottom: calc(var(--asst-mascot-h) * 0.72);
+  inset-inline-end: calc(var(--asst-mascot-w) - 30px);
+  width: max-content;
+  max-width: min(260px, calc(100vw - var(--asst-mascot-w) - 2 * var(--asst-side) - 8px));
+  pointer-events: none;
+}
+
+.asst-teaser-wrap {
+  position: relative;
+  pointer-events: auto;
+  filter: drop-shadow(0 12px 22px var(--asst-shadow-tint));
+  transform-origin: bottom right;
+  animation: asst-teaser-pop 0.46s cubic-bezier(0.2, 1.25, 0.35, 1) both;
+}
+
+.asst-teaser-wrap:dir(rtl) {
+  transform-origin: bottom left;
+}
+
+.asst-teaser-out {
+  animation: asst-teaser-out 0.22s ease both;
+}
+
+.asst-teaser-bubble {
+  display: block;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--asst-teaser);
+  color: var(--asst-on-header);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: start;
+  cursor: pointer;
+}
+
+.asst-teaser-bubble:focus-visible,
+.asst-teaser-close:focus-visible {
+  outline: 2px solid var(--asst-focus);
+  outline-offset: 2px;
+}
+
+.asst-teaser-close {
+  position: absolute;
+  top: -9px;
+  inset-inline-start: -9px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand-ink);
+  color: white;
+  box-shadow: 0 0 0 2px var(--background);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.asst-teaser-wrap:hover .asst-teaser-close,
+.asst-teaser-wrap:focus-within .asst-teaser-close {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: none) {
+  .asst-teaser-close {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.asst-teaser-tail {
+  position: absolute;
+  bottom: -21px;
+  inset-inline-end: 22px;
+  width: 30px;
+  height: 26px;
+  fill: var(--asst-teaser-end);
+}
+
+.asst-teaser-tail:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+/* The mascot was moved (useDraggableDock): the teaser opens toward the middle of the screen */
+.asst-widget-root[data-placed] .asst-teaser-region {
+  inset: auto;
+  max-width: min(260px, var(--asst-teaser-room));
+}
+
+.asst-widget-root[data-placed][data-hside='right'] .asst-teaser-region {
+  right: calc(var(--asst-mascot-w) - 30px);
+}
+
+.asst-widget-root[data-placed][data-hside='left'] .asst-teaser-region {
+  left: calc(var(--asst-mascot-w) - 30px);
+}
+
+.asst-widget-root[data-placed][data-vside='bottom'] .asst-teaser-region {
+  bottom: calc(var(--asst-mascot-h) * 0.72);
+}
+
+.asst-widget-root[data-placed][data-vside='top'] .asst-teaser-region {
+  top: calc(var(--asst-mascot-h) * 0.9);
+}
+
+.asst-widget-root[data-placed] .asst-teaser-tail {
+  inset: auto;
+}
+
+.asst-widget-root[data-placed][data-hside='right'] .asst-teaser-tail {
+  right: 22px;
+}
+
+.asst-widget-root[data-placed][data-hside='left'] .asst-teaser-tail {
+  left: 22px;
+}
+
+.asst-widget-root[data-placed][data-vside='bottom'] .asst-teaser-tail {
+  bottom: -21px;
+}
+
+.asst-widget-root[data-placed][data-vside='top'] .asst-teaser-tail {
+  top: -21px;
+}
+
+.asst-widget-root[data-placed][data-hside='right'][data-vside='bottom'] .asst-teaser-tail {
+  transform: none;
+}
+
+.asst-widget-root[data-placed][data-hside='left'][data-vside='bottom'] .asst-teaser-tail {
+  transform: scaleX(-1);
+}
+
+.asst-widget-root[data-placed][data-hside='right'][data-vside='top'] .asst-teaser-tail {
+  transform: scaleY(-1);
+}
+
+.asst-widget-root[data-placed][data-hside='left'][data-vside='top'] .asst-teaser-tail {
+  transform: scale(-1, -1);
+}
+
+.asst-widget-root[data-placed][data-hside='right'][data-vside='bottom'] .asst-teaser-wrap {
+  transform-origin: bottom right;
+}
+
+.asst-widget-root[data-placed][data-hside='left'][data-vside='bottom'] .asst-teaser-wrap {
+  transform-origin: bottom left;
+}
+
+.asst-widget-root[data-placed][data-hside='right'][data-vside='top'] .asst-teaser-wrap {
+  transform-origin: top right;
+}
+
+.asst-widget-root[data-placed][data-hside='left'][data-vside='top'] .asst-teaser-wrap {
+  transform-origin: top left;
+}
+
+/* Out of the way while the mascot is being dragged */
+.asst-widget-root[data-dragging] .asst-teaser-region {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes asst-teaser-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes asst-teaser-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asst-teaser-wrap {
+    animation: asst-teaser-fade 0.2s ease both;
+  }
+  .asst-teaser-out {
+    animation: none;
+    opacity: 0;
+  }
+  @keyframes asst-teaser-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

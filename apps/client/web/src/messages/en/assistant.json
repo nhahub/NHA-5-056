@@ -1,0 +1,241 @@
+{
+  "name": "Go",
+  "tagline": "Tabibi Go assistant · Online",
+  "open": "Chat with Go, the Tabibi Go assistant",
+  "close": "Close the chat",
+  "dragHint": "Click to chat with Go, or drag it anywhere on the page",
+  "newChat": "New conversation",
+  "welcomeTitle": "Hi there, I'm Go 👋",
+  "welcomeTitleNamed": "Hi {name}, I'm Go 👋",
+  "welcomeBody": {
+    "patient": "Tell me what you need. I will find the right service and provider, prepare the booking, and keep track of your bookings and requests.",
+    "provider": "I can show your visits and new requests, prepare offers and answers to requests, and tell you what your account still needs to be activated."
+  },
+  "placeholder": "Type what you need…",
+  "send": "Send",
+  "stop": "Stop the answer",
+  "retry": "Try again",
+  "scrollToLatest": "Latest message",
+  "charsLeft": "{count} characters left",
+  "unread": "{count} new replies",
+  "disclaimer": "Go does not diagnose. In an emergency call the ambulance on 123.",
+  "thinking": "Thinking…",
+  "dismissOffers": "Stop offering help",
+  "suggestions": {
+    "patient": [
+      "I need a doctor or nurse at home",
+      "When is my next booking?",
+      "What does my account need before booking?",
+      "Are my documents OK?"
+    ],
+    "provider": [
+      "My upcoming visits",
+      "Any new requests for me?",
+      "What do I need to get activated?",
+      "Are my documents OK?"
+    ]
+  },
+  "greeting": {
+    "patient": "Hi! I'm Go 👋 Need a doctor or a nurse at home?",
+    "provider": "Hi! I'm Go 👋 Want to see your visits or the new requests?"
+  },
+  "proactive": {
+    "dashboard": {
+      "text": "Not sure where to start? Tell me about the case and I will suggest a service and a provider.",
+      "chips": [
+        "I have pain and need physiotherapy at home",
+        "I need a nurse for an elderly parent",
+        "When is my next booking?"
+      ]
+    },
+    "newRequest": {
+      "text": "Need help with the request? I can prepare it with you step by step.",
+      "chips": [
+        "Prepare the request with me",
+        "What is a public request?"
+      ]
+    },
+    "requestDetail": {
+      "text": "Want me to show the offers you got and help you choose?",
+      "chips": [
+        "Show the offers on my request",
+        "How do I choose an offer?"
+      ]
+    },
+    "bookings": {
+      "text": "Want the details of a booking, or to cancel one?",
+      "chips": [
+        "When is my next booking?",
+        "I want to cancel a booking"
+      ]
+    },
+    "verification": {
+      "text": "Need help verifying your identity?",
+      "chips": [
+        "What is needed for verification?",
+        "Are my documents OK?"
+      ]
+    },
+    "profile": {
+      "text": "Want to know what your profile still needs before booking?",
+      "chips": [
+        "What does my account need before booking?"
+      ]
+    },
+    "providerHome": {
+      "text": "Want to see today's visits and the new requests?",
+      "chips": [
+        "My visits today",
+        "New requests in my area"
+      ]
+    },
+    "setup": {
+      "text": "Stuck on an activation step? I will tell you what is missing.",
+      "chips": [
+        "What do I need to get activated?",
+        "Are my documents OK?"
+      ]
+    },
+    "documents": {
+      "text": "Want to know if your documents are fine or need uploading again?",
+      "chips": [
+        "Are my documents OK?",
+        "Which documents are required?"
+      ]
+    },
+    "requests": {
+      "text": "Want me to prepare an offer, or answer a direct request with you?",
+      "chips": [
+        "Any direct requests for me?",
+        "New requests in my area"
+      ]
+    },
+    "services": {
+      "text": "Want to know which services you can apply for and what they need?",
+      "chips": [
+        "Services I can apply for",
+        "What do I need to be approved for a service?"
+      ]
+    },
+    "visits": {
+      "text": "Want to know when and where your next visit is?",
+      "chips": [
+        "When and where is my next visit?",
+        "My visits today"
+      ]
+    }
+  },
+  "activity": {
+    "list_services": "Looking through the services…",
+    "show_services": "Preparing the matching services…",
+    "find_providers": "Finding providers near you…",
+    "provider_details": "Getting the provider's details…",
+    "available_times": "Checking free times…",
+    "propose_booking": "Preparing the booking request…",
+    "propose_public_request": "Preparing the request…",
+    "my_bookings": "Getting your bookings…",
+    "propose_cancel_booking": "Preparing the cancellation…",
+    "my_requests": "Getting your requests…",
+    "request_offers": "Getting the offers…",
+    "propose_select_offer": "Preparing your choice…",
+    "propose_cancel_request": "Preparing the cancellation…",
+    "account_status": "Checking your account…",
+    "my_documents": "Checking your documents…",
+    "open_page": "Preparing the link…",
+    "my_visits": "Getting your visits…",
+    "direct_requests": "Getting direct requests…",
+    "propose_accept_direct_request": "Preparing the acceptance…",
+    "propose_decline_direct_request": "Preparing the reply…",
+    "open_requests": "Looking for new requests…",
+    "propose_offer": "Preparing the offer…",
+    "my_offers": "Getting your offers…",
+    "propose_withdraw_offer": "Preparing the withdrawal…",
+    "verification_status": "Checking the activation steps…",
+    "available_services": "Getting the available services…",
+    "emergency_help": "Getting the emergency number…"
+  },
+  "errors": {
+    "network": "Can't reach the server. Check your connection and try again.",
+    "timeout": "The answer took too long. Please try again.",
+    "server": "Something went wrong on our side. Please try again shortly.",
+    "rate_limit": "Too many messages in a row. Wait a minute and try again.",
+    "busy": "I am still answering your previous message. One moment.",
+    "unavailable": "Go is not available right now.",
+    "session": "Your session ended. Please sign in again.",
+    "tooLong": "That message is a bit long.",
+    "unknown": "Something went wrong. Please try again.",
+    "fileExpired": "A photo or voice note is no longer available. Send it again.",
+    "filesOff": "Photos and voice notes are not available right now."
+  },
+  "confirm": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "working": "Working…",
+    "status": {
+      "done": "Done",
+      "failed": "Not done",
+      "cancelled": "Cancelled",
+      "expired": "Expired, ask Go again",
+      "handled": "Already handled"
+    },
+    "error": {
+      "busy": "Wait for the answer to finish, then confirm.",
+      "network": "Can't reach the server. Please try again.",
+      "session": "Your session ended. Please sign in again.",
+      "unknown": "Not done. Please try again."
+    }
+  },
+  "cards": {
+    "profile": "Profile",
+    "details": "Details",
+    "rating": "{rating} ({count})",
+    "new": "New on the platform",
+    "years": "{count} yrs experience",
+    "distance": "{km} km",
+    "unavailable": "Not taking requests now"
+  },
+  "filesHint": "You can also send me a photo or a voice note.",
+  "filesHintPhotos": "You can also send me a photo.",
+  "files": {
+    "attach": "Send a photo",
+    "pending": "Photos to send",
+    "photo": "Photo",
+    "uploading": "Uploading the photo",
+    "remove": "Remove photo",
+    "retry": "Try again",
+    "open": "Open the photo",
+    "close": "Close the photo",
+    "missing": "This photo was deleted",
+    "missingShort": "Deleted",
+    "drop": "Drop the photo here",
+    "captionPlaceholder": "Add a note about the photo (optional)…",
+    "notice": {
+      "tooMany": "You can send up to {max} photos in one message.",
+      "type": "Only photos can be sent (JPG or PNG)."
+    },
+    "error": {
+      "type": "This photo type is not supported. Send a JPG or PNG.",
+      "tooLarge": "This photo is too large. Pick a smaller one.",
+      "rateLimited": "Too many photos at once. Wait a little and try again.",
+      "failed": "The photo did not upload. Tap it to try again."
+    }
+  },
+  "voice": {
+    "record": "Record a voice note",
+    "recording": "Recording a voice note",
+    "cancel": "Delete the recording",
+    "send": "Send the voice note",
+    "sending": "Sending…",
+    "note": "Voice note",
+    "play": "Play the voice note",
+    "pause": "Pause",
+    "error": {
+      "denied": "Allow this site to use the microphone in your browser settings to record.",
+      "noMic": "No microphone is connected.",
+      "failed": "The recording did not finish. Try again.",
+      "tooShort": "The recording is too short. Speak a little, then send.",
+      "tooLong": "Voice notes are limited to one minute.",
+      "rateLimited": "Too many messages. Wait a little and try again."
+    }
+  }
+}

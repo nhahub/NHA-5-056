@@ -1,0 +1,43 @@
+digraph Tabibi {
+graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", fontsize=14, pad=0.22, nodesep=0.34, ranksep=0.55, splines=polyline, compound=true, newrank=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+edge [fontname="DejaVu Sans", fontsize=9, color="#537482", fontcolor="#345969", arrowsize=0.65, penwidth=1.15];
+"p" [label="Signed-in patient\ncomplete profile + ID front/back*", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"choose" [label="Capture choice\nfeature flag enabled", fillcolor="#EAF0F7", color="#66849A", fontcolor="#16354B"];
+"device" [label="Use this device\nconsent → permission → preview", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"qr" [label="Use another device\nQR / same account / HTTPS", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"session" [label="Capture session\n5 min; hash-only secret; owner", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"upload" [label="Confirm / retake\nsecure JPEG upload", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"r2" [label="Private R2 + UserDocument\nSHA-256 evidence", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"sub" [label="Verification submission\ntransaction / pending", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"review" [label="Admin review\napprove or reject", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"ai" [label="Optional AI consent\nbackground advisory", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+"fail" [label="Denied / expired / invalid\nretry or assisted review", fillcolor="#FFF4E7", color="#D98638", fontcolor="#7C4013"];
+"p" -> "choose" [label="start", constraint=false];
+"choose" -> "device" [label="current device", constraint=false];
+"choose" -> "qr" [label="other device", constraint=false];
+"device" -> "session" [label="issue", constraint=false];
+"qr" -> "session" [label="same owner", constraint=false];
+"session" -> "upload" [label="single use", constraint=false];
+"upload" -> "r2" [label="private", constraint=false];
+"r2" -> "sub" [label="document IDs", constraint=false];
+"sub" -> "review" [label="pending", constraint=false];
+"sub" -> "ai" [label="opt-in", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+"ai" -> "review" [label="advisory", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+"session" -> "fail" [label="unavailable", style=dashed, color="#D17E38", fontcolor="#9C591F", constraint=false];
+{rank=same; "p"; "choose";}
+"p" -> "choose" [style=invis, weight=20];
+{rank=same; "device"; "qr";}
+"device" -> "qr" [style=invis, weight=20];
+{rank=same; "session"; "fail"; "upload";}
+"session" -> "fail" [style=invis, weight=20];
+"fail" -> "upload" [style=invis, weight=20];
+{rank=same; "r2"; "sub"; "ai";}
+"r2" -> "sub" [style=invis, weight=20];
+"sub" -> "ai" [style=invis, weight=20];
+{rank=same; "review";}
+"p" -> "device" [style=invis, weight=30];
+"device" -> "session" [style=invis, weight=30];
+"session" -> "r2" [style=invis, weight=30];
+"r2" -> "review" [style=invis, weight=30];
+}

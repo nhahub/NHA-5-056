@@ -1,0 +1,363 @@
+{
+ "requirements": [
+  {
+   "key": "nursing_license",
+   "labels": [
+    "ترخيص مزاولة مهنة التمريض",
+    "Nursing practice license"
+   ]
+  },
+  {
+   "key": "syndicate_card",
+   "labels": [
+    "كارنيه نقابة التمريض",
+    "Nursing syndicate card"
+   ]
+  },
+  {
+   "key": "graduation_certificate",
+   "labels": [
+    "شهادة تخرج كلية التمريض",
+    "Nursing graduation certificate"
+   ]
+  },
+  {
+   "key": "physio_license",
+   "labels": [
+    "ترخيص مزاولة مهنة العلاج الطبيعي",
+    "Physiotherapy practice license"
+   ]
+  }
+ ],
+ "cases": {
+  "id0-good-photo": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "محمد أحمد علي حسن",
+   "birthDate": "1990-05-15",
+   "nationalId": "29005151334717"
+  },
+  "id1-good-photo": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "سارة محمود عبد الله سالم",
+   "birthDate": "1995-11-02",
+   "nationalId": "29511020223775"
+  },
+  "id2-good-photo": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "أحمد مصطفى كامل يوسف",
+   "birthDate": "1987-01-23",
+   "nationalId": "28701230435293"
+  },
+  "id3-good-photo": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "منى إبراهيم سعيد فرج",
+   "birthDate": "1999-07-30",
+   "nationalId": "29907301848548"
+  },
+  "id4-good-photo": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "خالد عمر عبد الرحمن نصر",
+   "birthDate": "1992-03-08",
+   "nationalId": "29203081226673"
+  },
+  "id5-good-photo": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "ياسمين طارق فؤاد زكي",
+   "birthDate": "2001-09-17",
+   "nationalId": "30109170483853"
+  },
+  "id6-good-photo": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "عمرو حسين شعبان عطية",
+   "birthDate": "1984-12-05",
+   "nationalId": "28412050462587"
+  },
+  "id7-good-photo": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "نورهان أشرف مجدي رمضان",
+   "birthDate": "1997-04-11",
+   "nationalId": "29704111873181"
+  },
+  "id0-other-name": {
+   "quality": "pass",
+   "name": "review",
+   "birth": "review",
+   "kind": "id_front",
+   "fullName": "منى إبراهيم سعيد فرج",
+   "birthDate": "1999-07-30",
+   "problem": "name_mismatch"
+  },
+  "id1-other-name": {
+   "quality": "pass",
+   "name": "review",
+   "birth": "review",
+   "kind": "id_front",
+   "fullName": "خالد عمر عبد الرحمن نصر",
+   "birthDate": "1992-03-08",
+   "problem": "name_mismatch"
+  },
+  "id2-other-name": {
+   "quality": "pass",
+   "name": "review",
+   "birth": "review",
+   "kind": "id_front",
+   "fullName": "ياسمين طارق فؤاد زكي",
+   "birthDate": "2001-09-17",
+   "problem": "name_mismatch"
+  },
+  "id3-other-name": {
+   "quality": "pass",
+   "name": "review",
+   "birth": "review",
+   "kind": "id_front",
+   "fullName": "عمرو حسين شعبان عطية",
+   "birthDate": "1984-12-05",
+   "problem": "name_mismatch"
+  },
+  "id0-good-light-desk": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "محمد أحمد علي حسن",
+   "birthDate": "1990-05-15",
+   "nationalId": "29005151334717"
+  },
+  "id1-good-wood-desk": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "سارة محمود عبد الله سالم",
+   "birthDate": "1995-11-02",
+   "nationalId": "29511020223775"
+  },
+  "id2-good-dark-desk": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "أحمد مصطفى كامل يوسف",
+   "birthDate": "1987-01-23",
+   "nationalId": "28701230435293"
+  },
+  "id3-good-mid-distance": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "منى إبراهيم سعيد فرج",
+   "birthDate": "1999-07-30",
+   "nationalId": "29907301848548"
+  },
+  "id0-good-soft-focus": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "محمد أحمد علي حسن",
+   "birthDate": "1990-05-15",
+   "nationalId": "29005151334717"
+  },
+  "id1-good-tight-crop": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "سارة محمود عبد الله سالم",
+   "birthDate": "1995-11-02",
+   "nationalId": "29511020223775"
+  },
+  "id2-good-scan": {
+   "quality": "pass",
+   "name": "pass",
+   "birth": "pass",
+   "kind": "id_front",
+   "fullName": "أحمد مصطفى كامل يوسف",
+   "birthDate": "1987-01-23",
+   "nationalId": "28701230435293"
+  },
+  "id0-blur": {
+   "quality": "review",
+   "problem": "blur",
+   "kind": "id_front",
+   "fullName": "محمد أحمد علي حسن",
+   "birthDate": "1990-05-15",
+   "nationalId": "29005151334717"
+  },
+  "id1-dark": {
+   "quality": "review",
+   "problem": "dark",
+   "kind": "id_front",
+   "fullName": "سارة محمود عبد الله سالم",
+   "birthDate": "1995-11-02",
+   "nationalId": "29511020223775"
+  },
+  "id2-bright": {
+   "quality": "review",
+   "problem": "bright",
+   "kind": "id_front",
+   "fullName": "أحمد مصطفى كامل يوسف",
+   "birthDate": "1987-01-23",
+   "nationalId": "28701230435293"
+  },
+  "id3-glare": {
+   "quality": "review",
+   "problem": "glare",
+   "kind": "id_front",
+   "fullName": "منى إبراهيم سعيد فرج",
+   "birthDate": "1999-07-30",
+   "nationalId": "29907301848548"
+  },
+  "id0-tiny": {
+   "quality": "review",
+   "problem": "tiny",
+   "kind": "id_front",
+   "fullName": "محمد أحمد علي حسن",
+   "birthDate": "1990-05-15",
+   "nationalId": "29005151334717"
+  },
+  "id1-cut": {
+   "quality": "review",
+   "problem": "cut",
+   "kind": "id_front",
+   "fullName": "سارة محمود عبد الله سالم",
+   "birthDate": "1995-11-02",
+   "nationalId": "29511020223775"
+  },
+  "id2-cut-side": {
+   "quality": "review",
+   "problem": "cut-side",
+   "kind": "id_front",
+   "fullName": "أحمد مصطفى كامل يوسف",
+   "birthDate": "1987-01-23",
+   "nationalId": "28701230435293"
+  },
+  "id3-far": {
+   "quality": "review",
+   "problem": "far",
+   "kind": "id_front",
+   "fullName": "منى إبراهيم سعيد فرج",
+   "birthDate": "1999-07-30",
+   "nationalId": "29907301848548"
+  },
+  "id1-motion": {
+   "quality": "review",
+   "problem": "motion",
+   "kind": "id_front",
+   "fullName": "سارة محمود عبد الله سالم",
+   "birthDate": "1995-11-02",
+   "nationalId": "29511020223775"
+  },
+  "doc0-nursing_license-photo": {
+   "quality": "pass",
+   "name": "pass",
+   "kind": "document",
+   "fullName": "محمد أحمد علي حسن",
+   "expectKey": "nursing_license",
+   "documentNumber": "99434",
+   "expiresAt": "2027-01-10"
+  },
+  "doc1-syndicate_card-photo": {
+   "quality": "pass",
+   "name": "pass",
+   "kind": "document",
+   "fullName": "سارة محمود عبد الله سالم",
+   "expectKey": "syndicate_card",
+   "documentNumber": "73645",
+   "expiresAt": "2028-02-11"
+  },
+  "doc2-graduation_certificate-photo": {
+   "quality": "pass",
+   "name": "pass",
+   "kind": "document",
+   "fullName": "أحمد مصطفى كامل يوسف",
+   "expectKey": "graduation_certificate",
+   "documentNumber": "66906"
+  },
+  "doc3-physio_license-photo": {
+   "quality": "pass",
+   "name": "pass",
+   "kind": "document",
+   "fullName": "منى إبراهيم سعيد فرج",
+   "expectKey": "physio_license",
+   "documentNumber": "36481",
+   "expiresAt": "2030-04-13"
+  },
+  "doc0-nursing_license-scan": {
+   "quality": "pass",
+   "name": "pass",
+   "kind": "document",
+   "fullName": "محمد أحمد علي حسن",
+   "expectKey": "nursing_license",
+   "documentNumber": "99434",
+   "expiresAt": "2027-01-10"
+  },
+  "doc2-graduation_certificate-light-desk": {
+   "quality": "pass",
+   "name": "pass",
+   "kind": "document",
+   "fullName": "أحمد مصطفى كامل يوسف",
+   "expectKey": "graduation_certificate",
+   "documentNumber": "66906"
+  },
+  "doc0-wrong-type": {
+   "quality": "pass",
+   "name": "pass",
+   "kind": "document",
+   "fullName": "محمد أحمد علي حسن",
+   "expectKey": "syndicate_card",
+   "uploadedFor": "nursing_license",
+   "problem": "wrong_document"
+  },
+  "doc1-wrong-type": {
+   "quality": "pass",
+   "name": "pass",
+   "kind": "document",
+   "fullName": "سارة محمود عبد الله سالم",
+   "expectKey": "graduation_certificate",
+   "uploadedFor": "syndicate_card",
+   "problem": "wrong_document"
+  },
+  "doc0-nursing_license-blur": {
+   "quality": "review",
+   "problem": "blur",
+   "kind": "document",
+   "fullName": "محمد أحمد علي حسن",
+   "expectKey": "nursing_license",
+   "documentNumber": "99434",
+   "expiresAt": "2027-01-10"
+  },
+  "notdoc0": {
+   "kind": "id_front",
+   "quality": "review",
+   "problem": "not_a_document",
+   "fullName": "محمد أحمد علي حسن",
+   "birthDate": "1990-05-15"
+  }
+ }
+}

@@ -1,0 +1,48 @@
+digraph Tabibi {
+graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", fontsize=14, pad=0.22, nodesep=0.34, ranksep=0.55, splines=polyline, compound=true, newrank=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+edge [fontname="DejaVu Sans", fontsize=9, color="#537482", fontcolor="#345969", arrowsize=0.65, penwidth=1.15];
+"guest" [label="Guest\nbrowse / read", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"member" [label="Patient / Provider\nreact / comment / save / report", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"verified" [label="Professionally approved provider\npublish", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"web" [label="Client Web\npublic posts / profile carousel", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"ca" [label="Client Community routes\npolicy and ownership", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"admin" [label="Admin moderation\nreport review / remove", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"store" [label="Community MongoDB\n10 logical model declarations", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"cache" [label="Redis cache\nevictable read cache", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+"queue" [label="Redis queue / rate\nnoeviction separation", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+"worker" [label="Community worker\noutbox + media jobs", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"stage" [label="Private shared media stage\nSharp → WebP", fillcolor="#EAF0F7", color="#66849A", fontcolor="#16354B"];
+"r2" [label="Separate Community R2\npublic derivatives", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"core" [label="Core DB\nauthor approval + notifications", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"guest" -> "web" [label="read", constraint=false];
+"member" -> "web" [label="interact", constraint=false];
+"verified" -> "web" [label="publish", constraint=false];
+"web" -> "ca" [label="API", constraint=false];
+"ca" -> "store" [label="records", constraint=false];
+"admin" -> "store" [label="moderate", constraint=false];
+"ca" -> "core" [label="identity", constraint=false];
+"ca" -> "cache" [label="cache", constraint=false];
+"ca" -> "queue" [label="enqueue / rate", constraint=false];
+"store" -> "worker" [label="durable outbox", constraint=false];
+"queue" -> "worker" [label="jobs", constraint=false];
+"worker" -> "stage" [label="transform", constraint=false];
+"stage" -> "r2" [label="derivatives", constraint=false];
+"worker" -> "core" [label="like/comment alert", constraint=false];
+{rank=same; "guest"; "member"; "verified";}
+"guest" -> "member" [style=invis, weight=20];
+"member" -> "verified" [style=invis, weight=20];
+{rank=same; "web"; "ca"; "admin";}
+"web" -> "ca" [style=invis, weight=20];
+"ca" -> "admin" [style=invis, weight=20];
+{rank=same; "cache"; "store"; "queue";}
+"cache" -> "store" [style=invis, weight=20];
+"store" -> "queue" [style=invis, weight=20];
+{rank=same; "core"; "worker"; "stage"; "r2";}
+"core" -> "worker" [style=invis, weight=20];
+"worker" -> "stage" [style=invis, weight=20];
+"stage" -> "r2" [style=invis, weight=20];
+"guest" -> "web" [style=invis, weight=30];
+"web" -> "cache" [style=invis, weight=30];
+"cache" -> "core" [style=invis, weight=30];
+}

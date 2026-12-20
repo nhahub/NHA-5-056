@@ -1,0 +1,11 @@
+T14I.2 fresh local source test evidence
+Regression runner exit: 1 (missing dependencies; not an accepted release)
+Client API: 293 / 302; Admin API: 107 / 113; Client Web: 140 / 141
+Admin Web: 12 / 12; Python AI: 30 / 30; Loopback HTTP: 7 / 7
+Total: 589 / 605; 10 new test cases passed
+Missing: mongoose (12), multer (1), sift (1), dotenv (1), @tanstack/react-query (1)
+JS/TS parser: 1204 source/test files, 0 syntax diagnostics (not type check)
+Python parser: 21 files, 0 syntax errors
+Release runner: --plan completed; --run refused Node 22.16.0 (exit 2)
+Native synthetic PDF rasterization exercised; OCR mocks used
+No Docker/model/DB/Redis/browser/real R2 or ClamAV acceptance performed

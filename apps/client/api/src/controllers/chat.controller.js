@@ -1,0 +1,14 @@
+const chat=require('../services/chat.service');
+const {handle}=require('../utils/httpError');
+const ok=(res,data,status=200)=>res.status(status).json({success:true,data});
+const conversations=handle(async(req,res)=>ok(res,await chat.listConversations(req.user,req.query)));
+const unread=handle(async(req,res)=>ok(res,{unread:await chat.unreadCount(req.user)}));
+const conversation=handle(async(req,res)=>ok(res,{conversation:await chat.getConversation(req.user,req.params.id)}));
+const byBooking=handle(async(req,res)=>ok(res,{conversation:await chat.getByBooking(req.user,req.params.bookingId)}));
+const messages=handle(async(req,res)=>ok(res,await chat.listMessages(req.user,req.params.id,req.query)));
+const send=handle(async(req,res)=>{const result=await chat.sendMessage(req.user,req.params.id,req.body||{});ok(res,result,result.replayed?200:201);});
+const read=handle(async(req,res)=>ok(res,await chat.markRead(req.user,req.params.id,req.body||{})));
+const delivered=handle(async(req,res)=>ok(res,await chat.markDelivered(req.user,req.params.id,req.body||{})));
+const waitForChanges=handle(async(req,res,next)=>{const abort=new AbortController();const close=()=>abort.abort();res.once('close',close);try{req.chatChange=await chat.changes(req.user,req.query.since,abort.signal);if(!abort.signal.aborted)next();}finally{res.off('close',close);}});
+const changes=(req,res)=>ok(res,req.chatChange);
+module.exports={conversations,unread,conversation,byBooking,messages,send,read,delivered,waitForChanges,changes};

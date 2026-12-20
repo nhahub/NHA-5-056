@@ -1,0 +1,22 @@
+'use strict';
+const {test}=require('node:test');const assert=require('node:assert/strict');const P=require('../src/community/policy');const fs=require('node:fs');const path=require('node:path');
+const id='0123456789abcdef01234567';
+for(const [name,user,profile,expected] of [
+ ['guest',null,null,false],['patient',{role:'patient',isActive:true},{isApproved:true},false],['pending provider',{role:'provider',isActive:true},{isApproved:false},false],['provider with no profile',{role:'provider',isActive:true},null,false],['approved provider with no service',{role:'provider',isActive:true},{isApproved:true},true],['approved provider with failed assessment',{role:'provider',isActive:true},{isApproved:true,serviceApproved:false,assessmentPassed:false},true],['inactive provider',{role:'provider',isActive:false},{isApproved:true},false],['string approval',{role:'provider',isActive:true},{isApproved:'true'},false]])test('publishing: '+name,()=>assert.equal(P.canPublish(user,profile),expected));
+for(const v of [null,{},{$ne:null},'abc','0'.repeat(25),'0'.repeat(23),['0'.repeat(24)]])test('reject non-object-id '+JSON.stringify(v),()=>assert.throws(()=>P.id(v),{statusCode:400}));
+test('valid id',()=>assert.equal(P.id(id),id));
+test('cursor round trip',()=>assert.deepEqual(P.cursor(P.encodeCursor(23,id)),[23,id]));
+for(const v of ['not-json',Buffer.from(JSON.stringify([null,id])).toString('base64url'),Buffer.from(JSON.stringify([1,'bad'])).toString('base64url'),['x']])test('malformed cursor '+JSON.stringify(v),()=>assert.throws(()=>P.cursor(v),{statusCode:400}));
+test('page size bounded and defaults',()=>{assert.equal(P.limit(undefined),12);assert.equal(P.limit('20'),20);for(const x of ['0','21','1.2','-1',{},['2']])assert.throws(()=>P.limit(x),{statusCode:400});});
+test('safe text accepts Arabic and trims',()=>assert.equal(P.publicText('  معرفة طبية  ',100),'معرفة طبية'));
+test('text rejects objects, control characters and overlong content',()=>{for(const x of [null,{},'x\u0000', 'x'.repeat(101)])assert.throws(()=>P.text(x,100),{statusCode:400});});
+test('obvious private contact and ID patterns rejected',()=>{for(const x of ['mail me test@example.com','Call 01012345678','بطاقة ٢٩٠٠١٠١١٢٣٤٥٦٧','+20 1012345678'])assert.throws(()=>P.publicText(x,100),{statusCode:400});});
+test('slug supports Arabic',()=>assert.equal(P.slug(' علاج طبيعي! '),'علاج-طبيعي'));
+test('slug excludes markup delimiters',()=>assert.equal(P.slug('<hello> & world'),'hello-world'));
+test('category and report reason lists unique',()=>{assert.equal(new Set(P.categories.map(x=>x[0])).size,P.categories.length);assert.equal(new Set(P.reasons).size,P.reasons.length)});
+const root=path.resolve(__dirname,'../../../..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+test('static wiring: community models identical across APIs',()=>assert.equal(read('apps/client/api/src/community/store.js'),read('apps/admin/api/src/community/store.js')));
+test('static wiring: publishing uses main profile approval and no service verification',()=>{const source=read('apps/client/api/src/community/routes.js');assert.match(source,/Provider\.findOne\(\{userId:req\.userId\}\)/);assert.doesNotMatch(source,/ServiceAccess|PracticalAssessment/);});
+test('static wiring: report is staff-only, deletion event only cleanup',()=>{const worker=read('apps/client/api/src/community/worker.js');assert.match(worker,/permission:'community'/);assert.match(worker,/AdminNotification\.updateOne/);const admin=read('apps/admin/api/src/community/routes.js');assert.match(admin,/requirePermission\('community_view'\)/);assert.match(admin,/requirePermission\('community_reports'\)/);assert.match(admin,/requirePermission\('community_delete_posts'\)/);assert.match(admin,/kind:'cleanup'/);assert.doesNotMatch(admin,/sendNotification|Notification\.create/);});
+test('static wiring: public post page no-store and index eligibility',()=>{assert.match(read('apps/client/web/src/features/community/server.js'),/cache:'no-store'/);assert.match(read('apps/client/web/src/app/[locale]/(public)/community/post/[id]/page.jsx'),/index:!!p\.indexable/);});

@@ -1,0 +1,65 @@
+/*
+ * Global CSS with the "asst-mascot-" prefix, read through Mascot.styles.js (s.foo -> "asst-mascot-foo").
+ * Not a CSS module on purpose: the project's Turbopack rule ('*.css' as '*.css') turns *.module.css into global CSS
+ * with empty class names, so every class here carries the prefix instead.
+ */
+.asst-mascot-stage {
+  position: relative;
+  width: var(--asst-mascot-w, 120px);
+  height: var(--asst-mascot-h, 130px);
+  contain: layout paint size;
+}
+
+.asst-mascot-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.35s ease;
+}
+
+.asst-mascot-canvas {
+  opacity: 0;
+}
+
+.asst-mascot-canvas.asst-mascot-visible {
+  opacity: 1;
+}
+
+.asst-mascot-hidden {
+  opacity: 0;
+}
+
+/* The flat mascot uses the assistant's colors from tones.css, like the 3D one */
+.asst-mascot-svgShell {
+  fill: var(--asst-mascot-shell);
+  stroke: var(--asst-mascot-shell);
+}
+
+.asst-mascot-svgDeep {
+  fill: var(--asst-mascot-detail);
+}
+
+.asst-mascot-svgInk {
+  fill: var(--asst-mascot-ink);
+}
+
+.asst-mascot-svgWhite {
+  fill: white;
+}
+
+.asst-mascot-svgSmile {
+  fill: none;
+  stroke: white;
+}
+
+.asst-mascot-svgShadow {
+  fill: var(--asst-mascot-ink);
+  opacity: 0.22;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asst-mascot-layer {
+    transition: none;
+  }
+}

@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8');
+test('catalog and category forms share an image field, with upload state and preview',()=>{for(const file of ['ServiceCatalogForm','ServiceCategoriesPanel']){const code=read(`features/services/components/${file}.tsx`);assert.match(code,/CatalogImageField/);assert.match(code,/imageUrl/);}const field=read('features/services/components/CatalogImageField.tsx');assert.match(field,/useUploadCatalogMediaMutation/);assert.match(field,/image\/jpeg,image\/png,image\/webp/);assert.match(field,/onBusy/);assert.match(field,/role="alert"/);});
+test('admin upload uses catalog media route and explicit file type',()=>{const src=read('features/services/api/endpoints.ts');assert.match(src,/url:'\/catalog-media'/);assert.match(src,/'Content-Type':file.type/);});

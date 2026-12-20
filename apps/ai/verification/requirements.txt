@@ -1,0 +1,12 @@
+# Candidate CPU dependency set; resolve and smoke-test in Python 3.11 before use.
+fastapi==0.115.12
+uvicorn==0.34.2
+numpy==1.26.4
+Pillow==11.2.1
+opencv-python==4.10.0.84
+
+# Optional text-only PDF adapter; audit before enabling.
+pypdf==5.9.0
+
+# Optional PDF rasterizer; visual OCR pilot, disabled by default.
+pypdfium2==5.8.0

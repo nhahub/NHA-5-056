@@ -1,0 +1,53 @@
+digraph Tabibi {
+graph [rankdir=TB, bgcolor="transparent", fontname="DejaVu Sans", fontsize=14, pad=0.22, nodesep=0.34, ranksep=0.55, splines=polyline, compound=true, newrank=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+edge [fontname="DejaVu Sans", fontsize=9, color="#537482", fontcolor="#345969", arrowsize=0.65, penwidth=1.15];
+"edge" [label="HTTPS ingress\nseparate client/staff origins", fillcolor="#EAF0F7", color="#66849A", fontcolor="#16354B"];
+"cw" [label="Client Web :3000", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"aw" [label="Admin Web :5173", fillcolor="#08394B", color="#08394B", fontcolor="#FFFFFF"];
+"ca" [label="Client API :5000", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"aa" [label="Admin API :5001", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"cworker" [label="Community worker\noptional health :5102", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"vworker" [label="Verification worker\noptional health :5103", fillcolor="#0A777B", color="#0A777B", fontcolor="#FFFFFF"];
+"ai" [label="AI service :8002\nprivate /health", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+"db" [label="Mongo replica set\ncore + Community", fillcolor="#EEF6F6", color="#7CA9AA", fontcolor="#103E4B"];
+"redis" [label="Redis role instances\nqueue / cache / rate", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+"r2" [label="R2 private + public media", fillcolor="#FFF1E3", color="#DD8B37", fontcolor="#633711"];
+"health" [label="Unified health command\nselected endpoints", fillcolor="#E8F7F5", color="#007F83", fontcolor="#0C3640"];
+"gates" [label="Release gates\nbuild / live / model / browser", fillcolor="#FFF4E7", color="#D98638", fontcolor="#7C4013"];
+"edge" -> "cw" [label="client", constraint=false];
+"edge" -> "aw" [label="staff", constraint=false];
+"cw" -> "ca" [label="proxy", constraint=false];
+"aw" -> "aa" [label="proxy", constraint=false];
+"ca" -> "db" [label="core", constraint=false];
+"aa" -> "db" [label="core", constraint=false];
+"cworker" -> "db" [label="outbox", constraint=false];
+"vworker" -> "db" [label="advisories", constraint=false];
+"cworker" -> "redis" [label="jobs", constraint=false];
+"vworker" -> "redis" [label="jobs", constraint=false];
+"cworker" -> "r2" [label="media", constraint=false];
+"vworker" -> "r2" [label="evidence", constraint=false];
+"vworker" -> "ai" [label="inference", constraint=false];
+"health" -> "ca" [label="ready", constraint=false];
+"health" -> "aa" [label="ready", constraint=false];
+"health" -> "cworker" [label="ready", constraint=false];
+"health" -> "vworker" [label="ready", constraint=false];
+"health" -> "ai" [label="live", constraint=false];
+"health" -> "gates" [label="not sufficient", constraint=false];
+{rank=same; "edge"; "cw"; "aw";}
+"edge" -> "cw" [style=invis, weight=20];
+"cw" -> "aw" [style=invis, weight=20];
+{rank=same; "ca"; "aa"; "health";}
+"ca" -> "aa" [style=invis, weight=20];
+"aa" -> "health" [style=invis, weight=20];
+{rank=same; "db"; "cworker"; "vworker";}
+"db" -> "cworker" [style=invis, weight=20];
+"cworker" -> "vworker" [style=invis, weight=20];
+{rank=same; "redis"; "r2"; "ai"; "gates";}
+"redis" -> "r2" [style=invis, weight=20];
+"r2" -> "ai" [style=invis, weight=20];
+"ai" -> "gates" [style=invis, weight=20];
+"edge" -> "ca" [style=invis, weight=30];
+"ca" -> "db" [style=invis, weight=30];
+"db" -> "redis" [style=invis, weight=30];
+}

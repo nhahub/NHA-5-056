@@ -1,0 +1,11 @@
+'use client';
+import {useQuery} from '@tanstack/react-query';
+import {useLocale} from 'next-intl';
+import {Link} from '@/i18n/navigation';
+import {ArrowUpRight,Heart,MessageCircle} from 'lucide-react';
+import {communityEnabled,readCommunity,postPath} from './api';
+import {copy} from './copy';
+import {Avatar} from './Avatar';
+import './community.css';
+function PreviewCard({p,t}){return <Link href={postPath(p)} className="cm-card block min-w-0 hover:border-primary transition-colors"><div className="flex items-center gap-2 mb-3"><Avatar author={p.author} size={36}/><span className="truncate text-xs font-semibold">{p.author?.name}</span></div>{p.images?.[0]&&<img className="w-full aspect-video rounded-xl object-cover mb-3" src={p.images[0].thumbUrl||p.images[0].url} alt={p.title} width={p.images[0].width} height={p.images[0].height} loading="lazy"/>}<h3 className="font-bold line-clamp-2" dir="auto">{p.title}</h3><p className="text-sm text-content-secondary line-clamp-2 mt-2" dir="auto">{p.excerpt}</p><div className="flex gap-4 text-xs text-content-secondary mt-3"><span><Heart className="inline" size={14}/> {p.likeCount}</span><span><MessageCircle className="inline" size={14}/> {p.commentCount}</span><ArrowUpRight className="ms-auto text-primary" size={16}/></div></Link>;}
+export function Contributions({providerId,initial,own=false}){const locale=useLocale(),t=copy(locale);const q=useQuery({queryKey:['community','contributions',providerId],queryFn:()=>readCommunity('/posts',{query:{providerId,limit:6}}),enabled:communityEnabled&&!!providerId,initialData:initial,staleTime:30000,retry:false});if(!communityEnabled||!providerId)return null;return <section className="cm-card space-y-4"><div className="flex justify-between gap-2 items-center"><h2 className="text-lg font-bold">{t.contributions}</h2><Link className="cm-btn text-primary" href={{pathname:'/community',query:{provider:providerId}}}>{t.viewAll}<ArrowUpRight size={16}/></Link></div>{q.isPending?<div className="cm-skeleton" role="status">{t.loading}</div>:q.isError?<p>{t.error}</p>:q.data?.items?.length?<div className="cm-carousel">{q.data.items.map(p=><PreviewCard key={p.id} p={p} t={t}/>)}</div>:<p className="text-sm text-content-secondary">{t.empty}</p>}{own&&<Link className="cm-btn cm-primary" href="/community">{t.explore}</Link>}</section>;}
