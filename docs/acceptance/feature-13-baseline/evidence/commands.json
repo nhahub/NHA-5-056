@@ -1,0 +1,177 @@
+[
+  {
+    "check": "client-api-install-offline",
+    "cwd": "apps/client/api",
+    "command": "npm ci --offline --no-audit --no-fund --ignore-scripts",
+    "exit": 1,
+    "seconds": 1.1
+  },
+  {
+    "check": "client-web-install-offline",
+    "cwd": "apps/client/web",
+    "command": "npm ci --offline --no-audit --no-fund --ignore-scripts",
+    "exit": 1,
+    "seconds": 1.31
+  },
+  {
+    "check": "admin-api-install-offline",
+    "cwd": "apps/admin/api",
+    "command": "npm ci --offline --no-audit --no-fund --ignore-scripts",
+    "exit": 1,
+    "seconds": 0.84
+  },
+  {
+    "check": "admin-web-install-offline",
+    "cwd": "apps/admin/web",
+    "command": "npm ci --offline --no-audit --no-fund --ignore-scripts",
+    "exit": 1,
+    "seconds": 1.36
+  },
+  {
+    "check": "client-api-install-online",
+    "cwd": "apps/client/api",
+    "command": "npm ci --no-audit --no-fund --ignore-scripts --fetch-retries=0 --fetch-timeout=5000",
+    "exit": 124,
+    "seconds": 12.02
+  },
+  {
+    "check": "client-web-install-online",
+    "cwd": "apps/client/web",
+    "command": "npm ci --no-audit --no-fund --ignore-scripts --fetch-retries=0 --fetch-timeout=5000",
+    "exit": 124,
+    "seconds": 12.02
+  },
+  {
+    "check": "admin-api-install-online",
+    "cwd": "apps/admin/api",
+    "command": "npm ci --no-audit --no-fund --ignore-scripts --fetch-retries=0 --fetch-timeout=5000",
+    "exit": 124,
+    "seconds": 12.02
+  },
+  {
+    "check": "admin-web-install-online",
+    "cwd": "apps/admin/web",
+    "command": "npm ci --no-audit --no-fund --ignore-scripts --fetch-retries=0 --fetch-timeout=5000",
+    "exit": 124,
+    "seconds": 12.02
+  },
+  {
+    "check": "client-api-unit",
+    "cwd": "apps/client/api",
+    "command": "node --test tests/admin-service-contract-feature06.test.cjs tests/avatar-image.test.cjs tests/booking-helpers.test.cjs tests/chat-feature10.test.cjs tests/feedback-feature12.test.cjs tests/feedback-routes-feature12.test.cjs tests/follow.test.cjs tests/marketplace-feature04.test.cjs tests/notifications-feature11.test.cjs tests/patient-selection-feature08.test.cjs tests/payment-simulation.test.cjs tests/provider-registration.test.cjs tests/provider-schedule.test.cjs tests/provider-service-feature06.test.cjs tests/r2.config.test.js tests/session-policy.test.cjs",
+    "exit": 0,
+    "seconds": 2.36
+  },
+  {
+    "check": "client-api-integration",
+    "cwd": "apps/client/api",
+    "command": "node --test tests/booking-local.integration.cjs tests/chat-feature10-live.integration.cjs tests/client-http.integration.cjs tests/feedback-live.integration.cjs tests/follow-live.integration.cjs tests/marketplace-feature04-live.integration.cjs tests/provider-registration-live.integration.cjs tests/provider-schedule-live.integration.cjs",
+    "exit": 1,
+    "seconds": 0.67
+  },
+  {
+    "check": "client-api-app-load",
+    "cwd": "apps/client/api",
+    "command": "node -e require('./src/app')",
+    "exit": 1,
+    "seconds": 0.05
+  },
+  {
+    "check": "client-web-unit",
+    "cwd": "apps/client/web",
+    "command": "node --test tests/chat-feature10.test.mjs tests/discovery.test.mjs tests/feature00-infrastructure.test.mjs tests/feature00-query-runtime.test.mjs tests/feedback-feature12.test.mjs tests/localization.test.mjs tests/marketplace-feature04.test.mjs tests/notifications-feature11.test.mjs tests/patient-selection-feature08.test.mjs tests/photo-url.test.mjs tests/provider-registration.test.mjs tests/provider-schedule.test.mjs tests/provider-service-feature06.test.mjs tests/session-coordinator.test.mjs tests/theme-runtime.test.mjs",
+    "exit": 1,
+    "seconds": 3.48
+  },
+  {
+    "check": "client-web-localization",
+    "cwd": "apps/client/web",
+    "command": "npm run test:localization",
+    "exit": 0,
+    "seconds": 4.19
+  },
+  {
+    "check": "client-web-lint",
+    "cwd": "apps/client/web",
+    "command": "npm run lint",
+    "exit": 127,
+    "seconds": 0.68
+  },
+  {
+    "check": "client-web-build",
+    "cwd": "apps/client/web",
+    "command": "npm run build",
+    "exit": 127,
+    "seconds": 0.68
+  },
+  {
+    "check": "client-web-types",
+    "cwd": "apps/client/web",
+    "command": "tsc --noEmit -p jsconfig.json",
+    "exit": 2,
+    "seconds": 3.92
+  },
+  {
+    "check": "client-web-dev",
+    "cwd": "apps/client/web",
+    "command": "npm run dev",
+    "exit": 127,
+    "seconds": 0.68
+  },
+  {
+    "check": "admin-api-unit",
+    "cwd": "apps/admin/api",
+    "command": "npm run test:r2",
+    "exit": 1,
+    "seconds": 1.05
+  },
+  {
+    "check": "admin-api-app-load",
+    "cwd": "apps/admin/api",
+    "command": "node -e require('./src/app')",
+    "exit": 1,
+    "seconds": 0.18
+  },
+  {
+    "check": "admin-web-catalog",
+    "cwd": "apps/admin/web",
+    "command": "node --experimental-strip-types --test tests/admin-localization-catalog.check.mjs",
+    "exit": 0,
+    "seconds": 0.88
+  },
+  {
+    "check": "admin-web-unit",
+    "cwd": "apps/admin/web",
+    "command": "npm test",
+    "exit": 127,
+    "seconds": 0.49
+  },
+  {
+    "check": "admin-web-lint",
+    "cwd": "apps/admin/web",
+    "command": "npm run lint",
+    "exit": 127,
+    "seconds": 0.47
+  },
+  {
+    "check": "admin-web-build",
+    "cwd": "apps/admin/web",
+    "command": "npm run build",
+    "exit": 1,
+    "seconds": 3.24
+  },
+  {
+    "check": "admin-web-types",
+    "cwd": "apps/admin/web",
+    "command": "tsc --noEmit -p tsconfig.app.json",
+    "exit": 2,
+    "seconds": 2.9
+  },
+  {
+    "check": "admin-web-dev",
+    "cwd": "apps/admin/web",
+    "command": "npm run dev",
+    "exit": 127,
+    "seconds": 0.41
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "actual_envs_excluded": true,
+  "credential_candidates_compared": 23,
+  "literal_matches": [],
+  "scope": "targeted exact values from supplied env files; not a comprehensive secret scan"
+}

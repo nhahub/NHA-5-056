@@ -1,0 +1,46 @@
+{
+  "base": "tabibi-go-session-enhancement.zip",
+  "base_sha256": "db1bf31c41ef2e65301c6feaafa432766945728f6f5e779f8e0336ba76bc00e1",
+  "modified": [
+    "api/package.json",
+    "api/src/routes/patient.routes.js",
+    "api/src/services/catalog.service.js",
+    "web/package.json",
+    "web/src/app/[locale]/(public)/services/page.js",
+    "web/src/features/patient/components/shell/nav-items.js",
+    "web/src/features/patient/constants/routes.js",
+    "web/src/features/provider/api/adapters.js",
+    "web/src/features/provider/components/public/PublicProfile.jsx",
+    "web/src/features/provider/components/public/PublicServices.jsx",
+    "web/src/features/provider/components/public/RatingsSection.jsx",
+    "web/src/features/provider/lib/format.js",
+    "web/src/features/providers/components/ProviderCard.jsx",
+    "web/src/features/providers/components/ProvidersSearchView.jsx",
+    "web/src/features/service-catalog/components/ServiceProvidersView.jsx",
+    "web/src/features/service-catalog/components/ServicesCatalogView.jsx",
+    "web/src/features/service-catalog/hooks/usePublicCatalog.js",
+    "web/src/features/service-catalog/services/catalog-api.js",
+    "web/src/messages/ar/patient.json",
+    "web/src/messages/en/patient.json"
+  ],
+  "added": [
+    "api/src/controllers/follow.controller.js",
+    "api/src/models/ProviderFollow.js",
+    "api/src/services/follow.service.js",
+    "api/tests/follow-live.integration.cjs",
+    "api/tests/follow.test.cjs",
+    "web/src/app/[locale]/(patient)/patient/following/page.js",
+    "web/src/app/[locale]/(public)/providers/page.js",
+    "web/src/features/providers/components/FollowControl.jsx",
+    "web/src/features/providers/components/FollowingView.jsx",
+    "web/src/features/providers/hooks/useFollowing.js",
+    "web/src/features/providers/services/follow-api.js",
+    "web/src/features/service-catalog/components/ServiceImage.jsx",
+    "web/tests/discovery.test.mjs"
+  ],
+  "removed": [
+    "web/src/app/(public)/providers/page.js"
+  ],
+  "unchanged": 659,
+  "lockfiles_unchanged": true
+}

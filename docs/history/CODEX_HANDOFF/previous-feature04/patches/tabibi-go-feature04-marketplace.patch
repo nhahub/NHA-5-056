@@ -1,0 +1,1056 @@
+diff --git a/api/package.json b/api/package.json
+index 82b3b33..d9645b3 100644
+--- a/api/package.json
++++ b/api/package.json
+@@ -14,7 +14,8 @@
+     "test:m1:watch": "jest --watch __tests__/services/",
+     "test:session": "node --test tests/session-policy.test.cjs",
+     "test:follow": "node --test tests/follow.test.cjs",
+-    "test:schedule": "node --test tests/provider-schedule.test.cjs"
++    "test:schedule": "node --test tests/provider-schedule.test.cjs",
++    "test:marketplace": "node --test tests/marketplace-feature04.test.cjs"
+   },
+   "keywords": [],
+   "author": "",
+diff --git a/api/src/controllers/marketplace.controller.js b/api/src/controllers/marketplace.controller.js
+index 73a3248..4dafac9 100644
+--- a/api/src/controllers/marketplace.controller.js
++++ b/api/src/controllers/marketplace.controller.js
+@@ -70,6 +70,13 @@ const getMyApplications = async (req, res, next) => {
+   }
+ };
+ 
++const getMyApplication = async (req, res, next) => {
++  try {
++    const result = await marketplaceService.getMyApplication(req.user.id, req.params.id);
++    res.status(200).json({ success: true, data: result });
++  } catch (error) { next(error); }
++};
++
+ /**
+  * GET /api/requests/:id/offers (Patient)
+  * Get all offers for a request (for comparison)
+@@ -119,6 +126,7 @@ module.exports = {
+   getRequestDetail,
+   applyToRequest,
+   getMyApplications,
++  getMyApplication,
+   getRequestOffers,
+   selectOffer
+ };
+diff --git a/api/src/routes/marketplace.routes.js b/api/src/routes/marketplace.routes.js
+index 5b8f9f5..4c0fc9a 100644
+--- a/api/src/routes/marketplace.routes.js
++++ b/api/src/routes/marketplace.routes.js
+@@ -20,6 +20,7 @@ router.post("/requests/:id/apply", marketplaceController.applyToRequest);
+ 
+ // GET /api/marketplace/applications - List provider's own applications
+ router.get("/applications", marketplaceController.getMyApplications);
++router.get("/applications/:id", marketplaceController.getMyApplication);
+ 
+ module.exports = router;
+ 
+diff --git a/api/src/services/marketplace.service.js b/api/src/services/marketplace.service.js
+index 2047432..c546942 100644
+--- a/api/src/services/marketplace.service.js
++++ b/api/src/services/marketplace.service.js
+@@ -11,7 +11,7 @@ const ServiceAccess = require("../models/ServiceAccess");
+ const { sendNotification } = require("./notification.service");
+ const { ensureConversation } = require("./chat.service");
+ const domainEvents = require("./domainEvents.service");
+-const { httpError, isObjectId, pageOf } = require("../utils/httpError");
++const { httpError, isObjectId, pageOf, escapeRegex } = require("../utils/httpError");
+ const eligibility = require("./providerEligibility.service");
+ const User = require("../models/User");
+ const { scheduleFilter } = require("../utils/scheduleRange");
+@@ -53,7 +53,8 @@ const checkProviderEligibility = async (providerUserId, catalogId, session = nul
+  * Shows open requests for services the provider is authorized for, in their coverage area
+  */
+ const getAvailableRequests = async (providerUserId, query = {}) => {
+-  const { catalogId, governorate, page = 1, limit = 20 } = query;
++  const { catalogId, governorate, search, applicationState = "new", sort = "newest", page = 1, limit = 20 } = query;
++  if (!["new", "all", "applied"].includes(applicationState) || !["newest", "appointment"].includes(sort) || (search !== undefined && (typeof search !== "string" || search.length > 100)) || (catalogId !== undefined && !isObjectId(catalogId)) || (governorate !== undefined && typeof governorate !== "string")) throw httpError(400, "Invalid marketplace filters.", "VALIDATION_ERROR");
+   const dateFilter = scheduleFilter(query, { allowUnscheduled: true });
+ 
+   // Get provider profile and their authorized services
+@@ -96,28 +97,40 @@ const getAvailableRequests = async (providerUserId, query = {}) => {
+     filter["address.governorate"].$in = filter["address.governorate"].$in.filter(area => toGovernorateKey(area) === toGovernorateKey(governorate));
+   }
+ 
+-  // Exclude requests where this provider already applied
+-  const existingOffers = await Offer.find({
++  // Search only within the authorized request filter; escape literal user text.
++  if (search?.trim()) {
++    const term = new RegExp(escapeRegex(search.trim()), "i");
++    const matching = await ServiceCatalog.find({ _id: filter.catalogId, $or: [{nameAr: term}, {nameEn: term}, {code: term}] }).select("_id").lean();
++    filter.$or = [{description: term}, {"address.city": term}, {catalogId: {$in: matching.map(c => c._id)}}];
++  }
++
++  // Default feed excludes own offers; schedule can explicitly include them.
++  const existingOffers = applicationState === "all" ? [] : await Offer.find({
+     providerUserId,
+     requestId: { $exists: true }
+-  }).select("requestId").lean();
++  }).select("requestId status").lean();
+   
+   const appliedRequestIds = existingOffers.map((o) => o.requestId);
+-  if (appliedRequestIds.length > 0) {
+-    filter._id = { $nin: appliedRequestIds };
+-  }
++  if (applicationState === "new" && appliedRequestIds.length > 0) filter._id = { $nin: appliedRequestIds };
++  if (applicationState === "applied") filter._id = { $in: appliedRequestIds };
++  const ownOffers = new Map(existingOffers.map(o => [String(o.requestId), o]));
+ 
+-  const { skip, limit: actualLimit } = pageOf({ page, limit });
++  const { skip, limit: actualLimit, page: actualPage } = pageOf({ page, limit });
+ 
+   const [requests, total] = await Promise.all([
+     PatientRequest.find(filter)
+-      .sort({ createdAt: -1, _id: -1 })
++      .sort(sort === "appointment" ? { "preferredTime.from": 1, _id: 1 } : { createdAt: -1, _id: -1 })
+       .skip(skip)
+       .limit(actualLimit)
+       .lean(),
+     PatientRequest.countDocuments(filter)
+   ]);
+ 
++  if (applicationState === "all" && requests.length) {
++    const own = await Offer.find({providerUserId, requestId: {$in: requests.map(r => r._id)}}).select("requestId status").lean();
++    for (const offer of own) ownOffers.set(String(offer.requestId), offer);
++  }
++
+   // Enrich with service info (but NOT full patient details - privacy)
+   const catalogIds = [...new Set(requests.map((r) => r.catalogId).filter(Boolean))];
+   const catalogs = await ServiceCatalog.find({ _id: { $in: catalogIds } })
+@@ -130,6 +143,8 @@ const getAvailableRequests = async (providerUserId, query = {}) => {
+       const catalog = catalogMap.get(String(request.catalogId));
+       return {
+         id: request._id,
++        alreadyApplied: ownOffers.has(String(request._id)),
++        application: ownOffers.has(String(request._id)) ? { id: ownOffers.get(String(request._id))._id, status: ownOffers.get(String(request._id)).status } : null,
+         type: request.type || "public",
+         status: request.status,
+         description: request.description,
+@@ -151,14 +166,15 @@ const getAvailableRequests = async (providerUserId, query = {}) => {
+               nameEn: catalog.nameEn,
+               imageUrl: catalog.imageUrl || null,
+               deliveryType: catalog.pricing?.deliveryType || null,
+-              minPrice: ServiceCatalog.minPriceOf(catalog)
++              minPrice: ServiceCatalog.minPriceOf(catalog),
++              estimatedDuration: ServiceCatalog.durationOf(catalog)
+             }
+           : null
+       };
+     }),
+     pagination: {
+       total,
+-      page: parseInt(page, 10),
++      page: actualPage,
+       limit: actualLimit,
+       pages: Math.ceil(total / actualLimit)
+     }
+@@ -269,6 +285,7 @@ const applyToRequest = async (requestId, providerUserId, offerData = {}) => {
+     throw httpError(400, "Available time is required.", "INVALID_TIME");
+   }
+ 
++  if (typeof availableAt !== "string" && !(availableAt instanceof Date)) throw httpError(400, "Invalid available time format.", "INVALID_TIME_FORMAT");
+   const proposedTime = new Date(availableAt);
+   if (isNaN(proposedTime.getTime())) {
+     throw httpError(400, "Invalid available time format.", "INVALID_TIME_FORMAT");
+@@ -294,7 +311,7 @@ const applyToRequest = async (requestId, providerUserId, offerData = {}) => {
+     throw httpError(400, `Cannot apply to a request with status '${request.status}'.`, "REQUEST_NOT_OPEN");
+   }
+ 
+-  if (request.expiresAt < now) {
++  if (request.expiresAt <= now) {
+     throw httpError(400, "This request has expired.", "REQUEST_EXPIRED");
+   }
+ 
+@@ -326,11 +343,11 @@ const applyToRequest = async (requestId, providerUserId, offerData = {}) => {
+ 
+   // Serialize applications against assignment/cancellation.
+   const session = await mongoose.startSession();
+-  let offer;
++  let offer, updatedRequest;
+   try {
+     await session.withTransaction(async () => {
+-      const locked = await PatientRequest.updateOne({ _id: request._id, status: "open", type: "public", expiresAt: { $gt: new Date() } }, { $inc: { offersCount: 1 } }, { session });
+-      if (!locked.modifiedCount) throw httpError(409, "Request no longer open.", "REQUEST_NOT_OPEN");
++      updatedRequest = await PatientRequest.findOneAndUpdate({ _id: request._id, status: "open", type: "public", expiresAt: { $gt: new Date() } }, { $inc: { offersCount: 1 } }, { session, returnDocument: "after" });
++      if (!updatedRequest) throw httpError(409, "Request no longer open.", "REQUEST_NOT_OPEN");
+       [offer] = await Offer.create([{
+     requestId: request._id,
+     providerId: provider._id,
+@@ -366,7 +383,7 @@ const applyToRequest = async (requestId, providerUserId, offerData = {}) => {
+     userId: providerUserId,
+     role: "provider",
+     type: "application_submitted",
+-    title: "Application Submitted",
++    title: "تم إرسال العرض",
+     titleEn: "Application Submitted",
+     body: "تم إرسال عرضك بنجاح.",
+     bodyEn: "Your offer has been submitted successfully.",
+@@ -378,7 +395,7 @@ const applyToRequest = async (requestId, providerUserId, offerData = {}) => {
+     offer,
+     request: {
+       id: request._id,
+-      offersCount: request.offersCount + 1
++      offersCount: updatedRequest.offersCount
+     }
+   };
+ };
+@@ -386,35 +403,55 @@ const applyToRequest = async (requestId, providerUserId, offerData = {}) => {
+ /**
+  * List provider's own applications (offers they sent)
+  */
+-const getMyApplications = async (providerUserId, query = {}) => {
++const getMyApplications = async (providerUserId, query = {}, applicationId = null) => {
+   const { status, page = 1, limit = 20 } = query;
+ 
+   const filter = { providerUserId };
+-  if (status && OFFER_STATUSES.includes(status)) {
++  if (status !== undefined) {
++    if (!OFFER_STATUSES.includes(status)) throw httpError(400, "Invalid application status.", "VALIDATION_ERROR");
+     filter.status = status;
+   }
+-
+-  const { skip, limit: actualLimit } = pageOf({ page, limit });
+-
+-  const [offers, total] = await Promise.all([
+-    Offer.find(filter)
+-      .sort({ createdAt: -1, _id: -1 })
+-      .skip(skip)
+-      .limit(actualLimit)
+-      .lean(),
+-    Offer.countDocuments(filter)
+-  ]);
++  if (applicationId) filter._id = applicationId;
++  const dateFilter = scheduleFilter(query);
++  if (dateFilter) filter.availableAt = dateFilter;
++
++  const { skip, limit: actualLimit, page: actualPage } = pageOf({ page, limit });
++
++  // The new Marketplace UI is scoped to public-request offers. Keep the legacy
++  // unscoped own-offer list contract for other existing API consumers.
++  const publicOnly = query.marketplaceOnly === "true";
++  if (query.marketplaceOnly !== undefined && !publicOnly) throw httpError(400, "Invalid marketplace scope.", "VALIDATION_ERROR");
++  let offers, total;
++  if (publicOnly) {
++    // Mongoose does not cast aggregation filters; cast authenticated and validated IDs explicitly.
++    const castId = id => mongoose.Types.ObjectId.createFromHexString(String(id));
++    const match = { ...filter, providerUserId: castId(providerUserId), ...(applicationId ? { _id: castId(applicationId) } : {}) };
++    const [result] = await Offer.aggregate([
++      { $match: match },
++      { $sort: { createdAt: -1, _id: -1 } },
++      { $lookup: { from: PatientRequest.collection.name, localField: "requestId", foreignField: "_id", pipeline: [{ $match: {type: "public"} }, { $project: {_id: 1} }], as: "requestScope" } },
++      { $match: { "requestScope.0": { $exists: true } } },
++      { $facet: { rows: [{ $skip: skip }, { $limit: actualLimit }, { $unset: "requestScope" }], meta: [{ $count: "total" }] } }
++    ]);
++    offers = result?.rows ?? [];
++    total = result?.meta?.[0]?.total ?? 0;
++  } else {
++    [offers, total] = await Promise.all([
++      Offer.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(actualLimit).lean(),
++      Offer.countDocuments(filter)
++    ]);
++  }
+ 
+   // Enrich with request and service info
+   const requestIds = [...new Set(offers.map((o) => o.requestId).filter(Boolean))];
+   const requests = await PatientRequest.find({ _id: { $in: requestIds } })
+-    .select("catalogId address preferredTime status createdAt")
++    .select("catalogId address preferredTime status createdAt currency budget" + (applicationId ? " description notes minPriceSnapshot" : ""))
+     .lean();
+   const requestMap = new Map(requests.map((r) => [String(r._id), r]));
+ 
+   const catalogIds = [...new Set(requests.map((r) => r.catalogId).filter(Boolean))];
+   const catalogs = await ServiceCatalog.find({ _id: { $in: catalogIds } })
+-    .select("code nameAr nameEn imageUrl")
++    .select("code nameAr nameEn imageUrl pricing")
+     .lean();
+   const catalogMap = new Map(catalogs.map((c) => [String(c._id), c]));
+ 
+@@ -431,12 +468,18 @@ const getMyApplications = async (providerUserId, query = {}) => {
+         durationMinutes: offer.durationMinutes,
+         message: offer.message || null,
+         createdAt: offer.createdAt,
++        updatedAt: offer.updatedAt || null,
++        withdrawnAt: offer.withdrawnAt || null,
+         acceptedAt: offer.acceptedAt || null,
+         closedAt: offer.closedAt || null,
+         request: request
+           ? {
+               id: request._id,
+               status: request.status,
++              preferredTime: request.preferredTime,
++              ...(applicationId ? { description: request.description, notes: request.notes || null, minPriceSnapshot: request.minPriceSnapshot ?? null } : {}),
++              currency: request.currency || "EGP",
++              budget: request.budget ?? null,
+               governorate: request.address?.governorate || null,
+               city: request.address?.city || null,
+               createdAt: request.createdAt
+@@ -448,20 +491,29 @@ const getMyApplications = async (providerUserId, query = {}) => {
+               code: catalog.code,
+               nameAr: catalog.nameAr,
+               nameEn: catalog.nameEn,
+-              imageUrl: catalog.imageUrl || null
++              imageUrl: catalog.imageUrl || null,
++              deliveryType: catalog.pricing?.deliveryType || null
+             }
+           : null
+       };
+     }),
+     pagination: {
+       total,
+-      page: parseInt(page, 10),
++      page: actualPage,
+       limit: actualLimit,
+       pages: Math.ceil(total / actualLimit)
+     }
+   };
+ };
+ 
++// Historical detail is independent of the request's current open/expired state.
++const getMyApplication = async (providerUserId, applicationId) => {
++  if (!isObjectId(applicationId)) throw httpError(404, "Application not found.", "NOT_FOUND");
++  const result = await getMyApplications(providerUserId, {limit: 1, marketplaceOnly: "true"}, applicationId);
++  if (!result.applications.length) throw httpError(404, "Application not found.", "NOT_FOUND");
++  return result.applications[0];
++};
++
+ /**
+  * Get offers for a request (Patient view - full provider profiles for comparison)
+  * No N+1 queries, privacy enforced (no phone/email/documents)
+@@ -784,6 +836,7 @@ module.exports = {
+   getRequestDetailForProvider,
+   applyToRequest,
+   getMyApplications,
++  getMyApplication,
+   getRequestOffers,
+   selectOffer
+ };
+diff --git a/web/package.json b/web/package.json
+index 48b7958..d2b8d4b 100644
+--- a/web/package.json
++++ b/web/package.json
+@@ -13,7 +13,8 @@
+     "test:query-runtime": "node --test tests/feature00-query-runtime.test.mjs",
+     "test:session": "node --test tests/session-coordinator.test.mjs",
+     "test:discovery": "node --test tests/discovery.test.mjs",
+-    "test:schedule": "node --test tests/provider-schedule.test.mjs"
++    "test:schedule": "node --test tests/provider-schedule.test.mjs",
++    "test:marketplace": "node --test tests/marketplace-feature04.test.mjs"
+   },
+   "dependencies": {
+     "@hookform/resolvers": "^7.0.10",
+diff --git a/web/src/app/[locale]/(provider)/provider/requests/page.js b/web/src/app/[locale]/(provider)/provider/requests/page.js
+index e0ad646..7813d88 100644
+--- a/web/src/app/[locale]/(provider)/provider/requests/page.js
++++ b/web/src/app/[locale]/(provider)/provider/requests/page.js
+@@ -1,4 +1,4 @@
+-import { setRequestLocale } from 'next-intl/server';
++import { setRequestLocale, getTranslations } from 'next-intl/server';
+ import { ProviderMarketplace } from '@/features/booking/components/ProviderMarketplace';
+ import { RequestsView } from '@/features/provider/components/requests/RequestsView';
+ import { providerPageMeta } from '@/features/provider/lib/page-meta';
+@@ -8,5 +8,6 @@ export const generateMetadata = ({ params }) => providerPageMeta(params, 'reques
+ export default async function ProviderRequestsPage({ params }) {
+   const { locale } = await params;
+   setRequestLocale(locale);
+-  return <div className="space-y-8"><ProviderMarketplace /><RequestsView /></div>;
++  const t = await getTranslations('provider.marketplace');
++  return <div className="space-y-8"><ProviderMarketplace /><details className="rounded-xl border border-line p-4"><summary className="cursor-pointer font-semibold">{t('bookingInbox')}</summary><div className="mt-4"><RequestsView /></div></details></div>;
+ }
+diff --git a/web/src/features/booking/api/booking-api.js b/web/src/features/booking/api/booking-api.js
+index 37029f4..408a7df 100644
+--- a/web/src/features/booking/api/booking-api.js
++++ b/web/src/features/booking/api/booking-api.js
+@@ -15,9 +15,11 @@ export const bookingApi = {
+   async requestDetail(requestId, signal) { const result=await apiRequest(`/marketplace/requests/${id(requestId)}`, { signal }); if(result?.success!==true || !result.data?.request?.id || typeof result.data.alreadyApplied!=='boolean') throw invalidScheduleResponse(); return result.data; },
+   async list(role, filters) { return apiRequest(`${bookingBase(role)}${query(filters)}`); },
+   async detail(role, bookingId) { return (await apiRequest(`${bookingBase(role)}/${id(bookingId)}`)).data; },
+-  async feed(filters) { return (await apiRequest(`/marketplace/requests${query(filters)}`)).data; },
+-  async applications(filters) { return (await apiRequest(`/marketplace/applications${query(filters)}`)).data; },
+-  async apply(requestId, body) { return (await apiRequest(`/marketplace/requests/${id(requestId)}/apply`, { method: 'POST', body })).data; },
++  async feed(filters, signal) { return bookingApi.scheduleRequests(filters, signal); },
++  async marketplaceServices(signal) { const r=await apiRequest('/provider/services/approved',{signal}); if(r?.success!==true || !Array.isArray(r.data?.services)) throw invalidScheduleResponse(); return r.data.services; },
++  async applications(filters, signal) { const r=await apiRequest('/marketplace/applications',{query:filters,signal}); if(r?.success!==true) throw invalidScheduleResponse(); return schedulePage(r.data,'applications'); },
++  async applicationDetail(applicationId, signal) { const r=await apiRequest(`/marketplace/applications/${id(applicationId)}`,{signal}); if(r?.success!==true || !r.data?.id) throw invalidScheduleResponse(); return r.data; },
++  async apply(requestId, body) { const r=await apiRequest(`/marketplace/requests/${id(requestId)}/apply`, { method: 'POST', body }); if(r?.success!==true || !r.data?.offer?._id) throw invalidScheduleResponse(); return r.data; },
+   async conversation(bookingId) { return (await apiRequest(`/chat/by-booking/${id(bookingId)}`)).data.conversation; },
+   async messages(conversationId, after) { return (await apiRequest(`/chat/conversations/${id(conversationId)}/messages${after ? `?after=${id(after)}` : ''}`)).data.messages; },
+   async send(conversationId, body) { return (await apiRequest(`/chat/conversations/${id(conversationId)}/messages`, { method: 'POST', body: { body } })).data.message; },
+diff --git a/web/src/features/booking/components/ProviderMarketplace.jsx b/web/src/features/booking/components/ProviderMarketplace.jsx
+index 30ade67..92ed396 100644
+--- a/web/src/features/booking/components/ProviderMarketplace.jsx
++++ b/web/src/features/booking/components/ProviderMarketplace.jsx
+@@ -1,59 +1,157 @@
+ 'use client';
+-import { useState } from 'react';
+-import { useTranslations } from 'next-intl';
++
++import { useEffect, useRef, useState } from 'react';
++import { useLocale, useTranslations } from 'next-intl';
+ import { toast } from 'sonner';
+-import { cairoLocalFields, cairoLocalInstant } from '@/features/provider/lib/schedule.mjs';
+-import { providerKeys } from '@/features/provider/api/query-keys';
+-import { providerErrorMessage } from '@/features/provider/lib/error-message';
++import { CalendarDays, Clock3, Inbox, MapPin, RefreshCw } from 'lucide-react';
+ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+ import { Button, buttonVariants } from '@/components/ui/Button';
+ import { Link } from '@/i18n/navigation';
+ import { Alert } from '@/components/ui/Alert';
+ import { Input } from '@/components/ui/Input';
+ import { Textarea } from '@/components/ui/Textarea';
++import { tokens } from '@/components/ui/tokens';
++import { cn } from '@/lib/utils/cn';
+ import { Sheet } from '@/features/provider/components/common/Sheet';
++import { QueryError } from '@/features/provider/components/common/QueryError';
++import { ListSkeleton } from '@/features/provider/components/common/Skeletons';
++import { TabsRoot, TabsList, TabsTrigger, TabsContent } from '@/features/provider/components/common/Tabs';
+ import { useProviderProfile } from '@/features/provider/hooks/useProviderProfile';
++import { cairoLocalFields, addDays } from '@/features/provider/lib/schedule.mjs';
++import { providerKeys } from '@/features/provider/api/query-keys';
++import { providerErrorMessage } from '@/features/provider/lib/error-message';
++import { GOVERNORATES, governorateLabel } from '@/features/provider/constants/egypt-areas';
++import { ServiceImage } from '@/features/service-catalog/components/ServiceImage';
+ import { bookingApi } from '../api/booking-api';
+-import { Appointment, BookingQueryState, BookingStatus, cardClass, Pager, ServiceLabel, useBookingText } from './BookingParts';
+-export function OfferForm({ request, close, schedule = false }) {
+-  const t = useBookingText(); const qc = useQueryClient();
+-  const tp = useTranslations('provider'); const ts = useTranslations('provider.schedule');
+-  const [timeError,setTimeError] = useState(false);
+-  const mutation = useMutation({ mutationFn: body => bookingApi.apply(request.id, body), onSuccess: () => { qc.invalidateQueries({queryKey:['booking']}); qc.invalidateQueries({queryKey:providerKeys.schedule()}); if(schedule) toast.success(ts('offerSent')); close(); } });
+-  const preferred = schedule ? cairoLocalFields(request.preferredTime?.from) : {};
+-  const submit = event => {
+-    event.preventDefault(); if(mutation.isPending) return;
+-    const f = new FormData(event.currentTarget);
+-    const time = {availableDate:f.get('date'),availableTime:f.get('time')};
+-    if(schedule){const at=cairoLocalInstant(String(time.availableDate),String(time.availableTime));if(!at||Date.parse(at)<Date.now()+7200000){setTimeError(true);return;}setTimeError(false);time.availableAt=at;}
+-    mutation.mutate({price:Number(f.get('price')),...time,durationMinutes:Number(f.get('duration')),message:f.get('message')});
+-  };
+-  return <form className="space-y-3" onSubmit={submit}>
+-    <label className="block text-sm">{t('priceEgp')}<Input name="price" type="number" min={Math.max(0.01, request.minPriceSnapshot || 0)} step="0.01" defaultValue={request.minPriceSnapshot || ''} required /></label>
+-    <div className="grid grid-cols-2 gap-2"><label className="block text-sm">{t('date')}<Input name="date" type="date" defaultValue={preferred.date} required /></label><label className="block text-sm">{t('timeCairo')}<Input name="time" type="time" defaultValue={preferred.time} required /></label></div>
+-    <label className="block text-sm">{t('durationMinutes')}<Input name="duration" type="number" min={15} step={1} required /></label>
+-    <label className="block text-sm">{t('messageOptional')}<Textarea name="message" maxLength={2000} /></label>
+-    {timeError && <Alert tone="error">{ts('invalidTime')}</Alert>}
+-    {mutation.isError && <Alert tone="error">{schedule ? (tp.has(`schedule.offerErrors.${mutation.error.code}`) ? tp(`schedule.offerErrors.${mutation.error.code}`) : providerErrorMessage(mutation.error, tp)) : mutation.error.message}</Alert>}
+-    <Button type="submit" loading={mutation.isPending}>{t('sendOffer')}</Button>
++import { deliveryKeys, OFFER_STATES, prepareOffer } from '../marketplace.mjs';
++import { Appointment, BookingStatus, cardClass, Pager, ServiceLabel, useBookingText } from './BookingParts';
++
++const POLL = 20000;
++const selectClass = cn('w-full min-h-10 rounded-lg border px-3 py-2 text-sm', tokens.surface, tokens.borderInput, tokens.focusRing);
++const marketplaceKeys = {
++  feed: filters => ['booking','feed',filters],
++  applications: filters => ['booking','applications',filters],
++  application: id => ['booking','application',id],
++};
++function money(value, locale, currency = 'EGP') {
++  if (value == null || !Number.isFinite(Number(value))) return '—';
++  try { return new Intl.NumberFormat(locale,{style:'currency',currency}).format(Number(value)); }
++  catch { return `${value} ${currency}`; }
++}
++function ErrorText({error}) {
++  const t=useTranslations('provider');
++  return t.has(`schedule.offerErrors.${error?.code}`) ? t(`schedule.offerErrors.${error.code}`) : providerErrorMessage(error,t);
++}
++function DeliveryLabel({value}) {
++  const t=useTranslations('provider.schedule');
++  const key=deliveryKeys[value];
++  return key ? <span>{t(`delivery.${key==='home'?'home_visit':key}`)}</span> : null;
++}
++function Field({label,children}) { return <label className="block min-w-0 space-y-1.5 text-sm font-medium"><span>{label}</span>{children}</label>; }
++function Data({label,children}) { return <div className="min-w-0"><dt className={cn('text-xs',tokens.textMuted)}>{label}</dt><dd className="mt-1 break-words text-sm">{children}</dd></div>; }
++function Preferred({request}) { const m=useTranslations('provider.marketplace'); if(!request?.preferredTime?.from)return m('noDate');return <><Appointment at={request?.preferredTime?.from}/>{request?.preferredTime?.to&&<> – <Appointment at={request.preferredTime.to}/></>}</>; }
++function Location({item}) { const locale=useLocale();return [item?.governorate && governorateLabel(item.governorate,locale),item?.city].filter(Boolean).join(' · ') || '—'; }
++
++/** One offer form shared by Marketplace and Schedule. Review freezes the exact validated payload. */
++export function OfferForm({ request, close, service }) {
++  const t=useBookingText(), m=useTranslations('provider.marketplace'), tp=useTranslations('provider'), locale=useLocale(), qc=useQueryClient();
++  const preferred=cairoLocalFields(request.preferredTime?.from);
++  const [fields,setFields]=useState(()=>({price:request.minPriceSnapshot>0?String(request.minPriceSnapshot):'',duration:service?.estimatedDuration>=15?String(service.estimatedDuration):'',message:'',date:preferred.date,time:preferred.time,mode:preferred.date?'preferred':'alternative'}));
++  const [review,setReview]=useState(null), [error,setError]=useState(null), [unavailable,setUnavailable]=useState(false);
++  const lock=useRef(false);
++  const mutation=useMutation({retry:false,mutationFn:body=>bookingApi.apply(request.id,body),onSuccess:result=>{
++    toast.success(m('submitted',{id:String(result.offer._id)}));
++    qc.invalidateQueries({queryKey:['booking']});qc.invalidateQueries({queryKey:providerKeys.schedule()});qc.invalidateQueries({queryKey:providerKeys.requests()});
++    close(result);
++  },onError:e=>{
++    if (['REQUEST_NOT_OPEN','REQUEST_EXPIRED','APPLICATION_ALREADY_EXISTS','NOT_ELIGIBLE'].includes(e.code)) {if(e.code!=='NOT_ELIGIBLE')setUnavailable(true);qc.invalidateQueries({queryKey:['booking','feed']});qc.invalidateQueries({queryKey:['booking','applications']});qc.invalidateQueries({queryKey:providerKeys.scheduleRangePrefix()});}
++  },onSettled:()=>{lock.current=false;}});
++  const change=(key,value)=>{setFields(f=>({...f,[key]:value}));setError(null);mutation.reset();};
++  function validate(){const result=prepareOffer(fields,request);if(result.error){setError(result.error);return null;}setError(null);return result.body;}
++  function reviewOffer(event){event.preventDefault();const body=validate();if(body)setReview(body);}
++  function send(){if(lock.current||mutation.isPending||unavailable)return;const body=validate();if(!body){setReview(null);return;}lock.current=true;mutation.mutate(body);}
++  const errorNode=error?<Alert tone="error">{tp(`schedule.offerErrors.${error}`)}</Alert>:mutation.isError?<Alert tone="error"><ErrorText error={mutation.error}/></Alert>:null;
++  if(review) return <section className="space-y-4" data-testid="offer-review">
++    <div className={cn('rounded-xl p-4',tokens.fillBrandSoft)}><h3 className="font-semibold">{m('review')}</h3><p className="mt-1 text-sm">{m('reviewHelp')}</p></div>
++    <dl className="grid gap-4 sm:grid-cols-2"><Data label={m('requestReference')}><bdi>{request.id}</bdi></Data><Data label={m('service')}><ServiceLabel service={service}/></Data><Data label={m('price')}>{money(review.price,locale,request.currency)}</Data><Data label={m('originalAppointment')}><Preferred request={request}/></Data><Data label={m('proposedAppointment')}><Appointment at={review.availableAt}/></Data><Data label={t('durationMinutes')}>{review.durationMinutes}</Data><Data label={m('message')}>{review.message||'—'}</Data></dl>
++    {errorNode}{unavailable&&<Alert tone="info">{m('unavailable')}</Alert>}<div className="flex flex-wrap gap-2"><Button size="md" variant="secondary" disabled={mutation.isPending} onClick={()=>{setReview(null);mutation.reset();}}>{m('editOffer')}</Button><Button size="md" loading={mutation.isPending} disabled={unavailable} onClick={send}>{t('sendOffer')}</Button></div>
++  </section>;
++  return <form noValidate onSubmit={reviewOffer} className="space-y-4" data-testid="offer-form">
++    <div className={cn('rounded-xl border p-3 text-sm',tokens.border,tokens.surfaceAlt)}><p className="font-medium">{m('originalAppointment')}</p><Preferred request={request}/><p className={cn('mt-2 text-xs',tokens.textSecondary)}>{m('windowHelp')}</p></div>
++    <Field label={`${m('price')} (${request.currency||'EGP'})`}><Input type="number" min={Math.max(0.01,request.minPriceSnapshot||0)} step="0.01" required value={fields.price} onChange={e=>change('price',e.target.value)} /></Field>
++    <fieldset className="space-y-2"><legend className="mb-1 text-sm font-semibold">{m('proposedAppointment')}</legend>
++      {[['preferred',m('usePreferred')],['alternative',m('alternative')]].map(([mode,label])=><label key={mode} className={cn('flex items-center gap-2 rounded-xl border p-3 text-sm',tokens.border,tokens.choiceChecked)}><input type="radio" name="appointment-mode" className={tokens.controlAccent} checked={fields.mode===mode} disabled={mode==='preferred'&&!preferred.date} onChange={()=>change('mode',mode)}/>{label}</label>)}
++      {fields.mode==='alternative'&&<div className="grid gap-3 sm:grid-cols-2"><Field label={t('date')}><Input type="date" required value={fields.date} onChange={e=>change('date',e.target.value)}/></Field><Field label={t('timeCairo')}><Input type="time" required value={fields.time} onChange={e=>change('time',e.target.value)}/></Field></div>}
++    </fieldset>
++    <Field label={t('durationMinutes')}><Input type="number" min={15} step={1} required value={fields.duration} onChange={e=>change('duration',e.target.value)}/></Field>
++    <Field label={t('messageOptional')}><Textarea maxLength={2000} value={fields.message} onChange={e=>change('message',e.target.value)}/><span className={cn('block text-end text-xs',tokens.textMuted)}>{fields.message.length} / 2000</span></Field>
++    {errorNode}{unavailable&&<Alert tone="info">{m('unavailable')}</Alert>}<Button type="submit" size="md" disabled={unavailable}>{m('review')}</Button>
+   </form>;
+ }
++
++function RequestInfo({request,service}) {
++  const m=useTranslations('provider.marketplace'), t=useBookingText(), locale=useLocale();
++  return <section className="space-y-4">
++    <ServiceImage url={service?.imageUrl} className="aspect-[16/6] rounded-xl"/>
++    <div className="flex flex-wrap items-start justify-between gap-2"><h3 className="text-lg font-semibold"><ServiceLabel service={service}/></h3><BookingStatus status={request.status}/></div>
++    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2"><Data label={m('requestReference')}><bdi>{request.id}</bdi></Data><Data label={m('originalAppointment')}><Preferred request={request}/></Data><Data label={m('received')}><Appointment at={request.createdAt}/></Data><Data label={m('location')}><Location item={request}/></Data><Data label={m('delivery')}><DeliveryLabel value={service?.deliveryType}/></Data><Data label={t('budget')}>{money(request.budget,locale,request.currency)}</Data>{request.minPriceSnapshot!=null&&<Data label={m('minimumPrice')}>{money(request.minPriceSnapshot,locale,request.currency)}</Data>}{service?.estimatedDuration!=null&&<Data label={m('estimatedDuration')}>{service.estimatedDuration} {t('min')}</Data>}</dl>
++    {request.description&&<div><h4 className="text-sm font-semibold">{m('requirements')}</h4><p className="mt-1 whitespace-pre-wrap break-words text-sm">{request.description}</p></div>}
++    {request.notes&&<div><h4 className="text-sm font-semibold">{m('notes')}</h4><p className="mt-1 whitespace-pre-wrap break-words text-sm">{request.notes}</p></div>}
++    <p className={cn('text-xs',tokens.textMuted)}>{m('privacy')}</p>
++  </section>;
++}
++function ApplicationInfo({application,currency}) {
++  const m=useTranslations('provider.marketplace'), t=useBookingText(), locale=useLocale();
++  return <section className="space-y-4"><div className={cn('rounded-xl border p-4',tokens.border,tokens.surfaceAlt)}><div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold">{m('submittedOffer')}</h3><BookingStatus status={application.status}/></div><p className={cn('mt-2 text-xs break-all',tokens.textMuted)}><bdi>{application.id}</bdi></p><dl className="mt-3 grid gap-3 sm:grid-cols-2"><Data label={m('price')}>{money(application.price,locale,application.request?.currency||currency)}</Data><Data label={m('proposedAppointment')}><Appointment at={application.availableAt}/></Data><Data label={t('durationMinutes')}>{application.durationMinutes}</Data><Data label={m('received')}><Appointment at={application.createdAt}/></Data>{application.updatedAt&&<Data label={m('updated')}><Appointment at={application.updatedAt}/></Data>}<Data label={m('message')}>{application.message||'—'}</Data></dl></div>{application.request&&<RequestInfo request={application.request} service={application.service}/>}<p className={cn('text-sm',tokens.textSecondary)}>{m('noModification')}</p></section>;
++}
++function Details({choice,done}) {
++  const m=useTranslations('provider.marketplace');
++  const isApplication=choice.kind==='application';
++  const q=useQuery({queryKey:isApplication?marketplaceKeys.application(choice.id):providerKeys.scheduleRequest(choice.id),queryFn:({signal})=>isApplication?bookingApi.applicationDetail(choice.id,signal):bookingApi.requestDetail(choice.id,signal),staleTime:0,refetchInterval:isApplication?POLL:false});
++  if(q.isPending)return <ListSkeleton rows={3}/>;
++  if(q.isError)return <QueryError error={q.error} onRetry={q.refetch}/>;
++  if(isApplication)return <ApplicationInfo application={q.data}/>;
++  const {request,service,alreadyApplied,existingOffer}=q.data;
++  return <div className="space-y-5"><RequestInfo request={request} service={service}/>{alreadyApplied?(existingOffer&&<ApplicationInfo application={{...existingOffer,request:null,service}} currency={request.currency}/>):request.status==='open'&&<section className={cn('border-t pt-4',tokens.border)}><h3 className="mb-3 font-semibold">{m('createOffer')}</h3><OfferForm request={request} service={service} close={done}/></section>}</div>;
++}
++function ActivityCard({item,kind,open}) {
++  const m=useTranslations('provider.marketplace'),t=useBookingText(),locale=useLocale();
++  const app=kind==='applications', request=app?item.request:item;
++  return <article className={cn(cardClass,'flex min-w-0 flex-col border-s-4',app?'border-s-primary':'border-s-status-info')}>
++    <div className="flex gap-3"><ServiceImage url={item.service?.imageUrl} className="size-16 shrink-0 rounded-xl"/><div className="min-w-0 flex-1"><h3 className="font-semibold break-words"><ServiceLabel service={item.service}/></h3><div className="mt-1 flex flex-wrap gap-2 text-xs"><BookingStatus status={item.status}/>{!app&&item.alreadyApplied&&<BookingStatus status={item.application?.status}/>}<DeliveryLabel value={item.service?.deliveryType}/></div></div></div>
++    <p className={cn('mt-3 text-xs break-all',tokens.textMuted)}><bdi>{request?.id||item.id}</bdi></p>
++    {!app&&<p className="mt-2 line-clamp-3 whitespace-pre-wrap break-words text-sm">{item.description}</p>}
++    <div className={cn('my-3 space-y-2 text-sm',tokens.textSecondary)}><p className="flex gap-2"><CalendarDays className="size-4 shrink-0" aria-hidden="true"/>{app?<Appointment at={item.availableAt}/>:<Preferred request={request}/>}</p><p className="flex gap-2"><MapPin className="size-4 shrink-0" aria-hidden="true"/><Location item={request}/></p><p className="flex gap-2"><Clock3 className="size-4 shrink-0" aria-hidden="true"/><Appointment at={item.createdAt}/></p>{app?<><p>{t('durationMinutes')}: {item.durationMinutes}</p><p>{m('originalAppointment')}: <Preferred request={request}/></p>{item.updatedAt&&<p>{m('updated')}: <Appointment at={item.updatedAt}/></p>}</>:item.service?.estimatedDuration!=null&&<p>{m('estimatedDuration')}: {item.service.estimatedDuration} {t('min')}</p>}</div>
++    <div className="mt-auto flex flex-wrap items-center justify-between gap-2"><span className="text-sm font-semibold">{app?money(item.price,locale,request?.currency):<>{t('budget')}: {money(item.budget,locale,item.currency)}</>}</span><Button variant="secondary" size="md" onClick={()=>open({kind:app?'application':'request',id:String(item.id)})}>{m('details')}</Button>{!app&&item.alreadyApplied?(item.application?.id?<Button size="md" onClick={()=>open({kind:'application',id:String(item.application.id)})}>{m('viewApplication')}</Button>:null):!app&&item.status==='open'&&<Button size="md" onClick={()=>open({kind:'request',id:String(item.id)})}>{t('applyWithOffer')}</Button>}</div>
++  </article>;
++}
+ export function ProviderMarketplace() {
+-  const t = useBookingText(); const [tab,setTab] = useState('feed'); const [page,setPage] = useState(1); const [choice,setChoice] = useState(null);
+-  const profile = useProviderProfile(); const approved = Boolean(profile.data?.profile?.isApproved);
+-  const feed = useQuery({ queryKey:['booking','feed',page], queryFn: () => bookingApi.feed({page}), enabled:approved && tab === 'feed', refetchInterval:20000 });
+-  const applications = useQuery({ queryKey:['booking','applications',page], queryFn: () => bookingApi.applications({page}), enabled:tab === 'applications', refetchInterval:20000 });
+-  const q = tab === 'feed' ? feed : applications; const items = tab === 'feed' ? q.data?.requests : q.data?.applications;
+-  return <section className="space-y-4"><header><h1 className="text-2xl font-semibold">{t('patientRequests')}</h1><p className="text-sm">{t('applyToMatchingRequestsAndFollowYourSubmittedOffers')}</p></header>
+-    <Link href="/provider/notifications" className={buttonVariants({variant:'secondary',size:'sm'})}>{t('notifications')}</Link>
+-    <div className="flex flex-wrap gap-2">{[['feed',t('availableRequests')],['applications',t('myOffers')]].map(([key,label]) => <Button key={key} size="md" variant={tab===key?'primary':'secondary'} aria-pressed={tab===key} onClick={() => {setTab(key);setPage(1);}}>{label}</Button>)}</div>
+-    {tab === 'feed' && (profile.isPending || profile.isError || !approved) ? <BookingQueryState query={profile}><Alert tone="info">{t('providerApprovalIsRequiredToApply')}</Alert></BookingQueryState> : <BookingQueryState query={q} empty={!items?.length}>
+-      <div className="grid gap-3 xl:grid-cols-2">{items?.map(item => <article className={cardClass} key={item.id}>
+-        <div className="flex items-start justify-between gap-2"><h2 className="font-semibold"><ServiceLabel service={item.service} /></h2>{item.status && <BookingStatus status={item.status} />}</div>
+-        <p className="mt-1 text-sm">{item.governorate || item.request?.governorate || '—'} · {item.city || item.request?.city || '—'}</p>
+-        {tab==='feed' ? <><p className="mt-2 whitespace-pre-wrap break-words text-sm">{item.description}</p><p className="mt-2 text-sm">{t('preferred')}: <Appointment at={item.preferredTime?.from} /></p><p>{t('budget')}: {item.budget ?? '—'} EGP · {t('offers')}: {item.offersCount || 0}</p><Button className="mt-3" size="md" onClick={() => setChoice(item)}>{t('applyWithOffer')}</Button></> : <><p className="mt-2 font-semibold">{item.price} EGP · {item.durationMinutes} {t('min')}</p><p><Appointment at={item.availableAt} /></p>{item.message && <p className="break-words">{item.message}</p>}</>}
+-      </article>)}</div><Pager page={page} setPage={setPage} pagination={q.data?.pagination} />
+-    </BookingQueryState>}
+-    <Sheet open={Boolean(choice)} onOpenChange={open => {if(!open)setChoice(null);}} title={t('sendAnAppointmentOffer')} description={t('thePatientMaySelectOneProviderThisDoesNotConfirmABooking')} closeLabel={t('close')}>{choice && <OfferForm key={choice.id} request={choice} close={() => {setChoice(null);setTab('applications');setPage(1);}} />}</Sheet>
++  const t=useBookingText(), m=useTranslations('provider.marketplace'), locale=useLocale();
++  const [tab,setTab]=useState('feed'),[page,setPage]=useState(1),[choice,setChoice]=useState(null),[search,setSearch]=useState(''),[term,setTerm]=useState(''),[area,setArea]=useState(''),[date,setDate]=useState(''),[status,setStatus]=useState(''),[applied,setApplied]=useState('new'),[sort,setSort]=useState('newest'),[catalogId,setCatalogId]=useState('');
++  useEffect(()=>{const timer=setTimeout(()=>{setTerm(search.trim());setPage(1);},350);return()=>clearTimeout(timer);},[search]);
++  const profile=useProviderProfile(), approved=Boolean(profile.data?.profile?.isApproved);
++  const validDate=/^\d{4}-\d{2}-\d{2}$/.test(date)&&date>='2000-01-01'&&date<='2099-12-31'&&Number.isFinite(Date.parse(`${date}T00:00:00Z`));
++  const dateParams=validDate?{dateFrom:date,dateTo:addDays(date,1)}:{};
++  const feedFilters={page,limit:20,...dateParams,...(term?{search:term}:{}),...(area?{governorate:area}:{}),...(catalogId?{catalogId}:{}),applicationState:applied,sort};
++  const applicationFilters={page,limit:20,marketplaceOnly:true,...dateParams,...(status?{status}:{})};
++  const services=useQuery({queryKey:['booking','marketplace-services'],queryFn:({signal})=>bookingApi.marketplaceServices(signal),enabled:approved&&tab==='feed',staleTime:60000});
++  const feed=useQuery({queryKey:marketplaceKeys.feed(feedFilters),queryFn:({signal})=>bookingApi.feed(feedFilters,signal),enabled:approved&&tab==='feed',refetchInterval:POLL});
++  const applications=useQuery({queryKey:marketplaceKeys.applications(applicationFilters),queryFn:({signal})=>bookingApi.applications(applicationFilters,signal),enabled:tab==='applications',refetchInterval:POLL});
++  const q=tab==='feed'?feed:applications, items=tab==='feed'?q.data?.requests:q.data?.applications;
++  function select(setter){return e=>{setter(e.target.value);setPage(1);};}
++  function switchTab(value){setTab(value);setPage(1);setDate('');}
++  useEffect(()=>{if(q.data?.pagination && page>Math.max(1,q.data.pagination.pages))setPage(Math.max(1,q.data.pagination.pages));},[q.data,page]);
++  const opener=useRef(null);
++  const open=(value)=>{opener.current=document.activeElement;setChoice(value);};
++  return <section className="space-y-5" data-testid="provider-marketplace">
++    <header className="flex flex-wrap items-start justify-between gap-3"><div><p className={cn('mb-1 text-xs font-semibold',tokens.textBrand)}>{m('eyebrow')}</p><h1 tabIndex={-1} className="text-2xl font-semibold sm:text-3xl">{m('title')}</h1><p className={cn('mt-1 text-sm',tokens.textSecondary)}>{m('subtitle')}</p></div><Link href="/provider/schedule" className={buttonVariants({variant:'secondary',size:'md'})}><CalendarDays className="size-4"/>{m('schedule')}</Link></header>
++    <TabsRoot dir={locale==='ar'?'rtl':'ltr'} value={tab} onValueChange={switchTab}><TabsList label={m('title')}><TabsTrigger value="feed">{t('availableRequests')}</TabsTrigger><TabsTrigger value="applications">{m('myApplications')}</TabsTrigger></TabsList><TabsContent value={tab} className="space-y-5">
++    <div className={cn(cardClass,'grid gap-3 sm:grid-cols-2 lg:grid-cols-4')}>
++      {tab==='feed'?<><Field label={m('search')}><Input type="search" maxLength={100} value={search} onChange={e=>setSearch(e.target.value)} placeholder={m('searchHint')}/></Field><Field label={m('service')}><select className={selectClass} value={catalogId} onChange={select(setCatalogId)} disabled={services.isPending||services.isError}><option value="">{m('allServices')}</option>{services.data?.map(service=><option key={service.id} value={service.id}>{locale==='ar'?(service.nameAr||service.nameEn):(service.nameEn||service.nameAr)}</option>)}</select>{services.isError&&<span className={tokens.textError}>{m('servicesError')}</span>}</Field><Field label={m('location')}><select className={selectClass} value={area} onChange={select(setArea)}><option value="">{m('allAreas')}</option>{GOVERNORATES.map(g=><option key={g.value} value={g.value}>{locale==='ar'?g.ar:g.value}</option>)}</select></Field><Field label={m('applicationState')}><select className={selectClass} value={applied} onChange={select(setApplied)}><option value="new">{m('notApplied')}</option><option value="all">{m('all')}</option><option value="applied">{m('alreadyApplied')}</option></select></Field><Field label={m('sort')}><select className={selectClass} value={sort} onChange={select(setSort)}><option value="newest">{m('newest')}</option><option value="appointment">{m('appointmentOrder')}</option></select></Field></>:<Field label={m('applicationState')}><select className={selectClass} value={status} onChange={select(setStatus)}><option value="">{m('all')}</option>{OFFER_STATES.map(s=><option key={s} value={s}>{t(`status.${s}`)}</option>)}</select></Field>}
++      <Field label={tab==='feed'?m('originalAppointment'):m('proposedAppointment')}><Input type="date" min="2000-01-01" max="2099-12-31" value={date} onChange={select(setDate)}/></Field><div className="flex items-end gap-2"><Button variant="secondary" size="md" onClick={()=>{setSearch('');setTerm('');setArea('');setCatalogId('');setDate('');setStatus('');setApplied('new');setSort('newest');setPage(1);}}>{m('clear')}</Button><Button variant="ghost" size="icon" aria-label={m('refresh')} loading={q.isFetching} disabled={tab==='feed'&&!approved} onClick={()=>q.refetch()}><RefreshCw className="size-4"/></Button></div>
++    </div>
++    {tab==='feed'&&profile.isPending?<ListSkeleton rows={2}/>:tab==='feed'&&profile.isError?<QueryError error={profile.error} onRetry={profile.refetch}/>:tab==='feed'&&!approved?<Alert tone="info">{t('providerApprovalIsRequiredToApply')}</Alert>:q.isPending?<ListSkeleton rows={3}/>:q.isError?<QueryError error={q.error} onRetry={q.refetch}/>:<><div aria-live="polite" className={cn('text-sm',tokens.textSecondary)}>{m('resultCount',{count:q.data?.pagination?.total??0})}</div>{items?.length?<div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">{items.map(item=><ActivityCard key={item.id} item={item} kind={tab} open={open}/>)}</div>:<div className={cn(cardClass,'py-12 text-center')}><Inbox className="mx-auto mb-3 size-8"/><p className="font-semibold">{m(tab==='feed'?'emptyFeed':'emptyApplications')}</p><p className={cn('mt-1 text-sm',tokens.textSecondary)}>{m('emptyHelp')}</p></div>}<Pager page={page} setPage={setPage} pagination={q.data?.pagination}/></>}
++    </TabsContent></TabsRoot>
++    <Sheet placement="side" dir={locale==='ar'?'rtl':'ltr'} open={Boolean(choice)} onOpenChange={value=>{if(!value)setChoice(null);}} onCloseAutoFocus={event=>{event.preventDefault();const el=opener.current;if(el?.isConnected)el.focus();else document.querySelector('[data-testid=provider-marketplace] h1')?.focus();}}  title={m(choice?.kind==='application'?'applicationDetails':'requestDetails')} description={t('thePatientMaySelectOneProviderThisDoesNotConfirmABooking')} closeLabel={t('close')}>{choice&&<Details key={`${choice.kind}:${choice.id}`} choice={choice} done={result=>{switchTab('applications');setStatus('');setChoice({kind:'application',id:String(result.offer._id)});}}/>}</Sheet>
+   </section>;
+ }
+diff --git a/web/src/features/provider/api/query-keys.js b/web/src/features/provider/api/query-keys.js
+index 1a48919..a7e6a21 100644
+--- a/web/src/features/provider/api/query-keys.js
++++ b/web/src/features/provider/api/query-keys.js
+@@ -9,6 +9,7 @@ export const providerKeys = {
+   services: () => ['provider', 'services'],
+   categories: () => ['provider', 'categories'],
+   schedule: () => ['provider', 'schedule'],
++  scheduleRangePrefix: () => ['provider', 'schedule', 'range'],
+   scheduleRange: (from, to) => ['provider', 'schedule', 'range', from, to],
+   scheduleUnscheduled: (page) => ['provider', 'schedule', 'unscheduled', page],
+   scheduleRequest: (id) => ['provider', 'schedule', 'request', id],
+diff --git a/web/src/features/provider/components/common/Sheet.jsx b/web/src/features/provider/components/common/Sheet.jsx
+index 936a44a..8fa0309 100644
+--- a/web/src/features/provider/components/common/Sheet.jsx
++++ b/web/src/features/provider/components/common/Sheet.jsx
+@@ -7,15 +7,17 @@ import { tokens } from '@/components/ui/tokens';
+ import { cn } from '@/lib/utils/cn';
+ 
+ /** Bottom sheet on phones, centered dialog from `sm`. Focus trap, Escape and scroll lock come from Radix. */
+-export function Sheet({ open, onOpenChange, title, description, closeLabel, children, footer }) {
++export function Sheet({ open, onOpenChange, title, description, closeLabel, children, footer, placement = "center", dir, onCloseAutoFocus }) {
+   return (
+     <Dialog.Root open={open} onOpenChange={onOpenChange}>
+       <Dialog.Portal>
+         <Dialog.Overlay className={cn('pv-overlay fixed inset-0 z-50', tokens.scrim)} />
+         <Dialog.Content
++          dir={dir}
++          onCloseAutoFocus={onCloseAutoFocus}
+           className={cn(
+             'pv-sheet fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-2xl border-t outline-none',
+-            'sm:inset-0 sm:m-auto sm:h-fit sm:max-h-[85dvh] sm:w-[calc(100%-2rem)] sm:max-w-md sm:rounded-2xl sm:border',
++            placement === 'side' ? 'sm:inset-y-0 sm:start-auto sm:end-0 sm:h-dvh sm:max-h-dvh sm:w-[min(100%,38rem)] sm:rounded-none sm:border' : 'sm:inset-0 sm:m-auto sm:h-fit sm:max-h-[85dvh] sm:w-[calc(100%-2rem)] sm:max-w-md sm:rounded-2xl sm:border',
+             tokens.overlaySurface,
+             tokens.border,
+           )}
+diff --git a/web/src/features/provider/components/home/HomeView.jsx b/web/src/features/provider/components/home/HomeView.jsx
+index 0ddde86..ef8177f 100644
+--- a/web/src/features/provider/components/home/HomeView.jsx
++++ b/web/src/features/provider/components/home/HomeView.jsx
+@@ -1,5 +1,6 @@
+ 'use client';
+ 
++import { MarketplaceLink } from '@/features/booking/components/MarketplaceLink';
+ import { ScheduleLink } from '../schedule/ScheduleLink';
+ import { Skeleton } from '@/components/ui/Skeleton';
+ import { useMyRequests } from '../../hooks/useRequests';
+@@ -41,6 +42,7 @@ export function HomeView() {
+     <>
+       <HomeHero profile={profile} fallbackName={user?.fullName} />
+       <ScheduleLink />
++      <MarketplaceLink enabled={approved} />
+ 
+       {account.state !== 'live' ? <SetupBanner progress={progress} account={account} className="mb-6" /> : null}
+ 
+diff --git a/web/src/features/provider/components/schedule/ProviderSchedule.jsx b/web/src/features/provider/components/schedule/ProviderSchedule.jsx
+index 714e4fa..3a7efaa 100644
+--- a/web/src/features/provider/components/schedule/ProviderSchedule.jsx
++++ b/web/src/features/provider/components/schedule/ProviderSchedule.jsx
+@@ -42,6 +42,7 @@ function ActivityCard({ item, kind, open }) {
+     <div className="flex flex-wrap items-start justify-between gap-2">
+       <h3 className="min-w-0 break-words font-semibold"><ServiceLabel service={request ? item.service : item.catalogId || item.serviceId} /></h3>
+       <BookingStatus status={item.status} />
++      {request && item.alreadyApplied && <StatusBadge tone="brand">{t('alreadyApplied')}</StatusBadge>}
+     </div>
+     <div className={cn('mt-2 flex flex-wrap items-center gap-2 text-sm',tokens.textSecondary)}><Clock3 className="size-4" aria-hidden="true"/><Appointment at={at}/>{request && item.preferredTime?.to && <> – <Appointment at={item.preferredTime.to}/></>}</div>
+     <div className={cn('mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm',tokens.textSecondary)}>
+@@ -78,7 +79,7 @@ function RequestDetail({ id, done }) {
+       {request.notes && <><h4 className="mt-3 text-sm font-semibold">{t('notes')}</h4><p className="whitespace-pre-wrap break-words text-sm">{request.notes}</p></>}
+       <p className={cn('mt-3 text-xs',tokens.textMuted)}>{t('privacy')}</p>
+     </section>
+-    {alreadyApplied ? <section className={card}><h3 className="font-semibold">{t('alreadyApplied')}</h3>{existingOffer && <><BookingStatus status={existingOffer.status}/><p><Appointment at={existingOffer.availableAt}/></p></>}</section> : request.status === 'open' && <section className={card}><h3 className="mb-1 font-semibold">{t('sendOffer')}</h3><p className={cn('mb-4 text-sm',tokens.textSecondary)}>{t('offerHelp')}</p><OfferForm request={request} close={done} schedule/></section>}
++    {alreadyApplied ? <section className={card}><h3 className="font-semibold">{t('alreadyApplied')}</h3>{existingOffer && <><BookingStatus status={existingOffer.status}/><p><Appointment at={existingOffer.availableAt}/></p></>}</section> : request.status === 'open' && <section className={card}><h3 className="mb-1 font-semibold">{t('sendOffer')}</h3><p className={cn('mb-4 text-sm',tokens.textSecondary)}>{t('offerHelp')}</p><OfferForm request={request} service={service} close={done}/></section>}
+   </div>;
+ }
+ 
+@@ -101,11 +102,11 @@ export function ProviderSchedule() {
+   // Marketplace service decides eligibility; existing assigned bookings remain accessible even if the provider is unavailable.
+   const ready = Boolean(today && profile.isSuccess && profile.data?.profile);
+   const range = useQuery({queryKey:providerKeys.scheduleRange(start,end),enabled:ready,queryFn:async({signal})=>{
+-    const fetchRange = (fn,field)=>collectPages(page=>fn({dateFrom:start,dateTo:end,page,limit:50},signal),field,signal);
++    const fetchRange = (fn,field)=>collectPages(page=>fn({dateFrom:start,dateTo:end,page,limit:50,...(field==='requests'?{applicationState:'all'}:{})},signal),field,signal);
+     const [requests,bookings] = await Promise.all([fetchRange(bookingApi.scheduleRequests,'requests'),fetchRange(bookingApi.scheduleBookings,'bookings')]);
+     return {requests,bookings};
+   },staleTime:10_000,refetchInterval:POLL,refetchOnWindowFocus:true});
+-  const queue = useQuery({queryKey:providerKeys.scheduleUnscheduled(queuePage),enabled:ready && matchesRequest(filter),queryFn:({signal})=>bookingApi.scheduleRequests({unscheduled:true,page:queuePage,limit:20},signal),refetchInterval:POLL,staleTime:10_000,refetchOnWindowFocus:true});
++  const queue = useQuery({queryKey:providerKeys.scheduleUnscheduled(queuePage),enabled:ready && matchesRequest(filter),queryFn:({signal})=>bookingApi.scheduleRequests({unscheduled:true,page:queuePage,limit:20,applicationState:'all'},signal),refetchInterval:POLL,staleTime:10_000,refetchOnWindowFocus:true});
+   const groups = useMemo(()=>groupSchedule(days,range.data?.requests ?? [],range.data?.bookings ?? [],filter,today),[days,range.data,filter,today]);
+   const totals = useMemo(()=>Object.values(groups).reduce((sum,d)=>({requests:sum.requests+d.requests.length,bookings:sum.bookings+d.bookings.length}),{requests:0,bookings:0}),[groups]);
+   const selectedDay = groups[selected] ?? emptyDay;
+diff --git a/web/src/messages/ar/provider.json b/web/src/messages/ar/provider.json
+index bb6f92f..523ee4a 100644
+--- a/web/src/messages/ar/provider.json
++++ b/web/src/messages/ar/provider.json
+@@ -1046,7 +1046,72 @@
+       "REQUEST_EXPIRED": "انتهت صلاحية الطلب.",
+       "NOT_ELIGIBLE": "أنت غير مؤهل لهذا الطلب أو الموعد.",
+       "APPLICATION_ALREADY_EXISTS": "سبق أن أرسلت عرضًا.",
+-      "VALIDATION_ERROR": "راجع حقول العرض."
++      "VALIDATION_ERROR": "راجع حقول العرض.",
++      "SERVICE_NOT_AUTHORIZED": "لم تتم الموافقة على تقديمك لهذه الخدمة.",
++      "PROVIDER_NOT_APPROVED": "حساب مقدم الخدمة غير نشط أو غير معتمد.",
++      "PROFILE_NOT_FOUND": "أكمل ملف مقدم الخدمة أولًا.",
++      "NOT_FOUND": "هذا الطلب أو العرض لم يعد متاحًا."
+     }
++  },
++  "marketplace": {
++    "eyebrow": "مساحة عمل مقدم الخدمة",
++    "title": "سوق طلبات المرضى",
++    "subtitle": "استعرض الطلبات المؤهلة، وأرسل عرضك وتابع اختيار المريض.",
++    "schedule": "الجدول",
++    "myApplications": "عروضي المقدمة",
++    "search": "البحث في الطلبات",
++    "searchHint": "الخدمة أو الوصف أو المدينة",
++    "location": "الموقع العام",
++    "allAreas": "كل المحافظات",
++    "applicationState": "حالة العرض",
++    "notApplied": "لم أقدم عرضًا",
++    "all": "الكل",
++    "alreadyApplied": "تم تقديم عرض",
++    "sort": "الترتيب حسب",
++    "newest": "الأحدث أولًا",
++    "appointmentOrder": "أقرب موعد",
++    "originalAppointment": "الموعد المفضل للمريض",
++    "proposedAppointment": "موعدك المقترح",
++    "clear": "مسح الفلاتر",
++    "refresh": "تحديث النتائج",
++    "resultCount": "{count, plural, zero {لا توجد نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
++    "emptyFeed": "لا توجد طلبات مطابقة",
++    "emptyApplications": "لا توجد عروض مقدمة مطابقة",
++    "emptyHelp": "جرّب تغيير الفلاتر أو العودة لاحقًا.",
++    "details": "عرض التفاصيل",
++    "viewApplication": "عرضي المقدم",
++    "applicationDetails": "تفاصيل العرض",
++    "requestDetails": "تفاصيل الطلب",
++    "requestReference": "رقم الطلب",
++    "service": "الخدمة",
++    "received": "تاريخ الإنشاء",
++    "delivery": "نوع تقديم الخدمة",
++    "minimumPrice": "الحد الأدنى لسعر الطلب",
++    "estimatedDuration": "المدة التقديرية للخدمة",
++    "requirements": "متطلبات المريض",
++    "notes": "ملاحظات إضافية",
++    "privacy": "يتم عرض المعلومات المسموح بها لهذا الطلب فقط.",
++    "submittedOffer": "العرض المقدم",
++    "updated": "آخر تحديث",
++    "message": "الرسالة",
++    "noModification": "تعديل العرض المقدم أو سحبه غير متاح حاليًا.",
++    "createOffer": "إعداد عرضك",
++    "review": "مراجعة العرض",
++    "reviewHelp": "راجع عرضك قبل الإرسال. المريض هو من يقرر اختيار العرض.",
++    "editOffer": "تعديل العرض",
++    "usePreferred": "استخدام الموعد المفضل للمريض",
++    "alternative": "اقتراح موعد آخر",
++    "windowHelp": "يجب أن يكون الموعد المقترح بعد ساعتين على الأقل وضمن الفترة التي حددها المريض إن كان لها وقت انتهاء. الأوقات بتوقيت القاهرة.",
++    "submitted": "تم إرسال العرض. الرقم المرجعي: {id}",
++    "price": "السعر المقترح",
++    "allServices": "كل الخدمات المؤهلة",
++    "servicesError": "فلتر الخدمات غير متاح. يمكنك البحث في الطلبات.",
++    "bookingInbox": "صندوق الحجوزات الحالي",
++    "dashboardLink": "فتح سوق الطلبات",
++    "dashboardTitle": "فرص سوق الطلبات",
++    "dashboardCount": "{count, plural, zero {لا توجد طلبات مطابقة} one {طلب واحد مطابق} two {طلبان مطابقان} few {# طلبات مطابقة} many {# طلبًا مطابقًا} other {# طلب مطابق}}",
++    "dashboardHelp": "استعرض طلبات المرضى الجديدة قبل تقديم عرضك.",
++    "unavailable": "الطلب غير متاح الآن لتقديم عرض. حدّث التفاصيل أو افتح عروضك المقدمة.",
++    "noDate": "لا يوجد موعد مفضل"
+   }
+ }
+diff --git a/web/src/messages/en/provider.json b/web/src/messages/en/provider.json
+index c3c9344..c369853 100644
+--- a/web/src/messages/en/provider.json
++++ b/web/src/messages/en/provider.json
+@@ -1046,7 +1046,72 @@
+       "REQUEST_EXPIRED": "This request has expired.",
+       "NOT_ELIGIBLE": "You are not eligible for this request or time.",
+       "APPLICATION_ALREADY_EXISTS": "You already submitted an offer.",
+-      "VALIDATION_ERROR": "Check the offer fields."
++      "VALIDATION_ERROR": "Check the offer fields.",
++      "SERVICE_NOT_AUTHORIZED": "You are not approved to offer this service.",
++      "PROVIDER_NOT_APPROVED": "Your provider account is not active or approved.",
++      "PROFILE_NOT_FOUND": "Complete your provider profile first.",
++      "NOT_FOUND": "This request or offer is no longer available."
+     }
++  },
++  "marketplace": {
++    "eyebrow": "PROVIDER WORKSPACE",
++    "title": "Patient request marketplace",
++    "subtitle": "Discover eligible requests, prepare an offer and track patient selection.",
++    "schedule": "Schedule",
++    "myApplications": "My submitted offers",
++    "search": "Search requests",
++    "searchHint": "Service, description or city",
++    "location": "General location",
++    "allAreas": "All governorates",
++    "applicationState": "Application status",
++    "notApplied": "Not yet applied",
++    "all": "All",
++    "alreadyApplied": "Already applied",
++    "sort": "Sort by",
++    "newest": "Newest first",
++    "appointmentOrder": "Earliest appointment",
++    "originalAppointment": "Patient preferred appointment",
++    "proposedAppointment": "Your proposed appointment",
++    "clear": "Clear filters",
++    "refresh": "Refresh results",
++    "resultCount": "{count, plural, one {# result} other {# results}}",
++    "emptyFeed": "No matching requests",
++    "emptyApplications": "No submitted offers match",
++    "emptyHelp": "Try changing the filters or checking again later.",
++    "details": "View details",
++    "viewApplication": "View my offer",
++    "applicationDetails": "Offer details",
++    "requestDetails": "Request details",
++    "requestReference": "Request reference",
++    "service": "Service",
++    "received": "Created at",
++    "delivery": "Delivery type",
++    "minimumPrice": "Request minimum price",
++    "estimatedDuration": "Estimated service duration",
++    "requirements": "Patient requirements",
++    "notes": "Additional notes",
++    "privacy": "Only information permitted for this request is shown.",
++    "submittedOffer": "Submitted offer",
++    "updated": "Last updated",
++    "message": "Message",
++    "noModification": "Editing or withdrawing a submitted offer is not currently supported.",
++    "createOffer": "Prepare your offer",
++    "review": "Review offer",
++    "reviewHelp": "Check your proposal before sending. The patient will decide whether to select it.",
++    "editOffer": "Edit offer",
++    "usePreferred": "Use patient’s preferred time",
++    "alternative": "Propose another time",
++    "windowHelp": "The proposed appointment must be at least two hours ahead and within the patient’s window if an end time is specified. Times are in Cairo.",
++    "submitted": "Offer submitted. Reference: {id}",
++    "price": "Proposed price",
++    "allServices": "All eligible services",
++    "servicesError": "Service filter unavailable. You can still search requests.",
++    "bookingInbox": "Existing booking inbox",
++    "dashboardLink": "Open marketplace",
++    "dashboardTitle": "Marketplace opportunities",
++    "dashboardCount": "{count, plural, one {# matching request} other {# matching requests}}",
++    "dashboardHelp": "Explore new patient requests before submitting your offer.",
++    "unavailable": "The request is no longer available for submission. Refresh details or open your submitted offers.",
++    "noDate": "No preferred appointment"
+   }
+ }
+diff --git a/web/tests/provider-schedule.test.mjs b/web/tests/provider-schedule.test.mjs
+index f793785..c77a51b 100644
+--- a/web/tests/provider-schedule.test.mjs
++++ b/web/tests/provider-schedule.test.mjs
+@@ -15,13 +15,13 @@ test('schedule dynamic filters, delivery labels, offer errors, and booking statu
+ 
+ test('actual booking API functions send correct range, unscheduled, detail, offer and proposal contracts', async()=>{
+   const {createRequire}=await import('node:module');const require=createRequire(import.meta.url);const ts=require('typescript');
+-  const calls=[];let bad=false;const apiRequest=async(path,options)=>{calls.push({path,options});if(bad)return {success:true,data:{}};const pagination={pages:0,total:0};return {success:true,data:path==='/marketplace/requests'?{requests:[],pagination}:path.startsWith('/marketplace/requests/')&&options?.method!=='POST'?{request:{id:'test'},alreadyApplied:false}:[],pagination};};
++  const calls=[];let bad=false;const apiRequest=async(path,options)=>{calls.push({path,options});if(bad)return {success:true,data:{}};const pagination={pages:0,total:0};return {success:true,data:path==='/marketplace/requests'?{requests:[],pagination}:path.startsWith('/marketplace/requests/')&&options?.method!=='POST'?{request:{id:'test'},alreadyApplied:false}:path.endsWith('/apply')?{offer:{_id:'offer-id'},request:{id:'request-id',offersCount:1}}:[],pagination};};
+   const file=new URL('../src/features/booking/api/booking-api.js',import.meta.url);
+   const source=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+   const mod={exports:{}};new Function('require','module','exports',source)(name=>{assert.equal(name,'@/lib/api/client');return {apiRequest,ApiError:class extends Error{constructor({message,code}){super(message);this.code=code;}}};},mod,mod.exports);
+   const api=mod.exports.bookingApi;const signal=new AbortController().signal;const filters={dateFrom:today,dateTo:addDays(today,30),page:2,limit:50};
+-  await api.scheduleRequests(filters,signal);await api.scheduleBookings(filters,signal);await api.scheduleRequests({unscheduled:true,page:1,limit:20},signal);await api.requestDetail('id/encoded',signal);await api.apply('request-id',{price:100,availableAt:'2026-12-05T08:00:00Z',durationMinutes:60});await api.proposeTime('booking-id','2026-12-06T08:00:00Z');
+-  assert.deepEqual(calls[0],{path:'/marketplace/requests',options:{query:filters,signal}});assert.deepEqual(calls[1],{path:'/provider/bookings',options:{query:filters,signal}});assert.deepEqual(calls[2].options.query,{unscheduled:true,page:1,limit:20});assert.equal(calls[3].path,'/marketplace/requests/id%2Fencoded');assert.equal(calls[4].path,'/marketplace/requests/request-id/apply');assert.equal(calls[4].options.method,'POST');assert.deepEqual(calls[5],{path:'/provider/bookings/booking-id/propose-time',options:{method:'POST',body:{scheduledAt:'2026-12-06T08:00:00Z'}}});bad=true;await assert.rejects(api.scheduleRequests(filters,signal),{code:'INVALID_RESPONSE'});await assert.rejects(api.scheduleBookings(filters,signal),{code:'INVALID_RESPONSE'});await assert.rejects(api.requestDetail('id',signal),{code:'INVALID_RESPONSE'});
++  await api.scheduleRequests(filters,signal);await api.scheduleBookings(filters,signal);await api.scheduleRequests({unscheduled:true,page:1,limit:20},signal);await api.requestDetail('id/encoded',signal);assert.equal((await api.apply('request-id',{price:100,availableAt:'2026-12-05T08:00:00Z',durationMinutes:60})).offer._id,'offer-id');await api.proposeTime('booking-id','2026-12-06T08:00:00Z');
++  assert.deepEqual(calls[0],{path:'/marketplace/requests',options:{query:filters,signal}});assert.deepEqual(calls[1],{path:'/provider/bookings',options:{query:filters,signal}});assert.deepEqual(calls[2].options.query,{unscheduled:true,page:1,limit:20});assert.equal(calls[3].path,'/marketplace/requests/id%2Fencoded');assert.equal(calls[4].path,'/marketplace/requests/request-id/apply');assert.equal(calls[4].options.method,'POST');assert.deepEqual(calls[5],{path:'/provider/bookings/booking-id/propose-time',options:{method:'POST',body:{scheduledAt:'2026-12-06T08:00:00Z'}}});bad=true;await assert.rejects(api.scheduleRequests(filters,signal),{code:'INVALID_RESPONSE'});await assert.rejects(api.scheduleBookings(filters,signal),{code:'INVALID_RESPONSE'});await assert.rejects(api.requestDetail('id',signal),{code:'INVALID_RESPONSE'});await assert.rejects(api.apply('id',{}),{code:'INVALID_RESPONSE'});
+ });
+ test('existing provider endpoint registry maps booking actions to actual mounted execution routes',async()=>{
+   const {createRequire}=await import('node:module');const require=createRequire(import.meta.url);const ts=require('typescript');const file=new URL('../src/features/provider/api/provider-endpoints.js',import.meta.url);const source=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;const mod={exports:{}};new Function('module','exports',source)(mod,mod.exports);const e=mod.exports.PROVIDER_ENDPOINTS;
+diff --git a/api/tests/marketplace-feature04-live.integration.cjs b/api/tests/marketplace-feature04-live.integration.cjs
+new file mode 100644
+index 0000000..bb5a9ac
+--- /dev/null
++++ b/api/tests/marketplace-feature04-live.integration.cjs
+@@ -0,0 +1,41 @@
++// Explicitly opt in to a local MongoDB replica set. Creates/drops ONLY its own random database.
++// No production accounts, login changes, external mail, R2 or booking selection.
++const {test}=require('node:test');const assert=require('node:assert/strict');const {randomUUID}=require('node:crypto');
++const uri=process.env.TEST_MONGO_URI;
++test('actual mounted HTTP marketplace, three providers, role/owner isolation, duplicate races and patient visibility',{skip:!uri,timeout:90000},async()=>{
++ if(!/^mongodb:\/\/(?:127\.0\.0\.1|localhost):\d+\/(?:\?[^@]*|)$/.test(uri))throw Error('A loopback test replica set is required.');
++ const dbName='tabibi_feature04_test_'+randomUUID().replaceAll('-','');
++ Object.assign(process.env,{NODE_ENV:'test',MONGO_URI:uri,MONGO_DB_NAME:dbName,JWT_ACCESS_SECRET:randomUUID(),JWT_REFRESH_SECRET:randomUUID(),SESSION_IDLE_TIMEOUT:'30',SMTP_EMAIL:'',SMTP_APP_PASSWORD:'',R2_BUCKET:'',R2_ENDPOINT:'',R2_ACCESS_KEY_ID:'',R2_SECRET_ACCESS_KEY:'',R2_UPLOAD_TOKEN_SECRET:randomUUID()});
++ const mongoose=require('mongoose');const {app}=require('../src/app');const {issueSession}=require('../src/services/token.service');
++ const User=require('../src/models/User'),Patient=require('../src/models/PatientProfile'),Provider=require('../src/models/ProviderProfile'),Catalog=require('../src/models/ServiceCatalog'),Access=require('../src/models/ServiceAccess'),Refresh=require('../src/models/RefreshToken'),Notification=require('../src/models/Notification'),{PatientRequest}=require('../src/models/PatientRequest'),{Offer}=require('../src/models/Offer'),{Booking}=require('../src/models/Booking');
++ let server;
++ try{
++  await mongoose.connect(uri,{dbName,serverSelectionTimeoutMS:5000});assert.ok((await mongoose.connection.db.admin().command({hello:1})).setName,'Replica set required');
++  for(const model of [User,Patient,Provider,Catalog,Access,Refresh,Notification,PatientRequest,Offer,Booking])await model.init();
++  server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});
++  const base=`http://127.0.0.1:${server.address().port}/api`;
++  const http=async(method,path,token,body)=>{const headers={};if(token)headers.Authorization=`Bearer ${token}`;if(body!==undefined)headers['Content-Type']='application/json';const r=await fetch(base+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,body:await r.json()};};
++  const ok=async(method,path,token,body,status=200)=>{const r=await http(method,path,token,body);assert.equal(r.status,status,`${method} ${path}: ${r.body.code||''}`);assert.equal(r.body.success,true);return r.body.data;};
++  const account=async role=>{const user=await User.create({email:`${randomUUID()}@example.invalid`,googleId:randomUUID(),role,emailVerified:true,isActive:true});return {user,token:(await issueSession(user)).accessToken};};
++  const patient=await account('patient'),outsider=await account('patient');
++  const patientProfile=await Patient.create({userId:patient.user._id,fullName:'Synthetic Patient',dateOfBirth:new Date('1990-01-01'),gender:'female',location:{governorate:'suez',city:'Suez'},identityStatus:'verified'});
++  const catalog=await Catalog.create({code:randomUUID(),nameEn:'Synthetic home care',nameAr:'رعاية اختبارية',status:'published',isActive:true,pricing:{minPrice:100,currency:'EGP',deliveryType:'home_visit'},coverage:{governorates:['suez']}});
++  const providers=[];for(let i=0;i<4;i++){const p=await account('provider');const profile=await Provider.create({userId:p.user._id,professionId:new mongoose.Types.ObjectId(),fullName:`Synthetic Provider ${i}`,isApproved:true,isAvailable:true,serviceArea:[{governorate:'suez'}]});if(i<3)await Access.create({providerId:profile._id,providerUserId:p.user._id,catalogId:catalog._id,status:'approved',assessment:{result:'passed'}});providers.push(p);}
++  const when=new Date(Date.now()+48*3600000),request=await PatientRequest.create({patientId:patientProfile._id,patientUserId:patient.user._id,catalogId:catalog._id,type:'public',description:'Synthetic care request',notes:'Synthetic care notes',address:{governorate:'suez',city:'Suez',street:'Private synthetic street'},preferredTime:{from:when,to:new Date(when.getTime()+7200000)},minPriceSnapshot:100,currency:'EGP',budget:200,status:'open',expiresAt:new Date(Date.now()+86400000)});
++  const id=String(request._id),applyPath=`/marketplace/requests/${id}/apply`,proposal={price:150,availableAt:when.toISOString(),durationMinutes:30,message:'Synthetic proposal'};
++  const feed=await ok('GET','/marketplace/requests?search=synthetic&governorate=suez',providers[0].token);assert.equal(feed.requests.length,1);assert.equal(feed.requests[0].patientUserId,undefined);assert.equal(feed.requests[0].address,undefined);
++  assert.equal((await ok('GET','/marketplace/requests',providers[3].token)).requests.length,0);assert.equal((await http('GET',`/marketplace/requests/${id}`,providers[3].token)).status,403);
++  assert.equal((await http('POST',applyPath,null,proposal)).status,401);assert.equal((await http('POST',applyPath,patient.token,proposal)).status,403);assert.equal((await http('POST',applyPath,providers[3].token,proposal)).status,403);
++  const attempts=await Promise.all([http('POST',applyPath,providers[0].token,proposal),http('POST',applyPath,providers[0].token,proposal)]);assert.deepEqual(attempts.map(r=>r.status).sort(),[201,409]);
++  const first=attempts.find(r=>r.status===201).body.data;const second=await ok('POST',applyPath,providers[1].token,{...proposal,price:160,availableAt:new Date(when.getTime()+3600000).toISOString()},201);await ok('POST',applyPath,providers[2].token,{...proposal,price:170},201);
++  assert.equal(await Offer.countDocuments({requestId:request._id}),3);const current=await PatientRequest.findById(request._id);assert.equal(current.offersCount,3);assert.equal(current.status,'open');assert.equal(current.preferredTime.from.toISOString(),when.toISOString());assert.equal(await Booking.countDocuments({requestId:request._id}),0);
++  const detail=await ok('GET',`/marketplace/applications/${first.offer._id}`,providers[0].token);assert.equal(detail.price,150);assert.equal(detail.request.description,'Synthetic care request');assert.equal(detail.request.preferredTime.from,when.toISOString());assert.equal(detail.request.address,undefined);
++  assert.equal((await http('GET',`/marketplace/applications/${second.offer._id}`,providers[0].token)).status,404);assert.equal((await http('GET',`/marketplace/applications/${first.offer._id}`,patient.token)).status,403);
++  const list=await ok('GET','/marketplace/applications?marketplaceOnly=true&status=sent',providers[0].token);assert.equal(list.applications.length,1);assert.equal(list.applications[0].id,String(first.offer._id));
++  assert.equal((await ok('GET','/marketplace/requests',providers[0].token)).requests.length,0);const schedule=await ok('GET','/marketplace/requests?applicationState=all',providers[0].token);assert.equal(schedule.requests[0].alreadyApplied,true);assert.equal(schedule.requests[0].application.id,String(first.offer._id));assert.equal(schedule.requests[0].application.price,undefined);
++  assert.equal((await ok('GET',`/requests/${id}/offers`,patient.token)).offers.length,3);assert.equal((await http('GET',`/requests/${id}/offers`,outsider.token)).status,404);
++  // Notification persistence is best-effort; wait only a bounded interval for the real writes.
++  for(let i=0;i<30&&await Notification.countDocuments({userId:patient.user._id,type:'offer_received',referenceId:request._id})<3;i++)await new Promise(resolve=>setTimeout(resolve,100));
++  assert.equal(await Notification.countDocuments({userId:patient.user._id,type:'offer_received',referenceId:request._id}),3);
++ }finally{if(server)await new Promise(resolve=>server.close(resolve));if(mongoose.connection.readyState===1&&mongoose.connection.name===dbName)await mongoose.connection.dropDatabase();await mongoose.disconnect();}
++});
+diff --git a/api/tests/marketplace-feature04.test.cjs b/api/tests/marketplace-feature04.test.cjs
+new file mode 100644
+index 0000000..f0bd7bd
+--- /dev/null
++++ b/api/tests/marketplace-feature04.test.cjs
+@@ -0,0 +1,33 @@
++const {test}=require('node:test');
++const assert=require('node:assert/strict');
++const fs=require('node:fs'),path=require('node:path'),Module=require('node:module');
++function load(file,overrides){const full=path.resolve(__dirname,'../src',file);const m=new Module(full,module);m.filename=full;m.paths=Module._nodeModulePaths(path.dirname(full));const req=m.require.bind(m);m.require=n=>Object.hasOwn(overrides,n)?overrides[n]:req(n);m._compile(fs.readFileSync(full,'utf8'),full);return m.exports;}
++function chain(value){return {select(){return this},session(){return this},sort(){return this},skip(){return this},limit(){return this},lean:async()=>value,then(a,b){return Promise.resolve(value).then(a,b)}};}
++const ids={request:'1'.repeat(24),catalog:'2'.repeat(24),patient:'3'.repeat(24),a:'4'.repeat(24),b:'5'.repeat(24),c:'6'.repeat(24),offer:'7'.repeat(24)};
++const time=new Date(Date.now()+4*3600000), valid={price:150,availableAt:time.toISOString(),durationMinutes:30,message:'A real offer'};
++const statuses=['sent','accepted','rejected','withdrawn','locked','closed'];
++function harness(){
++ const state={_id:ids.request,catalogId:ids.catalog,patientUserId:ids.patient,type:'public',status:'open',expiresAt:new Date(Date.now()+86400000),preferredTime:{from:time,to:new Date(time.getTime()+3600000)},address:{governorate:'cairo',city:'Cairo',street:'private address'},description:'Care',notes:'Care note',minPriceSnapshot:100,offersCount:0};
++ const offers=[], notifications=[], filters=[];let closedAtCommit=false, approved=true, coverage=true, available=true, failCreate=false, active=true;
++ const match=(row,f)=>Object.entries(f).every(([k,v])=>v&&typeof v==='object'&&'$in'in v?v.$in.includes(row[k]):v&&typeof v==='object'&&'$exists'in v?v.$exists===(row[k]!==undefined):row[k]===v);
++ const catalog={_id:ids.catalog,nameEn:'Care',pricing:{deliveryType:'home_visit'}};
++ const market=load('services/marketplace.service.js',{
++ 'mongoose':{Types:{ObjectId:{createFromHexString:id=>id}},startSession:async()=>({withTransaction:async cb=>{const count=state.offersCount,n=offers.length;try{await cb()}catch(e){state.offersCount=count;offers.splice(n);throw e}},endSession:async()=>{}})},
++ '../models/PatientRequest':{PatientRequest:{collection:{name:'Patient_Requests'},findById:()=>Promise.resolve({...state}),findOne:f=>chain(f.patientUserId&&f.patientUserId!==ids.patient?null:state),find:f=>{filters.push(f);return chain([state])},countDocuments:async()=>1,findOneAndUpdate:async(f,u)=>{if(closedAtCommit||state.status!=='open')return null;assert.equal(f.type,'public');assert.ok(f.expiresAt.$gt instanceof Date);state.offersCount+=u.$inc.offersCount;return {...state};}}},
++ '../models/Offer':{OFFER_STATUSES:statuses,Offer:{aggregate:async pipeline=>{const matchStage=pipeline[0].$match;filters.push(matchStage);assert.equal(pipeline[2].$lookup.from,'Patient_Requests');assert.equal(pipeline[2].$lookup.pipeline[0].$match.type,'public');const rows=state.type==='public'?offers.filter(o=>match(o,matchStage)):[];return [{rows,meta:[{total:rows.length}]}];},find:f=>{filters.push(f);return chain(offers.filter(o=>match(o,f)))},countDocuments:async f=>offers.filter(o=>match(o,f)).length,findOne:f=>chain(offers.find(o=>match(o,f))||null),create:async([o])=>{if(failCreate)throw Object.assign(new Error('duplicate'),{code:11000});const row={...o,_id:String(offers.length+7).repeat(24),createdAt:new Date()};offers.push(row);return [row]}}},
++ '../models/Booking':{Booking:{create(){throw new Error('Offer must not create booking')}}}, '../models/PatientProfile':{}, '../models/ServiceCatalog':{find:()=>chain([catalog]),findById:()=>chain(catalog),minPriceOf:()=>100,durationOf:()=>60},
++ '../models/ProviderProfile':{findOne:f=>chain({_id:f.userId,isApproved:approved,isAvailable:available}),find:()=>chain([ids.a,ids.b,ids.c].map(_id=>({_id,fullName:'Test provider',photoUrl:null})))},'../models/ServiceAccess':{find:()=>chain(approved?[{catalogId:ids.catalog}]:[]),findOne:()=>chain(approved?{catalogId:ids.catalog}:null)}, '../models/User':{exists:()=>chain(active)},
++ './providerEligibility.service':{ELIGIBLE_ACCESS_FILTER:{status:'approved'},coverageOf:()=>['cairo'],coversGovernorate:()=>coverage,isAvailableAt:()=>available}, './notification.service':{sendNotification:async n=>notifications.push(n)},'./chat.service':{},'./domainEvents.service':{}
++ });
++ return {market,state,offers,notifications,filters,closeAtCommit:()=>closedAtCommit=true,deny:()=>approved=false,uncovered:()=>coverage=false,unavailable:()=>available=false,duplicateAtWrite:()=>failCreate=true,inactive:()=>active=false};
++}
++test('actual apply service stores separate offers for three providers; no booking; patient can read all',async()=>{const h=harness();for(const p of [ids.a,ids.b,ids.c]){const r=await h.market.applyToRequest(ids.request,p,valid);assert.equal(r.offer.providerUserId,p);assert.equal(r.offer.status,'sent');assert.equal(r.offer.price,150);assert.equal(r.offer.availableAt.toISOString(),valid.availableAt);}assert.equal(h.state.offersCount,3);assert.equal(h.offers.length,3);assert.equal(h.state.status,'open');assert.equal(h.state.preferredTime.from,time);const patient=await h.market.getRequestOffers(ids.request,ids.patient);assert.equal(patient.offers.length,3);assert.equal(patient.offers[0].message,valid.message);assert.equal(patient.offers[0].provider.phone,undefined);assert.equal(h.notifications.filter(n=>n.userId===ids.patient&&n.type==='offer_received').length,3);await assert.rejects(h.market.getRequestOffers(ids.request,ids.b),{statusCode:404});});
++test('own detail and list scope, historical request and other provider blocked',async()=>{const h=harness();const a=await h.market.applyToRequest(ids.request,ids.a,valid);await h.market.applyToRequest(ids.request,ids.b,valid);h.state.status='assigned';const detail=await h.market.getMyApplication(ids.a,a.offer._id);assert.equal(detail.request.status,'assigned');assert.equal(detail.request.description,'Care');assert.equal(detail.request.preferredTime.from,time);assert.equal(detail.request.address,undefined);assert.equal(detail.request.patientUserId,undefined);assert.equal(detail.price,150);assert.equal((await h.market.getMyApplications(ids.a)).applications.length,1);await assert.rejects(h.market.getMyApplication(ids.b,a.offer._id),{statusCode:404});await assert.rejects(h.market.getMyApplication(ids.a,'invalid'),{statusCode:404});h.state.type='direct';assert.equal((await h.market.getMyApplications(ids.a,{marketplaceOnly:'true'})).applications.length,0);await assert.rejects(h.market.getMyApplication(ids.a,a.offer._id),{statusCode:404});});
++test('duplicate submissions do not notify or increment counts; unique-index error rolls back transaction double',async()=>{const h=harness();await h.market.applyToRequest(ids.request,ids.a,valid);await assert.rejects(h.market.applyToRequest(ids.request,ids.a,valid),{code:'APPLICATION_ALREADY_EXISTS'});assert.equal(h.state.offersCount,1);assert.equal(h.notifications.length,2);h.duplicateAtWrite();await assert.rejects(h.market.applyToRequest(ids.request,ids.b,valid),{code:'APPLICATION_ALREADY_EXISTS'});assert.equal(h.state.offersCount,1);assert.equal(h.notifications.length,2);});
++test('request closed between read and transaction is rejected without offer',async()=>{const h=harness();h.closeAtCommit();await assert.rejects(h.market.applyToRequest(ids.request,ids.a,valid),{code:'REQUEST_NOT_OPEN'});assert.equal(h.offers.length,0);assert.equal(h.notifications.length,0);});
++test('backend validation rejects invalid price, duration, time, message and minimum',async()=>{for(const [body,code] of [[{price:0},'INVALID_PRICE'],[{price:'150'},'INVALID_PRICE'],[{price:99},'PRICE_TOO_LOW'],[{durationMinutes:14},'INVALID_DURATION'],[{availableAt:[]},'INVALID_TIME_FORMAT'],[{availableAt:'bad'},'INVALID_TIME_FORMAT'],[{availableAt:new Date().toISOString()},'TIME_TOO_SOON'],[{availableAt:new Date(time.getTime()+7200000).toISOString()},'TIME_OUTSIDE_RANGE'],[{message:'x'.repeat(2001)},'VALIDATION_ERROR']]){const h=harness();await assert.rejects(h.market.applyToRequest(ids.request,ids.a,{...valid,...body}),{code});assert.equal(h.offers.length,0);}});
++test('backend rejects ineligible, inactive, uncovered, unavailable and expired requests',async()=>{for(const [change,code] of [['deny','PROVIDER_NOT_APPROVED'],['inactive','PROVIDER_NOT_APPROVED'],['uncovered','NOT_ELIGIBLE'],['unavailable','NOT_ELIGIBLE']]){const h=harness();h[change]();await assert.rejects(h.market.applyToRequest(ids.request,ids.a,valid),{code});}const h=harness();h.state.expiresAt=new Date(Date.now()-1);await assert.rejects(h.market.applyToRequest(ids.request,ids.a,valid),{code:'REQUEST_EXPIRED'});});
++test('marketplace search is literal, paginated and constrained to eligible open public requests',async()=>{const h=harness();const r=await h.market.getAvailableRequests(ids.a,{search:'a.*',applicationState:'all',sort:'appointment',catalogId:ids.catalog,governorate:'Cairo'});const f=h.filters.find(x=>x.status==='open');assert.ok(f.$or[0].description instanceof RegExp);assert.equal(f.$or[0].description.source,'a\\.\\*');assert.equal(f.type,'public');assert.deepEqual(f.catalogId,{$in:[ids.catalog]});assert.equal(r.requests[0].address,undefined);assert.equal(r.requests[0].patientUserId,undefined);for(const bad of [{search:{$gt:'x'}},{search:'x'.repeat(101)},{catalogId:'bad'},{applicationState:'other'},{sort:'bad'}])await assert.rejects(h.market.getAvailableRequests(ids.a,bad),{statusCode:400});});
++test('schedule all returns only current provider application metadata; applied filter is scoped',async()=>{const h=harness();const a=await h.market.applyToRequest(ids.request,ids.a,valid);await h.market.applyToRequest(ids.request,ids.b,{...valid,price:200});const r=await h.market.getAvailableRequests(ids.a,{applicationState:'all'});assert.equal(r.requests[0].alreadyApplied,true);assert.equal(r.requests[0].application.id,a.offer._id);assert.equal(r.requests[0].application.price,undefined);await h.market.getAvailableRequests(ids.a,{applicationState:'applied'});assert.deepEqual(h.filters.filter(f=>f.status==='open').at(-1)._id,{$in:[ids.request]});});
++test('application filters reject invalid statuses; range maps to proposed appointment not request creation',async()=>{const h=harness();await assert.rejects(h.market.getMyApplications(ids.a,{status:'fake'}),{statusCode:400});await h.market.getMyApplications(ids.a,{status:'sent',dateFrom:'2026-12-05',dateTo:'2026-12-06'});assert.equal(h.filters[0].providerUserId,ids.a);assert.equal(h.filters[0].status,'sent');assert.ok(h.filters[0].availableAt.$gte instanceof Date);});
++test('route registrations use provider authentication and new detail controller uses trusted identity',async()=>{const registrations=[];const router={use:x=>registrations.push(['use',x]),get:(p,h)=>registrations.push(['get',p,h]),post:(p,h)=>registrations.push(['post',p,h])};const auth=()=>{},roles=role=>role;const ctl=load('controllers/marketplace.controller.js',{'../services/marketplace.service':{getMyApplication:async(user,id)=>({user,id})}});load('routes/marketplace.routes.js',{'express':{Router:()=>router},'../controllers/marketplace.controller':ctl,'../middleware/auth.middleware':{authenticate:auth,authorizeRoles:roles}});assert.deepEqual(registrations.slice(0,2),[['use',auth],['use','provider']]);const detail=registrations.find(x=>x[1]==='/applications/:id');let output;await detail[2]({user:{id:ids.a},params:{id:ids.offer},query:{providerUserId:ids.b}},{status(n){assert.equal(n,200);return this},json(v){output=v}},e=>{throw e});assert.deepEqual(output,{success:true,data:{user:ids.a,id:ids.offer}});});
+diff --git a/web/src/features/booking/components/MarketplaceLink.jsx b/web/src/features/booking/components/MarketplaceLink.jsx
+new file mode 100644
+index 0000000..f493dc1
+--- /dev/null
++++ b/web/src/features/booking/components/MarketplaceLink.jsx
+@@ -0,0 +1,18 @@
++'use client';
++import { useTranslations } from 'next-intl';
++import { useQuery } from '@tanstack/react-query';
++import { Link } from '@/i18n/navigation';
++import { buttonVariants } from '@/components/ui/Button';
++import { tokens } from '@/components/ui/tokens';
++import { cn } from '@/lib/utils/cn';
++import { bookingApi } from '../api/booking-api';
++
++export function MarketplaceLink({enabled}) {
++  const t=useTranslations('provider.marketplace');
++  const filters={page:1,limit:1,applicationState:'new',sort:'newest'};
++  const q=useQuery({queryKey:['booking','feed',filters],queryFn:({signal})=>bookingApi.feed(filters,signal),enabled,refetchInterval:20000});
++  return <section className={cn('mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 sm:p-5',tokens.surface,tokens.border)}>
++    <div><h2 className="font-semibold">{t('dashboardTitle')}</h2><p className={cn('mt-1 text-sm',tokens.textSecondary)}>{t('dashboardHelp')}</p>{enabled&&q.isSuccess&&<p className={cn('mt-2 text-sm font-semibold',tokens.textBrand)}>{t('dashboardCount',{count:q.data.pagination.total})}</p>}</div>
++    <Link href="/provider/requests" className={buttonVariants({variant:'secondary',size:'md'})}>{t('dashboardLink')}</Link>
++  </section>;
++}
+diff --git a/web/src/features/booking/marketplace.mjs b/web/src/features/booking/marketplace.mjs
+new file mode 100644
+index 0000000..da8b094
+--- /dev/null
++++ b/web/src/features/booking/marketplace.mjs
+@@ -0,0 +1,21 @@
++import { cairoLocalInstant } from '../provider/lib/schedule.mjs';
++
++export const OFFER_STATES = ['sent','accepted','rejected','withdrawn','locked','closed'];
++export const deliveryKeys = { home:'home', home_visit:'home', clinic:'clinic', clinic_visit:'clinic', online:'online', teleconsultation:'online' };
++
++// Validate against applyToRequest; the server remains authoritative for availability and expiry.
++export function prepareOffer(fields, request, now = Date.now()) {
++  const price = Number(fields.price), durationMinutes = Number(fields.duration);
++  if (String(fields.price).trim() === '' || !Number.isFinite(price) || price <= 0) return { error:'INVALID_PRICE' };
++  if (price < (request.minPriceSnapshot ?? 0)) return { error:'PRICE_TOO_LOW' };
++  if (!Number.isInteger(durationMinutes) || durationMinutes < 15) return { error:'INVALID_DURATION' };
++  if (typeof fields.message !== 'string' || fields.message.length > 2000) return { error:'VALIDATION_ERROR' };
++  const at = fields.mode === 'preferred' ? request.preferredTime?.from : cairoLocalInstant(fields.date, fields.time);
++  const instant = at ? new Date(at) : null;
++  if (!instant || !Number.isFinite(instant.getTime())) return { error:'INVALID_TIME_FORMAT' };
++  if (instant.getTime() < now + 7200000) return { error:'TIME_TOO_SOON' };
++  if (request.preferredTime?.to && (instant < new Date(request.preferredTime.from) || instant > new Date(request.preferredTime.to))) return { error:'TIME_OUTSIDE_RANGE' };
++  if (request.status !== 'open') return { error:'REQUEST_NOT_OPEN' };
++  if (request.expiresAt && Date.parse(request.expiresAt) <= now) return { error:'REQUEST_EXPIRED' };
++  return { body:{ price, availableAt:instant.toISOString(), durationMinutes, message:fields.message.trim() } };
++}
+diff --git a/web/tests/marketplace-feature04.test.mjs b/web/tests/marketplace-feature04.test.mjs
+new file mode 100644
+index 0000000..296488d
+--- /dev/null
++++ b/web/tests/marketplace-feature04.test.mjs
+@@ -0,0 +1,20 @@
++import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
++import {prepareOffer,OFFER_STATES,deliveryKeys} from '../src/features/booking/marketplace.mjs';
++const now=Date.parse('2026-12-05T10:00:00Z');
++const request={id:'request',status:'open',minPriceSnapshot:100,expiresAt:'2026-12-07T00:00:00Z',preferredTime:{from:'2026-12-06T08:00:00Z',to:'2026-12-06T10:00:00Z'}};
++const fields={price:'150.50',duration:'30',message:'  Care  ',mode:'preferred',date:'2026-12-06',time:'11:00'};
++test('preferred option keeps original exact UTC instant; price and duration numeric',()=>{const r=prepareOffer(fields,request,now);assert.deepEqual(r.body,{price:150.5,durationMinutes:30,message:'Care',availableAt:request.preferredTime.from.replace('Z','.000Z')});assert.equal(request.preferredTime.from,'2026-12-06T08:00:00Z');});
++test('alternative appointment converts Cairo wall time to UTC and does not overwrite preference',()=>{const r=prepareOffer({...fields,mode:'alternative'},request,now);assert.equal(r.body.availableAt,'2026-12-06T09:00:00.000Z');assert.equal(request.preferredTime.from,'2026-12-06T08:00:00Z');});
++test('rejects invalid price or below minimum, invalid duration and message length',()=>{for(const [f,error] of [[{price:''},'INVALID_PRICE'],[{price:'NaN'},'INVALID_PRICE'],[{price:'-1'},'INVALID_PRICE'],[{price:'99'},'PRICE_TOO_LOW'],[{duration:'14'},'INVALID_DURATION'],[{duration:'15.5'},'INVALID_DURATION'],[{message:'x'.repeat(2001)},'VALIDATION_ERROR']])assert.equal(prepareOffer({...fields,...f},request,now).error,error);});
++test('rejects past, too soon, impossible date and out-of-window alternative',()=>{for(const [f,error] of [[{date:'2026-12-05',time:'11:00'},'TIME_TOO_SOON'],[{date:'2026-02-30',time:'11:00'},'INVALID_TIME_FORMAT'],[{date:'2026-12-06',time:'13:00'},'TIME_OUTSIDE_RANGE'],[{date:'2026-12-06',time:'25:00'},'INVALID_TIME_FORMAT']])assert.equal(prepareOffer({...fields,mode:'alternative',...f},request,now).error,error);});
++test('no end time allows later proposal; no preferred date cannot be accepted',()=>{const r={...request,preferredTime:{from:request.preferredTime.from}};assert.ok(prepareOffer({...fields,mode:'alternative',date:'2026-12-07'},r,now).body);assert.equal(prepareOffer(fields,{...request,preferredTime:null},now).error,'INVALID_TIME_FORMAT');});
++test('closed or expired request cannot submit from stale form',()=>{assert.equal(prepareOffer(fields,{...request,status:'assigned'},now).error,'REQUEST_NOT_OPEN');assert.equal(prepareOffer(fields,{...request,expiresAt:'2026-12-05T00:00:00Z'},now).error,'REQUEST_EXPIRED');});
++test('backend offer enum, delivery map and all dynamic validation codes exist in both locales',()=>{for(const l of ['ar','en']){const common=JSON.parse(fs.readFileSync(new URL(`../src/messages/${l}/common.json`,import.meta.url))),p=JSON.parse(fs.readFileSync(new URL(`../src/messages/${l}/provider.json`,import.meta.url)));for(const status of OFFER_STATES)assert.ok(common.booking.status[status]);for(const key of Object.values(deliveryKeys))assert.ok(p.schedule.delivery[key==='home'?'home_visit':key]);for(const code of ['INVALID_PRICE','PRICE_TOO_LOW','INVALID_DURATION','VALIDATION_ERROR','INVALID_TIME_FORMAT','TIME_TOO_SOON','TIME_OUTSIDE_RANGE','REQUEST_NOT_OPEN','REQUEST_EXPIRED','APPLICATION_ALREADY_EXISTS','NOT_ELIGIBLE'])assert.ok(p.schedule.offerErrors[code]);}});
++test('actual API adapter forwards application filters, abort signals and validates detail/submit envelopes',async()=>{
++ const {createRequire}=await import('node:module');const require=createRequire(import.meta.url);const ts=require('typescript');
++ const calls=[];let bad=false;const apiRequest=async(path,options)=>{calls.push({path,options});if(bad)return {success:true,data:{}};const pagination={total:1,pages:1};return {success:true,data:path==='/marketplace/requests'?{requests:[{id:'r'}],pagination}:path==='/marketplace/applications'?{applications:[{id:'a'}],pagination}:path==='/provider/services/approved'?{services:[{id:'s'}]}:path.endsWith('/apply')?{offer:{_id:'a'}}:{id:'a'}};};
++ const source=ts.transpileModule(fs.readFileSync(new URL('../src/features/booking/api/booking-api.js',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
++ const mod={exports:{}};new Function('require','module','exports',source)(()=>({apiRequest,ApiError:class extends Error{constructor(o){super(o.message);this.code=o.code;}}}),mod,mod.exports);
++ const api=mod.exports.bookingApi,signal=new AbortController().signal,filters={status:'sent',marketplaceOnly:true,dateFrom:'2026-12-05',dateTo:'2026-12-06',page:1};
++ assert.equal((await api.applications(filters,signal)).applications[0].id,'a');assert.deepEqual(calls[0],{path:'/marketplace/applications',options:{query:filters,signal}});await api.applicationDetail('a/b',signal);assert.equal(calls[1].path,'/marketplace/applications/a%2Fb');await api.marketplaceServices(signal);assert.equal(calls[2].path,'/provider/services/approved');await api.feed({search:'care',applicationState:'all'},signal);assert.equal(calls[3].options.query.search,'care');assert.equal((await api.apply('r',{price:150})).offer._id,'a');bad=true;for(const promise of [api.applications(filters,signal),api.applicationDetail('a',signal),api.apply('r',{}),api.marketplaceServices(signal)])await assert.rejects(promise,{code:'INVALID_RESPONSE'});
++});
+diff --git a/web/tests/provider-marketplace-browser.py b/web/tests/provider-marketplace-browser.py
+new file mode 100644
+index 0000000..eb61d7a
+--- /dev/null
++++ b/web/tests/provider-marketplace-browser.py
+@@ -0,0 +1,33 @@
++"""Real browser smoke, read-only, against an explicitly supplied isolated local development session.
++No production account, no offer submission and no generated screenshots.
++"""
++import os, sys, json
++from urllib.parse import urlparse
++from playwright.sync_api import sync_playwright
++base=os.environ.get('TABIBI_BASE_URL','http://127.0.0.1:3000').rstrip('/')
++state=os.environ.get('TABIBI_PROVIDER_STATE')
++if urlparse(base).hostname not in ('localhost','127.0.0.1'): raise SystemExit('Only a local isolated development app is allowed')
++if not state: raise SystemExit('BLOCKED: TABIBI_PROVIDER_STATE for a dedicated approved provider is required')
++results=[]
++with sync_playwright() as p:
++    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE') or None,args=['--no-sandbox'])
++    for lang in ('ar','en'):
++        for name,width,height in [('desktop',1440,900),('tablet',800,1024),('mobile',390,844)]:
++            context=browser.new_context(storage_state=state,viewport={'width':width,'height':height});page=context.new_page();errors=[]
++            page.on('pageerror',lambda e:errors.append('pageerror'))
++            page.on('console',lambda m:errors.append('localization/hydration console error') if m.type in ('warning','error') and any(x in m.text.lower() for x in ('missing_message','hydration','formatting_error','encountered a script tag')) else None)
++            status='PASSED';reason=''
++            try:
++                response=page.goto(base+('/en' if lang=='en' else '')+'/provider/requests',wait_until='domcontentloaded',timeout=15000)
++                assert response and response.ok and '/provider/requests' in page.url
++                assert page.locator('html').get_attribute('dir')==('rtl' if lang=='ar' else 'ltr')
++                root=page.get_by_test_id('provider-marketplace');root.wait_for(timeout=15000)
++                # Real fixture requests are required for the detail test, never mocked.
++                card=root.locator('article').first;card.wait_for(timeout=15000);card.get_by_role('button').first.click()
++                dialog=page.get_by_role('dialog');dialog.wait_for();assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
++                page.keyboard.press('Escape');dialog.wait_for(state='hidden');root.get_by_role('tab').nth(1).click();root.get_by_role('tabpanel').wait_for();assert not errors
++            except Exception as e:
++                status='BLOCKED' if any(x in str(e) for x in ('ERR_BLOCKED_BY_ADMINISTRATOR','ERR_CONNECTION_REFUSED')) else 'FAILED';reason=type(e).__name__
++            results.append({'locale':lang,'viewport':name,'status':status,'reason':reason});context.close()
++    browser.close()
++print(json.dumps(results,ensure_ascii=False,indent=2));sys.exit(0 if all(x['status']=='PASSED' for x in results) else 1)

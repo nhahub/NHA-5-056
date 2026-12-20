@@ -1,0 +1,1071 @@
+{
+  "modified_baseline_files": [
+    "apps/admin/api/.env.example",
+    "apps/admin/api/src/config/database.js",
+    "apps/admin/api/src/constants/schema.js",
+    "apps/admin/api/src/models/bookingModel.js",
+    "apps/admin/api/src/services/bookingService.js",
+    "apps/admin/api/src/services/dashboardService.js",
+    "apps/admin/api/src/validators/bookingValidator.js",
+    "apps/admin/web/index.html",
+    "apps/admin/web/src/features/bookings/components/BookingDetail.tsx",
+    "apps/admin/web/src/features/bookings/components/BookingsPage.tsx",
+    "apps/admin/web/src/features/bookings/components/BookingsTable.tsx",
+    "apps/admin/web/src/features/bookings/types/index.ts",
+    "apps/admin/web/src/features/dashboard/components/OperationalAnalytics.tsx",
+    "apps/admin/web/src/features/dashboard/types/index.ts",
+    "apps/admin/web/src/features/services/adminMessages.ts",
+    "apps/admin/web/src/types/enums.ts",
+    "apps/admin/web/vite.config.ts",
+    "apps/client/api/.env.example",
+    "apps/client/api/src/app.js",
+    "apps/client/api/src/config/database.js",
+    "apps/client/api/tests/admin-service-contract-feature06.test.cjs",
+    "apps/client/api/tests/booking-local.integration.cjs",
+    "apps/client/api/tests/client-http.integration.cjs",
+    "apps/client/api/tests/feedback-feature12.test.cjs",
+    "apps/client/api/tests/feedback-routes-feature12.test.cjs",
+    "apps/client/api/tests/marketplace-feature04-live.integration.cjs",
+    "apps/client/api/tests/notifications-feature11.test.cjs",
+    "apps/client/web/src/app/robots.js"
+  ],
+  "missing_baseline_files": [],
+  "excluded": [
+    {
+      "source": "CODEX_HANDOFF/previous-feature04/previous-audit/browser.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "CODEX_HANDOFF/previous-feature04/previous-audit/build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "CODEX_HANDOFF/previous-feature04/previous-audit/delivered-scan.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "CODEX_HANDOFF/previous-feature04/previous-audit/dev.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "CODEX_HANDOFF/previous-feature04/previous-audit/install-offline.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "CODEX_HANDOFF/previous-feature04/previous-audit/lint.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "CODEX_HANDOFF/previous-feature04/previous-audit/localization.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "CODEX_HANDOFF/previous-feature04/previous-audit/online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "CODEX_HANDOFF/previous-feature04/previous-audit/original-scan.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "CODEX_HANDOFF/previous-feature04/previous-audit/patch-check.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "CODEX_HANDOFF/previous-feature04/previous-audit/reverse-patch.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "CODEX_HANDOFF/previous-feature04/previous-audit/theme.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "CODEX_HANDOFF/previous-feature04/previous-audit/typecheck.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "admin-localization-evidence/adminapi-test.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "admin-localization-evidence/backend-syntax.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "admin-localization-evidence/build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "admin-localization-evidence/catalog-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "admin-localization-evidence/install-offline.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "admin-localization-evidence/install-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "admin-localization-evidence/lint.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "admin-localization-evidence/localization-audit.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "admin-localization-evidence/test.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "admin-localization-evidence/typecheck.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "api/package-lock.json.backup",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "brand-notification-evidence/admin-r2-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "brand-notification-evidence/adminapi-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "brand-notification-evidence/adminweb-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "brand-notification-evidence/adminweb-quality.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "brand-notification-evidence/api-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "brand-notification-evidence/api-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "brand-notification-evidence/brand-assets.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "brand-notification-evidence/localization.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "brand-notification-evidence/notifications-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "brand-notification-evidence/source-syntax.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "brand-notification-evidence/web-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "brand-notification-evidence/web-quality.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "brand-notification-evidence/web-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/api-connectivity.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/api-load.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/api-npm-ci-offline.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/api-npm-ci-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/api-npm-ci.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/api-npm-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/api-regression.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/api-runtime.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/backend-session-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/browser-probe.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/browser-system-probe.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/connectivity.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/discovery-patch-check.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/discovery-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/follow-live-preflight.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/follow-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/frontend-session-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/localization.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/patch-check.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/provider-cover-download.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/proxy-connectivity.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/syntax-check.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-dev.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-infrastructure.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-lint.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-localization.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-npm-ci-offline.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-npm-ci-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-npm-ci.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-npm-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-photo.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-query-runtime.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-regression.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-theme.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-typecheck-js.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "evidence/web-typecheck.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/backend-marketplace.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/backend-regression.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/frontend-marketplace.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/frontend-regression.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/localization.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/patch-check.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/runtime/api-connectivity.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/runtime/api-npm-ci.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/runtime/api-npm-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/runtime/api-prerequisites.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/runtime/browser-smoke.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/runtime/build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/runtime/jsconfig-check.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/runtime/lint.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/runtime/live-integration.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/runtime/query-runtime.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/runtime/typecheck.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/runtime/web-dev.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/runtime/web-npm-ci.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/runtime/web-npm-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature04-evidence/static-check.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/admin-source-access.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/api-install-offline.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/api-install-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/backend-prerequisites.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/backend-registration.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/backend-regression.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/dev.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/frontend-registration.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/frontend-regression.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/lint.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/live-integration.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/localization.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/patch-check.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/syntax-imports.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/test:query-runtime.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/typecheck.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/web-install-offline.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature05-evidence/web-install-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/admin-contract.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/admin-r2.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/adminapi-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/adminapi-preflight.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/adminweb-build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/adminweb-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/adminweb-lint.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/adminweb-test.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/api-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/api-preflight.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/backend-all.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/backend-regression.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/backend-service.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/client-r2.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/feature07-marketplace-schedule.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/frontend-all.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/frontend-regression.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/frontend-service.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/localization-final.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/localization.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/registry-check.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/web-build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/web-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/web-lint.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/web-query-runtime.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature06-evidence/web-types.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/admin-r2.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/adminapi-install-offline.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/adminweb-install-offline.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/adminweb-quality.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/api-install-offline.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/api-prerequisites.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/backend-all.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/backend-regression.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/backend-selection.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/browser.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/feature08-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/frontend-all.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/frontend-regression.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/frontend-selection.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/live-integration.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/localization.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/query-runtime.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/static-check.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/web-install-offline.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/web-install-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature08-evidence/web-quality.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/api-install-offline.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/api-install-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/backend-all.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/backend-chat.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/backend-start.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/browser.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/frontend-all.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/frontend-chat.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/lint.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/live-integration.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/localization.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/query-runtime.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/static-check.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/typecheck.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/web-install-offline.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature10-evidence/web-install-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/adminapi-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/adminapi-prereqs.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/adminapi-test.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/adminweb-build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/adminweb-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/adminweb-lint.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/adminweb-test.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/api-feedback.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/api-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/api-prereqs.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/api-regression.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/live-integration.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/localization.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/web-build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/web-feedback.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/web-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/web-lint.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/web-query-runtime.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/web-regression.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "feature12-evidence/web-typecheck.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/adminapi-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/adminapi-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/adminweb-build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/adminweb-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/adminweb-lint.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/adminweb-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/api-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/api-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/localization.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/payment-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/syntax.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/web-build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/web-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/web-lint.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/web-tests.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "payment-evidence/web-types.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/api-deps.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/api-npm-ci.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/api-npm-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/backend-regression.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/backend-schedule.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/browser-checklist.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/browser-probe.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/client-api-connectivity.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/dev.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/frontend-regression.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/frontend-schedule.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/lint.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/live-db.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/localization.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/patch-check.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/query-runtime.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/source-audit.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/types.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/web-npm-ci.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "schedule-evidence/web-npm-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/browser-system.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/browser.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/connectivity.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/dev.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/infrastructure-test.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/install-offline.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/install-online.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/lint.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/localization-test.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/localization.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/patch-verification.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/photo-test.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/query-runtime.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/syntax-import-check.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/theme-test.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/theme.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/feature00/typecheck.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/runtime-evidence/localization-test.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/runtime-evidence/tabibi-browser.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/runtime-evidence/tabibi-build.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/runtime-evidence/tabibi-dev.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/runtime-evidence/tabibi-install.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    },
+    {
+      "source": "web/documentation/runtime-evidence/theme-test.log",
+      "reason": "generated logs/cache or historical lock backup (active lock retained), or local secrets"
+    }
+  ]
+}

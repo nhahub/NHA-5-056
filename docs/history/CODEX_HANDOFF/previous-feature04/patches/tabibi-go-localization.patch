@@ -1,0 +1,3407 @@
+diff --git a/LOCALIZATION_AUDIT_REPORT.md b/LOCALIZATION_AUDIT_REPORT.md
+new file mode 100644
+index 0000000..6bb3416
+--- /dev/null
++++ b/LOCALIZATION_AUDIT_REPORT.md
+@@ -0,0 +1,43 @@
++# Tabibi Go — Localization audit
++
++**Scope:** uploaded Client V2 source snapshot; Arabic and English. **Static validation: PASSED. Actual page acceptance: BLOCKED.** No backend, booking business rules, database, or unrelated financial changes were made.
++
++## Root causes and corrections
++
++| Finding | Source evidence | Source correction |
++|---|---|---|
++| `patient.catalog.delivery.home` | Both languages contained `home_visit`, not `home`. `deliveryTypeKey()` emits `home` for the home/default case; both catalog components use its output. | Added `home` in both patient bundles; retained `home_visit`, `clinic`, and `online`. |
++| `patient.profile.body` | Missing from both locale bundles despite PatientHome using it twice. | Added localized profile summary in both bundles. |
++| `patient.profile.actions.backToProfile` | Existing label lives under `patient.verification.actions`, while verification calls the profile namespace. | Added the exact existing equivalent to `patient.profile.actions` for both languages; navigation now explicitly targets the localized patient profile and directional icon/margins follow direction. |
++| `patient.nav` | Namespace exists in both JSON files. PatientShell called `useTranslations` before its own nested provider took effect; root provider exposes only `common`. | Moved translated shell into a child component below PatientLocaleProvider. |
++| Additional missing namespaces | Provider applications, catalog, assessments, exam, practical and auth verification referenced messages absent in both locales. | Added required messages, status/enum labels and related catalog/filter keys. |
++| Booking, chat and notifications | Booking text was selected from inline bilingual dictionaries, bypassing the existing localization mechanism. | Moved the shared dictionary and status labels to `common.booking`; migrated relevant booking components and selected inline labels. |
++
++## Message loading architecture
++
++`src/i18n/request.js` imports `common`, `auth`, `provider`, `patient`, and `public` dynamically by requested locale and returns the existing Africa/Cairo time zone. Its server loading model is preserved. Nested client providers replace the messages object rather than deep-merging it. Root supplies common; public supplies common/public/patient/provider; landing supplies common/public/patient; provider supplies common/provider; auth supplies common/auth. Patient workspace now uses `getMessages({locale: language})` for each supported locale and explicitly selects common/patient. `pickMessages` fails on missing namespaces instead of silently dropping them. PatientLocaleProvider also supplies Radix direction for in-place locale changes. Actual in-place navigation and server/client locale synchronization remain browser-unverified.
++
++## Delivery values and data contract
++
++The backend catalog service returns `doc.pricing?.deliveryType || "home_visit"`. The schema permits strings, rather than enumerating every stored value. The existing frontend mapping recognizes `home`/`home_visit` and default, `clinic`/`clinic_visit`, `online`/`teleconsultation`. The helper was extracted to a testable module and re-exported at the existing import path without changing its behavior. Both patient and provider catalog keys were checked. Live database delivery values could not be enumerated; unknown persisted values still follow the existing home default (not a newly added fallback). No claim is made that all production values conform.
++
++## Scope of the automated audit
++
++- All five namespace files in each language checked for structural leaf parity; **306 new keys per language**, **1,314 total leaf messages per language**; no existing English or Arabic message values changed.
++- TypeScript AST scan checked 975 literal/conditional translation call keys in 338 source files; 101 dynamic call sites are inventoried in the test output. This is not proof of all possible dynamic values or runtime ICU interpolation.
++- Six Node test groups passed, including finite delivery/status keys, profile, navigation, booking/document/setup labels and layout namespace selection.
++- Patient and provider source paths reviewed include public catalog and details, profiles and verification, navigation, booking forms/statuses, applications, assessments, notifications and chat. Remaining dynamic translation call sites and legacy inline text need runtime confirmation; not all text has been proven localized.
++- Validation does not suppress next-intl errors. The source fixes require real browser acceptance before the milestone is closed.
++
++## Files and keys
++
++See [added-key manifest](documentation/localization-added-keys.md) for every new key, [changed-file manifest](documentation/changed-files.txt) for exact files, and the supplied patch for source changes. Main areas: `src/messages/{ar,en}`, `src/i18n/pick-messages.js`, patient layout/shell/locale provider, patient verification, provider route constants, shared delivery helper, booking and service catalog components, `scripts/check-localization.cjs`, and `tests/localization.test.mjs`. TypeScript 6.0.3 was promoted from the existing lockfile resolution to a direct development dependency for the AST audit.
++
++## Reproduce
++
++```sh
++npm ci
++npm run test:localization
++```
++
++The audit was executed with the available global TypeScript using `NODE_PATH=$(npm root -g) npm run test:localization` because dependency installation was blocked. See the [actual test log](documentation/runtime-evidence/localization-test.log) and [runtime report](PATIENT_PROVIDER_RUNTIME_TEST_REPORT.md). No missing-message-free browser result is claimed.
+diff --git a/PATIENT_PROVIDER_RUNTIME_TEST_REPORT.md b/PATIENT_PROVIDER_RUNTIME_TEST_REPORT.md
+new file mode 100644
+index 0000000..4c4c94a
+--- /dev/null
++++ b/PATIENT_PROVIDER_RUNTIME_TEST_REPORT.md
+@@ -0,0 +1,84 @@
++# Tabibi Go — Patient and Provider runtime test report
++
++**Milestone acceptance: BLOCKED.** Source fixes and automated non-browser validation have been completed. Actual page testing was attempted but the supplied application could not be started in this environment.
++
++## Executed evidence
++
++| Check | Result | Evidence |
++|---|---|---|
++| Initial localization audit (before fixes) | FAILED | Missing source keys and namespace scope defect identified |
++| Final localization scan | PASSED | 975 literal/conditional call keys; 338 source files; 101 dynamic sites inventoried |
++| Localization unit tests | PASSED | 6/6 |
++| Theme initializer VM tests | PASSED | 9/9 |
++| Dependency installation | BLOCKED | npm registry DNS EAI_AGAIN; offline npm ci ENOTCACHED for zod-validation-error 4.0.2 |
++| Development server | BLOCKED | `npm run dev`: `next: not found` |
++| Production build | BLOCKED | `npm run build`: `next: not found`; no successful compilation |
++| Actual Chromium initial connection | BLOCKED | `net::ERR_BLOCKED_BY_ADMINISTRATOR` at localhost:3000/services |
++| Live backend / dedicated development account availability | BLOCKED | No reachable development instance or dedicated test sessions available |
++| Browser console and screenshots | BLOCKED | No application page rendered |
++| Live booking data mutation, authorization, database workflow | NOT TESTED | No real development backend/account; no mock substitution or production changes |
++
++Node 22.16.0 / npm 10.9.2. Actual logs are included under `documentation/runtime-evidence/`. The browser probe is an actual Chromium invocation, not a mock screenshot or claim that the app rendered.
++
++## Page acceptance matrix
++
++| Page | Arabic RTL | English LTR |
++|---|---|---|
++| Public services | BLOCKED | BLOCKED |
++| Service details / provider listings | BLOCKED | BLOCKED |
++| Patient home / dashboard | BLOCKED | BLOCKED |
++| Patient navigation | BLOCKED | BLOCKED |
++| Patient profile | BLOCKED | BLOCKED |
++| Patient verification / Back to Profile | BLOCKED | BLOCKED |
++| Patient requests / booking forms | BLOCKED | BLOCKED |
++| Patient bookings / booking details | BLOCKED | BLOCKED |
++| Patient notifications / chat | BLOCKED | BLOCKED |
++| Provider dashboard | BLOCKED | BLOCKED |
++| Provider profile | BLOCKED | BLOCKED |
++| Provider services | BLOCKED | BLOCKED |
++| Provider applications / details | BLOCKED | BLOCKED |
++| Provider bookings / visits | BLOCKED | BLOCKED |
++| Provider notifications / chat | BLOCKED | BLOCKED |
++
++## Acceptance criteria
++
++| Requirement | Static/source test | Actual application |
++|---|---|---|
++| patient.catalog.delivery.home | PASSED | BLOCKED |
++| patient.profile.body | PASSED | BLOCKED |
++| patient.profile.actions.backToProfile | PASSED | BLOCKED |
++| patient.nav | PASSED | BLOCKED |
++| Patient and Provider localization | PASSED for literal-key scan and covered finite domains | BLOCKED |
++| Namespace selection | PASSED for unit coverage | BLOCKED |
++| Arabic RTL / English LTR | Source direction configuration inspected | BLOCKED |
++| NextThemesProvider warning | Client-rendered script path removed; source diagnosis | BLOCKED |
++| Light / dark / system | PASSED (initializer VM) | BLOCKED |
++| Persistence | PASSED (initializer reads storage) | BLOCKED |
++| Browser console | NOT TESTED on rendered app | BLOCKED |
++| Production build | — | BLOCKED |
++
++## Re-run in a functioning development environment
++
++Retain your existing local environment configuration (the delivered ZIP deliberately excludes `.env`). Use the original API on its configured development port and a non-production database, and dedicated development accounts. Do not put secrets into reports or screenshots.
++
++```sh
++npm ci
++npm run test:localization
++npm run test:theme
++npm run build
++npm run dev
++```
++
++The additional `tests/browser_smoke.py` uses real Playwright navigation. Install Python Playwright and its browser (`pip install playwright`, `playwright install chromium`). Save two real authenticated development browser storage states outside source control, using Playwright codegen or your own safe test setup. Set these environment variables:
++
++- `TABIBI_BASE_URL` (defaults to http://localhost:3000)
++- `TABIBI_PATIENT_STATE` and `TABIBI_PROVIDER_STATE`: paths to dedicated authenticated storage states
++- `TABIBI_SERVICE_ID`, `TABIBI_BOOKING_ID`, `TABIBI_PROVIDER_BOOKING_ID`, `TABIBI_APPLICATION_ID`: existing development resource IDs
++- `TABIBI_CAPTURE_SCREENSHOTS=1` only when the test accounts contain no sensitive personal data
++- Optional `TABIBI_TEST_OUTPUT`: directory for results and screenshots
++
++Run `python tests/browser_smoke.py` with the server running. Its coverage checks response status, locale/direction, related console messages and uncaught errors, the verification back button, and persisted theme values after refresh. It does not verify the full booking transaction or initial pre-paint timing, does not exhaust all form/chat interactions, and does not replace manual visual and real account workflow checks. Confirm theme switching from the actual UI, pre-paint behavior, in-place locale switching, complete booking forms, notifications and chat, and repeat in production mode before signing off. Screenshots must be real captures; none are included because no real page could render.
++
++## Delivery and remaining risks
++
++Frontend ZIP and patch are based on the uploaded snapshot, not a verified remote Git branch. Neither archive supplied Git history. No remote push, production access, database mutation or backend edits were performed. The wider booking/authentication/UI milestone is not certified by these localization/theme changes. Dynamic translation calls, unknown stored delivery values, actual browser warning removal and hydration remain open verification items.
+diff --git a/THEME_RUNTIME_FIX_REPORT.md b/THEME_RUNTIME_FIX_REPORT.md
+new file mode 100644
+index 0000000..a1aa209
+--- /dev/null
++++ b/THEME_RUNTIME_FIX_REPORT.md
+@@ -0,0 +1,34 @@
++# Tabibi Go — Theme runtime compatibility
++
++**Source-level remediation implemented. VM tests: PASSED (9/9). Browser warning resolution and initial-paint acceptance: BLOCKED.**
++
++## Investigation
++
++The supplied lockfile resolves Next.js 16.4.6, React/React DOM 19.3.0, next-themes 0.4.6 and next-intl 4.16.2. These are archive declarations/resolutions, not locally installed packages. The locale root renders AppProviders, which originally wraps the client subtree in next-themes. Source inspection found one original theme provider, not duplicate instances. The next-themes inline theme initialization script inside a React client component is consistent with the reported React 19 script-tag warning. A real reproduction was not possible here, so this is a source-supported diagnosis, not a confirmed browser trace.
++
++## Implementation
++
++- Replaced runtime use of next-themes with a small local provider while retaining the package and its version in the lockfile. No framework/dependency upgrades.
++- `src/providers/theme/ThemeBootstrap.jsx` uses Next's `useServerInsertedHTML` to emit the blocking initialization script from the server HTML path; the client component itself returns null. The root locale layout mounts this once. This is intended to avoid client-rendered script elements without removing initialization.
++- `src/providers/theme/theme-runtime.mjs` shares initialization between the script and the runtime: storage key `tabibi-theme`, system preference via `matchMedia`, existing `data-theme` on document root. CSS continues to own `color-scheme`. Storage denial and invalid values use the system preference.
++- `src/providers/theme/ThemeProvider.jsx` supplies theme state, setter, resolved/system preference, OS preference and cross-tab storage listeners, effect cleanup and temporary transition disabling. Initial React state is hydration-neutral. Updated existing theme consumers and account menu selection to use this provider, including system mode.
++- Existing root `suppressHydrationWarning` on the HTML element was preserved only for the root attribute changed during initialization. No console filters or new warning suppression were introduced.
++
++References: [Next.js server HTML insertion API example](https://nextjs.org/docs/app/guides/css-in-js), [next-themes project](https://github.com/pacocoursey/next-themes), [React script behavior](https://react.dev/reference/react-dom/components/script). The implementation uses Next's documented insertion API; initial placement before visible paint must still be confirmed against the exact deployed Next.js version.
++
++## Executed tests
++
++`npm run test:theme` — **PASSED**, 9 Node VM tests covering the actual bootstrap code and shared initializer: explicit light/dark, system light/dark, invalid/absent storage, denied storage and explicit/system switching. These tests use a minimal DOM/window context, not an actual React or Next.js render.
++
++| Test | Status |
++|---|---|
++| Bootstrap function and `data-theme` output | PASSED (VM) |
++| Initial server HTML script placement and before-paint behavior | BLOCKED |
++| React hydration, warning elimination and remount behavior | BLOCKED |
++| Actual light/dark/system UI controls | BLOCKED |
++| Actual hard refresh, saved theme and navigation | BLOCKED |
++| Live OS theme and cross-tab changes | NOT TESTED |
++| Arabic and English theme rendering | BLOCKED |
++| Production build | BLOCKED — Next executable unavailable |
++
++See [theme test log](documentation/runtime-evidence/theme-test.log), [runtime report](PATIENT_PROVIDER_RUNTIME_TEST_REPORT.md), and [changed-file manifest](documentation/changed-files.txt). No assertion of a warning-free browser, no flash, or successful production compilation is made.
+diff --git a/documentation/changed-files.txt b/documentation/changed-files.txt
+new file mode 100644
+index 0000000..eb86633
+--- /dev/null
++++ b/documentation/changed-files.txt
+@@ -0,0 +1,60 @@
++LOCALIZATION_AUDIT_REPORT.md
++PATIENT_PROVIDER_RUNTIME_TEST_REPORT.md
++THEME_RUNTIME_FIX_REPORT.md
++documentation/localization-added-keys.md
++documentation/runtime-evidence/localization-test.log
++documentation/runtime-evidence/results.json
++documentation/runtime-evidence/tabibi-browser.log
++documentation/runtime-evidence/tabibi-build.log
++documentation/runtime-evidence/tabibi-dev.log
++documentation/runtime-evidence/tabibi-install.log
++documentation/runtime-evidence/theme-test.log
++package-lock.json
++package.json
++scripts/check-localization.cjs
++src/app/[locale]/(patient)/patient/layout.js
++src/app/[locale]/layout.js
++src/components/layout/ThemeToggle.jsx
++src/features/auth/components/GoogleButton.jsx
++src/features/booking/components/BookingChat.jsx
++src/features/booking/components/BookingNotifications.jsx
++src/features/booking/components/BookingParts.jsx
++src/features/booking/components/PatientBookingDetail.jsx
++src/features/booking/components/PatientBookings.jsx
++src/features/booking/components/PatientOffers.jsx
++src/features/booking/components/ProviderMarketplace.jsx
++src/features/patient-profile/pages/PatientVerificationPage.jsx
++src/features/patient/components/shell/PatientAccountMenu.jsx
++src/features/patient/components/shell/PatientLocaleProvider.jsx
++src/features/patient/components/shell/PatientShell.jsx
++src/features/patient/hooks/useSmoothSwitch.js
++src/features/provider/components/applications/ApplicationCard.jsx
++src/features/provider/components/applications/ApplicationDetailView.jsx
++src/features/provider/components/applications/AssessmentsExamsView.jsx
++src/features/provider/components/applications/PracticalExamPanel.jsx
++src/features/provider/components/profile/ProfilePhotoCard.jsx
++src/features/provider/components/setup/forms/PhotoPicker.jsx
++src/features/provider/components/shell/AccountMenu.jsx
++src/features/provider/constants/routes.js
++src/features/provider/lib/catalog.js
++src/features/provider/lib/delivery-type.mjs
++src/features/providers/components/ProviderCard.jsx
++src/features/service-catalog/components/ServiceProvidersView.jsx
++src/features/service-requests/components/PatientRequestsView.jsx
++src/i18n/pick-messages.js
++src/messages/ar/auth.json
++src/messages/ar/common.json
++src/messages/ar/patient.json
++src/messages/ar/provider.json
++src/messages/en/auth.json
++src/messages/en/common.json
++src/messages/en/patient.json
++src/messages/en/provider.json
++src/providers/AppProviders.jsx
++src/providers/theme/ThemeBootstrap.jsx
++src/providers/theme/ThemeProvider.jsx
++src/providers/theme/theme-runtime.mjs
++tests/browser_smoke.py
++tests/localization.test.mjs
++tests/theme-runtime.test.mjs
++documentation/changed-files.txt
+diff --git a/documentation/localization-added-keys.md b/documentation/localization-added-keys.md
+new file mode 100644
+index 0000000..9a355bc
+--- /dev/null
++++ b/documentation/localization-added-keys.md
+@@ -0,0 +1,324 @@
++# Added translation keys
++
++All keys below are added in both Arabic and English; existing translations are preserved.
++
++## common — 90 additions
++
++- `common.booking.activeUpcoming`
++- `common.booking.agreedPrice`
++- `common.booking.allBookings`
++- `common.booking.applyToMatchingRequestsAndFollowYourSubmittedOffers`
++- `common.booking.applyWithOffer`
++- `common.booking.appointmentCairoTime`
++- `common.booking.appointmentInformationAndVisitProgress`
++- `common.booking.assignedHealthcareProvider`
++- `common.booking.availableRequests`
++- `common.booking.bookingConfirmed`
++- `common.booking.bookingConversation`
++- `common.booking.bookingDetails`
++- `common.booking.budget`
++- `common.booking.cairoTime`
++- `common.booking.cancellationReason`
++- `common.booking.close`
++- `common.booking.confirmBooking`
++- `common.booking.confirmYourBooking`
++- `common.booking.couldNotLoadData`
++- `common.booking.date`
++- `common.booking.durationMinutes`
++- `common.booking.expectedDuration`
++- `common.booking.filterBookings`
++- `common.booking.healthcareProvider`
++- `common.booking.hide`
++- `common.booking.hideOffers`
++- `common.booking.history`
++- `common.booking.manageYourHomeHealthcareAppointmentsFollowVisitProgressAndReviewYourBookingHistory`
++- `common.booking.markAsRead`
++- `common.booking.message`
++- `common.booking.messageOptional`
++- `common.booking.min`
++- `common.booking.minutes`
++- `common.booking.myBookings`
++- `common.booking.myOffers`
++- `common.booking.next`
++- `common.booking.noMessagesYet`
++- `common.booking.nothingToShowYet`
++- `common.booking.notifications`
++- `common.booking.offers`
++- `common.booking.onlyThisProviderWillBeSelectedOtherPendingOffersWillClose`
++- `common.booking.openBooking`
++- `common.booking.openChat`
++- `common.booking.openRequests`
++- `common.booking.otherParticipant`
++- `common.booking.patientRequests`
++- `common.booking.preferred`
++- `common.booking.previous`
++- `common.booking.priceEgp`
++- `common.booking.provider`
++- `common.booking.providerApprovalIsRequiredToApply`
++- `common.booking.rating`
++- `common.booking.refresh`
++- `common.booking.retry`
++- `common.booking.reviewProviderOffers`
++- `common.booking.selectProvider`
++- `common.booking.send`
++- `common.booking.sendAnAppointmentOffer`
++- `common.booking.sendOffer`
++- `common.booking.status.accepted`
++- `common.booking.status.arrived`
++- `common.booking.status.assigned`
++- `common.booking.status.cancelled`
++- `common.booking.status.closed`
++- `common.booking.status.completed`
++- `common.booking.status.confirmed`
++- `common.booking.status.declined`
++- `common.booking.status.expired`
++- `common.booking.status.in_progress`
++- `common.booking.status.locked`
++- `common.booking.status.open`
++- `common.booking.status.pending_provider`
++- `common.booking.status.provider_on_the_way`
++- `common.booking.status.provider_rejected`
++- `common.booking.status.rejected`
++- `common.booking.status.sent`
++- `common.booking.status.upcoming`
++- `common.booking.status.withdrawn`
++- `common.booking.system`
++- `common.booking.thePatientMaySelectOneProviderThisDoesNotConfirmABooking`
++- `common.booking.thisConversationIsReadOnly`
++- `common.booking.timeCairo`
++- `common.booking.unread`
++- `common.booking.viewBooking`
++- `common.booking.viewProfile`
++- `common.booking.viewProviderProfile`
++- `common.booking.visitAddress`
++- `common.booking.yearsOfExperience`
++- `common.booking.you`
++- `common.theme.system`
++
++## auth — 10 additions
++
++- `auth.verify.codeLabel`
++- `auth.verify.done`
++- `auth.verify.noCode`
++- `auth.verify.resend`
++- `auth.verify.resendIn`
++- `auth.verify.resent`
++- `auth.verify.submit`
++- `auth.verify.subtitle`
++- `auth.verify.title`
++- `auth.verify.verifying`
++
++## patient — 18 additions
++
++- `patient.catalog.delivery.home`
++- `patient.catalog.emptyFilterBody`
++- `patient.catalog.providersCount`
++- `patient.profile.actions.backToProfile`
++- `patient.profile.body`
++- `patient.requestForm.directUnavailable`
++- `patient.requests.cancelReason`
++- `patient.requests.cancelReasonHint`
++- `patient.requests.close`
++- `patient.requests.next`
++- `patient.requests.previous`
++- `patient.requests.status.declined`
++- `patient.requests.viewBooking`
++- `patient.serviceDetail.clearFilters`
++- `patient.serviceDetail.errorLoading`
++- `patient.serviceDetail.professionFallback`
++- `patient.serviceDetail.providerFallback`
++- `patient.serviceDetail.verified`
++
++## provider — 188 additions
++
++- `provider.applications.applicationIdLabel`
++- `provider.applications.approvedOn`
++- `provider.applications.assessment.none`
++- `provider.applications.assessment.online`
++- `provider.applications.assessment.practical`
++- `provider.applications.assessmentStatus.absent`
++- `provider.applications.assessmentStatus.assigned`
++- `provider.applications.assessmentStatus.cancelled`
++- `provider.applications.assessmentStatus.completed`
++- `provider.applications.assessmentStatus.confirmed`
++- `provider.applications.assessmentStatus.failed`
++- `provider.applications.assessmentStatus.in_progress`
++- `provider.applications.assessmentStatus.passed`
++- `provider.applications.assessmentStatus.pending`
++- `provider.applications.assessmentStatus.rescheduled`
++- `provider.applications.assessmentStatus.scheduled`
++- `provider.applications.assessmentTitle`
++- `provider.applications.back`
++- `provider.applications.detailSubtitle`
++- `provider.applications.docsSummary`
++- `provider.applications.documentsTitle`
++- `provider.applications.empty.body`
++- `provider.applications.empty.title`
++- `provider.applications.examQuestions`
++- `provider.applications.historyTitle`
++- `provider.applications.infoRequestTitle`
++- `provider.applications.needsAnswer`
++- `provider.applications.notFound`
++- `provider.applications.progressSteps.assessment`
++- `provider.applications.progressSteps.decision`
++- `provider.applications.progressSteps.review`
++- `provider.applications.progressSteps.submitted`
++- `provider.applications.rejectionReasonLabel`
++- `provider.applications.rejectionTitle`
++- `provider.applications.replacementSuccess`
++- `provider.applications.requestedOn`
++- `provider.applications.respond`
++- `provider.applications.respondLabel`
++- `provider.applications.respondPlaceholder`
++- `provider.applications.responded`
++- `provider.applications.revocationTitle`
++- `provider.applications.status.action_required`
++- `provider.applications.status.approved`
++- `provider.applications.status.assessment_in_progress`
++- `provider.applications.status.assessment_pending`
++- `provider.applications.status.assessment_scheduled`
++- `provider.applications.status.draft`
++- `provider.applications.status.failed`
++- `provider.applications.status.in_assessment`
++- `provider.applications.status.new`
++- `provider.applications.status.not_requested`
++- `provider.applications.status.passed`
++- `provider.applications.status.rejected`
++- `provider.applications.status.requested`
++- `provider.applications.status.requirements_incomplete`
++- `provider.applications.status.resubmitted_pending_review`
++- `provider.applications.status.revoked`
++- `provider.applications.status.submitted`
++- `provider.applications.status.under_review`
++- `provider.applications.subtitle`
++- `provider.applications.tabs.all`
++- `provider.applications.tabs.approved`
++- `provider.applications.tabs.closed`
++- `provider.applications.tabs.open`
++- `provider.applications.tabsLabel`
++- `provider.applications.title`
++- `provider.applications.uploadReplacement`
++- `provider.applications.versionHistoryTitle`
++- `provider.applications.versionLabel`
++- `provider.applications.view`
++- `provider.applications.yourAnswer`
++- `provider.assessments.result.absent`
++- `provider.assessments.status.absent`
++- `provider.assessments.status.confirmed`
++- `provider.assessmentsPage.applicationRef`
++- `provider.assessmentsPage.emptyBody`
++- `provider.assessmentsPage.emptyTitle`
++- `provider.assessmentsPage.openApplication`
++- `provider.assessmentsPage.pendingSchedulingTitle`
++- `provider.assessmentsPage.practicalSectionTitle`
++- `provider.assessmentsPage.subtitle`
++- `provider.assessmentsPage.title`
++- `provider.catalog.assessment.none`
++- `provider.catalog.assessment.online`
++- `provider.catalog.assessment.practical`
++- `provider.catalog.delivery.clinic`
++- `provider.catalog.delivery.home`
++- `provider.catalog.delivery.online`
++- `provider.catalog.documentState.accepted`
++- `provider.catalog.documentState.approved`
++- `provider.catalog.documentState.missing`
++- `provider.catalog.documentState.pending`
++- `provider.catalog.documentState.pending_review`
++- `provider.catalog.documentState.rejected`
++- `provider.catalog.documentState.replacement_required`
++- `provider.catalog.documentState.resubmitted_pending_review`
++- `provider.catalog.mandatoryBadge`
++- `provider.catalog.optionalBadge`
++- `provider.catalog.replaceDoc`
++- `provider.catalog.units.hour`
++- `provider.catalog.units.session`
++- `provider.catalog.units.visit`
++- `provider.exam.allowedAttempts`
++- `provider.exam.answered`
++- `provider.exam.awaiting`
++- `provider.exam.backToApplication`
++- `provider.exam.confirmAndStart`
++- `provider.exam.confirmSubmit`
++- `provider.exam.duration`
++- `provider.exam.essayPlaceholder`
++- `provider.exam.explanationsTitle`
++- `provider.exam.failed`
++- `provider.exam.false`
++- `provider.exam.feedbackTitle`
++- `provider.exam.flagQuestion`
++- `provider.exam.flaggedQuestion`
++- `provider.exam.flaggedWarning`
++- `provider.exam.instructions`
++- `provider.exam.instructionsConfirmLabel`
++- `provider.exam.instructionsTitle`
++- `provider.exam.multiSelectHint`
++- `provider.exam.nextQuestion`
++- `provider.exam.noWindowLimit`
++- `provider.exam.notRunning`
++- `provider.exam.passed`
++- `provider.exam.passingScore`
++- `provider.exam.pointsBadge`
++- `provider.exam.previousQuestion`
++- `provider.exam.questionNavigator`
++- `provider.exam.requiredBadge`
++- `provider.exam.saveError`
++- `provider.exam.saveProgress`
++- `provider.exam.saved`
++- `provider.exam.saving`
++- `provider.exam.score`
++- `provider.exam.shortAnswerPlaceholder`
++- `provider.exam.submit`
++- `provider.exam.submitBody`
++- `provider.exam.submitTitle`
++- `provider.exam.title`
++- `provider.exam.true`
++- `provider.exam.unansweredWarning`
++- `provider.exam.unsaved`
++- `provider.exam.viewAll`
++- `provider.exam.viewSingle`
++- `provider.exam.windowLabel`
++- `provider.practical.confirm`
++- `provider.practical.confirmed`
++- `provider.practical.criteria`
++- `provider.practical.examiner`
++- `provider.practical.feedbackLabel`
++- `provider.practical.instructionsLabel`
++- `provider.practical.locationLabel`
++- `provider.practical.meeting`
++- `provider.practical.offline`
++- `provider.practical.online`
++- `provider.practical.onlineSession`
++- `provider.practical.platformLabel`
++- `provider.practical.preferredPlaceholder`
++- `provider.practical.preferredTimes`
++- `provider.practical.reason`
++- `provider.practical.reasonPlaceholder`
++- `provider.practical.reschedule`
++- `provider.practical.rescheduleBody`
++- `provider.practical.rescheduleHistoryTitle`
++- `provider.practical.reschedulePending`
++- `provider.practical.rescheduleSent`
++- `provider.practical.rescheduleTitle`
++- `provider.practical.rescheduledFrom`
++- `provider.practical.result.absent`
++- `provider.practical.result.failed`
++- `provider.practical.result.passed`
++- `provider.practical.result.pending`
++- `provider.practical.score`
++- `provider.practical.sendReschedule`
++- `provider.practical.skills`
++- `provider.practical.status.absent`
++- `provider.practical.status.cancelled`
++- `provider.practical.status.completed`
++- `provider.practical.status.confirmed`
++- `provider.practical.status.rescheduled`
++- `provider.practical.status.scheduled`
++- `provider.practical.title`
++- `provider.profile.photo.body`
++- `provider.profile.photo.save`
++- `provider.profile.photo.title`
++- `provider.profile.photo.updated`
++- `provider.profileForm.photo.cancelSelection`
++
++## public — 0 additions
++
+diff --git a/documentation/runtime-evidence/localization-test.log b/documentation/runtime-evidence/localization-test.log
+new file mode 100644
+index 0000000..115e2f5
+--- /dev/null
++++ b/documentation/runtime-evidence/localization-test.log
+@@ -0,0 +1,157 @@
++
++> web@0.1.0 test:localization
++> node scripts/check-localization.cjs && node --test tests/localization.test.mjs
++
++Checked 975 literal/conditional call keys in 338 source files. Dynamic call sites: 101.
++src/app/[locale]/(provider)/provider/setup/[step]/page.js:24 provider.setup.steps: `${step}.title`
++src/features/auth/components/PasswordChecklist.jsx:35 auth.checklist: rule.key
++src/features/auth/components/SessionBadge.jsx:32 common.session: `role.${user.role ?? 'none'}`
++src/features/auth/components/screens/ForgotScreen.jsx:64 auth: errors.email.message
++src/features/auth/components/screens/LoginScreen.jsx:156 auth: errors.identifier.message
++src/features/auth/components/screens/LoginScreen.jsx:175 auth: errors.password.message
++src/features/auth/components/screens/RegisterScreen.jsx:124 auth: errors.fullName.message
++src/features/auth/components/screens/RegisterScreen.jsx:140 auth: errors.email.message
++src/features/auth/components/screens/RegisterScreen.jsx:159 auth: errors.phone.message
++src/features/auth/components/screens/RegisterScreen.jsx:166 auth: errors.password.message
++src/features/auth/components/screens/ResetScreen.jsx:122 auth: errors.newPassword.message
++src/features/auth/components/screens/ResetScreen.jsx:133 auth: errors.confirmPassword.message
++src/features/auth/components/screens/ResetScreen.jsx:98 auth: errors.code.message
++src/features/auth/components/screens/VerifyScreen.jsx:121 auth: errors.code.message
++src/features/auth/services/auth-page.js:9 auth.meta: key
++src/features/booking/components/BookingParts.jsx:22 common.booking: `status.${status}`
++src/features/patient-profile/components/PatientIdentityVerificationPanel.jsx:205 patient.verification: `history.status.${submission.status}`
++src/features/patient-profile/components/ProfileCompleteness.jsx:93 patient.profile: `fields.${field}`
++src/features/patient-profile/pages/PatientVerificationPage.jsx:159 patient.verification: `status.${currentStatus}.title`
++src/features/patient-profile/pages/PatientVerificationPage.jsx:162 patient.verification: `status.${currentStatus}.description`
++src/features/patient-profile/pages/PatientVerificationPage.jsx:309 patient.verification: `history.status.${submission.status}`
++src/features/patient/components/dashboard/OverviewCards.jsx:88 patient.overview: `${key}.title`
++src/features/patient/components/shell/MobileMenu.jsx:137 patient.nav: `items.${item.key}`
++src/features/patient/components/shell/PatientBottomNav.jsx:27 patient.nav: `items.${item.key}`
++src/features/patient/components/shell/PatientSidebar.jsx:223 patient.nav: `items.${item.key}`
++src/features/provider/components/applications/ApplicationCard.jsx:60 provider.applications: `status.${application.status}`
++src/features/provider/components/applications/ApplicationCard.jsx:73 provider.applications: `assessment.${application.assessment.type}`
++src/features/provider/components/applications/ApplicationCard.jsx:74 provider.applications: `assessmentStatus.${application.assessment.status}`
++src/features/provider/components/applications/ApplicationDetailView.jsx:129 provider.applications: `status.${application.status}`
++src/features/provider/components/applications/ApplicationDetailView.jsx:278 provider.catalog: `documentState.${doc.state}`
++src/features/provider/components/applications/ApplicationDetailView.jsx:313 provider.catalog: `documentState.${ver.status}`
++src/features/provider/components/applications/ApplicationDetailView.jsx:347 provider.applications: `status.${entry.status}`
++src/features/provider/components/applications/AssessmentsExamsView.jsx:101 provider.applications: `status.${app.status}`
++src/features/provider/components/applications/PracticalExamPanel.jsx:87 provider.practical: `status.${exam.status}`
++src/features/provider/components/applications/PracticalExamPanel.jsx:91 provider.practical: `result.${exam.result}`
++src/features/provider/components/documents/DocumentRow.jsx:30 provider.documents: `${typeKey}.label`
++src/features/provider/components/documents/DocumentRow.jsx:31 provider.documents: `${typeKey}.hint`
++src/features/provider/components/documents/DocumentRow.jsx:82 provider.documents: `status.${status}`
++src/features/provider/components/home/HomeHero.jsx:45 provider.home.hero: `greeting.${part}`
++src/features/provider/components/home/NextVisitCard.jsx:29 provider.requestStatus: visit.status
++src/features/provider/components/home/SetupBanner.jsx:48 provider.banner: `${state}.title`
++src/features/provider/components/home/SetupBanner.jsx:53 provider.banner: `${state}.body`
++src/features/provider/components/home/SetupBanner.jsx:55 provider.setup.steps: `${progress.nextStep}.title`
++src/features/provider/components/home/SetupBanner.jsx:62 provider.banner: `${state}.cta`
++src/features/provider/components/home/SetupBanner.jsx:62 provider.setup.steps: `${progress.nextStep}.short`
++src/features/provider/components/home/StepBars.jsx:24 provider.setup.steps: `${step.key}.short`
++src/features/provider/components/home/StepBars.jsx:26 provider.setup.steps: `status.${step.status}`
++src/features/provider/components/profile/AccountLinks.jsx:35 provider.profile.links: `${key}.title`
++src/features/provider/components/profile/AccountLinks.jsx:36 provider.profile.links: `${key}.body`
++src/features/provider/components/profile/ProfileSummary.jsx:83 provider.scheduleForm.days: day
++src/features/provider/components/requests/DeclineSheet.jsx:26 provider.visits.cancelSheet|provider.requests.decline: `reasons.${reason}`
++src/features/provider/components/requests/DeclineSheet.jsx:69 provider.visits.cancelSheet|provider.requests.decline: `reasons.${key}`
++src/features/provider/components/requests/PatientLine.jsx:21 provider.patient: `gender.${patient.gender}`
++src/features/provider/components/requests/RequestCard.jsx:33 provider.requestStatus: request.status
++src/features/provider/components/services/ServiceForm.jsx:43 provider: errors[key].message
++src/features/provider/components/services/ServiceStatus.jsx:12 provider.services.state: state.key
++src/features/provider/components/setup/ApplicationStatusCard.jsx:29 provider.application: `status.${status}`
++src/features/provider/components/setup/ApplicationStatusCard.jsx:31 provider.application: `body.${status}`
++src/features/provider/components/setup/ApplicationStatusCard.jsx:54 provider.application: `track.${step === 'under_review' && status === APPLICATION_STATUS.INTERVIEW ? 'interview' : step}`
++src/features/provider/components/setup/AssessmentsCard.jsx:59 provider.assessments: `status.${item.status}`
++src/features/provider/components/setup/AssessmentsCard.jsx:61 provider.assessments: `result.${item.result}`
++src/features/provider/components/setup/SetupOverview.jsx:63 provider.setup: `steps.${step.key}.title`
++src/features/provider/components/setup/SetupOverview.jsx:65 provider.setup: `steps.${step.key}.description`
++src/features/provider/components/setup/SetupOverview.jsx:68 provider.setup: `steps.status.${step.status}`
++src/features/provider/components/setup/SetupStepShell.jsx:24 provider.setup: `steps.${step}.heading`
++src/features/provider/components/setup/SetupStepShell.jsx:27 provider.setup: `steps.${step}.subtitle`
++src/features/provider/components/setup/forms/EducationFields.jsx:19 provider: error.message
++src/features/provider/components/setup/forms/ProfessionPicker.jsx:26 provider.professions: `${profession.key}.title`
++src/features/provider/components/setup/forms/ProfessionPicker.jsx:55 provider.professions: `${profession.key}.hint`
++src/features/provider/components/setup/forms/ProfileForm.jsx:51 provider: errors[key].message
++src/features/provider/components/setup/forms/ScheduleForm.jsx:86 provider.scheduleForm: `days.${row.day}`
++src/features/provider/components/setup/forms/SubmitApplicationForm.jsx:46 provider: errors[key].message
++src/features/provider/components/setup/forms/SubmitApplicationForm.jsx:83 provider.setup.steps: `${step.key}.title`
++src/features/provider/components/setup/forms/SubmitApplicationForm.jsx:89 provider.setup.steps: `${step.key}.title`
++src/features/provider/components/shell/BottomNav.jsx:35 provider.nav: `items.${item.key}`
++src/features/provider/components/shell/SidebarNav.jsx:27 provider.nav: `items.${item.key}`
++src/features/provider/components/visits/VisitCard.jsx:34 provider.requestStatus: visit.status
++src/features/provider/components/visits/VisitDetail.jsx:48 provider.requestStatus: visit.status
++src/features/provider/components/visits/VisitDetail.jsx:76 provider.visits: success
++src/features/provider/components/visits/VisitSteps.jsx:27 provider.visits.steps: step
++src/features/provider/components/visits/VisitsView.jsx:67 provider.visits: `tabs.${key}`
++src/features/provider/components/visits/VisitsView.jsx:80 provider.visits: `empty.${key}.body`
++src/features/provider/components/visits/VisitsView.jsx:80 provider.visits: `empty.${key}.title`
++src/features/provider/lib/page-meta.js:7 provider.meta: key
++src/features/service-catalog/components/ServiceProvidersView.jsx:257 patient.errors: code
++src/features/service-catalog/components/ServiceProvidersView.jsx:391 patient.catalog: `delivery.${deliveryTypeKey(service.deliveryType)}`
++src/features/service-catalog/components/ServicesCatalogView.jsx:144 patient.catalog: `delivery.${deliveryTypeKey(service.deliveryType)}`
++src/features/service-requests/components/PatientRequestsView.jsx:124 patient.requests: `status.${req.status}`
++src/features/service-requests/components/PatientRequestsView.jsx:80 patient.requests: tab
++src/features/site/components/LandingView.jsx:58 public: `services.${key}.title`
++src/features/site/components/LandingView.jsx:59 public: `services.${key}.body`
++src/features/site/components/LandingView.jsx:72 public: `how.step${step}.title`
++src/features/site/components/LandingView.jsx:73 public: `how.step${step}.body`
++src/features/site/components/LandingView.jsx:84 public: `faq.q${item}.q`
++src/features/site/components/LandingView.jsx:85 public: `faq.q${item}.a`
++src/features/site/components/SiteHeader.jsx:128 patient.nav: item.key
++src/features/site/components/SiteHeader.jsx:139 public.nav: item.key
++src/features/site/components/SiteHeader.jsx:148 public.nav: item.key
++src/features/site/components/SiteHeader.jsx:52 patient.nav: item.key
++src/features/site/components/SiteHeader.jsx:65 public.nav: item.key
++src/features/site/components/SiteHeader.jsx:73 public.nav: item.key
++PASS: message parity, namespace existence and static call keys. Dynamic call sites require separate review.
++TAP version 13
++# (node:1544) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/tabibi-work/web/src/i18n/pick-messages.js is not specified and it doesn't parse as CommonJS.
++# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
++# To eliminate this warning, add "type": "module" to /mnt/data/tabibi-work/web/package.json.
++# (Use `node --trace-warnings ...` to show where the warning was created)
++# Subtest: ar: correct catalog delivery keys and existing aliases
++ok 1 - ar: correct catalog delivery keys and existing aliases
++  ---
++  duration_ms: 0.984894
++  type: 'test'
++  ...
++# Subtest: ar: scope selection and nested provider namespaces
++ok 2 - ar: scope selection and nested provider namespaces
++  ---
++  duration_ms: 0.970633
++  type: 'test'
++  ...
++# Subtest: ar: finite backend status contracts and navigation
++ok 3 - ar: finite backend status contracts and navigation
++  ---
++  duration_ms: 0.419819
++  type: 'test'
++  ...
++# Subtest: en: correct catalog delivery keys and existing aliases
++ok 4 - en: correct catalog delivery keys and existing aliases
++  ---
++  duration_ms: 0.166946
++  type: 'test'
++  ...
++# Subtest: en: scope selection and nested provider namespaces
++ok 5 - en: scope selection and nested provider namespaces
++  ---
++  duration_ms: 0.17596
++  type: 'test'
++  ...
++# Subtest: en: finite backend status contracts and navigation
++ok 6 - en: finite backend status contracts and navigation
++  ---
++  duration_ms: 0.478496
++  type: 'test'
++  ...
++1..6
++# tests 6
++# suites 0
++# pass 6
++# fail 0
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 64.113742
+diff --git a/documentation/runtime-evidence/results.json b/documentation/runtime-evidence/results.json
+new file mode 100644
+index 0000000..a6ac8fe
+--- /dev/null
++++ b/documentation/runtime-evidence/results.json
+@@ -0,0 +1,9 @@
++[
++  {
++    "role": "public",
++    "locale": "ar",
++    "test": "initial connection",
++    "status": "BLOCKED",
++    "detail": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://localhost:3000/services"
++  }
++]
+\ No newline at end of file
+diff --git a/documentation/runtime-evidence/tabibi-browser.log b/documentation/runtime-evidence/tabibi-browser.log
+new file mode 100644
+index 0000000..6d0b6cd
+--- /dev/null
++++ b/documentation/runtime-evidence/tabibi-browser.log
+@@ -0,0 +1 @@
++{"role": "public", "locale": "ar", "test": "initial connection", "status": "BLOCKED", "detail": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://localhost:3000/services"}
+diff --git a/documentation/runtime-evidence/tabibi-build.log b/documentation/runtime-evidence/tabibi-build.log
+new file mode 100644
+index 0000000..e332a22
+--- /dev/null
++++ b/documentation/runtime-evidence/tabibi-build.log
+@@ -0,0 +1,5 @@
++
++> web@0.1.0 build
++> next build
++
++sh: 1: next: not found
+diff --git a/documentation/runtime-evidence/tabibi-dev.log b/documentation/runtime-evidence/tabibi-dev.log
+new file mode 100644
+index 0000000..64017fb
+--- /dev/null
++++ b/documentation/runtime-evidence/tabibi-dev.log
+@@ -0,0 +1,5 @@
++
++> web@0.1.0 dev
++> next dev
++
++sh: 1: next: not found
+diff --git a/documentation/runtime-evidence/tabibi-install.log b/documentation/runtime-evidence/tabibi-install.log
+new file mode 100644
+index 0000000..19124b0
+--- /dev/null
++++ b/documentation/runtime-evidence/tabibi-install.log
+@@ -0,0 +1,3 @@
++npm error code ENOTCACHED
++npm error request to https://registry.npmjs.org/zod-validation-error/-/zod-validation-error-4.0.2.tgz failed: cache mode is 'only-if-cached' but no cached response is available.
++npm error A complete log of this run can be found in: /home/oai/.npm/_logs/2026-12-04T21_24_47_542Z-debug-0.log
+diff --git a/documentation/runtime-evidence/theme-test.log b/documentation/runtime-evidence/theme-test.log
+new file mode 100644
+index 0000000..52588cb
+--- /dev/null
++++ b/documentation/runtime-evidence/theme-test.log
+@@ -0,0 +1,68 @@
++
++> web@0.1.0 test:theme
++> node --test tests/theme-runtime.test.mjs
++
++TAP version 13
++# Subtest: initial bootstrap: saved=null, OS dark=false
++ok 1 - initial bootstrap: saved=null, OS dark=false
++  ---
++  duration_ms: 2.58872
++  type: 'test'
++  ...
++# Subtest: initial bootstrap: saved=null, OS dark=true
++ok 2 - initial bootstrap: saved=null, OS dark=true
++  ---
++  duration_ms: 0.673133
++  type: 'test'
++  ...
++# Subtest: initial bootstrap: saved=light, OS dark=true
++ok 3 - initial bootstrap: saved=light, OS dark=true
++  ---
++  duration_ms: 0.417657
++  type: 'test'
++  ...
++# Subtest: initial bootstrap: saved=dark, OS dark=false
++ok 4 - initial bootstrap: saved=dark, OS dark=false
++  ---
++  duration_ms: 0.482842
++  type: 'test'
++  ...
++# Subtest: initial bootstrap: saved=system, OS dark=true
++ok 5 - initial bootstrap: saved=system, OS dark=true
++  ---
++  duration_ms: 0.745671
++  type: 'test'
++  ...
++# Subtest: initial bootstrap: saved=system, OS dark=false
++ok 6 - initial bootstrap: saved=system, OS dark=false
++  ---
++  duration_ms: 0.4741
++  type: 'test'
++  ...
++# Subtest: initial bootstrap: saved=invalid, OS dark=true
++ok 7 - initial bootstrap: saved=invalid, OS dark=true
++  ---
++  duration_ms: 0.474069
++  type: 'test'
++  ...
++# Subtest: bootstrap handles unavailable storage
++ok 8 - bootstrap handles unavailable storage
++  ---
++  duration_ms: 0.512357
++  type: 'test'
++  ...
++# Subtest: same runtime applies explicit and system selections
++ok 9 - same runtime applies explicit and system selections
++  ---
++  duration_ms: 0.822104
++  type: 'test'
++  ...
++1..9
++# tests 9
++# suites 0
++# pass 9
++# fail 0
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 64.049167
+diff --git a/package-lock.json b/package-lock.json
+index ab3c839..ff3d772 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -32,7 +32,8 @@
+         "@tailwindcss/turbopack": "4.3.3",
+         "eslint": "^9",
+         "eslint-config-next": "16.4.6",
+-        "tailwindcss": "4.3.3"
++        "tailwindcss": "4.3.3",
++        "typescript": "6.0.3"
+       }
+     },
+     "node_modules/@alloc/quick-lru": {
+@@ -9231,7 +9232,6 @@
+       "integrity": "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==",
+       "dev": true,
+       "license": "Apache-2.0",
+-      "peer": true,
+       "bin": {
+         "tsc": "bin/tsc",
+         "tsserver": "bin/tsserver"
+diff --git a/package.json b/package.json
+index f64b018..efa858e 100644
+--- a/package.json
++++ b/package.json
+@@ -6,7 +6,9 @@
+     "dev": "next dev",
+     "build": "next build",
+     "start": "next start",
+-    "lint": "eslint"
++    "lint": "eslint",
++    "test:localization": "node scripts/check-localization.cjs && node --test tests/localization.test.mjs",
++    "test:theme": "node --test tests/theme-runtime.test.mjs"
+   },
+   "dependencies": {
+     "@hookform/resolvers": "^7.0.10",
+@@ -33,6 +35,7 @@
+     "@tailwindcss/turbopack": "4.3.3",
+     "eslint": "^9",
+     "eslint-config-next": "16.4.6",
+-    "tailwindcss": "4.3.3"
++    "tailwindcss": "4.3.3",
++    "typescript": "6.0.3"
+   }
+ }
+diff --git a/scripts/check-localization.cjs b/scripts/check-localization.cjs
+new file mode 100644
+index 0000000..839e2d0
+--- /dev/null
++++ b/scripts/check-localization.cjs
+@@ -0,0 +1,76 @@
++// Static source audit: literal and finite conditional translation calls, plus dynamic call inventory.
++const fs = require('node:fs');
++const path = require('node:path');
++const ts = require('typescript');
++const root = path.resolve(__dirname, '..');
++const locales = ['ar', 'en'];
++const namespaces = ['common', 'auth', 'patient', 'provider', 'public'];
++const messages = Object.fromEntries(locales.map(locale => [locale, Object.fromEntries(namespaces.map(ns => [ns, JSON.parse(fs.readFileSync(path.join(root, 'src/messages', locale, `${ns}.json`), 'utf8'))]))]));
++const errors = new Set(), dynamic = new Set();
++function leaves(obj, prefix = '') {
++  return Object.entries(obj).flatMap(([k, v]) => typeof v === 'object' && v !== null && !Array.isArray(v) ? leaves(v, `${prefix}${k}.`) : [`${prefix}${k}`]);
++}
++function get(obj, key) { return key ? key.split('.').reduce((v, k) => v?.[k], obj) : obj; }
++for (const locale of locales) {
++  for (const key of leaves(messages[locale])) {
++    if (typeof get(messages[locale], key) !== 'string' || !get(messages[locale], key).trim()) errors.add(`${locale}: invalid message ${key}`);
++    for (const other of locales) if (typeof get(messages[other], key) !== 'string') errors.add(`${other}: parity missing ${key}`);
++  }
++}
++const files = ts.sys.readDirectory(path.join(root, 'src'), ['.js', '.jsx', '.ts', '.tsx']);
++const program = ts.createProgram(files, { allowJs: true, jsx: ts.JsxEmit.Preserve, noResolve: true, noLib: true });
++const checker = program.getTypeChecker();
++function unwrap(n) { while(n && (ts.isAwaitExpression(n) || ts.isParenthesizedExpression(n))) n = n.expression; return n; }
++function strings(n) {
++  n = unwrap(n);
++  if (!n) return null;
++  if (ts.isStringLiteralLike(n)) return [n.text];
++  if (ts.isConditionalExpression(n)) { const a = strings(n.whenTrue), b = strings(n.whenFalse); return a && b ? [...a, ...b] : null; }
++  if (ts.isTemplateExpression(n)) {
++    let out = [n.head.text];
++    for (const s of n.templateSpans) { const values = strings(s.expression); if (!values) return null; out = out.flatMap(p => values.map(v => p + v + s.literal.text)); }
++    return out;
++  }
++  return null;
++}
++function translator(decl) {
++  if (!decl || !ts.isVariableDeclaration(decl)) return null;
++  const init = unwrap(decl.initializer);
++  if (!init || !ts.isCallExpression(init) || !ts.isIdentifier(init.expression)) return null;
++  if (init.expression.text === 'useBookingText') return ['common.booking'];
++  if (!['useTranslations', 'getTranslations'].includes(init.expression.text)) return null;
++  const arg = init.arguments[0];
++  if (!arg) return [''];
++  if (ts.isObjectLiteralExpression(arg)) return strings(arg.properties.find(p => p.name?.getText() === 'namespace')?.initializer) || [''];
++  return strings(arg);
++}
++let checked = 0;
++for (const sf of program.getSourceFiles()) {
++  for (const diagnostic of sf.parseDiagnostics || []) errors.add(`${path.relative(root, sf.fileName)}: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`);
++  const loc = n => `${path.relative(root, sf.fileName)}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1}`;
++  function visit(n) {
++    if (ts.isVariableDeclaration(n)) {
++      const spaces = translator(n);
++      if (spaces) for (const ns of spaces) for (const locale of locales) if (typeof get(messages[locale], ns) !== 'object') errors.add(`${loc(n)} ${locale}: missing namespace ${ns}`);
++    }
++    if (ts.isCallExpression(n)) {
++      const callee = n.expression;
++      const id = ts.isIdentifier(callee) ? callee : ts.isPropertyAccessExpression(callee) && ['rich','markup','raw'].includes(callee.name.text) ? callee.expression : null;
++      const spaces = id && ts.isIdentifier(id) && translator(checker.getSymbolAtLocation(id)?.valueDeclaration);
++      if (spaces) {
++        const keys = strings(n.arguments[0]);
++        if (!keys) dynamic.add(`${loc(n)} ${spaces.join('|')}: ${n.arguments[0]?.getText()}`);
++        else for (const ns of spaces) for (const key of keys) {
++          const full = ns ? `${ns}.${key}` : key; checked++;
++          for (const locale of locales) if (typeof get(messages[locale], full) !== 'string') errors.add(`${loc(n)} ${locale}: missing ${full}`);
++        }
++      }
++    }
++    ts.forEachChild(n, visit);
++  }
++  visit(sf);
++}
++console.log(`Checked ${checked} literal/conditional call keys in ${files.length} source files. Dynamic call sites: ${dynamic.size}.`);
++console.log([...dynamic].sort().join('\n'));
++if (errors.size) { console.error([...errors].sort().join('\n')); process.exitCode = 1; }
++else console.log('PASS: message parity, namespace existence and static call keys. Dynamic call sites require separate review.');
+diff --git a/src/app/[locale]/(patient)/patient/layout.js b/src/app/[locale]/(patient)/patient/layout.js
+index e4a1e1d..d72f5d8 100644
+--- a/src/app/[locale]/(patient)/patient/layout.js
++++ b/src/app/[locale]/(patient)/patient/layout.js
+@@ -1,21 +1,12 @@
+-import { setRequestLocale } from 'next-intl/server';
++import { getMessages, setRequestLocale } from 'next-intl/server';
++import { pickMessages } from '@/i18n/pick-messages';
++import { routing } from '@/i18n/routing';
+ import { AUTH_ROUTES, HOME_ROUTES, ROLES } from '@/features/auth/constants';
+ import { getServerSession } from '@/features/auth/services/auth-server';
+ import { SessionUnavailable } from '@/features/patient/components/shell/SessionUnavailable';
+ import { PatientShell } from '@/features/patient/components/shell/PatientShell';
+ import { PATIENT_ROUTES } from '@/features/patient/constants/routes';
+ import { redirect } from '@/i18n/navigation';
+-import arCommon from '@/messages/ar/common.json';
+-import arPatient from '@/messages/ar/patient.json';
+-import enCommon from '@/messages/en/common.json';
+-import enPatient from '@/messages/en/patient.json';
+-
+-// Both languages go to the page, so the language switch is instant and in place (like the admin).
+-const BUNDLES = {
+-  ar: { common: arCommon, patient: arPatient },
+-  en: { common: enCommon, patient: enPatient },
+-};
+-
+ // Private workspace: never indexed.
+ export const metadata = {
+   robots: { index: false, follow: false },
+@@ -43,11 +34,17 @@ export default async function PatientLayout({ children, params }) {
+     redirect({ href: user.role ? HOME_ROUTES.providerDashboard : AUTH_ROUTES.role, locale });
+   }
+ 
++  // Load both workspace bundles through the same next-intl request configuration as all other routes.
++  const bundles = Object.fromEntries(await Promise.all(routing.locales.map(async (language) => [
++    language,
++    pickMessages(await getMessages({ locale: language }), ['common', 'patient']),
++  ])));
++
+   return (
+     <PatientShell
+       user={{ id: user.id, fullName: user.fullName, email: user.email }}
+       initialLocale={locale}
+-      bundles={BUNDLES}
++      bundles={bundles}
+     >
+       {children}
+     </PatientShell>
+diff --git a/src/app/[locale]/layout.js b/src/app/[locale]/layout.js
+index 5a78d7c..c4cd6f4 100644
+--- a/src/app/[locale]/layout.js
++++ b/src/app/[locale]/layout.js
+@@ -9,6 +9,7 @@ import { plexArabic } from '@/lib/fonts';
+ import { SITE_URL } from '@/lib/site';
+ import { cn } from '@/lib/utils/cn';
+ import AppProviders from '@/providers/AppProviders';
++import { ThemeBootstrap } from '@/providers/theme/ThemeBootstrap';
+ 
+ export const viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#FBFBFC' }, { media: '(prefers-color-scheme: dark)', color: '#031416' }] };
+ 
+@@ -46,6 +47,7 @@ export default async function LocaleLayout({ children, params }) {
+   return (
+     <html lang={locale} dir={dir} className={plexArabic.variable} suppressHydrationWarning>
+       <body className={cn(plexArabic.className, tokens.page, tokens.text, 'antialiased')}>
++        <ThemeBootstrap />
+         <NextIntlClientProvider locale={locale} messages={pickMessages(messages, ['common'])}>
+           <AppProviders dir={dir}>{children}</AppProviders>
+         </NextIntlClientProvider>
+diff --git a/src/components/layout/ThemeToggle.jsx b/src/components/layout/ThemeToggle.jsx
+index d87bc7c..ea47661 100644
+--- a/src/components/layout/ThemeToggle.jsx
++++ b/src/components/layout/ThemeToggle.jsx
+@@ -1,7 +1,7 @@
+ 'use client';
+ 
+ import { Moon, Sun } from 'lucide-react';
+-import { useTheme } from 'next-themes';
++import { useTheme } from '@/providers/theme/ThemeProvider';
+ import { useTranslations } from 'next-intl';
+ import { Button } from '@/components/ui/Button';
+ import { useMounted } from '@/hooks/useMounted';
+diff --git a/src/features/auth/components/GoogleButton.jsx b/src/features/auth/components/GoogleButton.jsx
+index ebb6d47..7534607 100644
+--- a/src/features/auth/components/GoogleButton.jsx
++++ b/src/features/auth/components/GoogleButton.jsx
+@@ -3,7 +3,7 @@
+ import { useEffect, useRef, useState } from 'react';
+ import { GoogleLogin } from '@react-oauth/google';
+ import { useLocale, useTranslations } from 'next-intl';
+-import { useTheme } from 'next-themes';
++import { useTheme } from '@/providers/theme/ThemeProvider';
+ import { Button } from '@/components/ui/Button';
+ import { tokens } from '@/components/ui/tokens';
+ import { cn } from '@/lib/utils/cn';
+diff --git a/src/features/booking/components/BookingChat.jsx b/src/features/booking/components/BookingChat.jsx
+index 92f5688..5a2a554 100644
+--- a/src/features/booking/components/BookingChat.jsx
++++ b/src/features/booking/components/BookingChat.jsx
+@@ -14,10 +14,10 @@ export function BookingChat({ bookingId }) {
+   const last=messages.data?.at(-1)?.id;
+   useEffect(()=>{ if(expanded && cid && last) bookingApi.read(cid).then(()=>qc.invalidateQueries({queryKey:['patient','unread-messages']})).catch(()=>{}); },[expanded,cid,last,qc]);
+   const send=useMutation({mutationFn:text=>bookingApi.send(cid,text),onSuccess:()=>{setBody('');qc.invalidateQueries({queryKey:['booking','messages',cid]});}});
+-  return <section className={cardClass}><div className="flex items-center justify-between gap-2"><h2 className="font-semibold">{t('Booking conversation','محادثة الحجز')}</h2><Button size="sm" variant="secondary" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?t('Hide','إخفاء'):t('Open chat','فتح المحادثة')}</Button></div>
++  return <section className={cardClass}><div className="flex items-center justify-between gap-2"><h2 className="font-semibold">{t('bookingConversation')}</h2><Button size="sm" variant="secondary" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?t('hide'):t('openChat')}</Button></div>
+     {expanded && <div className="mt-4 space-y-3"><BookingQueryState query={conversation}><BookingQueryState query={messages}>
+-      <div role="log" aria-live="polite" className="max-h-96 space-y-3 overflow-y-auto">{messages.data?.length ? messages.data.map(m=><div key={m.id} className={`max-w-[90%] rounded-xl p-3 ${m.mine?'ms-auto bg-primary-soft':'bg-surface-secondary'}`}><p className="text-xs font-semibold">{m.senderRole==='system'?t('System','النظام'):m.mine?t('You','أنت'):conversation.data?.other?.name || t('Other participant','الطرف الآخر')}</p><p className="whitespace-pre-wrap break-words text-sm">{m.body}</p><p className="mt-1 text-xs text-content-muted"><Appointment at={m.createdAt}/></p></div>) : <p>{t('No messages yet.','لا توجد رسائل بعد.')}</p>}</div>
+-      {conversation.data?.canSend ? <form className="space-y-2" onSubmit={e=>{e.preventDefault();if(body.trim())send.mutate(body.trim());}}><Textarea aria-label={t('Message','رسالة')} value={body} onChange={e=>setBody(e.target.value)} maxLength={2000} required/><Button loading={send.isPending} disabled={!body.trim()} type="submit">{t('Send','إرسال')}</Button>{send.isError && <Alert tone="error">{send.error.message}</Alert>}</form>:<Alert tone="info">{t('This conversation is read-only.','هذه المحادثة للقراءة فقط.')}</Alert>}
++      <div role="log" aria-live="polite" className="max-h-96 space-y-3 overflow-y-auto">{messages.data?.length ? messages.data.map(m=><div key={m.id} className={`max-w-[90%] rounded-xl p-3 ${m.mine?'ms-auto bg-primary-soft':'bg-surface-secondary'}`}><p className="text-xs font-semibold">{m.senderRole==='system'?t('system'):m.mine?t('you'):conversation.data?.other?.name || t('otherParticipant')}</p><p className="whitespace-pre-wrap break-words text-sm">{m.body}</p><p className="mt-1 text-xs text-content-muted"><Appointment at={m.createdAt}/></p></div>) : <p>{t('noMessagesYet')}</p>}</div>
++      {conversation.data?.canSend ? <form className="space-y-2" onSubmit={e=>{e.preventDefault();if(body.trim())send.mutate(body.trim());}}><Textarea aria-label={t('message')} value={body} onChange={e=>setBody(e.target.value)} maxLength={2000} required/><Button loading={send.isPending} disabled={!body.trim()} type="submit">{t('send')}</Button>{send.isError && <Alert tone="error">{send.error.message}</Alert>}</form>:<Alert tone="info">{t('thisConversationIsReadOnly')}</Alert>}
+     </BookingQueryState></BookingQueryState></div>}
+   </section>;
+ }
+diff --git a/src/features/booking/components/BookingNotifications.jsx b/src/features/booking/components/BookingNotifications.jsx
+index 76c1c60..eff0c37 100644
+--- a/src/features/booking/components/BookingNotifications.jsx
++++ b/src/features/booking/components/BookingNotifications.jsx
+@@ -11,5 +11,5 @@ export function BookingNotifications({role}) {
+   const t=useBookingText();const locale=useLocale();const [page,setPage]=useState(1);const qc=useQueryClient();
+   const q=useQuery({queryKey:['booking','notifications',role,page],queryFn:()=>apiRequest(`/notifications?page=${page}&limit=20`),refetchInterval:20000});
+   const mark=useMutation({mutationFn:id=>apiRequest(`/notifications/${encodeURIComponent(id)}/read`,{method:'PATCH'}),onSuccess:()=>{qc.invalidateQueries({queryKey:['booking','notifications']});qc.invalidateQueries({queryKey:['patient','notifications']});}});
+-  return <div className="mx-auto max-w-[920px] space-y-4 px-4 py-6 sm:px-6"><h1 className="text-2xl font-semibold">{t('Notifications','الإشعارات')}</h1><BookingQueryState query={q} empty={!q.data?.data?.length}><ul className="space-y-3">{q.data?.data?.map(n=><li key={n._id} className={cardClass}><div className="flex flex-wrap items-start justify-between gap-2"><h2 className="font-semibold">{locale==='ar'?n.title:n.titleEn||n.title}</h2>{!n.isRead && <span className="text-xs text-primary">{t('Unread','غير مقروء')}</span>}</div><p className="mt-2 text-sm whitespace-pre-wrap break-words">{locale==='ar'?n.body:n.bodyEn||n.body}</p><p className="mt-1 text-xs"><Appointment at={n.createdAt}/></p><div className="mt-3 flex flex-wrap gap-2">{!n.isRead&&<Button size="sm" variant="secondary" loading={mark.isPending&&mark.variables===n._id} onClick={()=>mark.mutate(n._id)}>{t('Mark as read','تحديد كمقروء')}</Button>}{n.referenceType==='booking'&&n.referenceId&&<Link className={buttonVariants({size:'sm',variant:'secondary'})} href={role==='provider'?`/provider/visits/${n.referenceId}`:`/patient/bookings/${n.referenceId}`}>{t('Open booking','فتح الحجز')}</Link>}{n.referenceType==='request'&&<Link className={buttonVariants({size:'sm',variant:'secondary'})} href={role==='provider'?'/provider/requests':'/patient/requests'}>{t('Open requests','فتح الطلبات')}</Link>}</div></li>)}</ul></BookingQueryState>{mark.isError&&<Alert tone="error">{mark.error.message}</Alert>}<Pager page={page} setPage={setPage} pagination={q.data?.pagination}/></div>;
++  return <div className="mx-auto max-w-[920px] space-y-4 px-4 py-6 sm:px-6"><h1 className="text-2xl font-semibold">{t('notifications')}</h1><BookingQueryState query={q} empty={!q.data?.data?.length}><ul className="space-y-3">{q.data?.data?.map(n=><li key={n._id} className={cardClass}><div className="flex flex-wrap items-start justify-between gap-2"><h2 className="font-semibold">{locale==='ar'?n.title:n.titleEn||n.title}</h2>{!n.isRead && <span className="text-xs text-primary">{t('unread')}</span>}</div><p className="mt-2 text-sm whitespace-pre-wrap break-words">{locale==='ar'?n.body:n.bodyEn||n.body}</p><p className="mt-1 text-xs"><Appointment at={n.createdAt}/></p><div className="mt-3 flex flex-wrap gap-2">{!n.isRead&&<Button size="sm" variant="secondary" loading={mark.isPending&&mark.variables===n._id} onClick={()=>mark.mutate(n._id)}>{t('markAsRead')}</Button>}{n.referenceType==='booking'&&n.referenceId&&<Link className={buttonVariants({size:'sm',variant:'secondary'})} href={role==='provider'?`/provider/visits/${n.referenceId}`:`/patient/bookings/${n.referenceId}`}>{t('openBooking')}</Link>}{n.referenceType==='request'&&<Link className={buttonVariants({size:'sm',variant:'secondary'})} href={role==='provider'?'/provider/requests':'/patient/requests'}>{t('openRequests')}</Link>}</div></li>)}</ul></BookingQueryState>{mark.isError&&<Alert tone="error">{mark.error.message}</Alert>}<Pager page={page} setPage={setPage} pagination={q.data?.pagination}/></div>;
+ }
+diff --git a/src/features/booking/components/BookingParts.jsx b/src/features/booking/components/BookingParts.jsx
+index 2288521..670e8d5 100644
+--- a/src/features/booking/components/BookingParts.jsx
++++ b/src/features/booking/components/BookingParts.jsx
+@@ -1,5 +1,5 @@
+ 'use client';
+-import { useLocale } from 'next-intl';
++import { useLocale, useTranslations } from 'next-intl';
+ import { Button } from '@/components/ui/Button';
+ import { Alert } from '@/components/ui/Alert';
+ import { tokens } from '@/components/ui/tokens';
+@@ -7,20 +7,20 @@ import { cn } from '@/lib/utils/cn';
+ import { StatusBadge } from '@/features/provider/components/common/StatusBadge';
+ import { ListSkeleton } from '@/features/provider/components/common/Skeletons';
+ import { pickLocalized } from '@/features/provider/lib/catalog';
+-export function useBookingText() { const ar = useLocale() === 'ar'; return (en, arabic) => ar ? arabic : en; }
++export function useBookingText() { return useTranslations('common.booking'); }
+ export const cardClass = cn('rounded-2xl border p-4 sm:p-5', tokens.surface, tokens.border);
+ export function BookingQueryState({ query, children, empty = false }) {
+   const t = useBookingText();
+   if (query.isPending) return <ListSkeleton rows={2} />;
+-  if (query.isError) return <Alert tone="error" action={<Button size="sm" variant="secondary" onClick={() => query.refetch()}>{t('Retry', 'إعادة المحاولة')}</Button>}>{query.error?.message || t('Could not load data.', 'تعذر تحميل البيانات.')}</Alert>;
+-  if (empty) return <p className={cn(cardClass, tokens.textSecondary)}>{t('Nothing to show yet.', 'لا توجد بيانات حتى الآن.')}</p>;
++  if (query.isError) return <Alert tone="error" action={<Button size="sm" variant="secondary" onClick={() => query.refetch()}>{t('retry')}</Button>}>{query.error?.message || t('couldNotLoadData')}</Alert>;
++  if (empty) return <p className={cn(cardClass, tokens.textSecondary)}>{t('nothingToShowYet')}</p>;
+   return children;
+ }
+ export function BookingStatus({ status }) {
+   const t = useBookingText();
+-  const labels = { open: ['Open', 'مفتوح'], assigned: ['Assigned', 'تم الاختيار'], sent: ['Pending selection', 'بانتظار الاختيار'], accepted: ['Accepted', 'مقبول'], closed: ['Not selected / closed', 'لم يتم الاختيار / مغلق'], rejected: ['Rejected', 'مرفوض'], withdrawn: ['Withdrawn', 'مسحوب'], locked: ['Locked', 'مغلق'], confirmed: ['Confirmed', 'مؤكد'], upcoming: ['Upcoming', 'قادم'], pending_provider: ['Pending provider', 'بانتظار مقدم الخدمة'], provider_on_the_way: ['On the way', 'في الطريق'], arrived: ['Arrived', 'وصل'], in_progress: ['In progress', 'قيد التنفيذ'], completed: ['Completed', 'مكتمل'], cancelled: ['Cancelled', 'ملغي'], provider_rejected: ['Provider rejected', 'رفض مقدم الخدمة'], expired: ['Expired', 'منتهي'] };
+-  return <StatusBadge tone={['accepted','confirmed','assigned','completed'].includes(status) ? 'success' : ['open','sent','in_progress'].includes(status) ? 'brand' : 'neutral'}>{labels[status] ? t(...labels[status]) : status || '—'}</StatusBadge>;
++  
++  return <StatusBadge tone={['accepted','confirmed','assigned','completed'].includes(status) ? 'success' : ['open','sent','in_progress'].includes(status) ? 'brand' : 'neutral'}>{status ? t(`status.${status}`) : '—'}</StatusBadge>;
+ }
+ export function ServiceLabel({ service, fallback }) { const locale = useLocale(); return pickLocalized(service?.nameAr, service?.nameEn, locale) || service?.title || fallback || '—'; }
+ export function Appointment({ at }) { const locale = useLocale(); const date = at && new Date(at); return date && Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' }).format(date) : '—'; }
+-export function Pager({ page, setPage, pagination }) { const t = useBookingText(); return <div className="flex items-center justify-between gap-2"><Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('Previous','السابق')}</Button><span>{page} / {Math.max(1,pagination?.pages || 1)}</span><Button size="sm" variant="secondary" disabled={page >= (pagination?.pages || 1)} onClick={() => setPage(page + 1)}>{t('Next','التالي')}</Button></div>; }
++export function Pager({ page, setPage, pagination }) { const t = useBookingText(); return <div className="flex items-center justify-between gap-2"><Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('previous')}</Button><span>{page} / {Math.max(1,pagination?.pages || 1)}</span><Button size="sm" variant="secondary" disabled={page >= (pagination?.pages || 1)} onClick={() => setPage(page + 1)}>{t('next')}</Button></div>; }
+diff --git a/src/features/booking/components/PatientBookingDetail.jsx b/src/features/booking/components/PatientBookingDetail.jsx
+index b9fa587..7319f10 100644
+--- a/src/features/booking/components/PatientBookingDetail.jsx
++++ b/src/features/booking/components/PatientBookingDetail.jsx
+@@ -21,23 +21,23 @@ export function PatientBookingDetail({ id }) {
+   const b = query.data;
+   return (
+     <main className="mx-auto max-w-[880px] space-y-5 px-4 py-8 sm:px-6">
+-      <Link href="/patient/bookings" className={buttonVariants({variant:'ghost',size:'sm'})}><ChevronLeft aria-hidden="true" size={17} className="rtl:rotate-180" strokeWidth={1.75}/>{t('My bookings','حجوزاتي')}</Link>
+-      <header><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('Booking details','تفاصيل الحجز')}</h1><p className={cn('mt-1 text-sm', tokens.textSecondary)}>{t('Appointment information and visit progress.','معلومات الموعد وحالة الزيارة.')}</p></header>
++      <Link href="/patient/bookings" className={buttonVariants({variant:'ghost',size:'sm'})}><ChevronLeft aria-hidden="true" size={17} className="rtl:rotate-180" strokeWidth={1.75}/>{t('myBookings')}</Link>
++      <header><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('bookingDetails')}</h1><p className={cn('mt-1 text-sm', tokens.textSecondary)}>{t('appointmentInformationAndVisitProgress')}</p></header>
+       <BookingQueryState query={query}>
+         {b && <>
+           <section className={cn(cardClass, 'space-y-5')}>
+             <div className="flex flex-wrap items-start justify-between gap-3"><h2 className="text-xl font-semibold"><ServiceLabel service={b.catalogId || b.serviceId}/></h2><BookingStatus status={b.status}/></div>
+             <div className={cn('flex flex-wrap items-center justify-between gap-3 border-y py-4', tokens.border)}>
+-              <div className="flex min-w-0 items-center gap-3"><ProviderAvatar name={b.providerId?.fullName} photoUrl={b.providerId?.photoUrl} size={60}/><div className="min-w-0"><p className={cn('text-xs', tokens.textMuted)}>{t('Assigned healthcare provider','مقدم الرعاية المعين')}</p><p className="break-words text-base font-semibold">{b.providerId?.fullName || '—'}</p>{typeof b.providerId?.yearsOfExperience === 'number' && <p className={cn('text-sm',tokens.textSecondary)}>{b.providerId.yearsOfExperience} {t('years of experience','سنوات خبرة')}</p>}</div></div>
+-              {b.providerId?._id && <Link className={buttonVariants({variant:'secondary',size:'sm'})} href={`/providers/${b.providerId._id}`}>{t('View profile','عرض الملف الشخصي')}</Link>}
++              <div className="flex min-w-0 items-center gap-3"><ProviderAvatar name={b.providerId?.fullName} photoUrl={b.providerId?.photoUrl} size={60}/><div className="min-w-0"><p className={cn('text-xs', tokens.textMuted)}>{t('assignedHealthcareProvider')}</p><p className="break-words text-base font-semibold">{b.providerId?.fullName || '—'}</p>{typeof b.providerId?.yearsOfExperience === 'number' && <p className={cn('text-sm',tokens.textSecondary)}>{b.providerId.yearsOfExperience} {t('yearsOfExperience')}</p>}</div></div>
++              {b.providerId?._id && <Link className={buttonVariants({variant:'secondary',size:'sm'})} href={`/providers/${b.providerId._id}`}>{t('viewProfile')}</Link>}
+             </div>
+             <dl className="grid gap-3 sm:grid-cols-2">
+-              <Detail icon={CalendarDays} label={t('Appointment · Cairo time','الموعد · توقيت القاهرة')}><Appointment at={b.scheduledAt}/></Detail>
+-              <Detail icon={Clock3} label={t('Expected duration','المدة المتوقعة')}>{b.durationMinutes} {t('minutes','دقيقة')}</Detail>
+-              <Detail icon={Wallet} label={t('Agreed price','السعر المتفق عليه')}><span dir="ltr">{b.priceSnapshot} {b.currencySnapshot || 'EGP'}</span></Detail>
+-              <Detail icon={MapPin} label={t('Visit address','عنوان الزيارة')}>{[b.address?.street,b.address?.buildingNumber,b.address?.apartmentNumber,b.address?.city,b.address?.governorate].filter(Boolean).join(', ') || '—'}</Detail>
++              <Detail icon={CalendarDays} label={t('appointmentCairoTime')}><Appointment at={b.scheduledAt}/></Detail>
++              <Detail icon={Clock3} label={t('expectedDuration')}>{b.durationMinutes} {t('minutes')}</Detail>
++              <Detail icon={Wallet} label={t('agreedPrice')}><span dir="ltr">{b.priceSnapshot} {b.currencySnapshot || 'EGP'}</span></Detail>
++              <Detail icon={MapPin} label={t('visitAddress')}>{[b.address?.street,b.address?.buildingNumber,b.address?.apartmentNumber,b.address?.city,b.address?.governorate].filter(Boolean).join(', ') || '—'}</Detail>
+             </dl>
+-            {b.cancellationReason && <p className={cn('rounded-xl p-3 text-sm', tokens.surfaceAlt)}>{t('Cancellation reason','سبب الإلغاء')}: {b.cancellationReason}</p>}
++            {b.cancellationReason && <p className={cn('rounded-xl p-3 text-sm', tokens.surfaceAlt)}>{t('cancellationReason')}: {b.cancellationReason}</p>}
+           </section>
+           {['confirmed','upcoming','provider_on_the_way','arrived','in_progress','completed','cancelled'].includes(b.status) && <BookingChat bookingId={id}/>}
+         </>}
+diff --git a/src/features/booking/components/PatientBookings.jsx b/src/features/booking/components/PatientBookings.jsx
+index 2eca116..f31cabf 100644
+--- a/src/features/booking/components/PatientBookings.jsx
++++ b/src/features/booking/components/PatientBookings.jsx
+@@ -20,17 +20,17 @@ export function PatientBookings() {
+     queryFn: () => bookingApi.list('patient', { page, scope }),
+     refetchInterval: 20000,
+   });
+-  const tabs = [{ id: 'active', label: t('Active & upcoming', 'الحالية والقادمة') }, { id: 'history', label: t('History', 'السجل') }, { id: 'all', label: t('All bookings', 'كل الحجوزات') }];
++  const tabs = [{ id: 'active', label: t('activeUpcoming') }, { id: 'history', label: t('history') }, { id: 'all', label: t('allBookings') }];
+   return (
+     <main className="mx-auto max-w-[1040px] space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+       <header className={cn('flex flex-wrap items-start justify-between gap-4 rounded-3xl border p-5 sm:p-7', tokens.surface, tokens.border)}>
+         <div className="flex min-w-0 items-start gap-4">
+           <span className={cn('hidden size-12 shrink-0 items-center justify-center rounded-xl sm:flex', tokens.fillBrandSoft, tokens.textBrand)}><CalendarDays aria-hidden="true" size={23} strokeWidth={1.75}/></span>
+-          <div><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('My bookings', 'حجوزاتي')}</h1><p className={cn('mt-2 max-w-lg text-sm leading-6', tokens.textSecondary)}>{t('Manage your home healthcare appointments, follow visit progress and review your booking history.', 'تابع مواعيد الرعاية الصحية المنزلية وحالة الزيارات وسجل الحجوزات.')}</p></div>
++          <div><h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('myBookings')}</h1><p className={cn('mt-2 max-w-lg text-sm leading-6', tokens.textSecondary)}>{t('manageYourHomeHealthcareAppointmentsFollowVisitProgressAndReviewYourBookingHistory')}</p></div>
+         </div>
+-        <Button size="sm" variant="secondary" disabled={query.isFetching} onClick={() => query.refetch()}><RefreshCw aria-hidden="true" className={cn('size-4', query.isFetching && 'animate-spin')} strokeWidth={1.75}/>{t('Refresh', 'تحديث')}</Button>
++        <Button size="sm" variant="secondary" disabled={query.isFetching} onClick={() => query.refetch()}><RefreshCw aria-hidden="true" className={cn('size-4', query.isFetching && 'animate-spin')} strokeWidth={1.75}/>{t('refresh')}</Button>
+       </header>
+-      <div className={cn('flex flex-wrap items-center gap-2 border-b pb-3', tokens.border)} aria-label={t('Filter bookings', 'تصفية الحجوزات')}>
++      <div className={cn('flex flex-wrap items-center gap-2 border-b pb-3', tokens.border)} aria-label={t('filterBookings')}>
+         {tabs.map(tab => <Button key={tab.id} variant={scope === tab.id ? 'primary' : 'ghost'} size="sm" aria-pressed={scope === tab.id} onClick={() => { setScope(tab.id); setPage(1); }}>{tab.label}</Button>)}
+       </div>
+       <BookingQueryState query={query} empty={!query.data?.data?.length}>
+@@ -38,9 +38,9 @@ export function PatientBookings() {
+           {query.data?.data?.map(b => (
+             <li key={b._id} className={cn(cardClass, 'flex min-w-0 flex-col gap-4')}>
+               <div className="flex flex-wrap items-start justify-between gap-2"><h2 className="min-w-0 break-words text-lg font-semibold"><ServiceLabel service={b.catalogId || b.serviceId}/></h2><BookingStatus status={b.status}/></div>
+-              <div className="flex min-w-0 items-center gap-3"><ProviderAvatar name={b.providerId?.fullName} photoUrl={b.providerId?.photoUrl} size={46}/><div className="min-w-0"><p className={cn('text-xs', tokens.textMuted)}>{t('Healthcare provider', 'مقدم الرعاية الصحية')}</p><p className="break-words text-sm font-medium">{b.providerId?.fullName || '—'}</p></div></div>
+-              <div className={cn('flex flex-wrap items-start justify-between gap-3 rounded-xl p-3 text-sm', tokens.surfaceAlt)}><div className="flex min-w-0 gap-2"><Clock3 aria-hidden="true" size={18} strokeWidth={1.75}/><div><p className={cn('text-xs', tokens.textMuted)}>{t('Appointment · Cairo time','الموعد · توقيت القاهرة')}</p><p className="mt-1 font-medium"><Appointment at={b.scheduledAt}/></p></div></div><div><p className={cn('text-xs', tokens.textMuted)}>{t('Agreed price','السعر المتفق عليه')}</p><p className="mt-1 font-semibold" dir="ltr">{b.priceSnapshot} {b.currencySnapshot || 'EGP'}</p></div></div>
+-              <Link href={`/patient/bookings/${b._id}`} className={cn(buttonVariants({ variant: 'secondary', size: 'md' }), 'mt-auto justify-between')}><span>{t('Booking details','تفاصيل الحجز')}</span><ChevronRight aria-hidden="true" size={17} className="rtl:rotate-180" strokeWidth={1.75}/></Link>
++              <div className="flex min-w-0 items-center gap-3"><ProviderAvatar name={b.providerId?.fullName} photoUrl={b.providerId?.photoUrl} size={46}/><div className="min-w-0"><p className={cn('text-xs', tokens.textMuted)}>{t('healthcareProvider')}</p><p className="break-words text-sm font-medium">{b.providerId?.fullName || '—'}</p></div></div>
++              <div className={cn('flex flex-wrap items-start justify-between gap-3 rounded-xl p-3 text-sm', tokens.surfaceAlt)}><div className="flex min-w-0 gap-2"><Clock3 aria-hidden="true" size={18} strokeWidth={1.75}/><div><p className={cn('text-xs', tokens.textMuted)}>{t('appointmentCairoTime')}</p><p className="mt-1 font-medium"><Appointment at={b.scheduledAt}/></p></div></div><div><p className={cn('text-xs', tokens.textMuted)}>{t('agreedPrice')}</p><p className="mt-1 font-semibold" dir="ltr">{b.priceSnapshot} {b.currencySnapshot || 'EGP'}</p></div></div>
++              <Link href={`/patient/bookings/${b._id}`} className={cn(buttonVariants({ variant: 'secondary', size: 'md' }), 'mt-auto justify-between')}><span>{t('bookingDetails')}</span><ChevronRight aria-hidden="true" size={17} className="rtl:rotate-180" strokeWidth={1.75}/></Link>
+             </li>
+           ))}
+         </ul>
+diff --git a/src/features/booking/components/PatientOffers.jsx b/src/features/booking/components/PatientOffers.jsx
+index 561126a..3036a87 100644
+--- a/src/features/booking/components/PatientOffers.jsx
++++ b/src/features/booking/components/PatientOffers.jsx
+@@ -19,19 +19,19 @@ export function PatientOffers({ request }) {
+   const mutation = useMutation({ mutationFn: offerId => requestsApi.select(request.id, offerId), onSuccess: data => { setConfirmed(data.booking?._id || data.booking?.id); setChoice(null); }, onSettled: () => { qc.invalidateQueries({ queryKey: patientRequestKeys.all }); qc.invalidateQueries({ queryKey: ['booking'] }); qc.invalidateQueries({ queryKey: ['patient'] }); } });
+   const open = query.data?.request?.status === 'open' && request.status === 'open' && !confirmed && (!request.expiresAt || new Date(request.expiresAt) > new Date());
+   return <div className="space-y-3">
+-    <Button size="sm" variant="secondary" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? t('Hide offers','إخفاء العروض') : t('Review provider offers','مراجعة عروض مقدمي الخدمة')} ({request.offersCount || 0})</Button>
+-    {confirmed && <Alert tone="success">{t('Booking confirmed.','تم تأكيد الحجز.')} <Link className="underline" href={`/patient/bookings/${confirmed}`}>{t('View booking','عرض الحجز')}</Link></Alert>}
++    <Button size="sm" variant="secondary" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? t('hideOffers') : t('reviewProviderOffers')} ({request.offersCount || 0})</Button>
++    {confirmed && <Alert tone="success">{t('bookingConfirmed')} <Link className="underline" href={`/patient/bookings/${confirmed}`}>{t('viewBooking')}</Link></Alert>}
+     {expanded && <BookingQueryState query={query} empty={!query.data?.offers?.length}>
+       <div className="grid gap-3 sm:grid-cols-2">{query.data?.offers?.map(offer => <article className={cardClass} key={offer.id}>
+-        <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-3"><ProviderAvatar name={offer.provider?.fullName} photoUrl={offer.provider?.photoUrl} size={48}/><h3 className="font-semibold">{offer.provider?.fullName || t('Provider','مقدم الخدمة')}</h3></div><BookingStatus status={offer.status} /></div>
+-        <p className="mt-2 text-sm">{offer.provider?.yearsOfExperience ?? '—'} {t('years of experience','سنوات خبرة')} · {t('Rating','التقييم')}: {offer.provider?.ratingAvg ?? '—'} ({offer.provider?.ratingCount ?? 0})</p>
++        <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-3"><ProviderAvatar name={offer.provider?.fullName} photoUrl={offer.provider?.photoUrl} size={48}/><h3 className="font-semibold">{offer.provider?.fullName || t('provider')}</h3></div><BookingStatus status={offer.status} /></div>
++        <p className="mt-2 text-sm">{offer.provider?.yearsOfExperience ?? '—'} {t('yearsOfExperience')} · {t('rating')}: {offer.provider?.ratingAvg ?? '—'} ({offer.provider?.ratingCount ?? 0})</p>
+         {offer.provider?.education?.length > 0 && <ul className="mt-2 space-y-1 text-sm text-content-muted">{offer.provider.education.map((edu,index) => <li key={index}>{[edu.degree,edu.institution,edu.graduationYear].filter(Boolean).join(' · ')}</li>)}</ul>}
+-        {offer.provider?.id && <Link href={`/providers/${offer.provider.id}`} className="mt-2 inline-block text-sm font-semibold underline underline-offset-2">{t('View provider profile','عرض ملف مقدم الخدمة')}</Link>}
+-        <p className="mt-2 font-semibold">{offer.price} EGP · {offer.durationMinutes} {t('min','دقيقة')}</p><p className="text-sm"><Appointment at={offer.availableAt} /> ({t('Cairo time','توقيت القاهرة')})</p>{offer.message && <p className="mt-2 whitespace-pre-wrap break-words text-sm">{offer.message}</p>}
+-        {open && offer.status === 'sent' && new Date(offer.availableAt) > new Date() && <Button size="md" className="mt-3 w-full" disabled={mutation.isPending} onClick={() => { mutation.reset(); setChoice(offer); }}>{t('Select provider','اختيار مقدم الخدمة')}</Button>}
++        {offer.provider?.id && <Link href={`/providers/${offer.provider.id}`} className="mt-2 inline-block text-sm font-semibold underline underline-offset-2">{t('viewProviderProfile')}</Link>}
++        <p className="mt-2 font-semibold">{offer.price} EGP · {offer.durationMinutes} {t('min')}</p><p className="text-sm"><Appointment at={offer.availableAt} /> ({t('cairoTime')})</p>{offer.message && <p className="mt-2 whitespace-pre-wrap break-words text-sm">{offer.message}</p>}
++        {open && offer.status === 'sent' && new Date(offer.availableAt) > new Date() && <Button size="md" className="mt-3 w-full" disabled={mutation.isPending} onClick={() => { mutation.reset(); setChoice(offer); }}>{t('selectProvider')}</Button>}
+       </article>)}</div>
+     </BookingQueryState>}
+-    <Sheet open={Boolean(choice)} onOpenChange={v => { if (!v && !mutation.isPending) setChoice(null); }} title={t('Confirm your booking','تأكيد الحجز')} description={t('Only this provider will be selected. Other pending offers will close.','سيتم اختيار مقدم الخدمة هذا فقط وإغلاق العروض الأخرى.')} closeLabel={t('Close','إغلاق')} footer={<Button loading={mutation.isPending} disabled={!open || !choice} onClick={() => mutation.mutate(choice.id)}>{t('Confirm booking','تأكيد الحجز')}</Button>}>
++    <Sheet open={Boolean(choice)} onOpenChange={v => { if (!v && !mutation.isPending) setChoice(null); }} title={t('confirmYourBooking')} description={t('onlyThisProviderWillBeSelectedOtherPendingOffersWillClose')} closeLabel={t('close')} footer={<Button loading={mutation.isPending} disabled={!open || !choice} onClick={() => mutation.mutate(choice.id)}>{t('confirmBooking')}</Button>}>
+       {choice && <div className="space-y-2"><p className="font-semibold">{choice.provider?.fullName}</p><p>{choice.price} EGP · <Appointment at={choice.availableAt} /></p>{mutation.isError && <Alert tone="error">{mutation.error.message}</Alert>}</div>}
+     </Sheet>
+   </div>;
+diff --git a/src/features/booking/components/ProviderMarketplace.jsx b/src/features/booking/components/ProviderMarketplace.jsx
+index f2b3304..501392f 100644
+--- a/src/features/booking/components/ProviderMarketplace.jsx
++++ b/src/features/booking/components/ProviderMarketplace.jsx
+@@ -15,12 +15,12 @@ function OfferForm({ request, close }) {
+   const mutation = useMutation({ mutationFn: body => bookingApi.apply(request.id, body), onSuccess: () => { qc.invalidateQueries({queryKey:['booking']}); close(); } });
+   const submit = event => { event.preventDefault(); const f = new FormData(event.currentTarget); mutation.mutate({ price: Number(f.get('price')), availableDate:f.get('date'), availableTime:f.get('time'), durationMinutes:Number(f.get('duration')), message:f.get('message') }); };
+   return <form className="space-y-3" onSubmit={submit}>
+-    <label className="block text-sm">{t('Price (EGP)','السعر (ج.م)')}<Input name="price" type="number" min={Math.max(0.01, request.minPriceSnapshot || 0)} step="0.01" defaultValue={request.minPriceSnapshot || ''} required /></label>
+-    <div className="grid grid-cols-2 gap-2"><label className="block text-sm">{t('Date','التاريخ')}<Input name="date" type="date" required /></label><label className="block text-sm">{t('Time (Cairo)','الوقت (القاهرة)')}<Input name="time" type="time" required /></label></div>
+-    <label className="block text-sm">{t('Duration (minutes)','المدة (دقائق)')}<Input name="duration" type="number" min={15} step={1} required /></label>
+-    <label className="block text-sm">{t('Message (optional)','رسالة (اختياري)')}<Textarea name="message" maxLength={2000} /></label>
++    <label className="block text-sm">{t('priceEgp')}<Input name="price" type="number" min={Math.max(0.01, request.minPriceSnapshot || 0)} step="0.01" defaultValue={request.minPriceSnapshot || ''} required /></label>
++    <div className="grid grid-cols-2 gap-2"><label className="block text-sm">{t('date')}<Input name="date" type="date" required /></label><label className="block text-sm">{t('timeCairo')}<Input name="time" type="time" required /></label></div>
++    <label className="block text-sm">{t('durationMinutes')}<Input name="duration" type="number" min={15} step={1} required /></label>
++    <label className="block text-sm">{t('messageOptional')}<Textarea name="message" maxLength={2000} /></label>
+     {mutation.isError && <Alert tone="error">{mutation.error.message}</Alert>}
+-    <Button type="submit" loading={mutation.isPending}>{t('Send offer','إرسال العرض')}</Button>
++    <Button type="submit" loading={mutation.isPending}>{t('sendOffer')}</Button>
+   </form>;
+ }
+ export function ProviderMarketplace() {
+@@ -29,16 +29,16 @@ export function ProviderMarketplace() {
+   const feed = useQuery({ queryKey:['booking','feed',page], queryFn: () => bookingApi.feed({page}), enabled:approved && tab === 'feed', refetchInterval:20000 });
+   const applications = useQuery({ queryKey:['booking','applications',page], queryFn: () => bookingApi.applications({page}), enabled:tab === 'applications', refetchInterval:20000 });
+   const q = tab === 'feed' ? feed : applications; const items = tab === 'feed' ? q.data?.requests : q.data?.applications;
+-  return <section className="space-y-4"><header><h1 className="text-2xl font-semibold">{t('Patient requests','طلبات المرضى')}</h1><p className="text-sm">{t('Apply to matching requests and follow your submitted offers.','قدّم عروضًا على الطلبات المناسبة وتابع حالة عروضك.')}</p></header>
+-    <Link href="/provider/notifications" className={buttonVariants({variant:'secondary',size:'sm'})}>{t('Notifications','الإشعارات')}</Link>
+-    <div className="flex flex-wrap gap-2">{[['feed',t('Available requests','الطلبات المتاحة')],['applications',t('My offers','عروضي')]].map(([key,label]) => <Button key={key} size="md" variant={tab===key?'primary':'secondary'} aria-pressed={tab===key} onClick={() => {setTab(key);setPage(1);}}>{label}</Button>)}</div>
+-    {tab === 'feed' && (profile.isPending || profile.isError || !approved) ? <BookingQueryState query={profile}><Alert tone="info">{t('Provider approval is required to apply.','يجب اعتماد مقدم الخدمة لتقديم العروض.')}</Alert></BookingQueryState> : <BookingQueryState query={q} empty={!items?.length}>
++  return <section className="space-y-4"><header><h1 className="text-2xl font-semibold">{t('patientRequests')}</h1><p className="text-sm">{t('applyToMatchingRequestsAndFollowYourSubmittedOffers')}</p></header>
++    <Link href="/provider/notifications" className={buttonVariants({variant:'secondary',size:'sm'})}>{t('notifications')}</Link>
++    <div className="flex flex-wrap gap-2">{[['feed',t('availableRequests')],['applications',t('myOffers')]].map(([key,label]) => <Button key={key} size="md" variant={tab===key?'primary':'secondary'} aria-pressed={tab===key} onClick={() => {setTab(key);setPage(1);}}>{label}</Button>)}</div>
++    {tab === 'feed' && (profile.isPending || profile.isError || !approved) ? <BookingQueryState query={profile}><Alert tone="info">{t('providerApprovalIsRequiredToApply')}</Alert></BookingQueryState> : <BookingQueryState query={q} empty={!items?.length}>
+       <div className="grid gap-3 xl:grid-cols-2">{items?.map(item => <article className={cardClass} key={item.id}>
+         <div className="flex items-start justify-between gap-2"><h2 className="font-semibold"><ServiceLabel service={item.service} /></h2>{item.status && <BookingStatus status={item.status} />}</div>
+         <p className="mt-1 text-sm">{item.governorate || item.request?.governorate || '—'} · {item.city || item.request?.city || '—'}</p>
+-        {tab==='feed' ? <><p className="mt-2 whitespace-pre-wrap break-words text-sm">{item.description}</p><p className="mt-2 text-sm">{t('Preferred','الموعد المفضل')}: <Appointment at={item.preferredTime?.from} /></p><p>{t('Budget','الميزانية')}: {item.budget ?? '—'} EGP · {t('Offers','العروض')}: {item.offersCount || 0}</p><Button className="mt-3" size="md" onClick={() => setChoice(item)}>{t('Apply with offer','تقديم عرض')}</Button></> : <><p className="mt-2 font-semibold">{item.price} EGP · {item.durationMinutes} {t('min','دقيقة')}</p><p><Appointment at={item.availableAt} /></p>{item.message && <p className="break-words">{item.message}</p>}</>}
++        {tab==='feed' ? <><p className="mt-2 whitespace-pre-wrap break-words text-sm">{item.description}</p><p className="mt-2 text-sm">{t('preferred')}: <Appointment at={item.preferredTime?.from} /></p><p>{t('budget')}: {item.budget ?? '—'} EGP · {t('offers')}: {item.offersCount || 0}</p><Button className="mt-3" size="md" onClick={() => setChoice(item)}>{t('applyWithOffer')}</Button></> : <><p className="mt-2 font-semibold">{item.price} EGP · {item.durationMinutes} {t('min')}</p><p><Appointment at={item.availableAt} /></p>{item.message && <p className="break-words">{item.message}</p>}</>}
+       </article>)}</div><Pager page={page} setPage={setPage} pagination={q.data?.pagination} />
+     </BookingQueryState>}
+-    <Sheet open={Boolean(choice)} onOpenChange={open => {if(!open)setChoice(null);}} title={t('Send an appointment offer','تقديم عرض موعد')} description={t('The patient may select one provider. This does not confirm a booking.','يختار المريض مقدم خدمة واحدًا. تقديم العرض لا يعني تأكيد الحجز.')} closeLabel={t('Close','إغلاق')}>{choice && <OfferForm key={choice.id} request={choice} close={() => {setChoice(null);setTab('applications');setPage(1);}} />}</Sheet>
++    <Sheet open={Boolean(choice)} onOpenChange={open => {if(!open)setChoice(null);}} title={t('sendAnAppointmentOffer')} description={t('thePatientMaySelectOneProviderThisDoesNotConfirmABooking')} closeLabel={t('close')}>{choice && <OfferForm key={choice.id} request={choice} close={() => {setChoice(null);setTab('applications');setPage(1);}} />}</Sheet>
+   </section>;
+ }
+diff --git a/src/features/patient-profile/pages/PatientVerificationPage.jsx b/src/features/patient-profile/pages/PatientVerificationPage.jsx
+index 5a00962..324a1ef 100644
+--- a/src/features/patient-profile/pages/PatientVerificationPage.jsx
++++ b/src/features/patient-profile/pages/PatientVerificationPage.jsx
+@@ -1,8 +1,9 @@
+ 'use client';
+ 
+ import { useState } from 'react';
+-import { useTranslations } from 'next-intl';
+-import { useRouter } from 'next/navigation';
++import { useLocale, useTranslations } from 'next-intl';
++import { useRouter } from '@/i18n/navigation';
++import { PATIENT_ROUTES } from '@/features/patient/constants/routes';
+ import { CheckCircle, AlertCircle, Clock, XCircle, ArrowLeft } from 'lucide-react';
+ import { Alert } from '@/components/ui/Alert';
+ import { Button } from '@/components/ui/Button';
+@@ -18,6 +19,7 @@ import { IdentityVerificationForm } from '../components/IdentityVerificationForm
+  * Route: /[locale]/patient/verification
+  */
+ export function PatientVerificationPage() {
++  const locale = useLocale();
+   const t = useTranslations('patient.verification');
+   const tProfile = useTranslations('patient.profile');
+   const router = useRouter();
+@@ -97,10 +99,10 @@ export function PatientVerificationPage() {
+       {/* Back Button */}
+       <Button
+         variant="ghost"
+-        onClick={() => router.back()}
+-        className="mb-4 -ml-2"
++        onClick={() => router.push(PATIENT_ROUTES.profile)}
++        className="mb-4 -ms-2"
+       >
+-        <ArrowLeft className="size-4 mr-2" />
++        <ArrowLeft className="size-4 me-2 rtl:rotate-180" />
+         {tProfile('actions.backToProfile')}
+       </Button>
+ 
+@@ -163,7 +165,8 @@ export function PatientVerificationPage() {
+             {/* Latest Submission Date */}
+             {latestSubmission && (
+               <p className={cn('text-xs mt-2', tokens.textMuted)}>
+-                {t('submittedOn')}: {new Date(latestSubmission.submittedAt).toLocaleDateString('en-US', {
++                {t('submittedOn')}: {new Date(latestSubmission.submittedAt).toLocaleString(locale, {
++                  timeZone: 'Africa/Cairo',
+                   year: 'numeric',
+                   month: 'long',
+                   day: 'numeric',
+@@ -308,7 +311,8 @@ export function PatientVerificationPage() {
+                     </div>
+ 
+                     <p className={cn('text-xs', tokens.textMuted)}>
+-                      {new Date(submission.submittedAt).toLocaleDateString('en-US', {
++                      {new Date(submission.submittedAt).toLocaleString(locale, {
++                        timeZone: 'Africa/Cairo',
+                         year: 'numeric',
+                         month: 'long',
+                         day: 'numeric',
+@@ -347,7 +351,7 @@ export function PatientVerificationPage() {
+             <summary className={cn('cursor-pointer text-sm font-semibold list-none', tokens.text)}>
+               {t('help.whyVerify.question')}
+             </summary>
+-            <p className={cn('text-sm mt-2 pl-4', tokens.textSecondary)}>
++            <p className={cn('text-sm mt-2 ps-4', tokens.textSecondary)}>
+               {t('help.whyVerify.answer')}
+             </p>
+           </details>
+@@ -356,7 +360,7 @@ export function PatientVerificationPage() {
+             <summary className={cn('cursor-pointer text-sm font-semibold list-none', tokens.text)}>
+               {t('help.howLong.question')}
+             </summary>
+-            <p className={cn('text-sm mt-2 pl-4', tokens.textSecondary)}>
++            <p className={cn('text-sm mt-2 ps-4', tokens.textSecondary)}>
+               {t('help.howLong.answer')}
+             </p>
+           </details>
+@@ -365,7 +369,7 @@ export function PatientVerificationPage() {
+             <summary className={cn('cursor-pointer text-sm font-semibold list-none', tokens.text)}>
+               {t('help.whatHappens.question')}
+             </summary>
+-            <p className={cn('text-sm mt-2 pl-4', tokens.textSecondary)}>
++            <p className={cn('text-sm mt-2 ps-4', tokens.textSecondary)}>
+               {t('help.whatHappens.answer')}
+             </p>
+           </details>
+diff --git a/src/features/patient/components/shell/PatientAccountMenu.jsx b/src/features/patient/components/shell/PatientAccountMenu.jsx
+index f8e2f19..ed0b603 100644
+--- a/src/features/patient/components/shell/PatientAccountMenu.jsx
++++ b/src/features/patient/components/shell/PatientAccountMenu.jsx
+@@ -1,6 +1,6 @@
+ 'use client';
+ 
+-import { Languages, LogOut, Moon, Sun } from 'lucide-react';
++import { Languages, LogOut, Monitor, Moon, Sun } from 'lucide-react';
+ import { useTranslations } from 'next-intl';
+ import { DropdownMenu } from 'radix-ui';
+ import { tokens } from '@/components/ui/tokens';
+@@ -23,7 +23,7 @@ export function PatientAccountMenu({ side = 'bottom', align = 'end', withLabel =
+   const tc = useTranslations('common');
+   const user = usePatientSession();
+   const logout = useLogout();
+-  const { resolvedTheme, toggle: toggleTheme } = useSmoothTheme();
++  const { resolvedTheme, toggle: toggleTheme, useSystem } = useSmoothTheme();
+   const { next: nextLocale, switchLocale } = useSmoothLocale();
+   const mounted = useMounted();
+ 
+@@ -87,6 +87,11 @@ export function PatientAccountMenu({ side = 'bottom', align = 'end', withLabel =
+             {isDark ? tc('theme.toLight') : tc('theme.toDark')}
+           </DropdownMenu.Item>
+ 
++          <DropdownMenu.Item className={itemClass} onSelect={useSystem}>
++            <Monitor aria-hidden="true" className="size-4" strokeWidth={1.75} />
++            {tc('theme.system')}
++          </DropdownMenu.Item>
++
+           <DropdownMenu.Item className={itemClass} onSelect={switchLocale}>
+             <Languages aria-hidden="true" className="size-4" strokeWidth={1.75} />
+             <span lang={nextLocale}>{tc('language.switchTo')}</span>
+diff --git a/src/features/patient/components/shell/PatientLocaleProvider.jsx b/src/features/patient/components/shell/PatientLocaleProvider.jsx
+index a08a2b6..c8b6f6d 100644
+--- a/src/features/patient/components/shell/PatientLocaleProvider.jsx
++++ b/src/features/patient/components/shell/PatientLocaleProvider.jsx
+@@ -1,6 +1,7 @@
+ 'use client';
+ 
+ import { NextIntlClientProvider } from 'next-intl';
++import { Direction } from 'radix-ui';
+ import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+ import { withViewTransition } from '../../lib/viewTransition';
+ 
+@@ -44,7 +45,7 @@ export function PatientLocaleProvider({ initialLocale, bundles, children }) {
+   return (
+     <LocaleSwitchContext.Provider value={value}>
+       <NextIntlClientProvider locale={locale} messages={bundles[locale]} timeZone="Africa/Cairo">
+-        {children}
++        <Direction.Provider dir={locale === 'ar' ? 'rtl' : 'ltr'}>{children}</Direction.Provider>
+       </NextIntlClientProvider>
+     </LocaleSwitchContext.Provider>
+   );
+diff --git a/src/features/patient/components/shell/PatientShell.jsx b/src/features/patient/components/shell/PatientShell.jsx
+index ad8ef17..6a66720 100644
+--- a/src/features/patient/components/shell/PatientShell.jsx
++++ b/src/features/patient/components/shell/PatientShell.jsx
+@@ -39,48 +39,50 @@ function CalmReset() {
+  * PatientLocaleProvider is rendered here — inside this Client Component — rather than in the Server
+  * Component layout. This guarantees that LocaleSwitchContext is available to every consumer in the
+  * tree, including components passed via {children} from the server (e.g. DashboardHeader →
+- * PatientAccountMenu, PatientQuickToggles → LanguageSwitch). When a Server Component renders a
+- * Client Component and passes {children} through it, those children are pre-serialised on the server
+- * and do not automatically inherit context from a provider that was also rendered by the server
+- * layout. By moving PatientLocaleProvider inside this Client Component, all three subtrees —
+- * PatientSidebar, MobileTopBar, and {children} — are genuine React descendants of the same
+- * context provider instance.
++ * PatientAccountMenu, PatientQuickToggles → LanguageSwitch). PatientShellContent owns all translation hooks, so they run beneath the provider.
++ * The sidebar, top bar, and page content inherit the same active client locale.
+  */
+ export function PatientShell({ user, initialLocale, bundles, children }) {
+   useSmoothWheel();
+   usePauseOnScroll();
+-  const t = useTranslations("patient.nav");
+-
+   return (
+     <PatientLocaleProvider initialLocale={initialLocale} bundles={bundles}>
+-      <PatientSessionProvider user={user}>
+-        <div className="patient-area">
+-          <ScrollFade />
+-          <CalmReset />
+-          <a
+-            href="#main"
+-            className={cn(
+-              "sr-only z-50 rounded-lg px-4 py-2 text-sm font-semibold focus:not-sr-only focus:fixed focus:start-4 focus:top-4",
+-              tokens.inkButton,
+-            )}
+-          >
+-            {t("skip")}
+-          </a>
+-          <div className="flex min-h-dvh">
+-            <PatientSidebar />
+-            <div className="flex min-w-0 flex-1 flex-col">
+-              <MobileTopBar />
+-              <main
+-                id="main"
+-                tabIndex={-1}
+-                className="mx-auto w-full max-w-[1920px] flex-1 px-4 pt-4 pb-6 outline-none lg:pt-4 lg:pb-4"
+-              >
+-                {children}
+-              </main>
+-            </div>
++      <PatientShellContent user={user}>{children}</PatientShellContent>
++    </PatientLocaleProvider>
++  );
++}
++
++// Hooks must execute below the provider, not in the component that returns it.
++function PatientShellContent({ user, children }) {
++  const t = useTranslations("patient.nav");
++  return (
++    <PatientSessionProvider user={user}>
++      <div className="patient-area">
++        <ScrollFade />
++        <CalmReset />
++        <a
++          href="#main"
++          className={cn(
++            "sr-only z-50 rounded-lg px-4 py-2 text-sm font-semibold focus:not-sr-only focus:fixed focus:start-4 focus:top-4",
++            tokens.inkButton,
++          )}
++        >
++          {t("skip")}
++        </a>
++        <div className="flex min-h-dvh">
++          <PatientSidebar />
++          <div className="flex min-w-0 flex-1 flex-col">
++            <MobileTopBar />
++            <main
++              id="main"
++              tabIndex={-1}
++              className="mx-auto w-full max-w-[1920px] flex-1 px-4 pt-4 pb-6 outline-none lg:pt-4 lg:pb-4"
++            >
++              {children}
++            </main>
+           </div>
+         </div>
+-      </PatientSessionProvider>
+-    </PatientLocaleProvider>
++      </div>
++    </PatientSessionProvider>
+   );
+ }
+diff --git a/src/features/patient/hooks/useSmoothSwitch.js b/src/features/patient/hooks/useSmoothSwitch.js
+index 5479dee..8041d7f 100644
+--- a/src/features/patient/hooks/useSmoothSwitch.js
++++ b/src/features/patient/hooks/useSmoothSwitch.js
+@@ -1,6 +1,6 @@
+ 'use client';
+ 
+-import { useTheme } from 'next-themes';
++import { useTheme } from '@/providers/theme/ThemeProvider';
+ import { useCallback } from 'react';
+ import { useLocaleSwitch } from '../components/shell/PatientLocaleProvider';
+ import { withViewTransition } from '../lib/viewTransition';
+@@ -13,11 +13,11 @@ export function useSmoothTheme() {
+     withViewTransition(() => {
+       // Set the attribute right away so the new picture is already in the new colors.
+       document.documentElement.setAttribute('data-theme', next);
+-      document.documentElement.style.colorScheme = next;
+       setTheme(next);
+     }, 'theme');
+   }, [resolvedTheme, setTheme]);
+-  return { resolvedTheme, toggle };
++  const useSystem = useCallback(() => withViewTransition(() => setTheme('system'), 'theme'), [setTheme]);
++  return { resolvedTheme, toggle, useSystem };
+ }
+ 
+ /**
+diff --git a/src/features/provider/components/applications/ApplicationCard.jsx b/src/features/provider/components/applications/ApplicationCard.jsx
+index 70b060d..a9cb6f0 100644
+--- a/src/features/provider/components/applications/ApplicationCard.jsx
++++ b/src/features/provider/components/applications/ApplicationCard.jsx
+@@ -71,7 +71,7 @@ export function ApplicationCard({ application, className }) {
+         <p className={cn('flex items-center gap-1.5 text-xs', tokens.textSecondary)}>
+           <ClipboardList aria-hidden="true" className="size-4" strokeWidth={1.75} />
+           {t(`assessment.${application.assessment.type}`)}
+-          {application.assessment.status ? ` · ${t(`assessmentStatus.${application.assessment.status}`, { defaultValue: application.assessment.status })}` : ''}
++          {application.assessment.status ? ` · ${t(`assessmentStatus.${application.assessment.status}`)}` : ''}
+         </p>
+       ) : null}
+ 
+diff --git a/src/features/provider/components/applications/ApplicationDetailView.jsx b/src/features/provider/components/applications/ApplicationDetailView.jsx
+index 63a9313..fefa026 100644
+--- a/src/features/provider/components/applications/ApplicationDetailView.jsx
++++ b/src/features/provider/components/applications/ApplicationDetailView.jsx
+@@ -126,7 +126,7 @@ function ApplicationBody({ application }) {
+           <div className="flex flex-wrap items-center justify-between gap-3">
+             <div className="flex flex-wrap items-center gap-2.5">
+               <StatusBadge tone={applicationStatusTone(application.status)}>
+-                {t(`status.${application.status}`, { defaultValue: application.status })}
++                {t(`status.${application.status}`)}
+               </StatusBadge>
+               <span className={cn('rounded-md border px-2 py-0.5 font-mono text-xs', tokens.border, tokens.textSecondary)}>
+                 {t('applicationIdLabel')}: #{application.applicationNumber || String(application.id).slice(-6).toUpperCase()}
+@@ -275,7 +275,7 @@ function ApplicationBody({ application }) {
+ 
+                       <div className="flex flex-wrap items-center gap-2">
+                         <StatusBadge tone={DOC_TONE[doc.state] ?? 'neutral'}>
+-                          {tc(`documentState.${doc.state}`, { defaultValue: doc.state })}
++                          {tc(`documentState.${doc.state}`)}
+                         </StatusBadge>
+                         {isRejected || canReplace ? (
+                           <Button
+@@ -310,7 +310,7 @@ function ApplicationBody({ application }) {
+                                 v{ver.version || 1} · {ver.fileName}
+                                 {ver.rejectionReason ? ` — ${ver.rejectionReason}` : ''}
+                               </span>
+-                              <span>{tc(`documentState.${ver.status}`, { defaultValue: ver.status })}</span>
++                              <span>{tc(`documentState.${ver.status}`)}</span>
+                             </li>
+                           ))}
+                         </ul>
+@@ -344,7 +344,7 @@ function ApplicationBody({ application }) {
+               {application.history.map((entry, index) => (
+                 <li key={index} className="relative">
+                   <span aria-hidden="true" className={cn('absolute -start-[21px] top-1.5 size-2.5 rounded-full', tokens.dotBrand)} />
+-                  <p className={cn('text-sm font-medium', tokens.text)}>{t(`status.${entry.status}`, { defaultValue: entry.status })}</p>
++                  <p className={cn('text-sm font-medium', tokens.text)}>{t(`status.${entry.status}`)}</p>
+                   {entry.at ? (
+                     <p className={cn('text-xs', tokens.textSecondary)}>
+                       {formatDate(entry.at, locale, { day: 'numeric', month: 'long', year: 'numeric' })}
+diff --git a/src/features/provider/components/applications/AssessmentsExamsView.jsx b/src/features/provider/components/applications/AssessmentsExamsView.jsx
+index 192660a..154a24a 100644
+--- a/src/features/provider/components/applications/AssessmentsExamsView.jsx
++++ b/src/features/provider/components/applications/AssessmentsExamsView.jsx
+@@ -98,7 +98,7 @@ export function AssessmentsExamsView() {
+                           {serviceName} — {tp('title')}
+                         </h3>
+                         <p className={cn('mt-1 text-xs', tokens.textSecondary)}>
+-                          {ta(`status.${app.status}`, { defaultValue: app.status })}
++                          {ta(`status.${app.status}`)}
+                           {app.nextExamAt ? ` · ${formatDt(app.nextExamAt)}` : ''}
+                         </p>
+                       </div>
+diff --git a/src/features/provider/components/applications/PracticalExamPanel.jsx b/src/features/provider/components/applications/PracticalExamPanel.jsx
+index 572cc02..00f8f90 100644
+--- a/src/features/provider/components/applications/PracticalExamPanel.jsx
++++ b/src/features/provider/components/applications/PracticalExamPanel.jsx
+@@ -84,11 +84,11 @@ export function PracticalExamPanel({ exam }) {
+             {online ? t('online') : t('offline')}
+           </StatusBadge>
+           <StatusBadge tone={STATUS_TONE[exam.status] ?? 'neutral'}>
+-            {t(`status.${exam.status}`, { defaultValue: exam.status })}
++            {t(`status.${exam.status}`)}
+           </StatusBadge>
+           {exam.result && exam.result !== 'pending' ? (
+             <StatusBadge tone={RESULT_TONE[exam.result] ?? 'neutral'}>
+-              {t(`result.${exam.result}`, { defaultValue: exam.result })}
++              {t(`result.${exam.result}`)}
+             </StatusBadge>
+           ) : null}
+         </div>
+@@ -117,7 +117,7 @@ export function PracticalExamPanel({ exam }) {
+             <div className="space-y-0.5">
+               <p className={cn('flex items-center gap-1.5 text-xs font-medium', tokens.text)}>
+                 <Laptop aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+-                {t('platformLabel')}: {exam.meetingPlatform || 'Online Session'}
++                {t('platformLabel')}: {exam.meetingPlatform || t('onlineSession')}
+               </p>
+               {exam.meetingUrl ? (
+                 <p className="max-w-[380px] truncate text-xs" dir="ltr">
+diff --git a/src/features/provider/components/profile/ProfilePhotoCard.jsx b/src/features/provider/components/profile/ProfilePhotoCard.jsx
+index 20844a7..fc3013e 100644
+--- a/src/features/provider/components/profile/ProfilePhotoCard.jsx
++++ b/src/features/provider/components/profile/ProfilePhotoCard.jsx
+@@ -1,7 +1,7 @@
+ 'use client';
+ 
+ import { useState } from 'react';
+-import { useLocale, useTranslations } from 'next-intl';
++import { useTranslations } from 'next-intl';
+ import { Alert } from '@/components/ui/Alert';
+ import { Button } from '@/components/ui/Button';
+ import { useUploadPhoto } from '../../hooks/useProviderProfile';
+@@ -10,17 +10,16 @@ import { SectionCard } from '../common/SectionCard';
+ import { PhotoPicker } from '../setup/forms/PhotoPicker';
+ 
+ export function ProfilePhotoCard({ profile }) {
+-  const ar = useLocale() === 'ar';
+   const t = useTranslations('provider');
+   const upload = useUploadPhoto();
+   const [file, setFile] = useState(null);
+   const [progress, setProgress] = useState(null);
+   if (!profile?.id) return null;
+-  return <SectionCard title={ar ? 'الصورة الشخصية' : 'Profile photo'} titleId="profile-photo">
+-    <p className="mb-4 text-sm text-content-muted">{ar ? 'تظهر صورتك للمرضى في ملفك وعروضك وحجوزاتك.' : 'Patients see this photo on your profile, offers and bookings.'}</p>
++  return <SectionCard title={t('profile.photo.title')} titleId="profile-photo">
++    <p className="mb-4 text-sm text-content-muted">{t('profile.photo.body')}</p>
+     <PhotoPicker name={profile.fullName} photoUrl={profile.photoUrl} file={file} onFileChange={next => { setFile(next); upload.reset(); }} progress={progress} disabled={upload.isPending}/>
+-    {file && <Button className="mt-4" loading={upload.isPending} onClick={() => upload.mutate({ file, onProgress: setProgress }, { onSuccess: () => setFile(null), onSettled: () => setProgress(null) })}>{ar ? 'حفظ الصورة' : 'Save photo'}</Button>}
++    {file && <Button className="mt-4" loading={upload.isPending} onClick={() => upload.mutate({ file, onProgress: setProgress }, { onSuccess: () => setFile(null), onSettled: () => setProgress(null) })}>{t('profile.photo.save')}</Button>}
+     {upload.isError && <div className="mt-3"><Alert tone="error">{providerErrorMessage(upload.error,t)}</Alert></div>}
+-    {upload.isSuccess && <div className="mt-3" role="status"><Alert tone="success">{ar ? 'تم تحديث الصورة.' : 'Profile photo updated.'}</Alert></div>}
++    {upload.isSuccess && <div className="mt-3" role="status"><Alert tone="success">{t('profile.photo.updated')}</Alert></div>}
+   </SectionCard>;
+ }
+diff --git a/src/features/provider/components/setup/forms/PhotoPicker.jsx b/src/features/provider/components/setup/forms/PhotoPicker.jsx
+index 98f7a8e..65fd9f4 100644
+--- a/src/features/provider/components/setup/forms/PhotoPicker.jsx
++++ b/src/features/provider/components/setup/forms/PhotoPicker.jsx
+@@ -2,7 +2,7 @@
+ 
+ import { useEffect, useRef, useState } from 'react';
+ import { Camera } from 'lucide-react';
+-import { useLocale, useTranslations } from 'next-intl';
++import { useTranslations } from 'next-intl';
+ import { Button } from '@/components/ui/Button';
+ import { tokens } from '@/components/ui/tokens';
+ import { cn } from '@/lib/utils/cn';
+@@ -17,7 +17,6 @@ import { ProviderAvatar } from '../../common/ProviderAvatar';
+ export function PhotoPicker({ name, photoUrl, file, onFileChange, progress, disabled = false }) {
+   const t = useTranslations('provider.profileForm.photo');
+   const tp = useTranslations('provider');
+-  const locale = useLocale();
+   const inputRef = useRef(null);
+   const [preparing, setPreparing] = useState(false);
+   const [error, setError] = useState(null);
+@@ -69,7 +68,7 @@ export function PhotoPicker({ name, photoUrl, file, onFileChange, progress, disa
+           <Camera aria-hidden="true" className="size-4" strokeWidth={1.75} />
+           {hasPhoto ? t('change') : t('add')}
+         </Button>
+-        {file && <Button type="button" variant="ghost" size="sm" disabled={disabled || preparing} onClick={() => { onFileChange(null); setError(null); }}>{locale === 'ar' ? 'إلغاء الاختيار' : 'Cancel selection'}</Button>}
++        {file && <Button type="button" variant="ghost" size="sm" disabled={disabled || preparing} onClick={() => { onFileChange(null); setError(null); }}>{t('cancelSelection')}</Button>}
+         <p className={cn('mt-1.5 text-xs leading-[18px]', error ? tokens.textError : tokens.textMuted)} role={error ? 'alert' : undefined}>
+           {error ?? (file ? t('pending') : t('hint'))}
+         </p>
+diff --git a/src/features/provider/components/shell/AccountMenu.jsx b/src/features/provider/components/shell/AccountMenu.jsx
+index 31ca9d8..076c9e1 100644
+--- a/src/features/provider/components/shell/AccountMenu.jsx
++++ b/src/features/provider/components/shell/AccountMenu.jsx
+@@ -1,8 +1,8 @@
+ 'use client';
+ 
+-import { ChevronsUpDown, ExternalLink, Languages, LogOut, Moon, Sun } from 'lucide-react';
++import { ChevronsUpDown, ExternalLink, Languages, LogOut, Monitor, Moon, Sun } from 'lucide-react';
+ import { useLocale, useTranslations } from 'next-intl';
+-import { useTheme } from 'next-themes';
++import { useTheme } from '@/providers/theme/ThemeProvider';
+ import { DropdownMenu } from 'radix-ui';
+ import { tokens } from '@/components/ui/tokens';
+ import { useLogout } from '@/features/auth/hooks/useAuthMutations';
+@@ -107,6 +107,11 @@ export function AccountMenu({ collapsed = false, variant = 'sidebar' }) {
+             {isDark ? tc('theme.toLight') : tc('theme.toDark')}
+           </DropdownMenu.Item>
+ 
++          <DropdownMenu.Item className={itemClass} onSelect={() => setTheme('system')}>
++            <Monitor aria-hidden="true" className="size-4" strokeWidth={1.75} />
++            {tc('theme.system')}
++          </DropdownMenu.Item>
++
+           <DropdownMenu.Item className={itemClass} onSelect={() => router.replace(pathname, { locale: nextLocale })}>
+             <Languages aria-hidden="true" className="size-4" strokeWidth={1.75} />
+             <span lang={nextLocale}>{tc('language.switchTo')}</span>
+diff --git a/src/features/provider/constants/routes.js b/src/features/provider/constants/routes.js
+index bb1537f..1088b82 100644
+--- a/src/features/provider/constants/routes.js
++++ b/src/features/provider/constants/routes.js
+@@ -7,6 +7,8 @@ export const PROVIDER_ROUTES = Object.freeze({
+   newService: '/provider/services/new',
+   profile: '/provider/profile',
+   documents: '/provider/documents',
++  applications: '/provider/applications',
++  assessments: '/provider/assessments',
+   availability: '/provider/availability',
+ });
+ 
+diff --git a/src/features/provider/lib/catalog.js b/src/features/provider/lib/catalog.js
+index 950a4da..fac6f8d 100644
+--- a/src/features/provider/lib/catalog.js
++++ b/src/features/provider/lib/catalog.js
+@@ -35,12 +35,7 @@ export function coverageText(governorates = [], locale) {
+   return governorates.map((value) => governorateLabel(value, locale)).join(locale === 'ar' ? '، ' : ', ');
+ }
+ 
+-/** i18n key inside provider.catalog.delivery.* */
+-export function deliveryTypeKey(type) {
+-  if (type === 'clinic' || type === 'clinic_visit') return 'clinic';
+-  if (type === 'online' || type === 'teleconsultation') return 'online';
+-  return 'home';
+-}
++export { deliveryTypeKey } from './delivery-type.mjs';
+ 
+ /** i18n key inside provider.catalog.assessment.* */
+ export function assessmentTypeKey(type) {
+diff --git a/src/features/provider/lib/delivery-type.mjs b/src/features/provider/lib/delivery-type.mjs
+new file mode 100644
+index 0000000..1cc5ff6
+--- /dev/null
++++ b/src/features/provider/lib/delivery-type.mjs
+@@ -0,0 +1,7 @@
++/** Keys shared by the patient and provider catalog namespaces. */
++export function deliveryTypeKey(type) {
++  if (type === 'clinic' || type === 'clinic_visit') return 'clinic';
++  if (type === 'online' || type === 'teleconsultation') return 'online';
++  // Preserve the existing catalog contract: home/home_visit and unspecified types use home.
++  return 'home';
++}
+diff --git a/src/features/providers/components/ProviderCard.jsx b/src/features/providers/components/ProviderCard.jsx
+index d0f7fc3..37abcf7 100644
+--- a/src/features/providers/components/ProviderCard.jsx
++++ b/src/features/providers/components/ProviderCard.jsx
+@@ -2,6 +2,7 @@
+ 
+ import { ArrowLeft, ArrowRight, MapPin, Calendar, Check } from 'lucide-react';
+ import { ProviderAvatar } from '@/features/provider/components/common/ProviderAvatar';
++import { useTranslations } from 'next-intl';
+ import { Link } from '@/i18n/navigation';
+ 
+ /**
+@@ -14,15 +15,16 @@ import { Link } from '@/i18n/navigation';
+  * initials are shown only as fallback. Includes staggered entrance animation.
+  */
+ export function ProviderCard({ provider, locale, index = 0 }) {
++  const t = useTranslations('patient.serviceDetail');
+   const ArrowIcon = locale === 'ar' ? ArrowLeft : ArrowRight;
+ 
+   // Get display name from API response
+-  const displayName = provider.fullName || 'Provider';
++  const displayName = provider.fullName || t('providerFallback');
+ 
+   // Get profession label from title object
+   const professionLabel = provider.title
+     ? locale === 'ar' ? provider.title.nameAr : provider.title.nameEn
+-    : 'Healthcare Professional';
++    : t('professionFallback');
+ 
+   // Get first coverage governorate for display
+   const firstGovernorate = provider.coverage?.[0] || '';
+@@ -60,7 +62,7 @@ export function ProviderCard({ provider, locale, index = 0 }) {
+                 {provider.generallyVerified && (
+                   <span className="verified-badge">
+                     <Check size={11} strokeWidth={3.5} />
+-                    {locale === 'ar' ? 'موثّق' : 'Verified'}
++                    {t('verified')}
+                   </span>
+                 )}
+               </div>
+diff --git a/src/features/service-catalog/components/ServiceProvidersView.jsx b/src/features/service-catalog/components/ServiceProvidersView.jsx
+index c62f496..b1d9043 100644
+--- a/src/features/service-catalog/components/ServiceProvidersView.jsx
++++ b/src/features/service-catalog/components/ServiceProvidersView.jsx
+@@ -222,7 +222,7 @@ export function ServiceProvidersView({ serviceId }) {
+     }
+ 
+     if (targetProvider) {
+-      setFormError(locale === 'ar' ? 'الطلب المباشر غير متاح في هذه النسخة. يمكنك إرسال طلب عام.' : 'Direct requests are unavailable in this version. You can submit a public request instead.');
++      setFormError(tf('directUnavailable'));
+       return;
+     }
+ 
+diff --git a/src/features/service-requests/components/PatientRequestsView.jsx b/src/features/service-requests/components/PatientRequestsView.jsx
+index 5e81c8a..9f38c8c 100644
+--- a/src/features/service-requests/components/PatientRequestsView.jsx
++++ b/src/features/service-requests/components/PatientRequestsView.jsx
+@@ -36,7 +36,6 @@ export function PatientRequestsView() {
+   const [cancelId, setCancelId] = useState(null);
+   const [reason, setReason] = useState('');
+   const [page, setPage] = useState(1);
+-  const ar = locale === 'ar';
+ 
+   const query = useMyPatientRequests({ status: statusFilter, page });
+   const cancelMutation = useCancelPatientRequest();
+@@ -122,7 +121,7 @@ export function PatientRequestsView() {
+                         {req.type === 'direct' ? t('directBadge') : t('publicBadge')}
+                       </StatusBadge>
+                       <StatusBadge tone={STATUS_TONE[req.status] ?? 'neutral'}>
+-                        {t(`status.${req.status}`, { defaultValue: req.status })}
++                        {t(`status.${req.status}`)}
+                       </StatusBadge>
+                     </div>
+                     <h2 className={cn('mt-2 text-lg font-semibold', tokens.text)}>{serviceTitle}</h2>
+@@ -169,19 +168,19 @@ export function PatientRequestsView() {
+                   ) : null}
+                 </dl>
+                 {req.type !== 'direct' && <PatientOffers request={req} />}
+-                {req.bookingId && <Link href={`/patient/bookings/${req.bookingId}`} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>{ar ? 'عرض الحجز' : 'View booking'}</Link>}
++                {req.bookingId && <Link href={`/patient/bookings/${req.bookingId}`} className={buttonVariants({ variant: 'secondary', size: 'sm' })}>{t('viewBooking')}</Link>}
+               </li>
+             );
+           })}
+         </ul>
+       )}
+       <div className="flex items-center justify-between gap-2">
+-        <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>{ar ? 'السابق' : 'Previous'}</Button>
++        <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>{t('previous')}</Button>
+         <span>{page}</span>
+-        <Button size="sm" variant="secondary" disabled={page * (query.data?.limit || 20) >= (query.data?.total || 0)} onClick={() => setPage(p => p + 1)}>{ar ? 'التالي' : 'Next'}</Button>
++        <Button size="sm" variant="secondary" disabled={page * (query.data?.limit || 20) >= (query.data?.total || 0)} onClick={() => setPage(p => p + 1)}>{t('next')}</Button>
+       </div>
+-      <Sheet open={Boolean(cancelId)} onOpenChange={open => { if (!open && !cancelMutation.isPending) setCancelId(null); }} title={t('cancelAction')} description={ar ? 'اذكر سبب الإلغاء (٥ أحرف على الأقل).' : 'Enter a cancellation reason (at least 5 characters).'} closeLabel={ar ? 'إغلاق' : 'Close'} footer={<Button loading={cancelMutation.isPending} disabled={reason.trim().length < 5} onClick={() => handleCancel(cancelId)}>{t('cancelAction')}</Button>}>
+-        <Textarea aria-label={ar ? 'سبب الإلغاء' : 'Cancellation reason'} value={reason} onChange={e => setReason(e.target.value)} />
++      <Sheet open={Boolean(cancelId)} onOpenChange={open => { if (!open && !cancelMutation.isPending) setCancelId(null); }} title={t('cancelAction')} description={t('cancelReasonHint')} closeLabel={t('close')} footer={<Button loading={cancelMutation.isPending} disabled={reason.trim().length < 5} onClick={() => handleCancel(cancelId)}>{t('cancelAction')}</Button>}>
++        <Textarea aria-label={t('cancelReason')} value={reason} onChange={e => setReason(e.target.value)} />
+       </Sheet>
+     </div>
+   );
+diff --git a/src/i18n/pick-messages.js b/src/i18n/pick-messages.js
+index 7f64b88..ec5b0eb 100644
+--- a/src/i18n/pick-messages.js
++++ b/src/i18n/pick-messages.js
+@@ -3,5 +3,8 @@
+  * Nested NextIntlClientProvider replaces, not merges, so each layout passes the full set it needs.
+  */
+ export function pickMessages(messages, namespaces) {
+-  return Object.fromEntries(namespaces.filter((namespace) => namespace in messages).map((namespace) => [namespace, messages[namespace]]));
++  return Object.fromEntries(namespaces.map((namespace) => {
++    if (!Object.hasOwn(messages, namespace)) throw new Error(`Missing locale message namespace: ${namespace}`);
++    return [namespace, messages[namespace]];
++  }));
+ }
+diff --git a/src/messages/ar/auth.json b/src/messages/ar/auth.json
+index 8d31ba1..db3040a 100644
+--- a/src/messages/ar/auth.json
++++ b/src/messages/ar/auth.json
+@@ -122,5 +122,17 @@
+     "phoneTaken": "الرقم ده عليه حساب بالفعل. ادخل بالباسورد.",
+     "sessionNotEstablished": "الدخول ماكملش. جرّب تاني.",
+     "googleFailed": "ماقدرناش ندخّلك بـ Google. جرّب تاني."
++  },
++  "verify": {
++    "title": "تحقق من <accent>بريدك الإلكتروني</accent>",
++    "subtitle": "أدخل الرمز المرسل إلى {email}.",
++    "codeLabel": "رمز التحقق",
++    "done": "تم التحقق من بريدك الإلكتروني بنجاح.",
++    "noCode": "لم يصلك الرمز؟",
++    "resendIn": "إعادة الإرسال خلال {time}",
++    "resend": "إعادة إرسال الرمز",
++    "resent": "تم إرسال رمز جديد.",
++    "submit": "تحقق من البريد الإلكتروني",
++    "verifying": "جارٍ التحقق…"
+   }
+ }
+diff --git a/src/messages/ar/common.json b/src/messages/ar/common.json
+index 1b031e9..5c15b9c 100644
+--- a/src/messages/ar/common.json
++++ b/src/messages/ar/common.json
+@@ -7,7 +7,8 @@
+   "loading": "جاري التحميل…",
+   "theme": {
+     "toLight": "التبديل للوضع الفاتح",
+-    "toDark": "التبديل للوضع الغامق"
++    "toDark": "التبديل للوضع الغامق",
++    "system": "استخدام مظهر النظام"
+   },
+   "language": {
+     "switchTo": "English"
+@@ -37,5 +38,98 @@
+     "cta": "الرئيسية",
+     "providerTitle": "الملف ده مش متاح",
+     "providerBody": "ممكن يكون الرابط غلط، أو مقدم الخدمة مش متاح دلوقتي."
++  },
++  "booking": {
++    "bookingConversation": "محادثة الحجز",
++    "hide": "إخفاء",
++    "openChat": "فتح المحادثة",
++    "system": "النظام",
++    "you": "أنت",
++    "otherParticipant": "الطرف الآخر",
++    "noMessagesYet": "لا توجد رسائل بعد.",
++    "message": "رسالة",
++    "send": "إرسال",
++    "thisConversationIsReadOnly": "هذه المحادثة للقراءة فقط.",
++    "notifications": "الإشعارات",
++    "unread": "غير مقروء",
++    "markAsRead": "تحديد كمقروء",
++    "openBooking": "فتح الحجز",
++    "openRequests": "فتح الطلبات",
++    "retry": "إعادة المحاولة",
++    "couldNotLoadData": "تعذر تحميل البيانات.",
++    "nothingToShowYet": "لا توجد بيانات حتى الآن.",
++    "previous": "السابق",
++    "next": "التالي",
++    "myBookings": "حجوزاتي",
++    "bookingDetails": "تفاصيل الحجز",
++    "appointmentInformationAndVisitProgress": "معلومات الموعد وحالة الزيارة.",
++    "assignedHealthcareProvider": "مقدم الرعاية المعين",
++    "yearsOfExperience": "سنوات خبرة",
++    "viewProfile": "عرض الملف الشخصي",
++    "appointmentCairoTime": "الموعد · توقيت القاهرة",
++    "expectedDuration": "المدة المتوقعة",
++    "minutes": "دقيقة",
++    "agreedPrice": "السعر المتفق عليه",
++    "visitAddress": "عنوان الزيارة",
++    "cancellationReason": "سبب الإلغاء",
++    "activeUpcoming": "الحالية والقادمة",
++    "history": "السجل",
++    "allBookings": "كل الحجوزات",
++    "manageYourHomeHealthcareAppointmentsFollowVisitProgressAndReviewYourBookingHistory": "تابع مواعيد الرعاية الصحية المنزلية وحالة الزيارات وسجل الحجوزات.",
++    "refresh": "تحديث",
++    "filterBookings": "تصفية الحجوزات",
++    "healthcareProvider": "مقدم الرعاية الصحية",
++    "hideOffers": "إخفاء العروض",
++    "reviewProviderOffers": "مراجعة عروض مقدمي الخدمة",
++    "bookingConfirmed": "تم تأكيد الحجز.",
++    "viewBooking": "عرض الحجز",
++    "provider": "مقدم الخدمة",
++    "rating": "التقييم",
++    "viewProviderProfile": "عرض ملف مقدم الخدمة",
++    "min": "دقيقة",
++    "cairoTime": "توقيت القاهرة",
++    "selectProvider": "اختيار مقدم الخدمة",
++    "confirmYourBooking": "تأكيد الحجز",
++    "onlyThisProviderWillBeSelectedOtherPendingOffersWillClose": "سيتم اختيار مقدم الخدمة هذا فقط وإغلاق العروض الأخرى.",
++    "close": "إغلاق",
++    "confirmBooking": "تأكيد الحجز",
++    "priceEgp": "السعر (ج.م)",
++    "date": "التاريخ",
++    "timeCairo": "الوقت (القاهرة)",
++    "durationMinutes": "المدة (دقائق)",
++    "messageOptional": "رسالة (اختياري)",
++    "sendOffer": "إرسال العرض",
++    "patientRequests": "طلبات المرضى",
++    "applyToMatchingRequestsAndFollowYourSubmittedOffers": "قدّم عروضًا على الطلبات المناسبة وتابع حالة عروضك.",
++    "availableRequests": "الطلبات المتاحة",
++    "myOffers": "عروضي",
++    "providerApprovalIsRequiredToApply": "يجب اعتماد مقدم الخدمة لتقديم العروض.",
++    "preferred": "الموعد المفضل",
++    "budget": "الميزانية",
++    "offers": "العروض",
++    "applyWithOffer": "تقديم عرض",
++    "sendAnAppointmentOffer": "تقديم عرض موعد",
++    "thePatientMaySelectOneProviderThisDoesNotConfirmABooking": "يختار المريض مقدم خدمة واحدًا. تقديم العرض لا يعني تأكيد الحجز.",
++    "status": {
++      "open": "مفتوح",
++      "assigned": "تم الاختيار",
++      "sent": "بانتظار الاختيار",
++      "accepted": "مقبول",
++      "closed": "لم يتم الاختيار / مغلق",
++      "rejected": "مرفوض",
++      "withdrawn": "مسحوب",
++      "locked": "مغلق",
++      "confirmed": "مؤكد",
++      "upcoming": "قادم",
++      "pending_provider": "بانتظار مقدم الخدمة",
++      "provider_on_the_way": "في الطريق",
++      "arrived": "وصل",
++      "in_progress": "قيد التنفيذ",
++      "completed": "مكتمل",
++      "cancelled": "ملغي",
++      "provider_rejected": "رفض مقدم الخدمة",
++      "expired": "منتهي",
++      "declined": "مرفوض"
++    }
+   }
+ }
+diff --git a/src/messages/ar/patient.json b/src/messages/ar/patient.json
+index f76914e..186c0b8 100644
+--- a/src/messages/ar/patient.json
++++ b/src/messages/ar/patient.json
+@@ -111,7 +111,61 @@
+   },
+   "profile": {
+     "title": "بياناتك الشخصية",
+-    "body": "أكمل بياناتك الشخصية عشان تقدر تبعت طلبات رعاية."
++    "subtitle": "أكمل معلوماتك الشخصية وتحقق من هويتك عشان تقدر تحجز الخدمات.",
++    "profileLocked": "بياناتك اتقفلت لأن هويتك اتتحقق منها. ما تقدرش تغير اسمك أو تاريخ ميلادك.",
++    "verificationCard": {
++      "title": "التحقق من الهوية",
++      "verified": "تم التحقق من هويتك",
++      "pending": "الهوية بانتظار المراجعة",
++      "rejected": "تم رفض التحقق من الهوية",
++      "notStarted": "أكمل التحقق لحجز الخدمات"
++    },
++    "sections": {
++      "personalInfo": "المعلومات الشخصية"
++    },
++    "fields": {
++      "fullName": "الاسم كاملا",
++      "dateOfBirth": "تاريخ الميلاد",
++      "gender": "النوع",
++      "governorate": "المحافظة",
++      "city": "المدينة",
++      "address": "العنوان"
++    },
++    "placeholders": {
++      "fullName": "اكتب اسمك كاملا",
++      "address": "اكتب عنوانك"
++    },
++    "selectGender": "اختار النوع",
++    "noCitiesAvailable": "مفيش مدن متاحة للمحافظة المختارة.",
++    "genders": {
++      "male": "ذكر",
++      "female": "أنثى"
++    },
++    "actions": {
++      "saveProfile": "احفظ البيانات",
++      "cancel": "إلغاء",
++      "backToProfile": "رجوع للملف الشخصي"
++    },
++    "completeness": {
++      "title": "اكتمال البيانات",
++      "complete": "مكتملة",
++      "missing": "بيانات ناقصة"
++    },
++    "identity": {
++      "verified": "الهوية متحقق منها",
++      "pending": "الهوية بانتظار المراجعة",
++      "rejected": "الهوية مرفوضة"
++    },
++    "messages": {
++      "profileUpdated": "تم تحديث بياناتك بنجاح.",
++      "updateError": "فشل تحديث البيانات. جرب تاني.",
++      "profileIncomplete": "أكمل بياناتك الشخصية (الاسم وتاريخ الميلاد) الأول قبل إرسال التحقق من الهوية.",
++      "verificationSubmitted": "تم إرسال طلب التحقق من هويتك. سنراجعه قريبًا.",
++      "verificationError": "فشل إرسال التحقق من هويتك. جرب تاني.",
++      "notEligible": "بياناتك ناقصة. أكمل كل الحقول المطلوبة عشان تقدر تحجز الخدمات.",
++      "eligibleToBook": "بياناتك كاملة وهويتك متحقق منها. تقدر تحجز الخدمات."
++    },
++    "body": "أدر بياناتك الشخصية وتحقق من هويتك."
+   },
+   "errors": {
+     "load": "معرفناش نحمّل البيانات.",
+@@ -165,8 +219,11 @@
+     "delivery": {
+       "home_visit": "زيارة منزلية",
+       "clinic": "عيادة",
+-      "online": "أونلاين"
+-    }
++      "online": "أونلاين",
++      "home": "زيارة منزلية"
++    },
++    "emptyFilterBody": "لا توجد خدمات مطابقة للفلاتر. جرّب تعديلها.",
++    "providersCount": "{count} مقدم خدمة"
+   },
+   "serviceDetail": {
+     "backToCatalog": "رجوع للخدمات",
+@@ -204,7 +261,12 @@
+     "providerPage": "الصفحة {page} من {totalPages}",
+     "verifiedBadgeLabel": "مقدم معتمد",
+     "loginRequiredTitle": "سجل الدخول عشان تبعت طلب",
+-    "loginRequiredBody": "محتاج حساب مريض عشان تبعت طلب رعاية."
++    "loginRequiredBody": "محتاج حساب مريض عشان تبعت طلب رعاية.",
++    "clearFilters": "مسح الفلاتر",
++    "errorLoading": "تعذر تحميل مقدمي الخدمة.",
++    "providerFallback": "مقدم الخدمة",
++    "professionFallback": "متخصص رعاية صحية",
++    "verified": "موثّق"
+   },
+   "requestForm": {
+     "openTitle": "انشر طلب مفتوح",
+@@ -235,7 +297,8 @@
+     "notesPlaceholder": "أي تفاصيل إضافية للمقدم",
+     "validationBudget": "الميزانية لازم تكون على الأقل {min} جنيه",
+     "validationRequired": "من فضلك املا كل الحقول المطلوبة (العنوان والتاريخ والوقت).",
+-    "validationDescription": "من فضلك اوصف الرعاية المطلوبة (على الأقل 10 حروف)."
++    "validationDescription": "من فضلك اوصف الرعاية المطلوبة (على الأقل 10 حروف).",
++    "directUnavailable": "الطلب المباشر غير متاح في هذه النسخة. يمكنك إرسال طلب عام."
+   },
+   "requests": {
+     "title": "طلبات الرعاية",
+@@ -260,64 +323,15 @@
+       "completed": "مكتمل",
+       "cancelled": "ملغي",
+       "expired": "منتهي",
+-      "rejected": "مرفوض"
+-    }
+-  },
+-  "profile": {
+-    "title": "بياناتك الشخصية",
+-    "subtitle": "أكمل معلوماتك الشخصية وتحقق من هويتك عشان تقدر تحجز الخدمات.",
+-    "profileLocked": "بياناتك اتقفلت لأن هويتك اتتحقق منها. ما تقدرش تغير اسمك أو تاريخ ميلادك.",
+-    "verificationCard": {
+-      "title": "التحقق من الهوية",
+-      "verified": "تم التحقق من هويتك",
+-      "pending": "الهوية بانتظار المراجعة",
+-      "rejected": "تم رفض التحقق من الهوية",
+-      "notStarted": "أكمل التحقق لحجز الخدمات"
+-    },
+-    "sections": {
+-      "personalInfo": "المعلومات الشخصية"
+-    },
+-    "fields": {
+-      "fullName": "الاسم كاملا",
+-      "dateOfBirth": "تاريخ الميلاد",
+-      "gender": "النوع",
+-      "governorate": "المحافظة",
+-      "city": "المدينة",
+-      "address": "العنوان"
+-    },
+-    "placeholders": {
+-      "fullName": "اكتب اسمك كاملا",
+-      "address": "اكتب عنوانك"
++      "rejected": "مرفوض",
++      "declined": "مرفوض"
+     },
+-    "selectGender": "اختار النوع",
+-    "noCitiesAvailable": "مفيش مدن متاحة للمحافظة المختارة.",
+-    "genders": {
+-      "male": "ذكر",
+-      "female": "أنثى"
+-    },
+-    "actions": {
+-      "saveProfile": "احفظ البيانات",
+-      "cancel": "إلغاء"
+-    },
+-    "completeness": {
+-      "title": "اكتمال البيانات",
+-      "complete": "مكتملة",
+-      "missing": "بيانات ناقصة"
+-    },
+-    "identity": {
+-      "verified": "الهوية متحقق منها",
+-      "pending": "الهوية بانتظار المراجعة",
+-      "rejected": "الهوية مرفوضة"
+-    },
+-    "messages": {
+-      "profileUpdated": "تم تحديث بياناتك بنجاح.",
+-      "updateError": "فشل تحديث البيانات. جرب تاني.",
+-      "profileIncomplete": "أكمل بياناتك الشخصية (الاسم وتاريخ الميلاد) الأول قبل إرسال التحقق من الهوية.",
+-      "verificationSubmitted": "تم إرسال طلب التحقق من هويتك. سنراجعه قريبًا.",
+-      "verificationError": "فشل إرسال التحقق من هويتك. جرب تاني.",
+-      "notEligible": "بياناتك ناقصة. أكمل كل الحقول المطلوبة عشان تقدر تحجز الخدمات.",
+-      "eligibleToBook": "بياناتك كاملة وهويتك متحقق منها. تقدر تحجز الخدمات."
+-    }
++    "viewBooking": "عرض الحجز",
++    "previous": "السابق",
++    "next": "التالي",
++    "cancelReasonHint": "اذكر سبب الإلغاء (٥ أحرف على الأقل).",
++    "close": "إغلاق",
++    "cancelReason": "سبب الإلغاء"
+   },
+   "verification": {
+     "title": "التحقق من الهوية",
+diff --git a/src/messages/ar/provider.json b/src/messages/ar/provider.json
+index 44f8fcc..db2fad8 100644
+--- a/src/messages/ar/provider.json
++++ b/src/messages/ar/provider.json
+@@ -317,7 +317,8 @@
+       "hint": "صورة واضحة لوشك وخلفية فاتحة. هتظهر على بطاقتك.",
+       "pending": "الصورة هتترفع لما تحفظ.",
+       "unavailable": "اتحفظت بياناتك، بس رفع الصور لسه مش شغال.",
+-      "failed": "اتحفظت بياناتك، بس الصورة ماترفعتش. جرّب تاني."
++      "failed": "اتحفظت بياناتك، بس الصورة ماترفعتش. جرّب تاني.",
++      "cancelSelection": "إلغاء الاختيار"
+     },
+     "education": {
+       "legend": "الشهادات والكورسات",
+@@ -680,6 +681,12 @@
+         "title": "المواعيد والمناطق",
+         "body": "أيام الشغل والأحياء اللي بتخدم فيها"
+       }
++    },
++    "photo": {
++      "title": "الصورة الشخصية",
++      "body": "تظهر صورتك للمرضى في ملفك وعروضك وحجوزاتك.",
++      "save": "حفظ الصورة",
++      "updated": "تم تحديث الصورة."
+     }
+   },
+   "card": {
+@@ -731,12 +738,229 @@
+       "scheduled": "مجدولة",
+       "completed": "خلصت",
+       "cancelled": "اتلغت",
+-      "rescheduled": "اتغيّر ميعادها"
++      "rescheduled": "اتغيّر ميعادها",
++      "confirmed": "مؤكد",
++      "absent": "غائب"
+     },
+     "result": {
+       "pending": "النتيجة لسه",
+       "passed": "عدّيت",
+-      "failed": "ماعدّتش"
++      "failed": "ماعدّتش",
++      "absent": "غائب"
++    }
++  },
++  "applications": {
++    "title": "<accent>طلباتك</accent> للانضمام إلى الخدمات",
++    "subtitle": "تابع مراجعة طلبات الانضمام للخدمات والتقييمات الخاصة بها.",
++    "tabsLabel": "حالة الطلب",
++    "tabs": {
++      "all": "الكل",
++      "approved": "معتمدة",
++      "closed": "مغلقة",
++      "open": "مفتوحة"
++    },
++    "empty": {
++      "title": "لا توجد طلبات حتى الآن",
++      "body": "ستظهر طلبات الانضمام للخدمات هنا."
++    },
++    "applicationIdLabel": "رقم الطلب",
++    "approvedOn": "تم الاعتماد في {date}",
++    "assessmentTitle": "التقييم",
++    "back": "العودة إلى الطلبات",
++    "detailSubtitle": "تابع حالة الطلب والمستندات والتقييم.",
++    "docsSummary": "تم اعتماد {approved} من {total} مستندات مطلوبة",
++    "documentsTitle": "مستندات الطلب",
++    "examQuestions": "{count} سؤال",
++    "historyTitle": "سجل الطلب",
++    "infoRequestTitle": "مطلوب معلومات إضافية",
++    "needsAnswer": "مطلوب رد",
++    "notFound": "الطلب غير موجود",
++    "progressSteps": {
++      "assessment": "التقييم",
++      "decision": "القرار",
++      "review": "المراجعة",
++      "submitted": "الإرسال"
++    },
++    "rejectionReasonLabel": "سبب الرفض",
++    "rejectionTitle": "تم رفض الطلب",
++    "replacementSuccess": "تم رفع المستند البديل.",
++    "requestedOn": "تم تقديم الطلب في {date}",
++    "respond": "إرسال الرد",
++    "respondLabel": "ردك",
++    "respondPlaceholder": "أدخل المعلومات المطلوبة",
++    "responded": "تم إرسال الرد.",
++    "revocationTitle": "تم إلغاء الاعتماد",
++    "uploadReplacement": "رفع مستند بديل",
++    "versionHistoryTitle": "إصدارات المستند",
++    "versionLabel": "الإصدار {version}",
++    "view": "عرض الطلب",
++    "yourAnswer": "إجابتك",
++    "status": {
++      "draft": "مسودة",
++      "new": "جديد",
++      "submitted": "تم الإرسال",
++      "under_review": "قيد المراجعة",
++      "action_required": "مطلوب إجراء",
++      "resubmitted_pending_review": "أعيد الإرسال للمراجعة",
++      "requirements_incomplete": "المتطلبات غير مكتملة",
++      "assessment_pending": "التقييم قيد الانتظار",
++      "assessment_scheduled": "تم تحديد موعد التقييم",
++      "assessment_in_progress": "التقييم جارٍ",
++      "passed": "اجتاز التقييم",
++      "failed": "لم يجتز التقييم",
++      "approved": "معتمد",
++      "rejected": "مرفوض",
++      "revoked": "تم إلغاء الاعتماد",
++      "requested": "تم الإرسال",
++      "in_assessment": "تم تحديد موعد التقييم",
++      "not_requested": "لم يتم التقديم"
++    },
++    "assessment": {
++      "none": "لا يوجد تقييم",
++      "online": "تقييم عن بُعد",
++      "practical": "تقييم عملي"
++    },
++    "assessmentStatus": {
++      "pending": "قيد الانتظار",
++      "assigned": "تم التكليف",
++      "scheduled": "تم تحديد الموعد",
++      "in_progress": "جارٍ",
++      "completed": "مكتمل",
++      "passed": "اجتاز التقييم",
++      "failed": "لم يجتز التقييم",
++      "cancelled": "ملغي",
++      "confirmed": "مؤكد",
++      "rescheduled": "تم تغيير الموعد",
++      "absent": "غائب"
+     }
++  },
++  "catalog": {
++    "mandatoryBadge": "إلزامي",
++    "optionalBadge": "اختياري",
++    "replaceDoc": "استبدال المستند",
++    "documentState": {
++      "missing": "غير مرفق",
++      "pending": "قيد المراجعة",
++      "pending_review": "قيد المراجعة",
++      "resubmitted_pending_review": "أعيد الإرسال للمراجعة",
++      "approved": "معتمد",
++      "accepted": "مقبول",
++      "rejected": "مرفوض",
++      "replacement_required": "مطلوب مستند بديل"
++    },
++    "delivery": {
++      "home": "زيارة منزلية",
++      "clinic": "عيادة",
++      "online": "عن بُعد"
++    },
++    "assessment": {
++      "none": "لا يوجد تقييم",
++      "online": "عن بُعد",
++      "practical": "عملي"
++    },
++    "units": {
++      "visit": "زيارة",
++      "hour": "ساعة",
++      "session": "جلسة"
++    }
++  },
++  "assessmentsPage": {
++    "title": "<accent>تقييماتك</accent>",
++    "subtitle": "تابع تقييماتك والمواعيد المحددة.",
++    "applicationRef": "الطلب {ref}",
++    "emptyBody": "ستظهر تقييماتك المجدولة هنا.",
++    "emptyTitle": "لا توجد تقييمات حتى الآن",
++    "openApplication": "فتح الطلب",
++    "pendingSchedulingTitle": "بانتظار تحديد الموعد",
++    "practicalSectionTitle": "التقييمات العملية"
++  },
++  "exam": {
++    "allowedAttempts": "المحاولات المستخدمة: {used} من {max}",
++    "answered": "تمت الإجابة على {answered} من {total}",
++    "awaiting": "بانتظار النتيجة",
++    "backToApplication": "العودة إلى الطلب",
++    "confirmAndStart": "تأكيد وبدء الاختبار",
++    "confirmSubmit": "إرسال الاختبار",
++    "duration": "{count} دقيقة",
++    "essayPlaceholder": "اكتب إجابتك هنا",
++    "explanationsTitle": "شرح الإجابات",
++    "failed": "لم تجتز الاختبار",
++    "false": "خطأ",
++    "feedbackTitle": "الملاحظات",
++    "flagQuestion": "تحديد للمراجعة",
++    "flaggedQuestion": "محدد للمراجعة",
++    "flaggedWarning": "عدد الأسئلة المحددة للمراجعة: {count}",
++    "instructions": "التعليمات",
++    "instructionsConfirmLabel": "قرأت التعليمات وفهمتها.",
++    "instructionsTitle": "تعليمات الاختبار",
++    "multiSelectHint": "اختر كل الإجابات الصحيحة",
++    "nextQuestion": "السؤال التالي",
++    "noWindowLimit": "لا توجد فترة محددة",
++    "notRunning": "هذه المحاولة غير نشطة.",
++    "passed": "اجتزت الاختبار",
++    "passingScore": "درجة النجاح: {score}%",
++    "pointsBadge": "{points} درجة",
++    "previousQuestion": "السؤال السابق",
++    "questionNavigator": "التنقل بين الأسئلة",
++    "requiredBadge": "إلزامي",
++    "saveError": "تعذر حفظ التقدم. حاول مرة أخرى.",
++    "saveProgress": "حفظ التقدم",
++    "saved": "تم الحفظ",
++    "saving": "جارٍ الحفظ…",
++    "score": "الدرجة: {score}%",
++    "shortAnswerPlaceholder": "أدخل إجابتك",
++    "submit": "إرسال",
++    "submitBody": "أجبت على {answered} من {total} سؤال. راجع إجاباتك قبل الإرسال.",
++    "submitTitle": "هل تريد إرسال الاختبار؟",
++    "title": "الاختبار الإلكتروني",
++    "true": "صح",
++    "unansweredWarning": "عدد الأسئلة دون إجابة: {count}",
++    "unsaved": "تغييرات غير محفوظة",
++    "viewAll": "كل الأسئلة",
++    "viewSingle": "سؤال واحد في كل مرة",
++    "windowLabel": "الفترة المتاحة"
++  },
++  "practical": {
++    "confirm": "تأكيد الحضور",
++    "confirmed": "تم تأكيد الحضور.",
++    "criteria": "معايير التقييم",
++    "examiner": "المقيّم",
++    "feedbackLabel": "الملاحظات",
++    "instructionsLabel": "التعليمات",
++    "locationLabel": "المكان",
++    "meeting": "انضم إلى الاجتماع",
++    "offline": "حضوري",
++    "online": "عن بُعد",
++    "platformLabel": "المنصة",
++    "preferredPlaceholder": "أدخل التواريخ والأوقات المناسبة",
++    "preferredTimes": "الأوقات المفضلة",
++    "reason": "السبب",
++    "reasonPlaceholder": "وضح سبب طلب تغيير الموعد",
++    "reschedule": "طلب تغيير الموعد",
++    "rescheduleBody": "وضح سبب احتياجك إلى موعد آخر.",
++    "rescheduleHistoryTitle": "سجل تغيير المواعيد",
++    "reschedulePending": "طلب تغيير الموعد قيد المراجعة",
++    "rescheduleSent": "تم إرسال طلب تغيير الموعد.",
++    "rescheduleTitle": "طلب موعد جديد",
++    "rescheduledFrom": "تم تغيير الموعد من {when}",
++    "score": "الدرجة: {score}",
++    "sendReschedule": "إرسال الطلب",
++    "skills": "المهارات",
++    "title": "التقييم العملي",
++    "status": {
++      "scheduled": "تم تحديد الموعد",
++      "confirmed": "مؤكد",
++      "completed": "مكتمل",
++      "cancelled": "ملغي",
++      "rescheduled": "تم تغيير الموعد",
++      "absent": "غائب"
++    },
++    "result": {
++      "pending": "النتيجة قيد الانتظار",
++      "passed": "اجتاز التقييم",
++      "failed": "لم يجتز التقييم",
++      "absent": "غائب"
++    },
++    "onlineSession": "جلسة عن بُعد"
+   }
+ }
+diff --git a/src/messages/en/auth.json b/src/messages/en/auth.json
+index 21fd9b7..5467383 100644
+--- a/src/messages/en/auth.json
++++ b/src/messages/en/auth.json
+@@ -122,5 +122,17 @@
+     "phoneTaken": "This number already has an account. Sign in with your password.",
+     "sessionNotEstablished": "Sign-in didn't complete. Please try again.",
+     "googleFailed": "We couldn't sign you in with Google. Please try again."
++  },
++  "verify": {
++    "title": "Verify your <accent>email</accent>",
++    "subtitle": "Enter the code sent to {email}.",
++    "codeLabel": "Verification code",
++    "done": "Email verified successfully.",
++    "noCode": "Didn't receive a code?",
++    "resendIn": "Resend in {time}",
++    "resend": "Resend code",
++    "resent": "A new code has been sent.",
++    "submit": "Verify email",
++    "verifying": "Verifying…"
+   }
+ }
+diff --git a/src/messages/en/common.json b/src/messages/en/common.json
+index c381b4b..2c1e93d 100644
+--- a/src/messages/en/common.json
++++ b/src/messages/en/common.json
+@@ -7,7 +7,8 @@
+   "loading": "Loading…",
+   "theme": {
+     "toLight": "Switch to light mode",
+-    "toDark": "Switch to dark mode"
++    "toDark": "Switch to dark mode",
++    "system": "Use system theme"
+   },
+   "language": {
+     "switchTo": "العربية"
+@@ -37,5 +38,98 @@
+     "cta": "Home",
+     "providerTitle": "This profile isn't available",
+     "providerBody": "The link may be wrong, or the provider isn't available right now."
++  },
++  "booking": {
++    "bookingConversation": "Booking conversation",
++    "hide": "Hide",
++    "openChat": "Open chat",
++    "system": "System",
++    "you": "You",
++    "otherParticipant": "Other participant",
++    "noMessagesYet": "No messages yet.",
++    "message": "Message",
++    "send": "Send",
++    "thisConversationIsReadOnly": "This conversation is read-only.",
++    "notifications": "Notifications",
++    "unread": "Unread",
++    "markAsRead": "Mark as read",
++    "openBooking": "Open booking",
++    "openRequests": "Open requests",
++    "retry": "Retry",
++    "couldNotLoadData": "Could not load data.",
++    "nothingToShowYet": "Nothing to show yet.",
++    "previous": "Previous",
++    "next": "Next",
++    "myBookings": "My bookings",
++    "bookingDetails": "Booking details",
++    "appointmentInformationAndVisitProgress": "Appointment information and visit progress.",
++    "assignedHealthcareProvider": "Assigned healthcare provider",
++    "yearsOfExperience": "years of experience",
++    "viewProfile": "View profile",
++    "appointmentCairoTime": "Appointment · Cairo time",
++    "expectedDuration": "Expected duration",
++    "minutes": "minutes",
++    "agreedPrice": "Agreed price",
++    "visitAddress": "Visit address",
++    "cancellationReason": "Cancellation reason",
++    "activeUpcoming": "Active & upcoming",
++    "history": "History",
++    "allBookings": "All bookings",
++    "manageYourHomeHealthcareAppointmentsFollowVisitProgressAndReviewYourBookingHistory": "Manage your home healthcare appointments, follow visit progress and review your booking history.",
++    "refresh": "Refresh",
++    "filterBookings": "Filter bookings",
++    "healthcareProvider": "Healthcare provider",
++    "hideOffers": "Hide offers",
++    "reviewProviderOffers": "Review provider offers",
++    "bookingConfirmed": "Booking confirmed.",
++    "viewBooking": "View booking",
++    "provider": "Provider",
++    "rating": "Rating",
++    "viewProviderProfile": "View provider profile",
++    "min": "min",
++    "cairoTime": "Cairo time",
++    "selectProvider": "Select provider",
++    "confirmYourBooking": "Confirm your booking",
++    "onlyThisProviderWillBeSelectedOtherPendingOffersWillClose": "Only this provider will be selected. Other pending offers will close.",
++    "close": "Close",
++    "confirmBooking": "Confirm booking",
++    "priceEgp": "Price (EGP)",
++    "date": "Date",
++    "timeCairo": "Time (Cairo)",
++    "durationMinutes": "Duration (minutes)",
++    "messageOptional": "Message (optional)",
++    "sendOffer": "Send offer",
++    "patientRequests": "Patient requests",
++    "applyToMatchingRequestsAndFollowYourSubmittedOffers": "Apply to matching requests and follow your submitted offers.",
++    "availableRequests": "Available requests",
++    "myOffers": "My offers",
++    "providerApprovalIsRequiredToApply": "Provider approval is required to apply.",
++    "preferred": "Preferred",
++    "budget": "Budget",
++    "offers": "Offers",
++    "applyWithOffer": "Apply with offer",
++    "sendAnAppointmentOffer": "Send an appointment offer",
++    "thePatientMaySelectOneProviderThisDoesNotConfirmABooking": "The patient may select one provider. This does not confirm a booking.",
++    "status": {
++      "open": "Open",
++      "assigned": "Assigned",
++      "sent": "Pending selection",
++      "accepted": "Accepted",
++      "closed": "Not selected / closed",
++      "rejected": "Rejected",
++      "withdrawn": "Withdrawn",
++      "locked": "Locked",
++      "confirmed": "Confirmed",
++      "upcoming": "Upcoming",
++      "pending_provider": "Pending provider",
++      "provider_on_the_way": "On the way",
++      "arrived": "Arrived",
++      "in_progress": "In progress",
++      "completed": "Completed",
++      "cancelled": "Cancelled",
++      "provider_rejected": "Provider rejected",
++      "expired": "Expired",
++      "declined": "Declined"
++    }
+   }
+ }
+diff --git a/src/messages/en/patient.json b/src/messages/en/patient.json
+index 3d0d11a..ce17c6a 100644
+--- a/src/messages/en/patient.json
++++ b/src/messages/en/patient.json
+@@ -111,7 +111,61 @@
+   },
+   "profile": {
+     "title": "Your profile",
+-    "body": "Complete your profile to submit care requests."
++    "subtitle": "Complete your profile information and verify your identity to book services.",
++    "profileLocked": "Your profile is locked because your identity has been verified. You cannot change your name or date of birth.",
++    "verificationCard": {
++      "title": "Identity Verification",
++      "verified": "Your identity is verified",
++      "pending": "Verification pending review",
++      "rejected": "Verification was rejected",
++      "notStarted": "Complete verification to book services"
++    },
++    "sections": {
++      "personalInfo": "Personal Information"
++    },
++    "fields": {
++      "fullName": "Full name",
++      "dateOfBirth": "Date of birth",
++      "gender": "Gender",
++      "governorate": "Governorate",
++      "city": "City",
++      "address": "Address"
++    },
++    "placeholders": {
++      "fullName": "Enter your full name",
++      "address": "Enter your address"
++    },
++    "selectGender": "Select gender",
++    "noCitiesAvailable": "No cities available for the selected governorate.",
++    "genders": {
++      "male": "Male",
++      "female": "Female"
++    },
++    "actions": {
++      "saveProfile": "Save profile",
++      "cancel": "Cancel",
++      "backToProfile": "Back to Profile"
++    },
++    "completeness": {
++      "title": "Profile completeness",
++      "complete": "complete",
++      "missing": "Missing fields"
++    },
++    "identity": {
++      "verified": "Identity verified",
++      "pending": "Verification pending",
++      "rejected": "Verification rejected"
++    },
++    "messages": {
++      "profileUpdated": "Your profile has been updated successfully.",
++      "updateError": "Failed to update your profile. Please try again.",
++      "profileIncomplete": "Please complete your profile (full name and date of birth) before submitting identity verification.",
++      "verificationSubmitted": "Your identity verification has been submitted. We will review it shortly.",
++      "verificationError": "Failed to submit your identity verification. Please try again.",
++      "notEligible": "Your profile is incomplete. Complete all required fields to book services.",
++      "eligibleToBook": "Your profile is complete and your identity is verified. You are eligible to book services."
++    },
++    "body": "Manage your personal information and identity verification."
+   },
+   "errors": {
+     "load": "We could not load this.",
+@@ -165,8 +219,11 @@
+     "delivery": {
+       "home_visit": "Home visit",
+       "clinic": "Clinic",
+-      "online": "Online"
+-    }
++      "online": "Online",
++      "home": "Home visit"
++    },
++    "emptyFilterBody": "No services match your filters. Try changing them.",
++    "providersCount": "{count, plural, one {# provider} other {# providers}}"
+   },
+   "serviceDetail": {
+     "backToCatalog": "Back to services",
+@@ -204,7 +261,12 @@
+     "providerPage": "Page {page} of {totalPages}",
+     "verifiedBadgeLabel": "Verified provider",
+     "loginRequiredTitle": "Sign in to request",
+-    "loginRequiredBody": "You need a patient account to submit a care request."
++    "loginRequiredBody": "You need a patient account to submit a care request.",
++    "clearFilters": "Clear filters",
++    "errorLoading": "Could not load providers.",
++    "providerFallback": "Provider",
++    "professionFallback": "Healthcare Professional",
++    "verified": "Verified"
+   },
+   "requestForm": {
+     "openTitle": "Post an open request",
+@@ -235,7 +297,8 @@
+     "notesPlaceholder": "Any extra details for the provider",
+     "validationBudget": "Budget must be at least {min} EGP",
+     "validationRequired": "Please fill in all required fields (address, date, and time).",
+-    "validationDescription": "Please describe the care you need (at least 10 characters)."
++    "validationDescription": "Please describe the care you need (at least 10 characters).",
++    "directUnavailable": "Direct requests are unavailable in this version. You can submit a public request instead."
+   },
+   "requests": {
+     "title": "My care requests",
+@@ -260,64 +323,15 @@
+       "completed": "Completed",
+       "cancelled": "Cancelled",
+       "expired": "Expired",
+-      "rejected": "Rejected"
+-    }
+-  },
+-  "profile": {
+-    "title": "Your profile",
+-    "subtitle": "Complete your profile information and verify your identity to book services.",
+-    "profileLocked": "Your profile is locked because your identity has been verified. You cannot change your name or date of birth.",
+-    "verificationCard": {
+-      "title": "Identity Verification",
+-      "verified": "Your identity is verified",
+-      "pending": "Verification pending review",
+-      "rejected": "Verification was rejected",
+-      "notStarted": "Complete verification to book services"
+-    },
+-    "sections": {
+-      "personalInfo": "Personal Information"
+-    },
+-    "fields": {
+-      "fullName": "Full name",
+-      "dateOfBirth": "Date of birth",
+-      "gender": "Gender",
+-      "governorate": "Governorate",
+-      "city": "City",
+-      "address": "Address"
+-    },
+-    "placeholders": {
+-      "fullName": "Enter your full name",
+-      "address": "Enter your address"
++      "rejected": "Rejected",
++      "declined": "Declined"
+     },
+-    "selectGender": "Select gender",
+-    "noCitiesAvailable": "No cities available for the selected governorate.",
+-    "genders": {
+-      "male": "Male",
+-      "female": "Female"
+-    },
+-    "actions": {
+-      "saveProfile": "Save profile",
+-      "cancel": "Cancel"
+-    },
+-    "completeness": {
+-      "title": "Profile completeness",
+-      "complete": "complete",
+-      "missing": "Missing fields"
+-    },
+-    "identity": {
+-      "verified": "Identity verified",
+-      "pending": "Verification pending",
+-      "rejected": "Verification rejected"
+-    },
+-    "messages": {
+-      "profileUpdated": "Your profile has been updated successfully.",
+-      "updateError": "Failed to update your profile. Please try again.",
+-      "profileIncomplete": "Please complete your profile (full name and date of birth) before submitting identity verification.",
+-      "verificationSubmitted": "Your identity verification has been submitted. We will review it shortly.",
+-      "verificationError": "Failed to submit your identity verification. Please try again.",
+-      "notEligible": "Your profile is incomplete. Complete all required fields to book services.",
+-      "eligibleToBook": "Your profile is complete and your identity is verified. You are eligible to book services."
+-    }
++    "viewBooking": "View booking",
++    "previous": "Previous",
++    "next": "Next",
++    "cancelReasonHint": "Enter a cancellation reason (at least 5 characters).",
++    "close": "Close",
++    "cancelReason": "Cancellation reason"
+   },
+   "verification": {
+     "title": "Identity verification",
+diff --git a/src/messages/en/provider.json b/src/messages/en/provider.json
+index a376860..547e64a 100644
+--- a/src/messages/en/provider.json
++++ b/src/messages/en/provider.json
+@@ -317,7 +317,8 @@
+       "hint": "A clear photo of your face on a light background. It appears on your badge.",
+       "pending": "The photo uploads when you save.",
+       "unavailable": "Your details were saved, but photo upload isn't available yet.",
+-      "failed": "Your details were saved, but the photo didn't upload. Try again."
++      "failed": "Your details were saved, but the photo didn't upload. Try again.",
++      "cancelSelection": "Cancel selection"
+     },
+     "education": {
+       "legend": "Degrees and courses",
+@@ -680,6 +681,12 @@
+         "title": "Hours & areas",
+         "body": "Your working days and the districts you serve"
+       }
++    },
++    "photo": {
++      "title": "Profile photo",
++      "body": "Patients see this photo on your profile, offers and bookings.",
++      "save": "Save photo",
++      "updated": "Profile photo updated."
+     }
+   },
+   "card": {
+@@ -731,12 +738,229 @@
+       "scheduled": "Scheduled",
+       "completed": "Completed",
+       "cancelled": "Cancelled",
+-      "rescheduled": "Rescheduled"
++      "rescheduled": "Rescheduled",
++      "confirmed": "Confirmed",
++      "absent": "Absent"
+     },
+     "result": {
+       "pending": "Result pending",
+       "passed": "Passed",
+-      "failed": "Not passed"
++      "failed": "Not passed",
++      "absent": "Absent"
++    }
++  },
++  "applications": {
++    "title": "Your service <accent>applications</accent>",
++    "subtitle": "Track the review and assessment of your service applications.",
++    "tabsLabel": "Application status",
++    "tabs": {
++      "all": "All",
++      "approved": "Approved",
++      "closed": "Closed",
++      "open": "Open"
++    },
++    "empty": {
++      "title": "No applications yet",
++      "body": "Your service applications will appear here."
++    },
++    "applicationIdLabel": "Application reference",
++    "approvedOn": "Approved on {date}",
++    "assessmentTitle": "Assessment",
++    "back": "Back to applications",
++    "detailSubtitle": "Review the status, documents and assessment of your application.",
++    "docsSummary": "{approved} of {total} required documents approved",
++    "documentsTitle": "Application documents",
++    "examQuestions": "{count, plural, one {# question} other {# questions}}",
++    "historyTitle": "Application history",
++    "infoRequestTitle": "Additional information requested",
++    "needsAnswer": "Response required",
++    "notFound": "Application not found",
++    "progressSteps": {
++      "assessment": "Assessment",
++      "decision": "Decision",
++      "review": "Review",
++      "submitted": "Submitted"
++    },
++    "rejectionReasonLabel": "Rejection reason",
++    "rejectionTitle": "Application rejected",
++    "replacementSuccess": "Replacement document uploaded.",
++    "requestedOn": "Requested on {date}",
++    "respond": "Send response",
++    "respondLabel": "Your response",
++    "respondPlaceholder": "Enter the requested information",
++    "responded": "Response sent.",
++    "revocationTitle": "Approval revoked",
++    "uploadReplacement": "Upload replacement",
++    "versionHistoryTitle": "Document versions",
++    "versionLabel": "Version {version}",
++    "view": "View application",
++    "yourAnswer": "Your answer",
++    "status": {
++      "draft": "Draft",
++      "new": "New",
++      "submitted": "Submitted",
++      "under_review": "Under review",
++      "action_required": "Action required",
++      "resubmitted_pending_review": "Resubmitted for review",
++      "requirements_incomplete": "Requirements incomplete",
++      "assessment_pending": "Assessment pending",
++      "assessment_scheduled": "Assessment scheduled",
++      "assessment_in_progress": "Assessment in progress",
++      "passed": "Passed",
++      "failed": "Not passed",
++      "approved": "Approved",
++      "rejected": "Rejected",
++      "revoked": "Revoked",
++      "requested": "Submitted",
++      "in_assessment": "Assessment scheduled",
++      "not_requested": "Not requested"
++    },
++    "assessment": {
++      "none": "No assessment",
++      "online": "Online assessment",
++      "practical": "Practical assessment"
++    },
++    "assessmentStatus": {
++      "pending": "Pending",
++      "assigned": "Assigned",
++      "scheduled": "Scheduled",
++      "in_progress": "In progress",
++      "completed": "Completed",
++      "passed": "Passed",
++      "failed": "Not passed",
++      "cancelled": "Cancelled",
++      "confirmed": "Confirmed",
++      "rescheduled": "Rescheduled",
++      "absent": "Absent"
++    }
++  },
++  "catalog": {
++    "mandatoryBadge": "Required",
++    "optionalBadge": "Optional",
++    "replaceDoc": "Replace document",
++    "documentState": {
++      "missing": "Missing",
++      "pending": "Pending review",
++      "pending_review": "Pending review",
++      "resubmitted_pending_review": "Resubmitted for review",
++      "approved": "Approved",
++      "accepted": "Accepted",
++      "rejected": "Rejected",
++      "replacement_required": "Replacement required"
++    },
++    "delivery": {
++      "home": "Home visit",
++      "clinic": "Clinic",
++      "online": "Online"
++    },
++    "assessment": {
++      "none": "No assessment",
++      "online": "Online",
++      "practical": "Practical"
++    },
++    "units": {
++      "visit": "Visit",
++      "hour": "Hour",
++      "session": "Session"
+     }
++  },
++  "assessmentsPage": {
++    "title": "Your <accent>assessments</accent>",
++    "subtitle": "Track your assessments and scheduled appointments.",
++    "applicationRef": "Application {ref}",
++    "emptyBody": "Your scheduled assessments will appear here.",
++    "emptyTitle": "No assessments yet",
++    "openApplication": "Open application",
++    "pendingSchedulingTitle": "Awaiting scheduling",
++    "practicalSectionTitle": "Practical assessments"
++  },
++  "exam": {
++    "allowedAttempts": "Attempts used: {used} of {max}",
++    "answered": "Answered {answered} of {total}",
++    "awaiting": "Awaiting results",
++    "backToApplication": "Back to application",
++    "confirmAndStart": "Confirm and start",
++    "confirmSubmit": "Submit exam",
++    "duration": "{count} minutes",
++    "essayPlaceholder": "Write your answer here",
++    "explanationsTitle": "Answer explanations",
++    "failed": "Not passed",
++    "false": "False",
++    "feedbackTitle": "Feedback",
++    "flagQuestion": "Flag for review",
++    "flaggedQuestion": "Flagged for review",
++    "flaggedWarning": "{count} flagged questions",
++    "instructions": "Instructions",
++    "instructionsConfirmLabel": "I have read and understood the instructions.",
++    "instructionsTitle": "Exam instructions",
++    "multiSelectHint": "Select all that apply",
++    "nextQuestion": "Next question",
++    "noWindowLimit": "No specified time window",
++    "notRunning": "This attempt is not active.",
++    "passed": "Passed",
++    "passingScore": "Passing score: {score}%",
++    "pointsBadge": "{points} points",
++    "previousQuestion": "Previous question",
++    "questionNavigator": "Question navigator",
++    "requiredBadge": "Required",
++    "saveError": "Could not save progress. Try again.",
++    "saveProgress": "Save progress",
++    "saved": "Saved",
++    "saving": "Saving…",
++    "score": "Score: {score}%",
++    "shortAnswerPlaceholder": "Enter your answer",
++    "submit": "Submit",
++    "submitBody": "You answered {answered} of {total} questions. Review your answers before submitting.",
++    "submitTitle": "Submit your exam?",
++    "title": "Online exam",
++    "true": "True",
++    "unansweredWarning": "{count} unanswered questions",
++    "unsaved": "Unsaved changes",
++    "viewAll": "All questions",
++    "viewSingle": "One question at a time",
++    "windowLabel": "Availability window"
++  },
++  "practical": {
++    "confirm": "Confirm attendance",
++    "confirmed": "Attendance confirmed.",
++    "criteria": "Assessment criteria",
++    "examiner": "Examiner",
++    "feedbackLabel": "Feedback",
++    "instructionsLabel": "Instructions",
++    "locationLabel": "Location",
++    "meeting": "Join meeting",
++    "offline": "In person",
++    "online": "Online",
++    "platformLabel": "Platform",
++    "preferredPlaceholder": "Enter suitable dates and times",
++    "preferredTimes": "Preferred times",
++    "reason": "Reason",
++    "reasonPlaceholder": "Explain why you need another appointment",
++    "reschedule": "Request rescheduling",
++    "rescheduleBody": "Explain why you need a different appointment.",
++    "rescheduleHistoryTitle": "Rescheduling history",
++    "reschedulePending": "Rescheduling request pending",
++    "rescheduleSent": "Rescheduling request sent.",
++    "rescheduleTitle": "Request a new appointment",
++    "rescheduledFrom": "Rescheduled from {when}",
++    "score": "Score: {score}",
++    "sendReschedule": "Send request",
++    "skills": "Skills",
++    "title": "Practical assessment",
++    "status": {
++      "scheduled": "Scheduled",
++      "confirmed": "Confirmed",
++      "completed": "Completed",
++      "cancelled": "Cancelled",
++      "rescheduled": "Rescheduled",
++      "absent": "Absent"
++    },
++    "result": {
++      "pending": "Pending result",
++      "passed": "Passed",
++      "failed": "Not passed",
++      "absent": "Absent"
++    },
++    "onlineSession": "Online Session"
+   }
+ }
+diff --git a/src/providers/AppProviders.jsx b/src/providers/AppProviders.jsx
+index 0ab4c6b..a9e430d 100644
+--- a/src/providers/AppProviders.jsx
++++ b/src/providers/AppProviders.jsx
+@@ -2,7 +2,7 @@
+ 
+ import { useState } from 'react';
+ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+-import { ThemeProvider as NextThemesProvider } from 'next-themes';
++import { ThemeProvider } from '@/providers/theme/ThemeProvider';
+ import { Direction } from 'radix-ui';
+ import { Toaster } from 'sonner';
+ import { tokens } from '@/components/ui/tokens';
+@@ -20,14 +20,7 @@ export default function AppProviders({ children, dir }) {
+   const [queryClient] = useState(makeQueryClient);
+ 
+   return (
+-    <NextThemesProvider
+-      attribute="data-theme"
+-      defaultTheme="system"
+-      enableSystem
+-      disableTransitionOnChange
+-      storageKey="tabibi-theme"
+-      enableColorScheme={false}
+-    >
++    <ThemeProvider>
+       <QueryClientProvider client={queryClient}>
+         <Direction.Provider dir={dir}>
+           {children}
+@@ -42,6 +35,6 @@ export default function AppProviders({ children, dir }) {
+           />
+         </Direction.Provider>
+       </QueryClientProvider>
+-    </NextThemesProvider>
++    </ThemeProvider>
+   );
+ }
+diff --git a/src/providers/theme/ThemeBootstrap.jsx b/src/providers/theme/ThemeBootstrap.jsx
+new file mode 100644
+index 0000000..3626ac9
+--- /dev/null
++++ b/src/providers/theme/ThemeBootstrap.jsx
+@@ -0,0 +1,17 @@
++'use client';
++
++import { useRef } from 'react';
++import { useServerInsertedHTML } from 'next/navigation';
++import { themeBootstrap } from './theme-runtime.mjs';
++
++// Next's server insertion API flushes this blocking bootstrap with the initial HTML.
++// It is never returned by a client render (including locale/layout remounts).
++export function ThemeBootstrap() {
++  const inserted = useRef(false);
++  useServerInsertedHTML(() => {
++    if (inserted.current) return null;
++    inserted.current = true;
++    return <script id="tabibi-theme-bootstrap" dangerouslySetInnerHTML={{ __html: themeBootstrap }} />;
++  });
++  return null;
++}
+diff --git a/src/providers/theme/ThemeProvider.jsx b/src/providers/theme/ThemeProvider.jsx
+new file mode 100644
+index 0000000..45aa418
+--- /dev/null
++++ b/src/providers/theme/ThemeProvider.jsx
+@@ -0,0 +1,64 @@
++'use client';
++
++import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
++import { initializeTheme, THEME_MEDIA_QUERY, THEME_STORAGE_KEY } from './theme-runtime.mjs';
++
++const ThemeContext = createContext(null);
++const initialState = { theme: undefined, resolvedTheme: undefined, systemTheme: undefined };
++const themes = ['light', 'dark', 'system'];
++
++function withoutTransitions(update) {
++  const style = document.createElement('style');
++  style.textContent = '*,*::before,*::after{transition:none!important}';
++  document.head.appendChild(style);
++  try {
++    update();
++    // Flush the new colors while transitions are disabled (as in the previous provider).
++    window.getComputedStyle(document.documentElement).color;
++  } finally {
++    setTimeout(() => style.remove(), 0);
++  }
++}
++
++export function ThemeProvider({ children }) {
++  const [state, setState] = useState(initialState);
++  const preference = useRef(undefined);
++  const apply = useCallback((value, animate = false) => {
++    const update = () => {
++      const next = initializeTheme(value);
++      preference.current = next.theme;
++      setState(next);
++    };
++    if (animate) withoutTransitions(update);
++    else update();
++  }, []);
++
++  useEffect(() => {
++    apply();
++    const media = window.matchMedia(THEME_MEDIA_QUERY);
++    const onSystemChange = () => apply(preference.current, preference.current === 'system');
++    const onStorage = event => {
++      if (event.key === THEME_STORAGE_KEY || event.key === null) apply(event.newValue || 'system', true);
++    };
++    media.addEventListener('change', onSystemChange);
++    window.addEventListener('storage', onStorage);
++    return () => {
++      media.removeEventListener('change', onSystemChange);
++      window.removeEventListener('storage', onStorage);
++    };
++  }, [apply]);
++
++  const setTheme = useCallback(value => {
++    if (!themes.includes(value)) return;
++    try { window.localStorage.setItem(THEME_STORAGE_KEY, value); } catch { /* still apply for this session */ }
++    apply(value, true);
++  }, [apply]);
++
++  return <ThemeContext.Provider value={{ ...state, setTheme, themes }}>{children}</ThemeContext.Provider>;
++}
++
++export function useTheme() {
++  const value = useContext(ThemeContext);
++  if (!value) throw new Error('useTheme must be used inside ThemeProvider');
++  return value;
++}
+diff --git a/src/providers/theme/theme-runtime.mjs b/src/providers/theme/theme-runtime.mjs
+new file mode 100644
+index 0000000..302ac63
+--- /dev/null
++++ b/src/providers/theme/theme-runtime.mjs
+@@ -0,0 +1,17 @@
++// Keep the bootstrap self-contained: the same function runs in the initial HTML and on the client.
++export const THEME_STORAGE_KEY = 'tabibi-theme';
++export const THEME_MEDIA_QUERY = '(prefers-color-scheme: dark)';
++export function initializeTheme(preference) {
++  const valid = value => value === 'light' || value === 'dark' || value === 'system';
++  let theme = preference;
++  if (!valid(theme)) {
++    try { theme = window.localStorage.getItem('tabibi-theme'); } catch { /* storage may be unavailable */ }
++  }
++  if (!valid(theme)) theme = 'system';
++  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
++  const resolvedTheme = theme === 'system' ? systemTheme : theme;
++  // CSS owns color-scheme; preserve the existing data-theme contract.
++  document.documentElement.setAttribute('data-theme', resolvedTheme);
++  return { theme, resolvedTheme, systemTheme };
++}
++export const themeBootstrap = `(${initializeTheme.toString()})();`;
+diff --git a/tests/browser_smoke.py b/tests/browser_smoke.py
+new file mode 100644
+index 0000000..0df5d57
+--- /dev/null
++++ b/tests/browser_smoke.py
+@@ -0,0 +1,81 @@
++"""Actual-app read-only smoke tests. Requires Python Playwright and a running development app/API.
++Use dedicated non-production test accounts; provide storage states, IDs, and opt in to screenshots.
++Never writes bookings or uses production credentials. Exit nonzero on failure or blocked coverage.
++"""
++import json, os, re, sys
++from pathlib import Path
++from playwright.sync_api import sync_playwright
++
++base = os.getenv('TABIBI_BASE_URL', 'http://localhost:3000').rstrip('/')
++output = Path(os.getenv('TABIBI_TEST_OUTPUT', 'documentation/runtime-evidence'))
++output.mkdir(parents=True, exist_ok=True)
++results = []
++related = re.compile(r'MISSING_MESSAGE|Encountered a script tag|hydration|FORMATTING_ERROR|INVALID_MESSAGE', re.I)
++roles = {
++    'public': [('services','/services'),('service-details','/services/'+os.getenv('TABIBI_SERVICE_ID',''))],
++    'patient': [('home','/'),('dashboard','/patient/dashboard'),('profile','/patient/profile'),('verification','/patient/verification'),('requests','/patient/requests'),('bookings','/patient/bookings'),('notifications','/patient/notifications')],
++    'provider': [('dashboard','/provider'),('profile','/provider/profile'),('services','/provider/services'),('applications','/provider/applications'),('bookings','/provider/visits'),('requests','/provider/requests'),('notifications','/provider/notifications')],
++}
++for role, var, prefix in [('patient','TABIBI_BOOKING_ID','/patient/bookings/'),('provider','TABIBI_PROVIDER_BOOKING_ID','/provider/visits/'),('provider','TABIBI_APPLICATION_ID','/provider/applications/')]:
++    roles[role].append((var.lower(),prefix+os.getenv(var,'')))
++
++def record(role, locale, name, status, detail=''):
++    item = dict(role=role, locale=locale, test=name, status=status, detail=detail)
++    results.append(item); print(json.dumps(item, ensure_ascii=False))
++
++with sync_playwright() as p:
++    browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE') or None, args=['--no-sandbox'])
++    probe = browser.new_page()
++    try:
++        probe.goto(base+'/services', wait_until='domcontentloaded', timeout=15000)
++    except Exception as e:
++        record('public','ar','initial connection','BLOCKED',str(e).splitlines()[0]); browser.close()
++        (output/'results.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)); sys.exit(2)
++    probe.close()
++    for role, routes in roles.items():
++        state = os.getenv(f'TABIBI_{role.upper()}_STATE') if role != 'public' else None
++        for locale in ['ar','en']:
++            if role != 'public' and not state:
++                for name,_ in routes: record(role,locale,name,'BLOCKED','Missing dedicated development storage state')
++                continue
++            context = browser.new_context(storage_state=state or None, color_scheme='dark', viewport={'width':1440,'height':900})
++            page = context.new_page(); errors=[]
++            page.on('console', lambda msg: errors.append(msg.text) if msg.type in ('warning','error') and related.search(msg.text) else None)
++            page.on('pageerror', lambda error: errors.append(str(error)))
++            for name, route in routes:
++                if route.endswith('/') and name != 'home':
++                    record(role,locale,name,'BLOCKED','Supply real development resource ID'); continue
++                errors.clear(); url=base+('/en' if locale=='en' else '')+route
++                try:
++                    response=page.goto(url,wait_until='domcontentloaded',timeout=30000)
++                    page.wait_for_timeout(1500)
++                    assert response and response.status < 400, f'HTTP {response.status if response else None}'
++                    assert not re.search(r'/auth(?:/|$)',page.url), 'Redirected to authentication'
++                    assert page.locator('html').get_attribute('lang') == locale, 'Wrong language'
++                    assert page.locator('html').get_attribute('dir') == ('rtl' if locale=='ar' else 'ltr'), 'Wrong direction'
++                    assert not errors, '; '.join(errors)
++                    if os.getenv('TABIBI_CAPTURE_SCREENSHOTS')=='1':
++                        page.screenshot(path=str(output/f'{role}-{locale}-{name}.png'),full_page=True)
++                    record(role,locale,name,'PASSED','Route, language, direction and related console checks; not a full data/workflow test')
++                    if name=='verification':
++                        back=page.get_by_role('button',name=re.compile('Back to profile|العودة|رجوع',re.I))
++                        back.click(); page.wait_for_url('**/patient/profile'); assert not errors
++                        record(role,locale,'back-to-profile','PASSED')
++                except Exception as e:
++                    record(role,locale,name,'FAILED',str(e).splitlines()[0])
++            # Test persisted settings on a real route, before app hydration when possible.
++            for selected in ['light','dark','system']:
++                errors.clear()
++                try:
++                    page.evaluate('(value) => localStorage.setItem("tabibi-theme", value)',selected)
++                    page.reload(wait_until='domcontentloaded'); page.wait_for_timeout(500)
++                    expected='dark' if selected=='system' else selected
++                    assert page.locator('html').get_attribute('data-theme')==expected
++                    assert page.evaluate('localStorage.getItem("tabibi-theme")')==selected
++                    assert not errors, '; '.join(errors)
++                    record(role,locale,'refresh-theme-'+selected,'PASSED')
++                except Exception as e: record(role,locale,'refresh-theme-'+selected,'FAILED',str(e).splitlines()[0])
++            context.close()
++    browser.close()
++(output/'results.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
++sys.exit(0 if all(r['status']=='PASSED' for r in results) else 1)
+diff --git a/tests/localization.test.mjs b/tests/localization.test.mjs
+new file mode 100644
+index 0000000..61a7666
+--- /dev/null
++++ b/tests/localization.test.mjs
+@@ -0,0 +1,73 @@
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import test from 'node:test';
++import { deliveryTypeKey } from '../src/features/provider/lib/delivery-type.mjs';
++import { pickMessages } from '../src/i18n/pick-messages.js';
++
++const locales = ['ar', 'en'];
++const namespaces = ['common', 'auth', 'patient', 'provider', 'public'];
++const bundles = Object.fromEntries(locales.map(locale => [locale, Object.fromEntries(namespaces.map(ns => [ns, JSON.parse(readFileSync(new URL(`../src/messages/${locale}/${ns}.json`, import.meta.url), 'utf8'))]))]));
++const get = (obj, key) => key.split('.').reduce((v, k) => v?.[k], obj);
++const keys = (locale, names) => names.forEach(name => assert.equal(typeof get(bundles[locale], name), 'string', `${locale}: ${name}`));
++const expand = (prefix, values, suffixes = ['']) => values.flatMap(v => suffixes.map(s => `${prefix}.${v}${s ? `.${s}` : ''}`));
++const booking = ['pending_provider','confirmed','upcoming','provider_on_the_way','arrived','in_progress','completed','provider_rejected','cancelled'];
++const requests = ['open','assigned','cancelled','expired','declined'];
++const offers = ['sent','accepted','rejected','withdrawn','locked','closed'];
++const applications = ['draft','new','submitted','under_review','action_required','resubmitted_pending_review','requirements_incomplete','assessment_pending','assessment_scheduled','assessment_in_progress','passed','failed','approved','rejected','revoked','requested','in_assessment','not_requested'];
++const exams = ['scheduled','confirmed','completed','cancelled','rescheduled','absent'];
++const results = ['pending','passed','failed','absent'];
++const docs = ['missing','pending','pending_review','accepted','approved','rejected','replacement_required','resubmitted_pending_review'];
++const setup = ['profile','areas','schedule','documents','submit'];
++
++for (const locale of locales) {
++  test(`${locale}: correct catalog delivery keys and existing aliases`, () => {
++    for (const [input, expected] of [['home_visit','home'],['home','home'],['clinic','clinic'],['clinic_visit','clinic'],['online','online'],['teleconsultation','online'],[undefined,'home']]) {
++      assert.equal(deliveryTypeKey(input), expected);
++      keys(locale, [`patient.catalog.delivery.${expected}`, `provider.catalog.delivery.${expected}`]);
++    }
++    keys(locale, ['patient.catalog.delivery.home_visit','patient.profile.body','patient.profile.title','patient.profile.actions.backToProfile']);
++    assert.equal(get(bundles[locale],'patient.profile.actions.backToProfile'),get(bundles[locale],'patient.verification.actions.backToProfile'));
++  });
++  test(`${locale}: scope selection and nested provider namespaces`, () => {
++    for (const scope of [['common'],['common','auth'],['common','patient'],['common','provider'],['common','public','patient','provider']]) {
++      const selected = pickMessages(bundles[locale], scope);
++      assert.deepEqual(Object.keys(selected), scope);
++      if (scope.includes('patient')) assert.equal(typeof get(selected,'patient.nav.skip'),'string');
++      if (scope.includes('provider')) assert.equal(typeof get(selected,'provider.applications.title'),'string');
++      assert.equal(typeof get(selected,'common.booking.status.confirmed'),'string');
++    }
++    assert.throws(() => pickMessages(bundles[locale], ['missingNamespace']), /Missing locale message namespace/);
++  });
++  test(`${locale}: finite backend status contracts and navigation`, () => {
++    keys(locale, [
++      ...expand('common.booking.status', [...booking,...requests,...offers]),
++      ...expand('patient.requests.status', requests),
++      ...expand('provider.requestStatus', [...booking,'pending','accepted','rejected','expired']),
++      ...expand('provider.visits.steps',['confirmed','provider_on_the_way','arrived','in_progress','completed']),
++      ...expand('provider.applications.status',applications),
++      ...expand('provider.applications.assessment',['none','online','practical']),
++      ...expand('provider.applications.assessmentStatus',['pending','assigned','scheduled','in_progress','completed','passed','failed','cancelled','confirmed','rescheduled','absent']),
++      ...expand('provider.catalog.documentState',docs),
++      ...expand('provider.practical.status',exams), ...expand('provider.practical.result',results),
++      ...expand('provider.assessments.status',exams), ...expand('provider.assessments.result',results),
++      ...expand('patient.verification.status',['none','pending','verified','rejected'],['title','description']),
++      ...expand('patient.verification.history.status',['pending','verified','rejected']),
++      ...expand('patient.profile.fields',['fullName','dateOfBirth','gender','governorate','city','address']),
++      ...expand('patient.nav.items',['dashboard','requests','bookings','notifications','profile']),
++      ...expand('patient.nav',['home','book','requests','skip']),
++      ...expand('provider.nav.items',['home','setup','requests','visits','services','profile','availability','documents']),
++      ...expand('patient.overview',['openRequests','newOffers','upcomingVisits','unreadMessages'],['title']),
++      ...expand('provider.setup.steps',setup,['title','short','description','heading','subtitle']),
++      ...expand('provider.setup.steps.status',['done','partial','todo','action']),
++      ...expand('provider.banner',['start','incomplete','ready','in_review','interview','needs_action','rejected','add_service'],['title','body','cta']),
++      ...expand('provider.services.state',['archived','rejected','suspended','inReview','live','hidden','draft']),
++      ...expand('provider.home.hero.greeting',['hello','morning','evening']),
++      ...expand('provider.profile.links',['documents','availability'],['title','body']),
++      ...expand('provider.visits.tabs',['today','upcoming','past']),
++      ...expand('provider.visits.empty',['today','upcoming','past'],['title','body']),
++      ...expand('provider.requests.decline.reasons',['busy','far','notSuitable','other']),
++      ...expand('provider.visits.cancelSheet.reasons',['busy','far','notSuitable','other']),
++      ...expand('provider.visits',['travelToast','arrivedToast','startedToast','completedToast','cancelledToast']),
++    ]);
++  });
++}
+diff --git a/tests/theme-runtime.test.mjs b/tests/theme-runtime.test.mjs
+new file mode 100644
+index 0000000..52b4a04
+--- /dev/null
++++ b/tests/theme-runtime.test.mjs
+@@ -0,0 +1,33 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import vm from 'node:vm';
++import { themeBootstrap, initializeTheme, THEME_STORAGE_KEY } from '../src/providers/theme/theme-runtime.mjs';
++
++function environment(saved, dark, blocked = false) {
++  const attrs = {};
++  const context = vm.createContext({
++    window: {localStorage: {getItem(key) { assert.equal(key, THEME_STORAGE_KEY); if (blocked) throw Error('storage blocked'); return saved; }}, matchMedia(query) { assert.equal(query, '(prefers-color-scheme: dark)'); return {matches: dark}; }},
++    document: {documentElement: {setAttribute(key,value) { attrs[key] = value; }}},
++  });
++  return {context, attrs};
++}
++for (const [stored, dark, expected] of [[null,false,'light'],[null,true,'dark'],['light',true,'light'],['dark',false,'dark'],['system',true,'dark'],['system',false,'light'],['invalid',true,'dark']]) {
++  test(`initial bootstrap: saved=${stored}, OS dark=${dark}`, () => {
++    const {context,attrs} = environment(stored,dark);
++    vm.runInContext(themeBootstrap,context);
++    assert.equal(attrs['data-theme'],expected);
++  });
++}
++test('bootstrap handles unavailable storage', () => {
++  const {context,attrs} = environment(null,true,true);
++  vm.runInContext(themeBootstrap,context);
++  assert.equal(attrs['data-theme'],'dark');
++});
++test('same runtime applies explicit and system selections', () => {
++  const {context,attrs} = environment('light',true);
++  const fn = vm.runInContext(`(${initializeTheme.toString()})`,context);
++  assert.equal(fn('dark').resolvedTheme,'dark');
++  assert.equal(fn('light').resolvedTheme,'light');
++  assert.equal(fn('system').resolvedTheme,'dark');
++  assert.equal(attrs['data-theme'],'dark');
++});

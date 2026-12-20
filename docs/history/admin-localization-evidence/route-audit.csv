@@ -1,0 +1,29 @@
+route declaration,file,source line,source component,Arabic rendering,English rendering,interactive workflows
+/,routes/dashboard.routes.tsx,24,Home -> DashboardOverview,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.auditLogs},routes/audit-logs.routes.tsx,22,<Route     path={ROUTES.auditLogs}     element={       <RequireRole roles={OWNER_ONLY}>         <AuditLogsPage />       </RequireRole>     }   />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.login},routes/auth.routes.tsx,13,<Route path={ROUTES.login} element={<AuthEntry />} />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.bookings},routes/bookings.routes.tsx,17,<Route path={ROUTES.bookings} element={<BookingsPage />} />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.dashboard},routes/dashboard.routes.tsx,25,<Route path={ROUTES.dashboard} element={<DashboardOverview />} />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.finance.root},routes/finance.routes.tsx,41,<Route path={ROUTES.finance.root} element={<FinanceDashboard />} />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.finance.balances},routes/finance.routes.tsx,42,<Route path={ROUTES.finance.balances} element={<ProvidersBalancePage />} />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.finance.ledger},routes/finance.routes.tsx,43,<Route path={ROUTES.finance.ledger} element={<LedgerPage />} />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.finance.topups},routes/finance.routes.tsx,44,<Route path={ROUTES.finance.topups} element={<TopupsPage />} />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.finance.commission},routes/finance.routes.tsx,45,<Route path={ROUTES.finance.commission} element={<CommissionPage />} />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.finance.reconciliation},routes/finance.routes.tsx,47,<Route       path={ROUTES.finance.reconciliation}       element={         <RequireRole roles={OWNER_SUPER_ADMIN_ROLES}>           <ReconciliationPage />         </RequireRole>       }     />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.finance.reports},routes/finance.routes.tsx,54,<Route path={ROUTES.finance.reports} element={<ReportsPage />} />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.notifications},routes/index.tsx,115,<Route path={ROUTES.notifications} element={<AdminNotificationsPage/>}/>,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.complaints},routes/index.tsx,121,"<Route path={ROUTES.complaints} element={<RequirePermission permission=""feedback""><FeedbackPage key=""reports"" mode=""reports""/></RequirePermission>}/>",BLOCKED,BLOCKED,NOT TESTED
+{`${ROUTES.complaints}/:id`},routes/index.tsx,122,"<Route path={`${ROUTES.complaints}/:id`} element={<RequirePermission permission=""feedback""><FeedbackPage key=""reports-detail"" mode=""reports""/></RequirePermission>}/>",BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.reviews},routes/index.tsx,123,"<Route path={ROUTES.reviews} element={<RequirePermission permission=""feedback""><FeedbackPage key=""reviews"" mode=""reviews""/></RequirePermission>}/>",BLOCKED,BLOCKED,NOT TESTED
+{`${ROUTES.reviews}/:id`},routes/index.tsx,124,"<Route path={`${ROUTES.reviews}/:id`} element={<RequirePermission permission=""feedback""><FeedbackPage key=""reviews-detail"" mode=""reviews""/></RequirePermission>}/>",BLOCKED,BLOCKED,NOT TESTED
+"""*""",routes/index.tsx,131,"<Route path=""*"" element={<Navigate to={ROUTES.root} replace />} />",BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.patients},routes/patients.routes.tsx,17,<Route path={ROUTES.patients} element={<PatientsPage />} />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.profile},routes/profile.routes.tsx,15,<Route path={ROUTES.profile} element={<StaffProfilePage />} />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.providers},routes/providers.routes.tsx,21,<Route path={ROUTES.providers} element={<ProvidersApplicationsPage />} />,BLOCKED,BLOCKED,NOT TESTED
+{`${ROUTES.providers}/:applicationId`},routes/providers.routes.tsx,23,<Route       path={`${ROUTES.providers}/:applicationId`}       element={<ProviderApplicationReviewPage />}     />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.services},routes/services.routes.tsx,28,<Route path={ROUTES.services} element={<ServicesPage />} />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.servicesCategories},routes/services.routes.tsx,29,"<Route path={ROUTES.servicesCategories} element={<ServicesPage initialTab=""categories"" />} />",BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.serviceApplications},routes/services.routes.tsx,30,"<Route path={ROUTES.serviceApplications} element={<ServicesPage initialTab=""applications"" />} />",BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.practicalAssessments},routes/services.routes.tsx,31,<Route path={ROUTES.practicalAssessments} element={<PracticalAssessmentsPage />} />,BLOCKED,BLOCKED,NOT TESTED
+{`${ROUTES.services}/applications/:applicationId`},routes/services.routes.tsx,32,<Route path={`${ROUTES.services}/applications/:applicationId`} element={<ServiceApplicationReviewPage />} />,BLOCKED,BLOCKED,NOT TESTED
+{ROUTES.staff},routes/staff.routes.tsx,22,<Route     path={ROUTES.staff}     element={       <RequireRole roles={OWNER_SUPER_ADMIN_ROLES}>         <StaffPage />       </RequireRole>     }   />,BLOCKED,BLOCKED,NOT TESTED

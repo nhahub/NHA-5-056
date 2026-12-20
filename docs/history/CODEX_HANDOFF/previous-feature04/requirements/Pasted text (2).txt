@@ -1,0 +1,558 @@
+# TABIBI GO — LANDING PAGE INTEGRATION
+# REPLACE OLD HOMEPAGE WITH THE EXISTING FEATURE/LANDING-PAGE IMPLEMENTATION
+
+## PROJECT OBJECTIVE
+
+We are introducing a dedicated Landing Page Integration task before continuing with the next Patient and Provider features.
+
+GitHub source branch:
+
+https://github.com/khaled7helaly/Tabibi-Go/tree/feature/landing-page
+
+Your mission is to inspect the actual implementation in this branch, extract and integrate the Landing Page into our existing primary Tabibi Go Client application, completely replace the old homepage, and connect the new Landing Page to the real routes, features, APIs, and workflows already available in our project.
+
+This is not a request to create another landing page from scratch.
+
+We already have a dedicated Landing Page implementation in the specified GitHub branch. We want to bring that implementation into the current application properly and make it part of the complete Tabibi Go product.
+
+You have the freedom to analyze the existing architecture and choose the most suitable technical integration approach.
+
+The final implementation must be complete, professional, performant, and fully integrated with the existing application.
+
+---
+
+# 1. INSPECT THE SOURCE BRANCH
+
+First, fetch and inspect the exact branch:
+
+`feature/landing-page`
+
+Repository:
+
+`https://github.com/khaled7helaly/Tabibi-Go`
+
+Inspect:
+
+- All Landing Page source files.
+- Page components.
+- Shared components used by the Landing Page.
+- Layouts.
+- Stylesheets.
+- CSS variables.
+- Tailwind configuration.
+- Images and static assets.
+- Fonts.
+- Animations.
+- Icons.
+- Navigation.
+- Internal links.
+- External links.
+- Required dependencies.
+- Existing page-specific functionality.
+
+Understand the complete implementation before transferring it.
+
+Identify the exact branch commit and compare it with the current Client Frontend source.
+
+Do not assume that the branch has the same structure as the current working branch.
+
+If the remote branch cannot be accessed, report the exact reason and use an available local branch or source snapshot only if it can be positively identified as the requested implementation.
+
+Do not silently recreate a different landing page as a replacement for the missing source.
+
+# 2. SAFELY INTEGRATE THE LANDING PAGE
+
+Integrate the Landing Page into the existing primary Client Frontend.
+
+Important requirements:
+
+- Keep the existing Next.js architecture.
+- Preserve the existing routing conventions.
+- Preserve the current localization infrastructure.
+- Preserve the existing ThemeProvider.
+- Reuse existing shared components where appropriate.
+- Reuse the existing API client.
+- Preserve the existing authentication and session implementation.
+- Preserve Patient and Provider route separation.
+- Avoid duplicate providers and duplicate layouts.
+- Avoid unnecessary dependencies.
+- Avoid copying the entire source branch into the main application without reviewing its changes.
+
+Transfer only the functionality and assets required for the Landing Page.
+
+Do not replace unrelated working pages or features.
+
+Resolve dependencies and integration conflicts properly.
+
+Do not blindly merge the entire source branch if it contains unrelated changes.
+
+Make the appropriate selective integration based on the actual source differences.
+
+# 3. COMPLETELY REPLACE THE OLD HOMEPAGE
+
+The existing old Home page must be replaced by the Landing Page implementation from the specified branch.
+
+Requirements:
+
+- Identify the exact current homepage route.
+- Identify the old Home Page component and its dependencies.
+- Integrate the new Landing Page into the correct homepage route.
+- Ensure the new page is the actual default public entry point.
+- Remove the previous homepage implementation from the active route.
+- Remove obsolete homepage-only components and styles when they are no longer used.
+- Preserve any shared components that are still required by other application features.
+- Remove unused imports and duplicate page implementations.
+- Prevent route conflicts.
+- Prevent duplicate or conflicting Home pages.
+
+Do not simply create another route and leave the previous homepage active.
+
+The new Landing Page must replace the existing homepage in the actual user navigation flow.
+
+Preserve the correct localized URL and route behavior for Arabic and English.
+
+Do not change authentication redirects or protected route behavior to achieve this.
+
+# 4. CONNECT THE LANDING PAGE TO THE ACTUAL TABIBI GO APPLICATION
+
+This is one of the most important parts of the task.
+
+The landing page must not remain a visually isolated marketing template.
+
+Inspect every navigation element, section link, button, CTA, and interactive component.
+
+Connect each one to the corresponding functionality that already exists in our application.
+
+## Navigation
+
+Inspect and connect:
+
+- Logo navigation.
+- Home.
+- Services.
+- Provider discovery.
+- About or platform information.
+- How it works.
+- Contact or support, only if an actual destination exists.
+- Login.
+- Registration.
+- Language switching.
+- Any additional existing navigation item.
+
+Use the real routes already defined by our application.
+
+Do not invent route paths.
+
+Do not leave links pointing to the original branch's development routes.
+
+## Hero Section
+
+Inspect every Hero CTA.
+
+Connect each button to its actual purpose in Tabibi Go.
+
+Examples of intended destinations, depending on existing functionality:
+
+- Explore Services.
+- Find Healthcare Providers.
+- Start as a Patient.
+- Join as a Provider.
+- Login.
+- Register.
+
+Use the correct existing routes and preserve relevant return destinations where supported.
+
+Do not create new registration workflows.
+
+## Services Sections
+
+If the Landing Page contains featured services, categories, or service cards:
+
+- Use the actual Client Backend service catalog where an applicable active API exists.
+- Reuse the existing API client.
+- Display genuine backend data.
+- Connect cards to the actual service detail routes.
+- Handle loading, empty, and error states.
+- Avoid duplicated requests.
+- Use appropriate caching.
+
+Do not populate these sections with fabricated services or mock data.
+
+If no suitable public endpoint exists for a particular section, do not invent one.
+
+Use only real, verified content already approved and available in the project.
+
+## Provider Sections
+
+If the Landing Page includes providers or healthcare professionals:
+
+- Inspect the actual public provider APIs.
+- Use only data returned by supported endpoints.
+- Respect provider visibility and approval rules.
+- Display only information the backend permits publicly.
+- Connect provider cards to their actual profile routes.
+- Preserve privacy and authorization rules.
+
+Do not invent provider names, ratings, qualifications, or availability.
+
+## How It Works / Platform Sections
+
+Ensure the explanations match the actual Tabibi Go business workflow.
+
+Do not describe unsupported functionality.
+
+Do not claim that a feature exists if it has not been implemented or verified.
+
+## Footer
+
+Connect all actual footer links.
+
+Remove dead links and placeholder destinations.
+
+Preserve accurate company and platform information.
+
+---
+
+# 5. AUTHENTICATION AND USER EXPERIENCE
+
+Existing Authentication and Account Management are already working.
+
+Do not rebuild or redesign:
+
+- Login.
+- Registration.
+- OTP.
+- Forgot Password.
+- Reset Password.
+- Authentication APIs.
+- Account management.
+- Role permissions.
+- Session architecture.
+- The approved 30-minute inactivity session policy.
+
+The Landing Page must integrate with the existing authentication system without changing it.
+
+Where an existing authenticated session is available:
+
+- Respect the current user role.
+- Provide the correct navigation.
+- Show the correct Patient or Provider destination where appropriate.
+- Avoid unnecessary Login or Registration prompts.
+- Do not expose private account information on the public page.
+
+For unauthenticated users, show the appropriate existing public actions.
+
+Do not create a second authentication implementation.
+
+# 6. UI/UX VISUAL QUALITY
+
+Use the Landing Page implementation in the specified GitHub branch as the primary design and implementation reference.
+
+If additional design screenshots are provided, analyze them as visual inspiration.
+
+Preserve the exact existing Tabibi Go brand identity and color palette.
+
+Do not copy unrelated colors from external references.
+
+Maintain the existing design system and adapt the Landing Page to it.
+
+Focus on:
+
+- Professional visual hierarchy.
+- Strong Hero section.
+- Clear CTA placement.
+- Consistent spacing.
+- Modern typography.
+- Professional cards.
+- Clear service presentation.
+- High-quality images.
+- Smooth navigation.
+- Appropriate animations.
+- Consistent button styles.
+- Professional responsive layouts.
+- Good readability.
+
+The result must feel like a coherent part of Tabibi Go rather than an externally copied template.
+
+Do not reduce the quality of the original Landing Page implementation during integration.
+
+Improve technical consistency where necessary without unnecessarily changing its intended design.
+
+# 7. RESPONSIVE DESIGN
+
+Test the complete Landing Page on:
+
+- Large desktop screens.
+- Standard laptop screens.
+- Tablets.
+- Mobile devices.
+
+Verify:
+
+- Responsive navigation.
+- Mobile menu.
+- Hero layout.
+- Image scaling.
+- Service cards.
+- Section spacing.
+- CTA visibility.
+- Footer layout.
+- No horizontal overflow.
+- No overlapping content.
+- Correct touch interactions.
+
+The mobile version must receive the same design attention as the desktop version.
+
+# 8. ARABIC AND ENGLISH LOCALIZATION
+
+Fully support both existing application languages.
+
+Arabic:
+
+- Correct RTL direction.
+- Correct alignment.
+- Appropriate section order.
+- Correct navigation direction.
+- Correct icon orientation.
+- Proper typography.
+- Localized visible content.
+
+English:
+
+- Correct LTR direction.
+- Correct alignment.
+- Consistent spacing and typography.
+
+Localize:
+
+- Navigation.
+- Hero content.
+- Section titles.
+- Descriptions.
+- Buttons.
+- Service labels.
+- Provider information.
+- Footer.
+- Validation and feedback.
+- Any other visible text.
+
+Use the existing translation architecture.
+
+Do not introduce a new translation system.
+
+Ensure that changing the language does not break the current route or navigate to an unrelated page.
+
+# 9. PERFORMANCE AND SEO
+
+The Landing Page is the public entry point of Tabibi Go, so its performance is important.
+
+Inspect and optimize:
+
+- Initial page load.
+- Server and client component boundaries.
+- JavaScript bundle size.
+- Image sizes and formats.
+- Image loading behavior.
+- Font loading.
+- Animation performance.
+- Unnecessary React rerenders.
+- API request duplication.
+- Data caching.
+- Unnecessary client-side JavaScript.
+
+Use Next.js image optimization where appropriate.
+
+Implement correct:
+
+- Page title.
+- Description.
+- Open Graph metadata.
+- Canonical URL where applicable.
+- Semantic headings.
+- Accessibility labels.
+- Structured content where justified.
+
+Do not sacrifice accessibility or SEO for visual effects.
+
+Measure actual performance when the environment permits.
+
+Do not claim performance improvements without evidence.
+
+# 10. CODE QUALITY AND CLEANUP
+
+After integration:
+
+- Remove obsolete homepage-only code when safe.
+- Remove unused imports.
+- Remove duplicate components created by the integration.
+- Remove obsolete homepage styles.
+- Fix broken links.
+- Fix invalid route references.
+- Fix missing assets.
+- Fix broken translations.
+- Verify component exports and imports.
+- Preserve shared components used elsewhere.
+
+Do not delete files merely because they are not referenced by the Landing Page.
+
+Search the entire application for their other usages before removing them.
+
+Keep the code organized and consistent with the current architecture.
+
+# 11. END-TO-END TESTING
+
+Test the actual Landing Page inside the complete Client application.
+
+Verify:
+
+### Homepage
+- Default route.
+- Page rendering.
+- Navigation.
+- Hero CTAs.
+- All page sections.
+- Images and assets.
+- Footer links.
+
+### Integration
+- Services navigation.
+- Provider navigation.
+- Login and registration links.
+- Patient and Provider navigation.
+- Authenticated and unauthenticated states.
+- Language switching.
+- Correct return routes where supported.
+
+### Localization
+- Arabic RTL.
+- English LTR.
+- Correct translation loading.
+- Correct layout after language switching.
+
+### Responsive Testing
+- Desktop.
+- Tablet.
+- Mobile.
+
+### Technical Testing
+- No broken imports.
+- No missing assets.
+- No dead links.
+- No unhandled runtime exceptions.
+- No failed essential API requests.
+- No incorrect route redirects.
+- No broken navigation.
+- No React console warnings introduced by the new page.
+
+Verify actual requests and responses for any dynamic landing page sections.
+
+Do not rely only on static code analysis.
+
+Do not fabricate browser screenshots or test results.
+
+# 12. STRICT SCOPE PROTECTION
+
+This task is exclusively for Landing Page integration and replacement of the old homepage.
+
+Do not implement the complete Services Catalog feature here.
+
+Do not implement the full Provider Profiles feature here.
+
+Do not implement Patient Service Requests.
+
+Do not implement Booking workflows.
+
+Do not modify backend business logic.
+
+Do not modify database schemas.
+
+Do not change the financial system.
+
+Do not modify the separate Admin application.
+
+Do not rebuild Authentication.
+
+Do not introduce unrelated features.
+
+Only connect the Landing Page to the existing supported application functionality.
+
+If an integration requires a missing backend capability, document it rather than inventing an API.
+
+---
+
+# 13. DEFINITION OF DONE
+
+This task is completed only when:
+
+- The exact source branch has been inspected.
+- The correct Landing Page implementation has been integrated.
+- The old homepage is no longer active.
+- The new Landing Page is the actual public homepage.
+- All supported navigation links work.
+- All supported CTA buttons work.
+- Existing authentication flows remain unchanged.
+- Applicable dynamic content uses real backend data.
+- No fake content or fake interactions are introduced.
+- Arabic and English work correctly.
+- RTL and LTR work correctly.
+- Mobile and desktop layouts are verified.
+- Performance and SEO are addressed.
+- Obsolete homepage-only code is safely removed.
+- Existing application pages continue working.
+- Tests pass wherever the environment permits.
+
+---
+
+# 14. FINAL DELIVERY REPORT
+
+Provide a complete implementation report:
+
+1. Source Branch and Commit Identification.
+2. Original Landing Page Architecture.
+3. Landing Page Files Imported.
+4. Components and Assets Integrated.
+5. Old Homepage Components Removed.
+6. New Homepage Route Configuration.
+7. Navigation and CTA Mapping.
+8. Backend API Integrations.
+9. Dynamic Data Sources.
+10. Authentication Compatibility.
+11. Arabic and English Verification.
+12. RTL and LTR Verification.
+13. Responsive Testing.
+14. SEO and Performance Findings.
+15. Files Modified, Added, and Removed.
+16. Automated Test Results.
+17. Actual Browser Test Results.
+18. Broken Links and Routing Verification.
+19. Remaining Bugs and Blockers.
+
+For every integration, identify the actual source and destination files.
+
+Distinguish clearly between:
+
+- IMPLEMENTED.
+- TESTED AND PASSED.
+- TESTED AND FAILED.
+- BLOCKED.
+- NOT TESTED.
+
+Do not fabricate any results.
+
+# FINAL REQUIREMENT
+
+Deliver the fully integrated Landing Page, replacing the previous homepage.
+
+Choose the best technical integration solution for the existing Tabibi Go architecture after examining the actual source code.
+
+Pay attention to every detail of the implementation.
+
+The expected result is not simply a landing page that looks correct.
+
+It must function as the real public entry point of the Tabibi Go platform and connect users to the actual Patient and Provider functionality already available in the application.
+
+Complete this task thoroughly and professionally.
+
+Do not start Feature 02 — Services Catalog & Provider Profiles.
+
+Stop after delivering the implementation and its evidence-based report so we can review and approve it before continuing.

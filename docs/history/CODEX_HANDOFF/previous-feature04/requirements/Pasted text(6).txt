@@ -1,0 +1,688 @@
+# TABIBI GO — PROVIDER SCHEDULE DASHBOARD
+# 30-DAY CALENDAR + INCOMING REQUESTS + CONFIRMED BOOKINGS
+
+## PROJECT MISSION
+
+Build a complete, advanced Provider Schedule and Management Dashboard for Tabibi Go.
+
+The dashboard must give Providers a clear visual overview of their incoming Patient Requests and confirmed Bookings through an interactive calendar.
+
+This is a fully integrated feature, not a static calendar UI.
+
+The Provider must be able to see which days contain requests or confirmed bookings, select a date, inspect its activities in a side drawer, open individual request or booking details, and perform all supported actions.
+
+Use your strongest capabilities in frontend engineering, backend integration, UI/UX, calendar interaction, performance, and testing.
+
+Choose the most suitable implementation for the existing Tabibi Go architecture.
+
+---
+
+# 1. INSPECT THE EXISTING SYSTEM FIRST
+
+Inspect the existing:
+
+- Provider Dashboard.
+- Provider Marketplace.
+- Incoming Patient Requests.
+- Provider Bookings.
+- Visits.
+- Request Details.
+- Booking Details.
+- Existing calendar or scheduling components.
+- API services and hooks.
+- Query keys.
+- Backend route registrations.
+- Controllers and services.
+- Booking and request models.
+- Status enums.
+- Appointment date/time fields.
+- Provider authorization and ownership.
+
+Use the actual registered Client Backend routes as the source of truth.
+
+The previous audit identified existing Marketplace and Provider Booking workflows.
+
+Inspect their latest implementation and reuse them.
+
+Do not create a duplicate request system or booking system.
+
+Do not use deprecated or unmounted endpoints.
+
+---
+
+# 2. ADVANCED 30-DAY CALENDAR
+
+Create a premium interactive calendar focused on the Provider's schedule.
+
+The primary view should display a convenient 30-day rolling date range using individual date tiles/cards.
+
+Each day must clearly display:
+
+- Day number.
+- Weekday.
+- Month where useful.
+- Request indicators.
+- Booking indicators.
+- Event counts where applicable.
+- Selected-day state.
+- Today indicator.
+
+Support navigation between date ranges.
+
+Provide:
+- Previous range.
+- Next range.
+- Today.
+- Current selected date.
+- Appropriate date range information.
+
+Do not hardcode an incorrect 30-day month structure.
+
+Use real calendar dates, including correct month lengths, leap years, and timezone handling.
+
+---
+
+# 3. CALENDAR EVENT INDICATORS
+
+Calendar days containing relevant activities must be visually distinguishable.
+
+Use consistent semantic colors and indicators.
+
+For example:
+
+- Incoming Requests: one designated color.
+- Confirmed Bookings: another designated color.
+- Multiple event types: multiple indicators or a clearly distinguishable combined state.
+- Selected day: clear selected styling.
+- Today: distinct outline or indicator.
+
+Inspect the actual Tabibi Go design system before choosing colors.
+
+Preserve the exact brand palette.
+
+Use color meaning consistently across:
+
+- Calendar.
+- Legend.
+- Side Drawer.
+- Request Cards.
+- Booking Cards.
+
+Do not randomly change colors based on day numbers.
+
+Do not rely on color alone; use labels, markers, or counts for accessibility.
+
+If a day contains multiple Requests or Bookings, show their quantity or multiple indicators without overcrowding the calendar.
+
+Provide a small clear legend explaining the indicators.
+
+---
+
+# 4. CORRECT DATE MAPPING — CRITICAL
+
+Requests and Bookings are two separate business entities.
+
+Never mix them.
+
+## Incoming Requests
+
+Display an incoming Request on the date actually relevant to the Patient's requested or preferred appointment, using the correct supported backend field.
+
+Do not use the Request creation timestamp as its appointment date.
+
+Do not assume every Request has a confirmed appointment.
+
+If a Request has no valid scheduling date, display it in a separate Unscheduled Requests section or queue instead of assigning it to an arbitrary calendar day.
+
+## Confirmed Bookings
+
+Display a Booking on its actual confirmed or scheduled appointment date.
+
+Use the authoritative booking date/time returned by the backend.
+
+Do not display a tentative proposal as a confirmed Booking.
+
+If an appointment is rescheduled, the calendar must reflect the latest valid backend schedule.
+
+If a Booking is cancelled, handle its visibility according to the actual cancellation state and the selected calendar filters.
+
+All dates and times must follow the existing Africa/Cairo timezone convention.
+
+Handle date boundaries correctly so events do not appear on the wrong day.
+
+---
+
+# 5. SELECTED DAY — SIDE DRAWER
+
+When the Provider clicks a calendar day, open a professional side drawer from the appropriate screen edge.
+
+Respect the current page direction:
+
+- Right-side drawer for LTR.
+- Appropriate opposite-edge behavior for RTL.
+
+The drawer must display:
+
+- Selected date.
+- Day summary.
+- Total Requests.
+- Total Bookings.
+- Empty states.
+- Requests list.
+- Bookings list.
+
+Organize the content into clear tabs or segmented sections:
+
+### Tab 1 — Requests
+
+Display incoming Patient Requests scheduled or preferred for the selected date.
+
+Each Request Card should show relevant actual data, where available:
+
+- Patient information permitted to the Provider.
+- Requested Service.
+- Preferred date/time.
+- Delivery type.
+- Request status.
+- Relevant request information.
+- Time received.
+- Available actions.
+
+Do not display sensitive Patient data that the Provider is not authorized to access.
+
+### Tab 2 — Bookings
+
+Display confirmed Bookings scheduled for the selected date.
+
+Each Booking Card should show:
+
+- Patient information permitted by the backend.
+- Service name.
+- Confirmed appointment time.
+- Booking status.
+- Delivery type.
+- Relevant location information.
+- Available actions.
+
+Support scrolling when the selected date has many activities.
+
+Provide proper loading, error, retry, and empty states.
+
+---
+
+# 6. REQUEST AND BOOKING DETAILS
+
+When the Provider clicks an individual Request or Booking, open its actual details.
+
+Choose the best interaction for the existing architecture:
+
+- Nested side drawer.
+- Detail panel.
+- Existing dedicated details page.
+
+Preserve the selected calendar date and navigation context when appropriate.
+
+## Request Details
+
+Show the actual backend information:
+
+- Request ID.
+- Patient details allowed by the backend.
+- Requested service.
+- Description.
+- Preferred date/time.
+- Delivery type.
+- Address where authorized.
+- Request status.
+- Attachments where authorized.
+- Relevant history.
+- Supported available actions.
+
+Possible actions must depend on the actual supported backend contract and request state.
+
+For example, applying to a Marketplace Request may be supported through the existing Provider Marketplace workflow.
+
+Do not invent unsupported acceptance, withdrawal, or direct-request actions.
+
+## Booking Details
+
+Show:
+
+- Booking reference.
+- Patient details permitted by the backend.
+- Service.
+- Confirmed date/time.
+- Delivery type.
+- Location where authorized.
+- Booking status.
+- Relevant history.
+- Chat access when permitted.
+- Available execution actions.
+
+All actions must follow the real booking state machine.
+
+Do not mix Request status with Booking status.
+
+Do not automatically convert an incoming Request into a Booking.
+
+---
+
+# 7. REQUESTS AND BOOKINGS FILTERS
+
+Provide useful filters.
+
+Where supported, allow the Provider to view:
+
+- All activity.
+- Incoming Requests.
+- Confirmed Bookings.
+- Pending items.
+- Upcoming appointments.
+- Completed items.
+- Cancelled items.
+
+Use actual backend status definitions.
+
+Do not invent statuses.
+
+Ensure filters work with the selected date range.
+
+Provide search where useful and supported.
+
+Make the filter interface easy to use on desktop and mobile.
+
+---
+
+# 8. UNSCHEDULED REQUESTS
+
+Some Patient Requests may not have a valid preferred appointment date.
+
+Create a separate Unscheduled Requests section or queue.
+
+It should display actual incoming Requests without an assignable appointment date.
+
+This prevents hiding valid Requests just because they cannot be represented accurately on the calendar.
+
+When a Request receives a valid scheduling date through an actual supported backend operation, update its placement accordingly.
+
+Never invent a date.
+
+---
+
+# 9. REAL BACKEND AND DATABASE INTEGRATION
+
+Every calendar event must come from real backend data.
+
+Inspect whether the existing APIs already support:
+
+- Provider incoming Requests.
+- Provider Bookings.
+- Request details.
+- Booking details.
+- Date-range filtering.
+- Status filtering.
+- Pagination.
+- Scheduling information.
+
+Implement the feature using the actual supported contracts.
+
+If an efficient date-range or calendar summary endpoint is missing, evaluate the best minimal backend solution.
+
+A suitable backend aggregation or date-range query may be implemented when genuinely necessary.
+
+However:
+
+- Reuse existing models.
+- Preserve all existing booking business rules.
+- Preserve Provider eligibility rules.
+- Preserve request ownership.
+- Do not duplicate data unnecessarily.
+- Do not invent additional booking states.
+- Do not change financial business logic.
+- Do not expose unauthorized Patient information.
+
+Avoid making one API request per day or one request per Provider Booking.
+
+Use efficient querying and appropriate existing indexes.
+
+If a new backend endpoint is genuinely necessary, implement and test it according to existing API architecture.
+
+Document its request and response contracts.
+
+---
+
+# 10. REAL-TIME AND DATA REFRESH
+
+The calendar must stay synchronized with actual backend changes.
+
+When a relevant Request or Booking changes:
+
+- Update the appropriate calendar indicators.
+- Update event counts.
+- Update the selected-day drawer.
+- Update the details view.
+- Keep the data consistent.
+
+Use existing polling, refetching, or supported real-time mechanisms.
+
+Do not create a second notification or real-time infrastructure.
+
+Avoid unnecessary network traffic.
+
+When the Provider performs an action, correctly invalidate or update the affected queries.
+
+Do not show successful updates before the server confirms them.
+
+---
+
+# 11. PREMIUM UI/UX — REFERENCE IMAGES
+
+I will provide UI/UX screenshots alongside this task.
+
+Analyze the screenshots carefully before implementation.
+
+Use them as inspiration for:
+
+- Calendar layout.
+- Day tiles.
+- Event indicators.
+- Side Drawer design.
+- Request Cards.
+- Booking Cards.
+- Detail panels.
+- Filters.
+- Information hierarchy.
+- Typography.
+- Spacing.
+- Interactions.
+- Responsive behavior.
+
+Preserve the exact Tabibi Go brand palette.
+
+Do not copy unrelated colors from reference images.
+
+Do not copy sample data, statuses, workflows, or actions from reference screenshots.
+
+Use only real Tabibi Go data and actual supported functionality.
+
+The design must combine:
+
+Reference-inspired UI/UX + Tabibi Go visual identity + actual backend functionality.
+
+Make the calendar visually attractive while keeping it highly usable.
+
+Do not overcrowd individual date tiles.
+
+Use clear counts and indicators.
+
+Make the side drawer feel like a natural extension of the dashboard.
+
+---
+
+# 12. RESPONSIVE DESIGN
+
+Verify:
+
+### Desktop
+- Full 30-day calendar.
+- Clear date tiles.
+- Side Drawer alongside the calendar.
+- Efficient screen-space utilization.
+
+### Tablet
+- Adapted calendar grid.
+- Accessible drawer.
+- Proper spacing.
+
+### Mobile
+- Touch-friendly calendar tiles.
+- Horizontal date navigation or an appropriate mobile calendar layout.
+- Full-height or appropriately sized bottom/side drawer.
+- Comfortable Request and Booking Cards.
+- Clear back navigation.
+- No horizontal overflow.
+
+The mobile experience must not simply shrink the desktop calendar.
+
+---
+
+# 13. ARABIC AND ENGLISH
+
+Fully support Arabic and English.
+
+Arabic:
+- RTL layout.
+- Correct date orientation.
+- Correct drawer placement.
+- Appropriate icon direction.
+- Localized month and weekday names.
+- Correct date formatting.
+
+English:
+- LTR layout.
+- Appropriate date formatting.
+
+Localize:
+
+- Calendar labels.
+- Requests.
+- Bookings.
+- Event counts.
+- Filters.
+- Statuses.
+- Drawer headings.
+- Empty states.
+- Error messages.
+- Action buttons.
+
+Use the existing localization infrastructure.
+
+Do not create another translation system.
+
+Ensure date calculations remain consistent across language changes.
+
+---
+
+# 14. PERFORMANCE REQUIREMENTS
+
+Optimize:
+
+- Calendar data fetching.
+- Date-range queries.
+- Event aggregation.
+- Rendering of large event lists.
+- Query caching.
+- Drawer loading.
+- Navigation.
+- Repeated requests.
+- Cache invalidation.
+
+Avoid unnecessary rerenders when selecting dates.
+
+Avoid fetching the same event multiple times.
+
+Do not load the entire historical Booking database to display a 30-day view.
+
+Use efficient backend pagination and date-range filtering.
+
+Measure actual runtime performance where available.
+
+---
+
+# 15. TESTING REQUIREMENTS
+
+Use dedicated development Provider and Patient accounts and an isolated test database.
+
+Never use production records.
+
+### Calendar Tests
+
+- Correct 30-day range.
+- Previous and next range.
+- Today selection.
+- Correct weekday/date alignment.
+- Different month lengths.
+- Leap years.
+- Timezone boundaries.
+- Days with multiple Requests.
+- Days with multiple Bookings.
+- Days containing both.
+- Empty days.
+
+### Request Tests
+
+- Scheduled Request appears on its correct preferred date.
+- Unscheduled Request appears in the Unscheduled section.
+- Request appears only for the eligible Provider.
+- Request Details open correctly.
+- Only supported actions are available.
+
+### Booking Tests
+
+- Confirmed Booking appears on the actual scheduled date.
+- Rescheduled Booking moves to the correct date.
+- Cancelled Booking reflects its actual state.
+- Booking Details open correctly.
+- Booking execution actions follow the backend state machine.
+
+### Drawer Tests
+
+- Select date.
+- Open drawer.
+- Switch Requests and Bookings tabs.
+- Open details.
+- Close details.
+- Return to selected day.
+- Handle loading and errors.
+
+### Data Integrity
+
+- Verify real API requests.
+- Verify response structures.
+- Verify Provider ownership and authorization.
+- Verify database-backed event information.
+- Verify correct query invalidation after updates.
+
+### UI Tests
+
+- Arabic RTL.
+- English LTR.
+- Desktop.
+- Tablet.
+- Mobile.
+- Keyboard navigation.
+- Accessible controls.
+
+Clearly distinguish unit tests, mocked tests, actual backend integration tests, and browser end-to-end tests.
+
+Never fabricate results.
+
+---
+
+# 16. STRICT BUSINESS RULE PROTECTION
+
+This task integrates the existing Request and Booking workflows into a unified Provider Schedule interface.
+
+Do not:
+
+- Change Request creation rules.
+- Automatically turn Requests into Bookings.
+- Automatically accept incoming Requests.
+- Introduce unsupported booking transitions.
+- Change Provider eligibility.
+- Bypass Patient selection of a Provider.
+- Change the existing multiple-provider application behavior.
+- Invent new statuses.
+- Change cancellation rules.
+- Change financial or commission rules.
+- Change wallet or token functionality.
+- Modify Authentication or its approved 30-minute session policy.
+- Modify the separate Admin application.
+
+Preserve all existing functionality.
+
+If a backend action is unavailable, do not simulate it.
+
+Document the exact blocker.
+
+---
+
+# 17. DEFINITION OF DONE
+
+This feature is completed only when:
+
+- Provider sees an accurate 30-day calendar.
+- Actual Requests appear on the correct relevant dates.
+- Actual confirmed Bookings appear on their real scheduled dates.
+- Different event types are visually distinguishable.
+- Multiple events per day are handled correctly.
+- Selecting a day opens the side drawer.
+- Requests and Bookings are separated clearly.
+- Selecting an item opens its actual details.
+- Supported actions work through the real backend.
+- Unscheduled Requests remain accessible.
+- Data refresh and query synchronization work.
+- Arabic and English work.
+- RTL and LTR work.
+- Desktop, tablet, and mobile are verified.
+- Performance is tested.
+- Ownership and permissions are enforced.
+- Automated tests pass.
+- Real integration tests pass wherever the environment permits.
+
+---
+
+# 18. FINAL DELIVERY REPORT
+
+Provide:
+
+1. Existing Provider Scheduling Architecture.
+2. Calendar Implementation.
+3. Date Mapping Rules.
+4. Request Calendar Integration.
+5. Booking Calendar Integration.
+6. Side Drawer Implementation.
+7. Request Details Integration.
+8. Booking Details Integration.
+9. Unscheduled Requests Handling.
+10. Backend API Mapping.
+11. Backend Changes, if any.
+12. Database Query and Index Findings.
+13. Files Modified and Added.
+14. Request/Response Evidence.
+15. Automated Test Results.
+16. Real Integration Test Results.
+17. Authorization Results.
+18. Arabic and English Results.
+19. Responsive Testing.
+20. Performance Findings.
+21. Confirmed Defects.
+22. Remaining Blockers.
+
+Use these statuses:
+
+- NOT STARTED.
+- IN PROGRESS.
+- BLOCKED.
+- IMPLEMENTED — NOT VERIFIED.
+- VERIFIED — PASSED.
+
+Do not claim that the dashboard is complete if the calendar only displays mocked data.
+
+---
+
+# FINAL EXECUTION REQUIREMENT
+
+Build a complete Provider Schedule Dashboard that unifies incoming Patient Requests and confirmed Bookings without mixing their business states.
+
+The calendar, indicators, counts, drawer, details, and actions must all be connected to actual Tabibi Go backend data.
+
+Pay attention to every detail of the UI/UX and implementation.
+
+Choose the most suitable technical solution for the existing project.
+
+Complete this task thoroughly and professionally.
+
+Do not modify unrelated features.
+
+Stop after delivering the implementation and evidence-based acceptance report for review.

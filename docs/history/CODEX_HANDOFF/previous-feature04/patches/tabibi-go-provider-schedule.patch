@@ -1,0 +1,1172 @@
+diff --git a/api/package.json b/api/package.json
+index 8340667..82b3b33 100644
+--- a/api/package.json
++++ b/api/package.json
+@@ -13,7 +13,8 @@
+     "test:m1:concurrency": "jest __tests__/services/marketplace.concurrency.test.js",
+     "test:m1:watch": "jest --watch __tests__/services/",
+     "test:session": "node --test tests/session-policy.test.cjs",
+-    "test:follow": "node --test tests/follow.test.cjs"
++    "test:follow": "node --test tests/follow.test.cjs",
++    "test:schedule": "node --test tests/provider-schedule.test.cjs"
+   },
+   "keywords": [],
+   "author": "",
+diff --git a/api/src/services/booking.service.js b/api/src/services/booking.service.js
+index 94867b2..2d1a371 100644
+--- a/api/src/services/booking.service.js
++++ b/api/src/services/booking.service.js
+@@ -9,6 +9,7 @@ const { PatientRequest } = require("../models/PatientRequest");
+ const { getOrCreateProviderBalance, deductCommission } = require("./balance.service");
+ const { sendNotification } = require("./notification.service");
+ const domainEvents = require("./domainEvents.service");
++const { scheduleFilter } = require("../utils/scheduleRange");
+ const { pageOf, isObjectId } = require("../utils/httpError");
+ 
+ /**
+@@ -218,6 +219,8 @@ const getProviderBookings = async (providerUserId, queryParams = {}) => {
+   const { status } = queryParams;
+   const { page, limit, skip } = pageOf(queryParams);
+   const filter = { providerUserId };
++  const dateFilter = scheduleFilter(queryParams);
++  if (dateFilter) filter.scheduledAt = dateFilter;
+   if (status && typeof status === "string") filter.status = status;
+ 
+   const bookings = await Booking.find(filter)
+@@ -230,7 +233,7 @@ const getProviderBookings = async (providerUserId, queryParams = {}) => {
+       select: "title description price durationMinutes"
+     })
+     .populate({ path: "catalogId", select: "nameAr nameEn" })
+-    .sort({ scheduledAt: -1 })
++    .sort({ scheduledAt: -1, _id: -1 })
+     .skip(skip)
+     .limit(parseInt(limit, 10));
+ 
+diff --git a/api/src/services/marketplace.service.js b/api/src/services/marketplace.service.js
+index 5087091..2047432 100644
+--- a/api/src/services/marketplace.service.js
++++ b/api/src/services/marketplace.service.js
+@@ -14,6 +14,7 @@ const domainEvents = require("./domainEvents.service");
+ const { httpError, isObjectId, pageOf } = require("../utils/httpError");
+ const eligibility = require("./providerEligibility.service");
+ const User = require("../models/User");
++const { scheduleFilter } = require("../utils/scheduleRange");
+ const { fromCairoLocal } = require("../utils/cairoTime");
+ const { GOVERNORATES, toGovernorateKey } = require("../utils/governorates");
+ 
+@@ -53,6 +54,7 @@ const checkProviderEligibility = async (providerUserId, catalogId, session = nul
+  */
+ const getAvailableRequests = async (providerUserId, query = {}) => {
+   const { catalogId, governorate, page = 1, limit = 20 } = query;
++  const dateFilter = scheduleFilter(query, { allowUnscheduled: true });
+ 
+   // Get provider profile and their authorized services
+   const provider = await ProviderProfile.findOne({ userId: providerUserId }).lean();
+@@ -82,6 +84,8 @@ const getAvailableRequests = async (providerUserId, query = {}) => {
+     expiresAt: { $gt: new Date() }
+   };
+ 
++  if (dateFilter) filter["preferredTime.from"] = dateFilter;
++
+   // Filter by specific catalog if provided
+   if (catalogId && isObjectId(catalogId)) {
+     filter.catalogId = { $in: authorizedCatalogIds.filter(id => String(id) === String(catalogId)) };
+@@ -127,6 +131,7 @@ const getAvailableRequests = async (providerUserId, query = {}) => {
+       return {
+         id: request._id,
+         type: request.type || "public",
++        status: request.status,
+         description: request.description,
+         // Show coarse location only (not full address until selected)
+         governorate: request.address?.governorate || null,
+@@ -145,6 +150,7 @@ const getAvailableRequests = async (providerUserId, query = {}) => {
+               nameAr: catalog.nameAr,
+               nameEn: catalog.nameEn,
+               imageUrl: catalog.imageUrl || null,
++              deliveryType: catalog.pricing?.deliveryType || null,
+               minPrice: ServiceCatalog.minPriceOf(catalog)
+             }
+           : null
+@@ -199,6 +205,7 @@ const getRequestDetailForProvider = async (requestId, providerUserId) => {
+     request: {
+       id: request._id,
+       type: request.type || "public",
++      status: request.status,
+       description: request.description,
+       governorate: request.address?.governorate || null,
+       city: request.address?.city || null,
+@@ -220,6 +227,7 @@ const getRequestDetailForProvider = async (requestId, providerUserId) => {
+           shortDescriptionAr: catalog.shortDescriptionAr,
+           shortDescriptionEn: catalog.shortDescriptionEn,
+           imageUrl: catalog.imageUrl || null,
++          deliveryType: catalog.pricing?.deliveryType || null,
+           minPrice: ServiceCatalog.minPriceOf(catalog),
+           estimatedDuration: ServiceCatalog.durationOf(catalog)
+         }
+diff --git a/api/src/utils/scheduleRange.js b/api/src/utils/scheduleRange.js
+new file mode 100644
+index 0000000..8a909d4
+--- /dev/null
++++ b/api/src/utils/scheduleRange.js
+@@ -0,0 +1,32 @@
++const { cairoParts } = require('./cairoTime');
++const { httpError } = require('./httpError');
++const DAY = 86400000;
++const invalid = () => httpError(400, 'Invalid schedule range. Use YYYY-MM-DD dates, up to 30 days.', 'INVALID_SCHEDULE_RANGE');
++function civilDay(key) {
++  if (typeof key !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(key)) throw invalid();
++  const ms = Date.parse(`${key}T00:00:00Z`);
++  if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0,10) !== key || key < '2000-01-01' || key > '2100-01-01') throw invalid();
++  return ms;
++}
++// First instant of the Cairo civil date, including days on which DST skips midnight.
++function cairoBoundary(key) {
++  const civil = civilDay(key);
++  let lo = civil - DAY, hi = civil + DAY;
++  while (hi - lo > 1) {
++    const mid = Math.floor((lo + hi) / 2);
++    if (cairoParts(mid).date < key) lo = mid; else hi = mid;
++  }
++  return new Date(hi);
++}
++function scheduleFilter(query, { allowUnscheduled = false } = {}) {
++  const { dateFrom, dateTo, unscheduled } = query;
++  if (unscheduled !== undefined) {
++    if (!allowUnscheduled || unscheduled !== 'true' || dateFrom !== undefined || dateTo !== undefined) throw invalid();
++    return { $not: { $type: 'date' } };
++  }
++  if (dateFrom === undefined && dateTo === undefined) return null;
++  const days = (civilDay(dateTo) - civilDay(dateFrom)) / DAY;
++  if (days < 1 || days > 30) throw invalid();
++  return { $gte: cairoBoundary(dateFrom), $lt: cairoBoundary(dateTo) };
++}
++module.exports = { cairoBoundary, scheduleFilter };
+diff --git a/api/tests/provider-schedule-live.integration.cjs b/api/tests/provider-schedule-live.integration.cjs
+new file mode 100644
+index 0000000..c6fef01
+--- /dev/null
++++ b/api/tests/provider-schedule-live.integration.cjs
+@@ -0,0 +1,39 @@
++const {test}=require('node:test');const assert=require('node:assert/strict');const {randomUUID}=require('node:crypto');
++const uri=process.env.TEST_MONGO_URI;
++test('live MongoDB schedule ranges, eligibility, unscheduled, ownership and reschedule placement',{skip:!uri},async()=>{
++  // Reject production/remote connections. Always use a fresh test database.
++  if (!/^mongodb:\/\/(?:127\.0\.0\.1|localhost):\d+\/(?:\?[^@]*|)$/.test(uri)) throw Error('Only a loopback test replica set URI is allowed.');
++  const mongoose=require('mongoose');const User=require('../src/models/User');const Provider=require('../src/models/ProviderProfile');const Patient=require('../src/models/PatientProfile');const Catalog=require('../src/models/ServiceCatalog');const Access=require('../src/models/ServiceAccess');const {PatientRequest}=require('../src/models/PatientRequest');const {Booking}=require('../src/models/Booking');const {Offer}=require('../src/models/Offer');const market=require('../src/services/marketplace.service');const booking=require('../src/services/booking.service');const {cairoParts}=require('../src/utils/cairoTime');
++  const dbName=`tabibi_schedule_test_${randomUUID().replaceAll('-','')}`;
++  try{
++    await mongoose.connect(uri,{dbName,serverSelectionTimeoutMS:5000});assert.ok((await mongoose.connection.db.admin().command({hello:1})).setName,'Replica set required');
++    await Promise.all([User,Provider,Patient,Catalog,Access,PatientRequest,Booking,Offer].map(m=>m.init()));
++    const user=role=>User.create({email:`${randomUUID()}@example.invalid`,googleId:randomUUID(),role,emailVerified:true,isActive:true});
++    const [patientUser,providerUser,otherUser]=await Promise.all([user('patient'),user('provider'),user('provider')]);
++    const patient=await Patient.create({userId:patientUser._id,fullName:'Schedule test patient',dateOfBirth:new Date('1990-01-01'),gender:'female',location:{governorate:'suez',city:'Suez'},identityStatus:'verified'});
++    const makeProvider=u=>Provider.create({userId:u._id,professionId:new mongoose.Types.ObjectId(),fullName:'Schedule test provider',isApproved:true,isAvailable:true,serviceArea:[{governorate:'suez'}]});
++    const [provider,other]=await Promise.all([makeProvider(providerUser),makeProvider(otherUser)]);
++    const catalog=await Catalog.create({code:randomUUID(),nameEn:'Schedule test care',status:'published',isActive:true,pricing:{minPrice:100,currency:'EGP',deliveryType:'home_visit'},coverage:{governorates:['suez']}});
++    await Access.create({providerId:provider._id,providerUserId:providerUser._id,catalogId:catalog._id,status:'approved',assessment:{result:'passed'}});
++    const now=Date.now(),dateFrom=cairoParts(now+86400000).date,dateTo=new Date(Date.parse(`${dateFrom}T00:00:00Z`)+30*86400000).toISOString().slice(0,10);
++    const range={dateFrom,dateTo,limit:50};
++    const inRange=new Date(now+3*86400000),outOfRange=new Date(now+40*86400000);
++    const requestBase={patientId:patient._id,patientUserId:patientUser._id,catalogId:catalog._id,type:'public',status:'open',description:'Schedule test request',address:{governorate:'suez',city:'Suez',street:'Private test address'},expiresAt:new Date(now+86400000)};
++    const [inside,outside]=await Promise.all([PatientRequest.create({...requestBase,preferredTime:{from:inRange}}),PatientRequest.create({...requestBase,preferredTime:{from:outOfRange}})]);
++    // Simulate a legacy missing preferred date, without changing production validation or schema.
++    const unscheduled=await PatientRequest.collection.insertOne({...requestBase,preferredTime:{from:null},createdAt:new Date(),updatedAt:new Date()});
++    const feed=await market.getAvailableRequests(providerUser._id,range);
++    assert.deepEqual(feed.requests.map(r=>String(r.id)),[String(inside._id)]);assert.equal(feed.requests[0].address,undefined);assert.equal(feed.requests[0].patientUserId,undefined);assert.equal(feed.requests[0].service.deliveryType,'home_visit');
++    assert.equal((await market.getAvailableRequests(otherUser._id,range)).requests.length,0);
++    assert.deepEqual((await market.getAvailableRequests(providerUser._id,{unscheduled:'true'})).requests.map(r=>String(r.id)),[String(unscheduled.insertedId)]);
++    assert.equal(String((await market.getRequestDetailForProvider(inside._id,providerUser._id)).request.id),String(inside._id));await assert.rejects(market.getRequestDetailForProvider(inside._id,otherUser._id),{statusCode:403});
++    const bookingBase={patientId:patient._id,patientUserId:patientUser._id,catalogId:catalog._id,durationMinutes:60,address:requestBase.address,priceSnapshot:150,currencySnapshot:'EGP',status:'confirmed',bookingType:'from_offer'};
++    const [own,otherBooking]=await Promise.all([Booking.create({...bookingBase,providerId:provider._id,providerUserId:providerUser._id,scheduledAt:inRange}),Booking.create({...bookingBase,providerId:other._id,providerUserId:otherUser._id,scheduledAt:inRange})]);
++    assert.deepEqual((await booking.getProviderBookings(providerUser._id,range)).bookings.map(r=>String(r._id)),[String(own._id)]);
++    await assert.rejects(booking.getBookingDetails(providerUser._id,otherBooking._id),{statusCode:403});
++    // Fixture update emulates a committed reschedule; it does not assert the actual proposal workflow.
++    await Booking.updateOne({_id:own._id},{$set:{scheduledAt:outOfRange}});assert.equal((await booking.getProviderBookings(providerUser._id,range)).bookings.length,0);
++    await Booking.updateOne({_id:own._id},{$set:{scheduledAt:inRange,status:'cancelled'}});assert.equal((await booking.getProviderBookings(providerUser._id,range)).bookings[0].status,'cancelled');
++    assert.ok(outside._id);
++  }finally{if(mongoose.connection.readyState===1&&mongoose.connection.name===dbName)await mongoose.connection.dropDatabase();await mongoose.disconnect();}
++});
+diff --git a/api/tests/provider-schedule.test.cjs b/api/tests/provider-schedule.test.cjs
+new file mode 100644
+index 0000000..32d0fdf
+--- /dev/null
++++ b/api/tests/provider-schedule.test.cjs
+@@ -0,0 +1,19 @@
++const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const Module=require('node:module');
++const {cairoBoundary,scheduleFilter}=require('../src/utils/scheduleRange');const {cairoParts}=require('../src/utils/cairoTime');
++const range={dateFrom:'2026-12-05',dateTo:'2027-01-04'};
++test('Cairo winter boundaries, exclusive upper bound and exact 30 days',()=>{const f=scheduleFilter(range);assert.equal(f.$gte.toISOString(),'2026-12-04T22:00:00.000Z');assert.equal(f.$lt.toISOString(),'2027-01-03T22:00:00.000Z');assert.equal(cairoParts(f.$gte).date,range.dateFrom);assert.equal(cairoParts(f.$lt.getTime()-1).date,'2027-01-03');});
++test('DST shift, leap day and first actual instant of skipped midnight',()=>{assert.equal(cairoBoundary('2026-07-15').toISOString(),'2026-07-14T21:00:00.000Z');for(const date of ['2024-02-29','2026-04-24','2026-10-30']){const start=cairoBoundary(date);assert.equal(cairoParts(start).date,date);assert.notEqual(cairoParts(start.getTime()-1).date,date);}assert.equal(cairoBoundary('2026-04-24').toISOString(),'2026-04-23T22:00:00.000Z');});
++test('invalid, missing, reversed, oversized and operator-object dates rejected',()=>{for(const q of [{dateFrom:'2026-02-30',dateTo:'2026-03-01'},{dateFrom:'2026-12-05'},{dateFrom:'2026-12-06',dateTo:'2026-12-05'},{dateFrom:'2026-12-05',dateTo:'2027-01-05'},{dateFrom:{$gt:'x'},dateTo:'2026-12-07'},{dateFrom:'2026-12-05',dateTo:'2026-12-05'}])assert.throws(()=>scheduleFilter(q),{statusCode:400});});
++test('unscheduled is request-only and mutually exclusive with range; unfiltered callers unchanged',()=>{assert.deepEqual(scheduleFilter({unscheduled:'true'},{allowUnscheduled:true}),{$not:{$type:'date'}});assert.throws(()=>scheduleFilter({unscheduled:'true'}),{statusCode:400});assert.throws(()=>scheduleFilter({...range,unscheduled:'true'},{allowUnscheduled:true}),{statusCode:400});assert.equal(scheduleFilter({page:1}),null);});
++function load(file,overrides){const full=path.resolve(__dirname,'../src',file);const mod=new Module(full,module);mod.filename=full;mod.paths=Module._nodeModulePaths(path.dirname(full));const original=mod.require.bind(mod);mod.require=name=>Object.hasOwn(overrides,name)?overrides[name]:original(name);mod._compile(fs.readFileSync(full,'utf8'),full);return mod.exports;}
++function chain(value,calls=[]){return {select(v){calls.push(['select',v]);return this},populate(v){calls.push(['populate',v]);return this},sort(v){calls.push(['sort',v]);return this},skip(v){calls.push(['skip',v]);return this},limit(v){calls.push(['limit',v]);return this},session(){return this},async lean(){return value},then(resolve,reject){return Promise.resolve(value).then(resolve,reject)}};}
++function marketHarness(provider={_id:'profile',isApproved:true,isAvailable:true}){
++ const captured=[];const cat='111111111111111111111111';const preferredTime={from:new Date('2026-12-05T10:00:00Z')};const raw={_id:'request',catalogId:cat,type:'public',status:'open',preferredTime,patientUserId:'private',address:{governorate:'cairo',city:'Cairo',street:'private street'},description:'Test',createdAt:new Date('2026-11-01')};
++ const market=load('services/marketplace.service.js',{'mongoose':{},'../models/PatientRequest':{PatientRequest:{find(f){captured.push(f);return chain([raw])},countDocuments:async f=>{captured.push(f);return 1},findOne:f=>{captured.push(f);return chain(raw)}}},'../models/Offer':{Offer:{find:()=>chain([{requestId:'applied'}]),findOne:()=>chain(null)}},'../models/Booking':{},'../models/ServiceCatalog':{find:()=>chain([{_id:cat,pricing:{deliveryType:'home_visit'}}]),findById:()=>chain({_id:cat,pricing:{deliveryType:'home_visit'}}),minPriceOf:()=>100,durationOf:()=>60},'../models/ProviderProfile':{findOne:()=>chain(provider)},'../models/PatientProfile':{},'../models/ServiceAccess':{find:()=>chain([{catalogId:cat}]),findOne:()=>chain({catalogId:cat})},'./notification.service':{},'./chat.service':{},'./domainEvents.service':{},'./providerEligibility.service':{ELIGIBLE_ACCESS_FILTER:{status:'approved'},coverageOf:()=>['cairo'],coversGovernorate:()=>true},'../models/User':{exists:()=>chain(true)}});
++ return {market,captured,raw,cat};
++}
++test('actual marketplace service adds date predicate without removing eligibility, privacy, expiry or prior-offer exclusion',async()=>{const h=marketHarness();const result=await h.market.getAvailableRequests('provider-user',{...range,limit:'50'});const f=h.captured[0];assert.deepEqual(f['preferredTime.from'],scheduleFilter(range));assert.equal(f.status,'open');assert.equal(f.type,'public');assert.ok(f.expiresAt.$gt instanceof Date);assert.deepEqual(f._id,{$nin:['applied']});assert.deepEqual(f.catalogId,{$in:[h.cat]});assert.ok(f['address.governorate'].$in.includes('cairo'));assert.deepEqual(h.captured[1],f);const r=result.requests[0];assert.equal(r.status,'open');assert.equal(r.service.deliveryType,'home_visit');assert.equal(r.patientUserId,undefined);assert.equal(r.address,undefined);assert.equal(r.preferredTime,h.raw.preferredTime);assert.equal(result.pagination.total,1);});
++test('unscheduled query uses same eligibility and missing date filter; unapproved or unavailable returns empty',async()=>{const h=marketHarness();await h.market.getAvailableRequests('provider-user',{unscheduled:'true'});assert.deepEqual(h.captured[0]['preferredTime.from'],{$not:{$type:'date'}});for(const p of [{isApproved:false},{isApproved:true,isAvailable:false}]){const x=marketHarness(p);assert.deepEqual((await x.market.getAvailableRequests('provider-user',range)).requests,[]);assert.equal(x.captured.length,0);}});
++function bookingHarness(){const captured=[],calls=[];const row={_id:'booking',providerUserId:'authenticated-provider',patientUserId:'patient',scheduledAt:new Date('2026-12-05T10:00:00Z'),status:'confirmed'};const booking=load('services/booking.service.js',{'mongoose':{},'../models/Booking':{Booking:{find(f){captured.push(f);return chain([row],calls)},countDocuments:async f=>{captured.push(f);return 1},findById:()=>chain(row)}},'../models/Service':{},'../models/ProviderProfile':{},'../models/PatientProfile':{},'../models/Rating':{},'../models/TimeProposal':{},'../models/PatientRequest':{},'./balance.service':{},'./notification.service':{},'./domainEvents.service':{}});return {booking,captured,calls};}
++test('actual booking service uses authenticated owner, range, stable sort and bounded paging (model doubles)',async()=>{const h=bookingHarness();const result=await h.booking.getProviderBookings('authenticated-provider',{...range,providerUserId:'other',page:'2',limit:'500'});assert.deepEqual(h.captured[0],{providerUserId:'authenticated-provider',scheduledAt:scheduleFilter(range)});assert.deepEqual(h.captured[1],h.captured[0]);assert.ok(h.calls.some(x=>x[0]==='sort'&&x[1]._id===-1));assert.ok(h.calls.some(x=>x[0]==='skip'&&x[1]===50));assert.ok(h.calls.some(x=>x[0]==='limit'&&x[1]===50));assert.equal(result.pagination.limit,50);});
++test('provider bookings without date filters keep legacy contract; detail rejects unrelated user',async()=>{const h=bookingHarness();await h.booking.getProviderBookings('authenticated-provider',{});assert.deepEqual(h.captured[0],{providerUserId:'authenticated-provider'});await assert.rejects(h.booking.getBookingDetails('other','111111111111111111111111'),{statusCode:403});assert.equal((await h.booking.getBookingDetails('authenticated-provider','111111111111111111111111')).status,'confirmed');});
+diff --git a/web/package.json b/web/package.json
+index ebdb07b..48b7958 100644
+--- a/web/package.json
++++ b/web/package.json
+@@ -12,7 +12,8 @@
+     "test:infrastructure": "node --test tests/feature00-infrastructure.test.mjs",
+     "test:query-runtime": "node --test tests/feature00-query-runtime.test.mjs",
+     "test:session": "node --test tests/session-coordinator.test.mjs",
+-    "test:discovery": "node --test tests/discovery.test.mjs"
++    "test:discovery": "node --test tests/discovery.test.mjs",
++    "test:schedule": "node --test tests/provider-schedule.test.mjs"
+   },
+   "dependencies": {
+     "@hookform/resolvers": "^7.0.10",
+diff --git a/web/src/app/[locale]/(provider)/provider/schedule/page.js b/web/src/app/[locale]/(provider)/provider/schedule/page.js
+new file mode 100644
+index 0000000..d77f690
+--- /dev/null
++++ b/web/src/app/[locale]/(provider)/provider/schedule/page.js
+@@ -0,0 +1,9 @@
++import { setRequestLocale } from 'next-intl/server';
++import { ProviderSchedule } from '@/features/provider/components/schedule/ProviderSchedule';
++import { providerPageMeta } from '@/features/provider/lib/page-meta';
++export const generateMetadata = ({ params }) => providerPageMeta(params, 'schedule');
++export default async function SchedulePage({ params }) {
++  const { locale } = await params;
++  setRequestLocale(locale);
++  return <ProviderSchedule />;
++}
+diff --git a/web/src/features/booking/api/booking-api.js b/web/src/features/booking/api/booking-api.js
+index 5999559..37029f4 100644
+--- a/web/src/features/booking/api/booking-api.js
++++ b/web/src/features/booking/api/booking-api.js
+@@ -1,8 +1,18 @@
+-import { apiRequest } from '@/lib/api/client';
++import { ApiError, apiRequest } from '@/lib/api/client';
+ const id = value => encodeURIComponent(value);
+ const query = ({ page = 1, limit = 20, scope } = {}) => `?${new URLSearchParams({ page: String(page), limit: String(limit), ...(scope ? { scope } : {}) })}`;
+ const bookingBase = role => role === 'provider' ? '/provider/bookings' : '/bookings';
++const invalidScheduleResponse = () => new ApiError({status:200,code:'INVALID_RESPONSE',message:'Invalid schedule API response.'});
++function schedulePage(data, field) {
++  const pagination=data?.pagination;
++  if (!Array.isArray(data?.[field]) || !Number.isInteger(pagination?.pages) || pagination.pages < 0 || !Number.isInteger(pagination?.total) || pagination.total < 0 || data[field].some(row=>!(row?.id ?? row?._id))) throw invalidScheduleResponse();
++  return data;
++}
+ export const bookingApi = {
++  async scheduleRequests(filters, signal) { const result=await apiRequest('/marketplace/requests', { query: filters, signal }); if(result?.success!==true) throw invalidScheduleResponse(); return schedulePage(result.data,'requests'); },
++  async scheduleBookings(filters, signal) { const result = await apiRequest('/provider/bookings', { query: filters, signal }); if(result?.success!==true) throw invalidScheduleResponse(); return schedulePage({ bookings: result.data, pagination: result.pagination },'bookings'); },
++  async proposeTime(bookingId, scheduledAt) { return (await apiRequest(`/provider/bookings/${id(bookingId)}/propose-time`, { method: 'POST', body: { scheduledAt } })).data; },
++  async requestDetail(requestId, signal) { const result=await apiRequest(`/marketplace/requests/${id(requestId)}`, { signal }); if(result?.success!==true || !result.data?.request?.id || typeof result.data.alreadyApplied!=='boolean') throw invalidScheduleResponse(); return result.data; },
+   async list(role, filters) { return apiRequest(`${bookingBase(role)}${query(filters)}`); },
+   async detail(role, bookingId) { return (await apiRequest(`${bookingBase(role)}/${id(bookingId)}`)).data; },
+   async feed(filters) { return (await apiRequest(`/marketplace/requests${query(filters)}`)).data; },
+diff --git a/web/src/features/booking/components/ProviderMarketplace.jsx b/web/src/features/booking/components/ProviderMarketplace.jsx
+index 501392f..30ade67 100644
+--- a/web/src/features/booking/components/ProviderMarketplace.jsx
++++ b/web/src/features/booking/components/ProviderMarketplace.jsx
+@@ -1,5 +1,10 @@
+ 'use client';
+ import { useState } from 'react';
++import { useTranslations } from 'next-intl';
++import { toast } from 'sonner';
++import { cairoLocalFields, cairoLocalInstant } from '@/features/provider/lib/schedule.mjs';
++import { providerKeys } from '@/features/provider/api/query-keys';
++import { providerErrorMessage } from '@/features/provider/lib/error-message';
+ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+ import { Button, buttonVariants } from '@/components/ui/Button';
+ import { Link } from '@/i18n/navigation';
+@@ -10,16 +15,26 @@ import { Sheet } from '@/features/provider/components/common/Sheet';
+ import { useProviderProfile } from '@/features/provider/hooks/useProviderProfile';
+ import { bookingApi } from '../api/booking-api';
+ import { Appointment, BookingQueryState, BookingStatus, cardClass, Pager, ServiceLabel, useBookingText } from './BookingParts';
+-function OfferForm({ request, close }) {
++export function OfferForm({ request, close, schedule = false }) {
+   const t = useBookingText(); const qc = useQueryClient();
+-  const mutation = useMutation({ mutationFn: body => bookingApi.apply(request.id, body), onSuccess: () => { qc.invalidateQueries({queryKey:['booking']}); close(); } });
+-  const submit = event => { event.preventDefault(); const f = new FormData(event.currentTarget); mutation.mutate({ price: Number(f.get('price')), availableDate:f.get('date'), availableTime:f.get('time'), durationMinutes:Number(f.get('duration')), message:f.get('message') }); };
++  const tp = useTranslations('provider'); const ts = useTranslations('provider.schedule');
++  const [timeError,setTimeError] = useState(false);
++  const mutation = useMutation({ mutationFn: body => bookingApi.apply(request.id, body), onSuccess: () => { qc.invalidateQueries({queryKey:['booking']}); qc.invalidateQueries({queryKey:providerKeys.schedule()}); if(schedule) toast.success(ts('offerSent')); close(); } });
++  const preferred = schedule ? cairoLocalFields(request.preferredTime?.from) : {};
++  const submit = event => {
++    event.preventDefault(); if(mutation.isPending) return;
++    const f = new FormData(event.currentTarget);
++    const time = {availableDate:f.get('date'),availableTime:f.get('time')};
++    if(schedule){const at=cairoLocalInstant(String(time.availableDate),String(time.availableTime));if(!at||Date.parse(at)<Date.now()+7200000){setTimeError(true);return;}setTimeError(false);time.availableAt=at;}
++    mutation.mutate({price:Number(f.get('price')),...time,durationMinutes:Number(f.get('duration')),message:f.get('message')});
++  };
+   return <form className="space-y-3" onSubmit={submit}>
+     <label className="block text-sm">{t('priceEgp')}<Input name="price" type="number" min={Math.max(0.01, request.minPriceSnapshot || 0)} step="0.01" defaultValue={request.minPriceSnapshot || ''} required /></label>
+-    <div className="grid grid-cols-2 gap-2"><label className="block text-sm">{t('date')}<Input name="date" type="date" required /></label><label className="block text-sm">{t('timeCairo')}<Input name="time" type="time" required /></label></div>
++    <div className="grid grid-cols-2 gap-2"><label className="block text-sm">{t('date')}<Input name="date" type="date" defaultValue={preferred.date} required /></label><label className="block text-sm">{t('timeCairo')}<Input name="time" type="time" defaultValue={preferred.time} required /></label></div>
+     <label className="block text-sm">{t('durationMinutes')}<Input name="duration" type="number" min={15} step={1} required /></label>
+     <label className="block text-sm">{t('messageOptional')}<Textarea name="message" maxLength={2000} /></label>
+-    {mutation.isError && <Alert tone="error">{mutation.error.message}</Alert>}
++    {timeError && <Alert tone="error">{ts('invalidTime')}</Alert>}
++    {mutation.isError && <Alert tone="error">{schedule ? (tp.has(`schedule.offerErrors.${mutation.error.code}`) ? tp(`schedule.offerErrors.${mutation.error.code}`) : providerErrorMessage(mutation.error, tp)) : mutation.error.message}</Alert>}
+     <Button type="submit" loading={mutation.isPending}>{t('sendOffer')}</Button>
+   </form>;
+ }
+diff --git a/web/src/features/provider/api/adapters.js b/web/src/features/provider/api/adapters.js
+index 03f9a29..d8799bd 100644
+--- a/web/src/features/provider/api/adapters.js
++++ b/web/src/features/provider/api/adapters.js
+@@ -167,6 +167,9 @@ export function adaptRequest(raw) {
+     },
+     notes: raw.notes ?? raw.patientNotes ?? '',
+     cancellationReason: raw.cancellationReason ?? raw.providerResponseReason ?? raw.rejectionReason ?? null,
++    deliveryMode: raw.deliveryMode ?? null,
++    statusHistory: Array.isArray(raw.statusHistory) ? raw.statusHistory : [],
++    timeProposal: typeof raw.timeProposalId === 'object' ? raw.timeProposalId : null,
+   };
+ }
+ 
+diff --git a/web/src/features/provider/api/query-keys.js b/web/src/features/provider/api/query-keys.js
+index 558f2b8..1a48919 100644
+--- a/web/src/features/provider/api/query-keys.js
++++ b/web/src/features/provider/api/query-keys.js
+@@ -8,6 +8,10 @@ export const providerKeys = {
+   assessments: () => ['provider', 'assessments'],
+   services: () => ['provider', 'services'],
+   categories: () => ['provider', 'categories'],
++  schedule: () => ['provider', 'schedule'],
++  scheduleRange: (from, to) => ['provider', 'schedule', 'range', from, to],
++  scheduleUnscheduled: (page) => ['provider', 'schedule', 'unscheduled', page],
++  scheduleRequest: (id) => ['provider', 'schedule', 'request', id],
+   requests: () => ['provider', 'requests'],
+   request: (id) => ['provider', 'requests', id],
+ };
+diff --git a/web/src/features/provider/components/home/HomeView.jsx b/web/src/features/provider/components/home/HomeView.jsx
+index abbca3f..0ddde86 100644
+--- a/web/src/features/provider/components/home/HomeView.jsx
++++ b/web/src/features/provider/components/home/HomeView.jsx
+@@ -1,5 +1,6 @@
+ 'use client';
+ 
++import { ScheduleLink } from '../schedule/ScheduleLink';
+ import { Skeleton } from '@/components/ui/Skeleton';
+ import { useMyRequests } from '../../hooks/useRequests';
+ import { useProviderStatus } from '../../hooks/useProviderStatus';
+@@ -39,6 +40,7 @@ export function HomeView() {
+   return (
+     <>
+       <HomeHero profile={profile} fallbackName={user?.fullName} />
++      <ScheduleLink />
+ 
+       {account.state !== 'live' ? <SetupBanner progress={progress} account={account} className="mb-6" /> : null}
+ 
+diff --git a/web/src/features/provider/components/schedule/ProviderSchedule.jsx b/web/src/features/provider/components/schedule/ProviderSchedule.jsx
+new file mode 100644
+index 0000000..714e4fa
+--- /dev/null
++++ b/web/src/features/provider/components/schedule/ProviderSchedule.jsx
+@@ -0,0 +1,146 @@
++'use client';
++
++import { useMemo, useRef, useState } from 'react';
++import { useQuery } from '@tanstack/react-query';
++import { useLocale, useTranslations } from 'next-intl';
++import { CalendarDays, ChevronLeft, ChevronRight, Clock3, Inbox, RefreshCw, X, Lock } from 'lucide-react';
++import { Dialog } from 'radix-ui';
++import { Button, buttonVariants } from '@/components/ui/Button';
++import { tokens } from '@/components/ui/tokens';
++import { cn } from '@/lib/utils/cn';
++import { Link } from '@/i18n/navigation';
++import { bookingApi } from '@/features/booking/api/booking-api';
++import { Appointment, ServiceLabel, BookingStatus } from '@/features/booking/components/BookingParts';
++import { OfferForm } from '@/features/booking/components/ProviderMarketplace';
++import { providerKeys } from '../../api/query-keys';
++import { useNow } from '../../hooks/useNow';
++import { useProviderProfile } from '../../hooks/useProviderProfile';
++import { addDays, collectPages, dayKey, groupSchedule, matchesRequest, rangeDays } from '../../lib/schedule.mjs';
++import { PROVIDER_ROUTES } from '../../constants/routes';
++import { QueryError } from '../common/QueryError';
++import { ListSkeleton } from '../common/Skeletons';
++import { PageHeader } from '../common/PageHeader';
++import { StatusBadge } from '../common/StatusBadge';
++import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '../common/Tabs';
++import { VisitDetail } from '../visits/VisitDetail';
++
++const FILTERS = ['all','requests','confirmed','pending','upcoming','completed','cancelled'];
++const POLL = 20_000;
++const emptyDay = { requests: [], bookings: [] };
++const card = cn('rounded-2xl border p-4', tokens.surface, tokens.border);
++function dateLabel(key, locale, options) { return new Intl.DateTimeFormat(locale, { timeZone:'UTC', ...options }).format(new Date(`${key}T12:00:00Z`)); }
++function Delivery({ value }) {
++  const t = useTranslations('provider.schedule');
++  const key = {home:'home_visit',home_visit:'home_visit',clinic:'clinic',clinic_visit:'clinic',online:'online',teleconsultation:'online'}[value];
++  return key ? <span>{t(`delivery.${key}`)}</span> : null;
++}
++function ActivityCard({ item, kind, open }) {
++  const t = useTranslations('provider.schedule');
++  const request = kind === 'request';
++  const at = request ? item.preferredTime?.from : item.scheduledAt;
++  return <article data-schedule-kind={kind} className={card}>
++    <div className="flex flex-wrap items-start justify-between gap-2">
++      <h3 className="min-w-0 break-words font-semibold"><ServiceLabel service={request ? item.service : item.catalogId || item.serviceId} /></h3>
++      <BookingStatus status={item.status} />
++    </div>
++    <div className={cn('mt-2 flex flex-wrap items-center gap-2 text-sm',tokens.textSecondary)}><Clock3 className="size-4" aria-hidden="true"/><Appointment at={at}/>{request && item.preferredTime?.to && <> – <Appointment at={item.preferredTime.to}/></>}</div>
++    <div className={cn('mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm',tokens.textSecondary)}>
++      {!request && item.patientId?.fullName && <span>{item.patientId.fullName}</span>}
++      <Delivery value={request ? item.service?.deliveryType : item.deliveryMode} />
++      <span>{[request ? item.governorate : item.address?.governorate, request ? item.city : item.address?.city].filter(Boolean).join(' · ')}</span>
++    </div>
++    {request && <p className={cn('mt-1 text-xs',tokens.textMuted)}>{t('received')}: <Appointment at={item.createdAt}/></p>}
++    {request && <p className={cn('mt-2 line-clamp-2 break-words text-sm',tokens.textSecondary)}>{item.description}</p>}
++    <Button className="mt-3" variant="secondary" size="md" onClick={() => open({kind,id:String(item.id ?? item._id)})}>{t('details')}</Button>
++  </article>;
++}
++function RequestDetail({ id, done }) {
++  const locale = useLocale();
++  const t = useTranslations('provider.schedule');
++  const q = useQuery({queryKey:providerKeys.scheduleRequest(id),queryFn:({signal})=>bookingApi.requestDetail(id,signal),staleTime:0,refetchInterval:POLL,refetchOnWindowFocus:true});
++  if (q.isPending) return <ListSkeleton rows={2}/>;
++  if (q.isError) return <QueryError error={q.error} onRetry={q.refetch}/>;
++  const { request, service, alreadyApplied, existingOffer } = q.data ?? {};
++  if (!request?.id) return <p role="alert">{t('invalidResponse')}</p>;
++  return <div className="space-y-4">
++    <section className={card}>
++      <div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold"><ServiceLabel service={service}/></h3><BookingStatus status={request.status}/></div>
++      <p className={cn('mt-2 break-all text-xs',tokens.textMuted)}>{t('reference')}: <bdi>{request.id}</bdi></p>
++      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
++        <div><dt className={tokens.textMuted}>{t('preferred')}</dt><dd><Appointment at={request.preferredTime?.from}/>{request.preferredTime?.to && <> – <Appointment at={request.preferredTime.to}/></>}</dd></div>
++        <div><dt className={tokens.textMuted}>{t('received')}</dt><dd><Appointment at={request.createdAt}/></dd></div>
++        <div><dt className={tokens.textMuted}>{t('location')}</dt><dd>{[request.governorate,request.city].filter(Boolean).join(' · ') || '—'}</dd></div>
++        <div><dt className={tokens.textMuted}>{t('budget')}</dt><dd>{request.budget == null ? '—' : new Intl.NumberFormat(locale,{style:'currency',currency:request.currency || 'EGP'}).format(request.budget)}</dd></div>
++        <div><dt className={tokens.textMuted}>{t('deliveryLabel')}</dt><dd>{service?.deliveryType ? <Delivery value={service.deliveryType}/> : '—'}</dd></div>
++        <div><dt className={tokens.textMuted}>{t('offerCount')}</dt><dd>{request.offersCount}</dd></div>
++      </dl>
++      <h4 className="mt-4 text-sm font-semibold">{t('description')}</h4><p className="whitespace-pre-wrap break-words text-sm">{request.description}</p>
++      {request.notes && <><h4 className="mt-3 text-sm font-semibold">{t('notes')}</h4><p className="whitespace-pre-wrap break-words text-sm">{request.notes}</p></>}
++      <p className={cn('mt-3 text-xs',tokens.textMuted)}>{t('privacy')}</p>
++    </section>
++    {alreadyApplied ? <section className={card}><h3 className="font-semibold">{t('alreadyApplied')}</h3>{existingOffer && <><BookingStatus status={existingOffer.status}/><p><Appointment at={existingOffer.availableAt}/></p></>}</section> : request.status === 'open' && <section className={card}><h3 className="mb-1 font-semibold">{t('sendOffer')}</h3><p className={cn('mb-4 text-sm',tokens.textSecondary)}>{t('offerHelp')}</p><OfferForm request={request} close={done} schedule/></section>}
++  </div>;
++}
++
++export function ProviderSchedule() {
++  const t = useTranslations('provider.schedule');
++  const locale = useLocale();
++  const now = useNow();
++  const today = dayKey(now);
++  const [startOverride,setStart] = useState(null);
++  const start = startOverride ?? today;
++  const end = start ? addDays(start,30) : null;
++  const days = useMemo(()=>start ? rangeDays(start):[],[start]);
++  const [filter,setFilter] = useState('all');
++  const [selected,setSelected] = useState(null);
++  const [tab,setTab] = useState('requests');
++  const [detail,setDetail] = useState(null);
++  const [queuePage,setQueuePage] = useState(1);
++  const opener = useRef(null);
++  const profile = useProviderProfile();
++  // Marketplace service decides eligibility; existing assigned bookings remain accessible even if the provider is unavailable.
++  const ready = Boolean(today && profile.isSuccess && profile.data?.profile);
++  const range = useQuery({queryKey:providerKeys.scheduleRange(start,end),enabled:ready,queryFn:async({signal})=>{
++    const fetchRange = (fn,field)=>collectPages(page=>fn({dateFrom:start,dateTo:end,page,limit:50},signal),field,signal);
++    const [requests,bookings] = await Promise.all([fetchRange(bookingApi.scheduleRequests,'requests'),fetchRange(bookingApi.scheduleBookings,'bookings')]);
++    return {requests,bookings};
++  },staleTime:10_000,refetchInterval:POLL,refetchOnWindowFocus:true});
++  const queue = useQuery({queryKey:providerKeys.scheduleUnscheduled(queuePage),enabled:ready && matchesRequest(filter),queryFn:({signal})=>bookingApi.scheduleRequests({unscheduled:true,page:queuePage,limit:20},signal),refetchInterval:POLL,staleTime:10_000,refetchOnWindowFocus:true});
++  const groups = useMemo(()=>groupSchedule(days,range.data?.requests ?? [],range.data?.bookings ?? [],filter,today),[days,range.data,filter,today]);
++  const totals = useMemo(()=>Object.values(groups).reduce((sum,d)=>({requests:sum.requests+d.requests.length,bookings:sum.bookings+d.bookings.length}),{requests:0,bookings:0}),[groups]);
++  const selectedDay = groups[selected] ?? emptyDay;
++  const isQueue = selected === 'unscheduled';
++  function selectDay(key,event) { opener.current=event.currentTarget;setStart(start);setSelected(key);setDetail(null);setTab(key==='unscheduled'||groups[key]?.requests.length||!groups[key]?.bookings.length?'requests':'bookings'); }
++  function move(offset) { if(start) setStart(addDays(start,offset));setSelected(null);setDetail(null); }
++  const close = ()=>{setSelected(null);setDetail(null);};
++  const refresh = ()=>{range.refetch();if(matchesRequest(filter)) queue.refetch();};
++  const drawerItems = isQueue ? queue.data?.requests ?? [] : selectedDay.requests;
++  return <div className="space-y-5">
++    <PageHeader title={t('title')} subtitle={t('subtitle')} actions={<Link href={PROVIDER_ROUTES.requests} className={buttonVariants({variant:'secondary',size:'md'})}>{t('marketplace')}</Link>}/>
++    {profile.isError ? <QueryError error={profile.error} onRetry={profile.refetch}/> : profile.isPending || !today ? <ListSkeleton rows={3}/> : !ready ? <div className={card}><Lock className="mb-2 size-5"/><p>{t('profileRequired')}</p><Link href={PROVIDER_ROUTES.setup} className={cn('mt-3',buttonVariants({variant:'secondary',size:'md'}))}>{t('setup')}</Link></div> : <>
++      <section className={cn('rounded-3xl border p-4 sm:p-6',tokens.surface,tokens.border)}>
++        <div className="flex flex-wrap items-center justify-between gap-3">
++          <div><div className={cn('mb-1 flex items-center gap-2 text-xs font-semibold',tokens.textBrand)}><CalendarDays className="size-4" aria-hidden="true"/>{t('rolling')}</div><h2 className="text-xl font-semibold">{dateLabel(start,locale,{day:'numeric',month:'short',year:'numeric'})} – {dateLabel(addDays(start,29),locale,{day:'numeric',month:'short',year:'numeric'})}</h2><p className={cn('mt-1 text-xs',tokens.textMuted)}>{t('timezone')}</p></div>
++          <div className="flex flex-wrap items-center gap-2"><Button size="icon" variant="secondary" aria-label={t('previous')} onClick={()=>move(-30)}><ChevronLeft className="size-5 rtl:rotate-180"/></Button><Button size="md" variant="secondary" onClick={()=>{setStart(null);close();}}>{t('today')}</Button><Button size="icon" variant="secondary" aria-label={t('next')} onClick={()=>move(30)}><ChevronRight className="size-5 rtl:rotate-180"/></Button><Button size="icon" variant="ghost" aria-label={t('refresh')} onClick={refresh} loading={range.isFetching}><RefreshCw className="size-4"/></Button></div>
++        </div>
++        <div className="mt-5 grid grid-cols-2 gap-3"><div className={cn('rounded-2xl p-4',tokens.fillInfoSoft,tokens.textInfo)}><Inbox className="mb-2 size-5"/><p className="text-xs font-semibold">{t('requests')}</p><p className="text-2xl font-semibold tabular-nums">{range.isSuccess?totals.requests:'—'}</p></div><div className={cn('rounded-2xl p-4',tokens.fillBrandSoft,tokens.textBrand)}><CalendarDays className="mb-2 size-5"/><p className="text-xs font-semibold">{t('bookings')}</p><p className="text-2xl font-semibold tabular-nums">{range.isSuccess?totals.bookings:'—'}</p></div></div>
++        <div className="my-5 flex flex-wrap items-center justify-between gap-3"><label className="flex items-center gap-2 text-sm font-medium">{t('filter')}<select data-testid="schedule-filter" value={filter} onChange={e=>setFilter(e.target.value)} className={cn('rounded-lg border px-3 py-2',tokens.surface,tokens.border,tokens.focusRing)}>{FILTERS.map(key=><option key={key} value={key}>{t(`filters.${key}`)}</option>)}</select></label><div className="flex flex-wrap gap-2"><StatusBadge tone="info">{t('requests')}</StatusBadge><StatusBadge tone="brand">{t('bookings')}</StatusBadge></div></div>
++        {range.isError ? <QueryError error={range.error} onRetry={range.refetch}/> : range.isPending ? <ListSkeleton rows={4}/> : <div data-testid="schedule-grid" role="group" className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6" aria-label={t('calendar')}>
++          {days.map(key=>{const g=groups[key];return <button key={key} data-schedule-date={key} type="button" aria-pressed={selected===key} aria-current={key===today?'date':undefined} aria-label={t('dayLabel',{date:dateLabel(key,locale,{dateStyle:'full'}),requests:g.requests.length,bookings:g.bookings.length})} onClick={e=>selectDay(key,e)} className={cn('flex min-h-28 min-w-0 flex-col gap-1 break-words rounded-xl border p-2 text-start transition-colors sm:p-3',tokens.surface,tokens.border,tokens.hoverFill,tokens.focusRing, key===today&&'ring-1 ring-primary',selected===key&&'border-primary bg-primary-soft ring-1 ring-primary')}>
++            <span className={cn('text-xs',tokens.textMuted)}>{dateLabel(key,locale,{weekday:'short'})}</span><span className="text-xl font-semibold tabular-nums">{dateLabel(key,locale,{day:'numeric'})} <span className={cn('text-xs font-normal',tokens.textMuted)}>{dateLabel(key,locale,{month:'short'})}</span></span>
++            {g.requests.length>0&&<span className={cn('rounded-md px-1.5 py-0.5 text-xs font-semibold',tokens.fillInfoSoft,tokens.textInfo)}>{t('requestCount',{count:g.requests.length})}</span>}{g.bookings.length>0&&<span className={cn('rounded-md px-1.5 py-0.5 text-xs font-semibold',tokens.fillBrandSoft,tokens.textBrand)}>{t('bookingCount',{count:g.bookings.length})}</span>}
++          </button>;})}
++        </div>}
++      </section>
++      {matchesRequest(filter)&&<section className={card}><h2 className="font-semibold">{t('unscheduled')}</h2><p className={cn('mt-1 text-sm',tokens.textSecondary)}>{t('unscheduledHelp')}</p>{queue.isError?<QueryError error={queue.error} onRetry={queue.refetch}/>:queue.isPending?<ListSkeleton rows={1}/>:<Button size="md" variant="secondary" className="mt-3" data-testid="schedule-queue" onClick={e=>selectDay('unscheduled',e)}>{t('openQueue',{count:queue.data?.pagination?.total ?? 0})}</Button>}</section>}
++    </>}
++    <Dialog.Root open={Boolean(selected)} onOpenChange={open=>{if(!open)close();}}>
++      <Dialog.Portal><Dialog.Overlay className={cn('fixed inset-0 z-50',tokens.scrim)}/><Dialog.Content data-testid="schedule-drawer" onCloseAutoFocus={e=>{e.preventDefault();opener.current?.focus();}} dir={locale==='ar'?'rtl':'ltr'} className={cn('fixed inset-x-0 bottom-0 z-50 flex h-[94dvh] flex-col rounded-t-3xl border outline-none sm:inset-y-0 sm:start-auto sm:end-0 sm:h-dvh sm:w-[min(100%,38rem)] sm:rounded-none',tokens.overlaySurface,tokens.border)}>
++        <header className={cn('flex items-start justify-between gap-3 border-b p-4 sm:p-6',tokens.border)}><div className="min-w-0"><Dialog.Title className="text-xl font-semibold">{isQueue?t('unscheduled'):selected?dateLabel(selected,locale,{dateStyle:'full'}):t('calendar')}</Dialog.Title><Dialog.Description className={cn('mt-1 text-sm',tokens.textSecondary)}>{isQueue?t('unscheduledHelp'):t('daySummary',{requests:selectedDay.requests.length,bookings:selectedDay.bookings.length})}</Dialog.Description></div><Dialog.Close asChild><Button size="icon" variant="ghost" aria-label={t('close')}><X className="size-5"/></Button></Dialog.Close></header>
++        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
++          {detail ? <><Button size="md" variant="secondary" className="mb-4" data-testid="schedule-back" onClick={()=>setDetail(null)}>{t('backToDay')}</Button>{detail.kind==='request'?<RequestDetail key={detail.id} id={detail.id} done={()=>setDetail(null)}/>:<VisitDetail key={detail.id} id={detail.id} embedded/>}</> : isQueue ? <>{queue.isError?<QueryError error={queue.error} onRetry={queue.refetch}/>:queue.isPending?<ListSkeleton rows={2}/>:<div className="space-y-3">{drawerItems.length?drawerItems.map(item=><ActivityCard key={item.id} item={item} kind="request" open={setDetail}/>):<p>{t('emptyRequests')}</p>}<div className="flex items-center justify-between gap-2"><Button variant="secondary" size="sm" disabled={queuePage<=1} onClick={()=>setQueuePage(p=>Math.max(1,Math.min(p-1,queue.data?.pagination?.pages??1)))}>{t('previousPage')}</Button><span>{queuePage} / {Math.max(1,queue.data?.pagination?.pages ?? 1)}</span><Button variant="secondary" size="sm" disabled={queuePage>=(queue.data?.pagination?.pages??1)} onClick={()=>setQueuePage(p=>p+1)}>{t('nextPage')}</Button></div></div>}</> : range.isError?<QueryError error={range.error} onRetry={range.refetch}/>:<TabsRoot dir={locale==='ar'?'rtl':'ltr'} value={tab} onValueChange={setTab}><TabsList label={t('calendar')}><TabsTrigger value="requests" count={selectedDay.requests.length}>{t('requests')}</TabsTrigger><TabsTrigger value="bookings" count={selectedDay.bookings.length}>{t('bookings')}</TabsTrigger></TabsList><TabsContent value="requests"><div className="space-y-3">{selectedDay.requests.length?selectedDay.requests.map(item=><ActivityCard key={item.id} item={item} kind="request" open={setDetail}/>):<p>{t('emptyRequests')}</p>}</div></TabsContent><TabsContent value="bookings"><div className="space-y-3">{selectedDay.bookings.length?selectedDay.bookings.map(item=><ActivityCard key={item._id??item.id} item={item} kind="booking" open={setDetail}/>):<p>{t('emptyBookings')}</p>}</div></TabsContent></TabsRoot>}
++        </div>
++      </Dialog.Content></Dialog.Portal>
++    </Dialog.Root>
++  </div>;
++}
+diff --git a/web/src/features/provider/components/schedule/ScheduleLink.jsx b/web/src/features/provider/components/schedule/ScheduleLink.jsx
+new file mode 100644
+index 0000000..7df24f8
+--- /dev/null
++++ b/web/src/features/provider/components/schedule/ScheduleLink.jsx
+@@ -0,0 +1,10 @@
++'use client';
++import { CalendarDays } from 'lucide-react';
++import { useTranslations } from 'next-intl';
++import { Link } from '@/i18n/navigation';
++import { buttonVariants } from '@/components/ui/Button';
++import { PROVIDER_ROUTES } from '../../constants/routes';
++export function ScheduleLink() {
++  const t = useTranslations('provider.schedule');
++  return <Link href={PROVIDER_ROUTES.schedule} className={buttonVariants({variant:'secondary', size:'md'})}><CalendarDays className="size-4" aria-hidden="true"/>{t('title')}</Link>;
++}
+diff --git a/web/src/features/provider/components/shell/nav-items.js b/web/src/features/provider/components/shell/nav-items.js
+index dcae989..0b00a92 100644
+--- a/web/src/features/provider/components/shell/nav-items.js
++++ b/web/src/features/provider/components/shell/nav-items.js
+@@ -1,4 +1,4 @@
+-import { CalendarCheck2, FileText, House, Inbox, ListChecks, MapPinned, Stethoscope, UserRound } from 'lucide-react';
++import { CalendarCheck2, CalendarDays, FileText, House, Inbox, ListChecks, MapPinned, Stethoscope, UserRound } from 'lucide-react';
+ import { PROVIDER_ROUTES } from '../../constants/routes';
+ 
+ /**
+@@ -10,6 +10,7 @@ export const MAIN_NAV = Object.freeze([
+   { key: 'home', href: PROVIDER_ROUTES.home, icon: House, exact: true },
+   { key: 'setup', href: PROVIDER_ROUTES.setup, icon: ListChecks, when: 'setup' },
+   { key: 'requests', href: PROVIDER_ROUTES.requests, icon: Inbox, badge: 'pending' },
++  { key: 'schedule', href: PROVIDER_ROUTES.schedule, icon: CalendarDays },
+   { key: 'visits', href: PROVIDER_ROUTES.visits, icon: CalendarCheck2 },
+   { key: 'services', href: PROVIDER_ROUTES.services, icon: Stethoscope },
+ ]);
+diff --git a/web/src/features/provider/components/visits/VisitDetail.jsx b/web/src/features/provider/components/visits/VisitDetail.jsx
+index feac4b7..122c9a9 100644
+--- a/web/src/features/provider/components/visits/VisitDetail.jsx
++++ b/web/src/features/provider/components/visits/VisitDetail.jsx
+@@ -1,6 +1,11 @@
+ 'use client';
+ 
+ import { useState } from 'react';
++import { useMutation, useQueryClient } from '@tanstack/react-query';
++import { Input } from '@/components/ui/Input';
++import { bookingApi } from '@/features/booking/api/booking-api';
++import { providerKeys } from '../../api/query-keys';
++import { cairoLocalInstant } from '../../lib/schedule.mjs';
+ import { Clock3, MapPin, MessageSquareText, Navigation, Phone, Play, CircleCheckBig, X } from 'lucide-react';
+ import { useLocale, useTranslations } from 'next-intl';
+ import { toast } from 'sonner';
+@@ -29,27 +34,39 @@ import { PatientLine } from '../requests/PatientLine';
+ import { VisitSteps } from './VisitSteps';
+ 
+ /** /provider/visits/[id] — who, where, when, and the next action (start, finish or cancel). */
+-export function VisitDetail({ id }) {
++export function VisitDetail({ id, embedded = false }) {
+   const t = useTranslations('provider.visits');
+   const tr = useTranslations('provider.requestStatus');
++  const schedule = useTranslations('provider.schedule');
+   const ts = useTranslations('provider.services');
+   const tp = useTranslations('provider');
+   const locale = useLocale();
+-  const query = useRequestDetails(id);
+-  const action = useRequestAction();
++  const query = useRequestDetails(id, { authoritative: embedded });
++  const action = useRequestAction({ serverConfirmed: embedded });
+   const [cancelOpen, setCancelOpen] = useState(false);
++  const [declineOpen, setDeclineOpen] = useState(false);
++  const [proposalError, setProposalError] = useState(false);
++  const queryClient = useQueryClient();
++  const propose = useMutation({
++    mutationFn: (at) => bookingApi.proposeTime(id, at),
++    onSuccess: async () => {
++      await Promise.all([queryClient.invalidateQueries({queryKey:providerKeys.requests()}),queryClient.invalidateQueries({queryKey:providerKeys.schedule()}),queryClient.invalidateQueries({queryKey:['booking']})]);
++      toast.success(schedule('proposalSent'));
++    },
++    onError: (error) => toast.error(providerErrorMessage(error,tp)),
++  });
+   const visit = query.data;
+ 
+   const header = (
+     <PageHeader
+-      backHref={PROVIDER_ROUTES.visits}
++      backHref={embedded ? undefined : PROVIDER_ROUTES.visits}
+       backLabel={t('back')}
+       title={visit ? (pickLocalized(visit.service.nameAr, visit.service.nameEn, locale) || visit.service.title || t('detailTitle')) : t('detailTitle')}
+       actions={visit ? <StatusBadge tone={STATUS_TONE.request[visit.status] ?? 'neutral'}>{tr(visit.status)}</StatusBadge> : null}
+     />
+   );
+ 
+-  if (query.isPending) {
++  if (query.isPending || (embedded && query.isFetching && !query.isFetchedAfterMount)) {
+     return (
+       <div className="mx-auto w-full max-w-[760px]">
+         {header}
+@@ -67,22 +84,28 @@ export function VisitDetail({ id }) {
+     );
+   }
+ 
+-  const run = (status, { reason, success } = {}) =>
++  const run = (status, { reason, success } = {}) => {
++    if (action.isPending || propose.isPending) return;
+     action.mutate(
+       { id: visit.id, status, reason },
+       {
+         onSuccess: () => {
+           setCancelOpen(false);
+-          toast.success(t(success));
++          setDeclineOpen(false);
++          toast.success(status === REQUEST_ACTIONS.accept ? tp('requests.acceptedToast') : status === REQUEST_ACTIONS.decline ? tp('requests.declinedToast') : t(success));
+         },
+         onError: (error) => toast.error(providerErrorMessage(error, tp)),
+       },
+     );
+-  const busy = action.isPending;
++  };
++  const busy = action.isPending || propose.isPending;
+   const canTravel = ['confirmed', 'upcoming'].includes(visit.status);
+   const canArrive = visit.status === 'provider_on_the_way';
+   const canStart = visit.status === 'arrived';
+-  const canCancel = ['confirmed', 'upcoming'].includes(visit.status);
++  const canCancel = ['confirmed', 'upcoming'].includes(visit.status) || (embedded && visit.status === 'pending');
++  const pending = embedded && visit.status === 'pending';
++  const activeProposal = visit.timeProposal?.status === 'pending' && Date.parse(visit.timeProposal.expiresAt) > Date.now();
++  const canPropose = embedded && ['pending','confirmed'].includes(visit.status) && !activeProposal;
+   const canFinish = visit.status === REQUEST_STATUS.IN_PROGRESS;
+   const { location, patient } = visit;
+   const place = [location.address, areaLabel(location, locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ');
+@@ -92,6 +115,7 @@ export function VisitDetail({ id }) {
+       {header}
+ 
+       <div className="flex flex-col gap-5">
++        {embedded && <p className={cn('break-all text-xs', tokens.textMuted)}>{schedule('reference')}: <bdi>{visit.id}</bdi></p>}
+         <SectionCard>
+           <div className="flex flex-col gap-4">
+             <div className="flex flex-wrap items-center justify-between gap-3">
+@@ -145,6 +169,9 @@ export function VisitDetail({ id }) {
+           </SectionCard>
+         </div>
+ 
++        {embedded && visit.deliveryMode === 'home_visit' && <p className={cn('text-sm', tokens.textSecondary)}>{schedule('delivery.home_visit')}</p>}
++        {embedded && visit.statusHistory.length > 0 && <SectionCard title={schedule('history')}><ol className="space-y-2">{visit.statusHistory.map((entry, index) => <li key={entry._id ?? index} className="flex flex-wrap justify-between gap-2 text-sm"><span>{tr(entry.to === 'pending_provider' ? 'pending' : entry.to === 'provider_rejected' ? 'rejected' : entry.to)}</span><WhenText value={entry.timestamp} /></li>)}</ol></SectionCard>}
++        {embedded && visit.cancellationReason && <SectionCard title={schedule('cancellationReason')}><p className="break-words">{visit.cancellationReason}</p></SectionCard>}
+         {visit.notes ? (
+           <SectionCard title={t('notes')} titleId="visit-notes">
+             <p className={cn('flex items-start gap-2 text-sm leading-6', tokens.textSecondary)}>
+@@ -155,6 +182,9 @@ export function VisitDetail({ id }) {
+         ) : null}
+ 
+         {['confirmed', 'upcoming', 'provider_on_the_way', 'arrived', 'in_progress', 'completed', 'cancelled'].includes(visit.status) && <BookingChat bookingId={id} />}
++        {pending && <SectionCard title={schedule('pendingActions')}><div className="flex flex-wrap gap-2"><Button size="md" disabled={busy} loading={action.isPending} onClick={()=>run(REQUEST_ACTIONS.accept)}>{tp('requests.accept')}</Button><Button size="md" variant="secondary" disabled={busy} onClick={()=>setDeclineOpen(true)}>{tp('requests.declineAction')}</Button></div></SectionCard>}
++        {embedded && activeProposal && <SectionCard title={schedule('proposedTime')}><WhenText value={visit.timeProposal.proposedScheduledAt}/><p className={cn('mt-1 text-sm',tokens.textMuted)}>{schedule('proposalHelp')}</p></SectionCard>}
++        {canPropose && <SectionCard title={schedule('proposeTime')}><form className="space-y-3" onSubmit={event=>{event.preventDefault();if(busy)return;const data=new FormData(event.currentTarget);const at=cairoLocalInstant(String(data.get('date')),String(data.get('time')));setProposalError(!at || Date.parse(at)<Date.now()+7200000);if(at && Date.parse(at)>=Date.now()+7200000)propose.mutate(at);}}><p className={cn('text-sm',tokens.textSecondary)}>{schedule('proposalHelp')}</p><div className="grid gap-2 sm:grid-cols-2"><label className="text-sm">{schedule('date')}<Input name="date" type="date" required/></label><label className="text-sm">{schedule('time')}<Input name="time" type="time" required/></label></div>{proposalError&&<Alert tone="error">{schedule('invalidTime')}</Alert>}<Button size="md" type="submit" disabled={busy} loading={propose.isPending}>{schedule('proposeTime')}</Button></form></SectionCard>}
+         {canTravel || canArrive || canStart || canFinish || canCancel ? (
+           <div className={cn('flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-between', tokens.border)}>
+             {canCancel ? (
+@@ -188,6 +218,7 @@ export function VisitDetail({ id }) {
+         ) : null}
+       </div>
+ 
++      {pending && <DeclineSheet open={declineOpen} onOpenChange={setDeclineOpen} pending={busy} onConfirm={reason=>run(REQUEST_ACTIONS.decline,{reason})}/> }
+       <DeclineSheet
+         mode="cancel"
+         open={cancelOpen}
+diff --git a/web/src/features/provider/components/visits/VisitsView.jsx b/web/src/features/provider/components/visits/VisitsView.jsx
+index 715933d..51dc881 100644
+--- a/web/src/features/provider/components/visits/VisitsView.jsx
++++ b/web/src/features/provider/components/visits/VisitsView.jsx
+@@ -15,6 +15,7 @@ import { PageHeader } from '../common/PageHeader';
+ import { QueryError } from '../common/QueryError';
+ import { ListSkeleton } from '../common/Skeletons';
+ import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '../common/Tabs';
++import { ScheduleLink } from '../schedule/ScheduleLink';
+ import { VisitCard } from './VisitCard';
+ 
+ const EMPTY_ICONS = { today: CalendarCheck2, upcoming: CalendarClock, past: History };
+@@ -27,7 +28,7 @@ export function VisitsView() {
+   const approved = Boolean(profileQuery.data?.profile?.isApproved);
+   const query = useMyRequests(approved);
+   const groups = groupVisits(query.data ?? [], now);
+-  const header = <PageHeader title={t.rich('title', accentTags)} subtitle={t('subtitle')} />;
++  const header = <PageHeader title={t.rich('title', accentTags)} subtitle={t('subtitle')} actions={<ScheduleLink />} />;
+ 
+   if (profileQuery.isPending || (approved && query.isPending)) {
+     return (
+diff --git a/web/src/features/provider/constants/routes.js b/web/src/features/provider/constants/routes.js
+index 1088b82..921b110 100644
+--- a/web/src/features/provider/constants/routes.js
++++ b/web/src/features/provider/constants/routes.js
+@@ -3,6 +3,7 @@ export const PROVIDER_ROUTES = Object.freeze({
+   setup: '/provider/setup',
+   requests: '/provider/requests',
+   visits: '/provider/visits',
++  schedule: '/provider/schedule',
+   services: '/provider/services',
+   newService: '/provider/services/new',
+   profile: '/provider/profile',
+diff --git a/web/src/features/provider/hooks/useRequests.js b/web/src/features/provider/hooks/useRequests.js
+index 5a3a96f..214e3fd 100644
+--- a/web/src/features/provider/hooks/useRequests.js
++++ b/web/src/features/provider/hooks/useRequests.js
+@@ -17,14 +17,17 @@ export function useMyRequests(enabled = true) {
+   });
+ }
+ 
+-export function useRequestDetails(id) {
++export function useRequestDetails(id, { authoritative = false } = {}) {
+   const queryClient = useQueryClient();
+   return useQuery({
+     queryKey: providerKeys.request(id),
+     queryFn: () => providerApi.requestDetails(id),
+     enabled: Boolean(id),
+-    initialData: () => queryClient.getQueryData(providerKeys.requests())?.find((item) => item.id === id),
+-    initialDataUpdatedAt: () => queryClient.getQueryState(providerKeys.requests())?.dataUpdatedAt,
++    refetchInterval: authoritative ? POLL_MS : false,
++    refetchOnWindowFocus: authoritative,
++    staleTime: authoritative ? 0 : undefined,
++    initialData: () => authoritative ? undefined : queryClient.getQueryData(providerKeys.requests())?.find((item) => item.id === id),
++    initialDataUpdatedAt: () => authoritative ? undefined : queryClient.getQueryState(providerKeys.requests())?.dataUpdatedAt,
+   });
+ }
+ 
+@@ -33,13 +36,14 @@ export function useRequestDetails(id) {
+  * Pass feedback callbacks here (not to mutate): an accepted request leaves the inbox at once, and
+  * TanStack Query skips mutate() callbacks of unmounted components.
+  */
+-export function useRequestAction({ onSuccess: notifySuccess, onError: notifyError } = {}) {
++export function useRequestAction({ onSuccess: notifySuccess, onError: notifyError, serverConfirmed = false } = {}) {
+   const queryClient = useQueryClient();
+   const listKey = providerKeys.requests();
+ 
+   return useMutation({
+     mutationFn: ({ id, status, reason }) => providerApi.updateRequestStatus(id, status, reason),
+     onMutate: async ({ id, status }) => {
++      if (serverConfirmed) return null;
+       await queryClient.cancelQueries({ queryKey: listKey });
+       const previous = queryClient.getQueryData(listKey);
+       queryClient.setQueryData(listKey, (list = []) => list.map((item) => (item.id === id ? { ...item, status } : item)));
+@@ -47,18 +51,22 @@ export function useRequestAction({ onSuccess: notifySuccess, onError: notifyErro
+       return { previous };
+     },
+     onError: (error, variables, context) => {
+-      queryClient.setQueryData(listKey, context?.previous);
++      if (!serverConfirmed) queryClient.setQueryData(listKey, context?.previous);
+       queryClient.invalidateQueries({ queryKey: providerKeys.request(variables.id) });
+       notifyError?.(error, variables);
+     },
+     onSuccess: (updated, variables) => {
+-      if (updated?.id) queryClient.setQueryData(providerKeys.request(variables.id), updated);
++      if (!serverConfirmed && updated?.id) queryClient.setQueryData(providerKeys.request(variables.id), updated);
+       notifySuccess?.(updated, variables);
+     },
+     onSettled: () => {
+-      queryClient.invalidateQueries({ queryKey: listKey });
+-      // Completed visits change the balance and the rating.
+-      queryClient.invalidateQueries({ queryKey: providerKeys.profile() });
++      const refresh = Promise.all([
++        queryClient.invalidateQueries({ queryKey: listKey }),
++        queryClient.invalidateQueries({ queryKey: providerKeys.schedule() }),
++        queryClient.invalidateQueries({ queryKey: ['booking'] }),
++        queryClient.invalidateQueries({ queryKey: providerKeys.profile() }),
++      ]);
++      if (serverConfirmed) return refresh;
+     },
+   });
+ }
+diff --git a/web/src/features/provider/lib/schedule.mjs b/web/src/features/provider/lib/schedule.mjs
+new file mode 100644
+index 0000000..0b82ce9
+--- /dev/null
++++ b/web/src/features/provider/lib/schedule.mjs
+@@ -0,0 +1,72 @@
++const DAY = 86400000;
++const cairo = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' });
++export function dayKey(value) {
++  if (!value) return null;
++  const date = new Date(value);
++  if (!Number.isFinite(date.getTime())) return null;
++  const parts = Object.fromEntries(cairo.formatToParts(date).map(({type,value})=>[type,value]));
++  return `${parts.year}-${parts.month}-${parts.day}`;
++}
++export function addDays(key, offset) {
++  return new Date(Date.parse(`${key}T00:00:00Z`) + offset * DAY).toISOString().slice(0,10);
++}
++export function rangeDays(start) { return Array.from({ length: 30 }, (_, index) => addDays(start, index)); }
++export const confirmedStatuses = new Set(['confirmed','upcoming','provider_on_the_way','arrived','in_progress']);
++export const bookingStatuses = new Set([...confirmedStatuses,'pending_provider','completed','provider_rejected','cancelled']);
++export function matchesBooking(booking, filter, today) {
++  if (!bookingStatuses.has(booking.status)) return false;
++  if (filter === 'requests') return false;
++  if (filter === 'pending') return booking.status === 'pending_provider';
++  if (filter === 'upcoming') return ['confirmed','upcoming'].includes(booking.status) && dayKey(booking.scheduledAt) >= today;
++  if (filter === 'completed') return booking.status === 'completed';
++  if (filter === 'cancelled') return ['cancelled','provider_rejected'].includes(booking.status);
++  if (filter === 'confirmed') return confirmedStatuses.has(booking.status);
++  return true;
++}
++export function matchesRequest(filter) { return ['all','requests','pending'].includes(filter); }
++export function groupSchedule(days, requests, bookings, filter, today) {
++  const groups = Object.fromEntries(days.map(day => [day, { requests: [], bookings: [] }]));
++  if (matchesRequest(filter)) for (const request of requests) groups[dayKey(request.preferredTime?.from)]?.requests.push(request);
++  for (const booking of bookings) if (matchesBooking(booking, filter, today)) groups[dayKey(booking.scheduledAt)]?.bookings.push(booking);
++  for (const group of Object.values(groups)) {
++    group.requests.sort((a,b) => new Date(a.preferredTime.from) - new Date(b.preferredTime.from));
++    group.bookings.sort((a,b) => new Date(a.scheduledAt) - new Date(b.scheduledAt));
++  }
++  return groups;
++}
++// Read only pages in the requested date range, not the entire booking history. A failed page fails the whole query.
++export async function collectPages(fetchPage, field, signal) {
++  const items = new Map();
++  let page = 1;
++  while (true) {
++    signal?.throwIfAborted();
++    const result = await fetchPage(page);
++    const rows = result?.[field];
++    const pages = result?.pagination?.pages;
++    if (!Array.isArray(rows) || !Number.isInteger(pages) || pages < 0) throw new Error('INVALID_SCHEDULE_RESPONSE');
++    for (const row of rows) {
++      const id = row.id ?? row._id;
++      if (!id) throw new Error('INVALID_SCHEDULE_RESPONSE');
++      items.set(String(id), row);
++    }
++    if (page >= pages) break;
++    page++;
++  }
++  return [...items.values()];
++}
++
++const cairoClock = new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
++export function cairoLocalFields(value) {
++  const date = dayKey(value);
++  return date ? {date,time:cairoClock.format(new Date(value))} : {date:'',time:''};
++}
++// Egypt's modern UTC offsets are +02 and +03. Reject missing/ambiguous wall times instead of shifting an appointment.
++export function cairoLocalInstant(date,time) {
++  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null;
++  const ms = Date.parse(`${date}T${time}:00Z`);
++  if (!Number.isFinite(ms)) return null;
++  const matches = [2,3].map(offset=>new Date(ms-offset*3600000)).filter(value=>{
++    const fields = cairoLocalFields(value);return fields.date===date && fields.time===time;
++  });
++  return matches.length===1 ? matches[0].toISOString() : null;
++}
+diff --git a/web/src/messages/ar/provider.json b/web/src/messages/ar/provider.json
+index db2fad8..bb6f92f 100644
+--- a/web/src/messages/ar/provider.json
++++ b/web/src/messages/ar/provider.json
+@@ -12,7 +12,8 @@
+     "documents": "المستندات",
+     "availability": "المواعيد والمناطق",
+     "applications": "طلبات الخدمات",
+-    "assessments": "تقييماتك"
++    "assessments": "تقييماتك",
++    "schedule": "جدول المواعيد"
+   },
+   "actions": {
+     "retry": "جرّب تاني",
+@@ -75,7 +76,8 @@
+       "services": "خدماتك",
+       "profile": "ملفي",
+       "availability": "المواعيد والمناطق",
+-      "documents": "المستندات"
++      "documents": "المستندات",
++      "schedule": "جدول المواعيد"
+     }
+   },
+   "account": {
+@@ -962,5 +964,89 @@
+       "absent": "غائب"
+     },
+     "onlineSession": "جلسة عن بُعد"
++  },
++  "schedule": {
++    "title": "جدول المواعيد",
++    "subtitle": "تابع طلبات المرضى الواردة والحجوزات المسندة إليك في مكان واحد.",
++    "rolling": "نظرة على ٣٠ يومًا",
++    "timezone": "جميع المواعيد بتوقيت القاهرة.",
++    "requests": "الطلبات الواردة",
++    "bookings": "الحجوزات",
++    "filter": "عرض",
++    "filters": {
++      "all": "كل الأنشطة",
++      "requests": "الطلبات الواردة",
++      "confirmed": "المؤكدة والنشطة",
++      "pending": "بانتظار الرد",
++      "upcoming": "القادمة",
++      "completed": "المكتملة",
++      "cancelled": "الملغاة والمرفوضة"
++    },
++    "previous": "الثلاثون يومًا السابقة",
++    "next": "الثلاثون يومًا التالية",
++    "today": "اليوم",
++    "refresh": "تحديث الجدول",
++    "calendar": "تقويم المواعيد",
++    "dayLabel": "{date}: {requests} طلبات، {bookings} حجوزات",
++    "requestCount": "{count} طلب",
++    "bookingCount": "{count} حجز",
++    "daySummary": "{requests} طلب وارد · {bookings} حجز",
++    "unscheduled": "طلبات بدون موعد محدد",
++    "unscheduledHelp": "الطلبات المتاحة لك التي لا تحتوي على موعد مفضل صالح.",
++    "openQueue": "عرض الطلبات ({count})",
++    "emptyRequests": "لا توجد طلبات واردة هنا.",
++    "emptyBookings": "لا توجد حجوزات في هذا اليوم.",
++    "marketplace": "سوق الطلبات",
++    "details": "عرض التفاصيل",
++    "backToDay": "العودة إلى الأنشطة",
++    "close": "إغلاق تفاصيل الجدول",
++    "reference": "الرقم المرجعي",
++    "preferred": "الموعد المفضل",
++    "received": "وقت الاستلام",
++    "location": "الموقع",
++    "budget": "الميزانية",
++    "deliveryLabel": "نوع تقديم الخدمة",
++    "delivery": {
++      "home_visit": "زيارة منزلية",
++      "clinic": "زيارة عيادة",
++      "online": "عن بُعد"
++    },
++    "offerCount": "العروض المستلمة",
++    "description": "وصف الطلب",
++    "notes": "ملاحظات",
++    "privacy": "هوية المريض وعنوانه الكامل خاصان قبل اختياره مقدم الخدمة.",
++    "alreadyApplied": "لقد أرسلت عرضًا بالفعل.",
++    "sendOffer": "إرسال عرض موعد",
++    "offerHelp": "أرسل عرضًا بالموعد المفضل أو موعد بديل يسمح به الطلب. يجب أن يختار المريض العرض؛ ولا يعد ذلك حجزًا مؤكدًا.",
++    "offerSent": "تم إرسال العرض. في انتظار اختيار المريض.",
++    "profileRequired": "أكمل ملف مقدم الخدمة للوصول إلى الجدول.",
++    "setup": "إعداد الحساب",
++    "previousPage": "السابق",
++    "nextPage": "التالي",
++    "history": "سجل الحالة",
++    "cancellationReason": "سبب الإلغاء",
++    "invalidResponse": "تعذر قراءة تفاصيل الطلب.",
++    "pendingActions": "إجراءات الحجز المعلق",
++    "proposeTime": "اقتراح موعد جديد",
++    "proposedTime": "الموعد المقترح",
++    "proposalHelp": "يظل موعد الحجز الحالي كما هو حتى يقبل المريض الاقتراح. اختر موعدًا بتوقيت القاهرة بعد ساعتين على الأقل.",
++    "proposalSent": "تم إرسال اقتراح الموعد إلى المريض.",
++    "date": "التاريخ",
++    "time": "الوقت (القاهرة)",
++    "invalidTime": "اختر وقتًا صالحًا وغير ملتبس بتوقيت القاهرة بعد ساعتين على الأقل.",
++    "offerErrors": {
++      "INVALID_PRICE": "أدخل سعرًا موجبًا.",
++      "PRICE_TOO_LOW": "السعر أقل من الحد الأدنى للطلب.",
++      "INVALID_TIME": "اختر موعدًا.",
++      "INVALID_TIME_FORMAT": "اختر موعدًا صالحًا.",
++      "TIME_TOO_SOON": "يجب أن يكون الموعد بعد ساعتين على الأقل.",
++      "INVALID_DURATION": "المدة يجب ألا تقل عن ١٥ دقيقة.",
++      "TIME_OUTSIDE_RANGE": "الموعد خارج الفترة المفضلة للمريض.",
++      "REQUEST_NOT_OPEN": "الطلب لم يعد مفتوحًا.",
++      "REQUEST_EXPIRED": "انتهت صلاحية الطلب.",
++      "NOT_ELIGIBLE": "أنت غير مؤهل لهذا الطلب أو الموعد.",
++      "APPLICATION_ALREADY_EXISTS": "سبق أن أرسلت عرضًا.",
++      "VALIDATION_ERROR": "راجع حقول العرض."
++    }
+   }
+ }
+diff --git a/web/src/messages/en/provider.json b/web/src/messages/en/provider.json
+index 547e64a..c3c9344 100644
+--- a/web/src/messages/en/provider.json
++++ b/web/src/messages/en/provider.json
+@@ -12,7 +12,8 @@
+     "documents": "Documents",
+     "availability": "Hours & areas",
+     "applications": "Service applications",
+-    "assessments": "Your assessments"
++    "assessments": "Your assessments",
++    "schedule": "Schedule"
+   },
+   "actions": {
+     "retry": "Try again",
+@@ -75,7 +76,8 @@
+       "services": "Services",
+       "profile": "Profile",
+       "availability": "Hours & areas",
+-      "documents": "Documents"
++      "documents": "Documents",
++      "schedule": "Schedule"
+     }
+   },
+   "account": {
+@@ -962,5 +964,89 @@
+       "absent": "Absent"
+     },
+     "onlineSession": "Online Session"
++  },
++  "schedule": {
++    "title": "Schedule",
++    "subtitle": "Manage incoming patient requests and assigned bookings in one place.",
++    "rolling": "30-day overview",
++    "timezone": "All appointments are shown in Cairo time.",
++    "requests": "Incoming requests",
++    "bookings": "Bookings",
++    "filter": "Show",
++    "filters": {
++      "all": "All activity",
++      "requests": "Incoming requests",
++      "confirmed": "Confirmed & active",
++      "pending": "Pending items",
++      "upcoming": "Upcoming",
++      "completed": "Completed",
++      "cancelled": "Cancelled / declined"
++    },
++    "previous": "Previous 30 days",
++    "next": "Next 30 days",
++    "today": "Today",
++    "refresh": "Refresh schedule",
++    "calendar": "Schedule calendar",
++    "dayLabel": "{date}: {requests} requests, {bookings} bookings",
++    "requestCount": "{count} requests",
++    "bookingCount": "{count} bookings",
++    "daySummary": "{requests} incoming requests · {bookings} bookings",
++    "unscheduled": "Unscheduled requests",
++    "unscheduledHelp": "Eligible requests with no valid preferred appointment date.",
++    "openQueue": "View requests ({count})",
++    "emptyRequests": "No incoming requests here.",
++    "emptyBookings": "No bookings on this day.",
++    "marketplace": "Request marketplace",
++    "details": "View details",
++    "backToDay": "Back to activities",
++    "close": "Close schedule details",
++    "reference": "Reference",
++    "preferred": "Preferred appointment",
++    "received": "Received",
++    "location": "Location",
++    "budget": "Budget",
++    "deliveryLabel": "Delivery type",
++    "delivery": {
++      "home_visit": "Home visit",
++      "clinic": "Clinic visit",
++      "online": "Online"
++    },
++    "offerCount": "Offers received",
++    "description": "Request description",
++    "notes": "Notes",
++    "privacy": "Patient identity and full address are private before selection.",
++    "alreadyApplied": "You have already submitted an offer.",
++    "sendOffer": "Send appointment offer",
++    "offerHelp": "Submit an offer for the preferred time or an alternative permitted by the request. The patient must select an offer; this is not a confirmed booking.",
++    "offerSent": "Offer submitted. Awaiting patient selection.",
++    "profileRequired": "Complete your provider profile to access the schedule.",
++    "setup": "Open account setup",
++    "previousPage": "Previous",
++    "nextPage": "Next",
++    "history": "Status history",
++    "cancellationReason": "Cancellation reason",
++    "invalidResponse": "Could not read the request details.",
++    "pendingActions": "Pending booking actions",
++    "proposeTime": "Propose a new time",
++    "proposedTime": "Proposed appointment",
++    "proposalHelp": "The current booking time stays unchanged until the patient accepts a proposal. Choose a Cairo time at least two hours ahead.",
++    "proposalSent": "Time proposal sent to the patient.",
++    "date": "Date",
++    "time": "Time (Cairo)",
++    "invalidTime": "Choose a valid, unambiguous Cairo time at least two hours ahead.",
++    "offerErrors": {
++      "INVALID_PRICE": "Enter a positive price.",
++      "PRICE_TOO_LOW": "Price is below the request minimum.",
++      "INVALID_TIME": "Choose an appointment time.",
++      "INVALID_TIME_FORMAT": "Choose a valid appointment time.",
++      "TIME_TOO_SOON": "The appointment must be at least two hours ahead.",
++      "INVALID_DURATION": "Duration must be at least 15 minutes.",
++      "TIME_OUTSIDE_RANGE": "The time is outside the patient’s preferred window.",
++      "REQUEST_NOT_OPEN": "This request is no longer open.",
++      "REQUEST_EXPIRED": "This request has expired.",
++      "NOT_ELIGIBLE": "You are not eligible for this request or time.",
++      "APPLICATION_ALREADY_EXISTS": "You already submitted an offer.",
++      "VALIDATION_ERROR": "Check the offer fields."
++    }
+   }
+ }
+diff --git a/web/tests/provider-schedule-browser.py b/web/tests/provider-schedule-browser.py
+new file mode 100644
+index 0000000..b1db0f3
+--- /dev/null
++++ b/web/tests/provider-schedule-browser.py
+@@ -0,0 +1,45 @@
++"""Read-only real-browser checks. Use only a dedicated local test app and provider storage state.
++No mock data, mutation, production accounts, or automatic screenshot capture.
++"""
++import os, sys, json
++from urllib.parse import urlparse
++from playwright.sync_api import sync_playwright
++from pathlib import Path
++base=os.getenv('TABIBI_BASE_URL','http://localhost:3000').rstrip('/')
++state=os.getenv('TABIBI_PROVIDER_STATE')
++assert urlparse(base).hostname in ('localhost','127.0.0.1'), 'Only a local development app is allowed'
++if not state:
++    print('BLOCKED: TABIBI_PROVIDER_STATE (dedicated development provider storage state) is required.');sys.exit(2)
++results=[]
++with sync_playwright() as p:
++    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE') or None,args=['--no-sandbox'])
++    for locale in ['ar','en']:
++        for name,size in [('desktop',{'width':1440,'height':900}),('tablet',{'width':800,'height':1024}),('mobile',{'width':390,'height':844})]:
++            context=browser.new_context(storage_state=state,viewport=size)
++            page=context.new_page(); errors=[]
++            page.on('pageerror',lambda e:errors.append('pageerror'))
++            page.on('console',lambda m:errors.append('related console error') if m.type in ('warning','error') and any(s in m.text.lower() for s in ['missing_message','hydration','encountered a script tag','formatting_error']) else None)
++            status='PASSED';reason=''
++            try:
++                response=page.goto(base+('/en' if locale=='en' else '')+'/provider/schedule',wait_until='domcontentloaded',timeout=15000)
++                assert response and response.ok and '/provider/schedule' in page.url
++                assert page.locator('html').get_attribute('dir')==('rtl' if locale=='ar' else 'ltr')
++                grid=page.get_by_test_id('schedule-grid');grid.wait_for(timeout=20000)
++                tiles=grid.locator('[data-schedule-date]');assert tiles.count()==30
++                assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1')
++                tile=tiles.first;tile.click();drawer=page.get_by_test_id('schedule-drawer');drawer.wait_for()
++                for tab in drawer.get_by_role('tab').all():
++                    tab.click()
++                    details=drawer.locator('[data-schedule-kind] button')
++                    if details.count():
++                        details.first.click();drawer.get_by_test_id('schedule-back').wait_for();drawer.get_by_test_id('schedule-back').click()
++                page.keyboard.press('Escape');drawer.wait_for(state='hidden');assert tile.evaluate('(el)=>document.activeElement===el')
++                page.get_by_test_id('schedule-filter').select_option('confirmed');assert tiles.count()==30
++                assert not errors
++                if os.getenv('TABIBI_CAPTURE_SCREENSHOTS')=='1':
++                    out=Path(os.getenv('TABIBI_TEST_OUTPUT','documentation/schedule-runtime'));out.mkdir(parents=True,exist_ok=True);page.screenshot(path=str(out/f'{locale}-{name}.png'),full_page=True)
++            except Exception as e:
++                status='BLOCKED' if 'ERR_BLOCKED_BY_ADMINISTRATOR' in str(e) or 'ERR_CONNECTION_REFUSED' in str(e) else 'FAILED';reason=type(e).__name__
++            results.append({'locale':locale,'viewport':name,'status':status,'reason':reason});context.close()
++    browser.close()
++print(json.dumps(results,ensure_ascii=False,indent=2));sys.exit(0 if all(r['status']=='PASSED' for r in results) else 1)
+diff --git a/web/tests/provider-schedule.test.mjs b/web/tests/provider-schedule.test.mjs
+new file mode 100644
+index 0000000..f793785
+--- /dev/null
++++ b/web/tests/provider-schedule.test.mjs
+@@ -0,0 +1,30 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { dayKey, addDays, rangeDays, matchesBooking, matchesRequest, groupSchedule, collectPages, cairoLocalFields, cairoLocalInstant, bookingStatuses } from '../src/features/provider/lib/schedule.mjs';
++const today='2026-12-05';
++test('30 actual civil days, cross year, previous/next roundtrip and leap day',()=>{const days=rangeDays(today);assert.equal(days.length,30);assert.equal(days[29],'2027-01-03');assert.equal(addDays(addDays(today,30),-30),today);assert.equal(rangeDays('2024-02-27')[2],'2024-02-29');assert.equal(addDays('2025-02-28',1),'2025-03-01');assert.equal(new Set(days).size,30);});
++test('Cairo day mapping is independent of browser timezone and handles winter/summer boundaries',()=>{assert.equal(dayKey('2026-12-04T21:59:59.999Z'),'2026-12-04');assert.equal(dayKey('2026-12-04T22:00:00Z'),today);assert.equal(dayKey('2026-07-14T21:00:00Z'),'2026-07-15');assert.equal(dayKey(null),null);assert.equal(dayKey('nonsense'),null);});
++test('preferred and scheduled times are authoritative, mixed and multiple activities grouped; no createdAt or proposed-time fallback',()=>{const days=rangeDays(today);const requests=[{id:'a',preferredTime:{from:'2026-12-04T22:30:00Z'},createdAt:'2026-12-10T00:00:00Z'},{id:'b',preferredTime:{from:'2026-12-05T11:00:00Z'}},{id:'c',createdAt:'2026-12-05T11:00:00Z'}];const bookings=[{id:'x',status:'confirmed',scheduledAt:'2026-12-05T01:00:00Z',timeProposalId:{proposedScheduledAt:'2026-12-06T01:00:00Z'}},{id:'y',status:'completed',scheduledAt:'2026-12-05T00:00:00Z'},{id:'z',status:'confirmed',scheduledAt:'2026-12-06T12:00:00Z'}];const g=groupSchedule(days,requests,bookings,'all',today);assert.deepEqual(g[today].requests.map(x=>x.id),['a','b']);assert.deepEqual(g[today].bookings.map(x=>x.id),['y','x']);assert.equal(g['2026-12-06'].bookings.length,1);assert.equal(g['2026-12-10'].requests.length,0);assert.equal(g['2026-12-07'].bookings.length,0);});
++test('updated scheduledAt moves the booking; cancellation and completed filters use actual enums',()=>{const days=rangeDays(today),b={id:'x',status:'confirmed',scheduledAt:'2026-12-05T01:00:00Z'};assert.equal(groupSchedule(days,[],[b],'confirmed',today)[today].bookings.length,1);b.scheduledAt='2026-12-06T01:00:00Z';assert.equal(groupSchedule(days,[],[b],'all',today)[today].bookings.length,0);assert.equal(groupSchedule(days,[],[b],'all',today)['2026-12-06'].bookings.length,1);b.status='cancelled';assert.equal(matchesBooking(b,'confirmed',today),false);assert.equal(matchesBooking(b,'cancelled',today),true);assert.equal(matchesBooking({...b,status:'completed'},'completed',today),true);assert.equal(matchesBooking({...b,status:'pending_provider'},'pending',today),true);assert.equal(matchesRequest('pending'),true);assert.equal(matchesRequest('confirmed'),false);assert.equal(matchesBooking({...b,status:'invented'},'all',today),false);});
++test('upcoming filter excludes past dates and tentative pending bookings',()=>{assert.equal(matchesBooking({status:'confirmed',scheduledAt:'2026-12-04T12:00:00Z'},'upcoming',today),false);assert.equal(matchesBooking({status:'pending_provider',scheduledAt:'2026-12-05T12:00:00Z'},'upcoming',today),false);assert.equal(matchesBooking({status:'upcoming',scheduledAt:'2026-12-05T12:00:00Z'},'upcoming',today),true);});
++test('all bounded range pages collected and duplicate IDs not counted twice',async()=>{const calls=[];const rows=await collectPages(async p=>{calls.push(p);return {requests:p===1?[{id:'a'},{id:'b'}]:[{id:'b'},{id:'c'}],pagination:{pages:2}}},'requests');assert.deepEqual(calls,[1,2]);assert.deepEqual(rows.map(x=>x.id),['a','b','c']);});
++test('malformed page, error on later page, and abort do not produce fake empty success',async()=>{await assert.rejects(collectPages(async()=>({data:[]}), 'requests'),/INVALID_SCHEDULE_RESPONSE/);await assert.rejects(collectPages(async p=>{if(p===2)throw Error('network');return {bookings:[{_id:'x'}],pagination:{pages:2}}},'bookings'),/network/);const controller=new AbortController();controller.abort();await assert.rejects(collectPages(async()=>assert.fail('fetch must not execute'),'requests',controller.signal),{name:'AbortError'});});
++test('Cairo wall-time proposal conversion, rejects nonexistent and impossible times',()=>{assert.equal(cairoLocalInstant('2026-12-05','10:00'),'2026-12-05T08:00:00.000Z');assert.equal(cairoLocalInstant('2026-07-15','10:00'),'2026-07-15T07:00:00.000Z');assert.deepEqual(cairoLocalFields('2026-07-15T07:00:00Z'),{date:'2026-07-15',time:'10:00'});assert.equal(cairoLocalInstant('2026-02-30','10:00'),null);assert.equal(cairoLocalInstant('2026-04-24','00:30'),null);});
++test('schedule dynamic filters, delivery labels, offer errors, and booking statuses have locale parity',()=>{for(const lang of ['ar','en']){const p=JSON.parse(readFileSync(new URL(`../src/messages/${lang}/provider.json`,import.meta.url)));const c=JSON.parse(readFileSync(new URL(`../src/messages/${lang}/common.json`,import.meta.url)));for(const k of ['all','requests','confirmed','pending','upcoming','completed','cancelled']) assert.ok(p.schedule.filters[k]);for(const k of ['home_visit','clinic','online'])assert.ok(p.schedule.delivery[k]);for(const k of [...bookingStatuses,'open','sent','accepted','closed','rejected','withdrawn'])assert.ok(c.booking.status[k],k);assert.ok(p.nav.items.schedule&&p.meta.schedule);}});
++
++test('actual booking API functions send correct range, unscheduled, detail, offer and proposal contracts', async()=>{
++  const {createRequire}=await import('node:module');const require=createRequire(import.meta.url);const ts=require('typescript');
++  const calls=[];let bad=false;const apiRequest=async(path,options)=>{calls.push({path,options});if(bad)return {success:true,data:{}};const pagination={pages:0,total:0};return {success:true,data:path==='/marketplace/requests'?{requests:[],pagination}:path.startsWith('/marketplace/requests/')&&options?.method!=='POST'?{request:{id:'test'},alreadyApplied:false}:[],pagination};};
++  const file=new URL('../src/features/booking/api/booking-api.js',import.meta.url);
++  const source=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
++  const mod={exports:{}};new Function('require','module','exports',source)(name=>{assert.equal(name,'@/lib/api/client');return {apiRequest,ApiError:class extends Error{constructor({message,code}){super(message);this.code=code;}}};},mod,mod.exports);
++  const api=mod.exports.bookingApi;const signal=new AbortController().signal;const filters={dateFrom:today,dateTo:addDays(today,30),page:2,limit:50};
++  await api.scheduleRequests(filters,signal);await api.scheduleBookings(filters,signal);await api.scheduleRequests({unscheduled:true,page:1,limit:20},signal);await api.requestDetail('id/encoded',signal);await api.apply('request-id',{price:100,availableAt:'2026-12-05T08:00:00Z',durationMinutes:60});await api.proposeTime('booking-id','2026-12-06T08:00:00Z');
++  assert.deepEqual(calls[0],{path:'/marketplace/requests',options:{query:filters,signal}});assert.deepEqual(calls[1],{path:'/provider/bookings',options:{query:filters,signal}});assert.deepEqual(calls[2].options.query,{unscheduled:true,page:1,limit:20});assert.equal(calls[3].path,'/marketplace/requests/id%2Fencoded');assert.equal(calls[4].path,'/marketplace/requests/request-id/apply');assert.equal(calls[4].options.method,'POST');assert.deepEqual(calls[5],{path:'/provider/bookings/booking-id/propose-time',options:{method:'POST',body:{scheduledAt:'2026-12-06T08:00:00Z'}}});bad=true;await assert.rejects(api.scheduleRequests(filters,signal),{code:'INVALID_RESPONSE'});await assert.rejects(api.scheduleBookings(filters,signal),{code:'INVALID_RESPONSE'});await assert.rejects(api.requestDetail('id',signal),{code:'INVALID_RESPONSE'});
++});
++test('existing provider endpoint registry maps booking actions to actual mounted execution routes',async()=>{
++  const {createRequire}=await import('node:module');const require=createRequire(import.meta.url);const ts=require('typescript');const file=new URL('../src/features/provider/api/provider-endpoints.js',import.meta.url);const source=ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;const mod={exports:{}};new Function('module','exports',source)(mod,mod.exports);const e=mod.exports.PROVIDER_ENDPOINTS;
++  for(const [status,suffix] of Object.entries({provider_on_the_way:'on-the-way',arrived:'arrive',in_progress:'start',completed:'complete'}))assert.equal(e.updateRequestStatus.path('abc',status),`/provider/bookings/abc/${suffix}`);
++  assert.equal(e.respondRequest.path('abc','accept'),'/provider/bookings/abc/accept');assert.equal(e.respondRequest.path('abc','reject'),'/provider/bookings/abc/reject');assert.equal(e.cancelRequest.path('abc'),'/provider/bookings/abc/cancel');assert.deepEqual(e.cancelRequest.body({reason:'test'}),{reason:'test'});assert.throws(()=>e.updateRequestStatus.path('abc','invented'));
++});

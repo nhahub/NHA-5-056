@@ -1,0 +1,202 @@
+$ npm run test:localization
+
+> web@0.1.0 test:localization
+> node scripts/check-localization.cjs && node --test tests/localization.test.mjs
+
+Checked 1405 literal/conditional call keys in 377 source files. Dynamic call sites: 143.
+src/app/[locale]/(provider)/provider/setup/[step]/page.js:24 provider.setup.steps: `${step}.title`
+src/features/auth/components/PasswordChecklist.jsx:35 auth.checklist: rule.key
+src/features/auth/components/SessionBadge.jsx:32 common.session: `role.${user.role ?? 'none'}`
+src/features/auth/components/screens/ForgotScreen.jsx:64 auth: errors.email.message
+src/features/auth/components/screens/LoginScreen.jsx:156 auth: errors.identifier.message
+src/features/auth/components/screens/LoginScreen.jsx:175 auth: errors.password.message
+src/features/auth/components/screens/RegisterScreen.jsx:124 auth: errors.fullName.message
+src/features/auth/components/screens/RegisterScreen.jsx:140 auth: errors.email.message
+src/features/auth/components/screens/RegisterScreen.jsx:159 auth: errors.phone.message
+src/features/auth/components/screens/RegisterScreen.jsx:166 auth: errors.password.message
+src/features/auth/components/screens/ResetScreen.jsx:122 auth: errors.newPassword.message
+src/features/auth/components/screens/ResetScreen.jsx:133 auth: errors.confirmPassword.message
+src/features/auth/components/screens/ResetScreen.jsx:98 auth: errors.code.message
+src/features/auth/components/screens/VerifyScreen.jsx:121 auth: errors.code.message
+src/features/auth/services/auth-page.js:9 auth.meta: key
+src/features/booking/components/BookingParts.jsx:22 common.booking: `status.${status}`
+src/features/booking/components/PatientOffers.jsx:73 patient.offers: selectionErrorKey(query.error)
+src/features/booking/components/PatientOffers.jsx:88 patient.offers: selectionErrorKey(detail.error)
+src/features/booking/components/PatientOffers.jsx:88 patient.offers: selectionErrorKey(mutation.error)
+src/features/booking/components/ProviderMarketplace.jsx:152 common.booking: `status.${s}`
+src/features/booking/components/ProviderMarketplace.jsx:45 provider: `schedule.offerErrors.${error.code}`
+src/features/booking/components/ProviderMarketplace.jsx:50 provider.schedule: `delivery.${key==='home'?'home_visit':key}`
+src/features/booking/components/ProviderMarketplace.jsx:75 provider: `schedule.offerErrors.${error}`
+src/features/booking/components/SimulationCheckout.jsx:32 common.paymentSimulation: outcome.result
+src/features/booking/components/SimulationCheckout.jsx:33 common.paymentSimulation: ['successCard','declined','insufficient_funds'][i]
+src/features/booking/components/SimulationFinance.jsx:17 common.paymentSimulation: k
+src/features/booking/components/SimulationFinance.jsx:18 common.paymentSimulation: row.kind
+src/features/booking/components/SimulationFinance.jsx:18 common.paymentSimulation: row.result
+src/features/feedback/Feedback.jsx:20 common.feedback: `categories.${c}`
+src/features/feedback/Feedback.jsx:22 common.feedback: `categories.${c.category}`
+src/features/feedback/Feedback.jsx:22 common.feedback: `statuses.${c.status}`
+src/features/feedback/Feedback.jsx:24 common.feedback: `categories.${c.category}`
+src/features/feedback/Feedback.jsx:24 common.feedback: `events.${e.type}`
+src/features/feedback/Feedback.jsx:24 common.feedback: `statuses.${c.status}`
+src/features/feedback/Feedback.jsx:24 common.feedback: `statuses.${e.next}`
+src/features/feedback/Feedback.jsx:24 common.feedback: `statuses.${e.previous}`
+src/features/notifications/components/NotificationInbox.jsx:15 common.notifications: `categories.${v}`
+src/features/notifications/components/NotificationInbox.jsx:15 common.notifications: v
+src/features/patient-profile/components/PatientIdentityVerificationPanel.jsx:205 patient.verification: `history.status.${submission.status}`
+src/features/patient-profile/components/ProfileCompleteness.jsx:93 patient.profile: `fields.${field}`
+src/features/patient-profile/pages/PatientVerificationPage.jsx:159 patient.verification: `status.${currentStatus}.title`
+src/features/patient-profile/pages/PatientVerificationPage.jsx:162 patient.verification: `status.${currentStatus}.description`
+src/features/patient-profile/pages/PatientVerificationPage.jsx:309 patient.verification: `history.status.${submission.status}`
+src/features/patient/components/dashboard/OverviewCards.jsx:88 patient.overview: `${key}.title`
+src/features/patient/components/shell/MobileMenu.jsx:139 patient.nav: `items.${item.key}`
+src/features/patient/components/shell/PatientBottomNav.jsx:29 patient.nav: `items.${item.key}`
+src/features/patient/components/shell/PatientSidebar.jsx:225 patient.nav: `items.${item.key}`
+src/features/provider/components/applications/ApplicationCard.jsx:60 provider.applications: `status.${application.status}`
+src/features/provider/components/applications/ApplicationCard.jsx:73 provider.applications: `assessment.${application.assessment.type}`
+src/features/provider/components/applications/ApplicationCard.jsx:74 provider.applications: `assessmentStatus.${application.assessment.status}`
+src/features/provider/components/applications/ApplicationDetailView.jsx:103 provider.applications: `status.${application.status}`
+src/features/provider/components/applications/ApplicationDetailView.jsx:250 provider.catalog: `documentState.${doc.state}`
+src/features/provider/components/applications/ApplicationDetailView.jsx:274 provider.catalog: `documentState.${ver.status}`
+src/features/provider/components/applications/ApplicationDetailView.jsx:308 provider.applications: `status.${entry.status}`
+src/features/provider/components/applications/AssessmentsExamsView.jsx:101 provider.applications: `status.${app.status}`
+src/features/provider/components/applications/PracticalExamPanel.jsx:87 provider.practical: `status.${exam.status}`
+src/features/provider/components/applications/PracticalExamPanel.jsx:91 provider.practical: `result.${exam.result}`
+src/features/provider/components/documents/DocumentRow.jsx:39 provider.documents: `${typeKey}.label`
+src/features/provider/components/documents/DocumentRow.jsx:40 provider.documents: `${typeKey}.hint`
+src/features/provider/components/documents/DocumentRow.jsx:58 provider.documents: `status.${requirement.status}`
+src/features/provider/components/documents/DocumentRow.jsx:62 provider.documents: `status.${doc.status}`
+src/features/provider/components/home/HomeHero.jsx:45 provider.home.hero: `greeting.${part}`
+src/features/provider/components/home/NextVisitCard.jsx:29 provider.requestStatus: visit.status
+src/features/provider/components/home/SetupBanner.jsx:48 provider.banner: `${state}.title`
+src/features/provider/components/home/SetupBanner.jsx:53 provider.banner: `${state}.body`
+src/features/provider/components/home/SetupBanner.jsx:55 provider.setup.steps: `${progress.nextStep}.title`
+src/features/provider/components/home/SetupBanner.jsx:62 provider.banner: `${state}.cta`
+src/features/provider/components/home/SetupBanner.jsx:62 provider.setup.steps: `${progress.nextStep}.short`
+src/features/provider/components/home/StepBars.jsx:24 provider.setup.steps: `${step.key}.short`
+src/features/provider/components/home/StepBars.jsx:26 provider.setup.steps: `status.${step.status}`
+src/features/provider/components/profile/AccountLinks.jsx:35 provider.profile.links: `${key}.title`
+src/features/provider/components/profile/AccountLinks.jsx:36 provider.profile.links: `${key}.body`
+src/features/provider/components/profile/ProfileSummary.jsx:86 provider.scheduleForm.days: day
+src/features/provider/components/public/PublicProfile.jsx:27 patient.discovery: `days.${slot.day}`
+src/features/provider/components/requests/DeclineSheet.jsx:26 provider.visits.cancelSheet|provider.requests.decline: `reasons.${reason}`
+src/features/provider/components/requests/DeclineSheet.jsx:69 provider.visits.cancelSheet|provider.requests.decline: `reasons.${key}`
+src/features/provider/components/requests/PatientLine.jsx:21 provider.patient: `gender.${patient.gender}`
+src/features/provider/components/requests/RequestCard.jsx:33 provider.requestStatus: request.status
+src/features/provider/components/schedule/ProviderSchedule.jsx:128 provider.schedule: `filters.${key}`
+src/features/provider/components/schedule/ProviderSchedule.jsx:35 provider.schedule: `delivery.${key}`
+src/features/provider/components/services/ServiceCard.jsx:24 provider.applications: `status.${service.application.status}`
+src/features/provider/components/services/ServiceCard.jsx:24 provider.catalog: `delivery.${deliveryTypeKey(service.deliveryType)}`
+src/features/provider/components/services/ServiceDocumentUpload.jsx:30 provider.serviceWorkspace: `validation.${error}`
+src/features/provider/components/services/ServiceEditor.jsx:32 provider.catalog: `assessment.${service.assessmentType}`
+src/features/provider/components/services/ServiceEditor.jsx:32 provider.catalog: `delivery.${deliveryTypeKey(service.deliveryType)}`
+src/features/provider/components/services/ServiceEditor.jsx:38 provider.serviceWorkspace: `requirements.${key}`
+src/features/provider/components/services/ServiceEditor.jsx:40 provider.applications: `status.${service.application.status}`
+src/features/provider/components/services/ServiceEditor.jsx:41 provider.serviceWorkspace: `blockers.${kind}`
+src/features/provider/components/services/ServiceEditor.jsx:45 provider.catalog: `documentState.${doc.state}`
+src/features/provider/components/services/ServicesView.jsx:30 provider.serviceWorkspace: value
+src/features/provider/components/setup/ApplicationStatusCard.jsx:29 provider.application: `status.${status}`
+src/features/provider/components/setup/ApplicationStatusCard.jsx:31 provider.application: `body.${status}`
+src/features/provider/components/setup/ApplicationStatusCard.jsx:54 provider.application: `track.${step === 'under_review' && status === APPLICATION_STATUS.INTERVIEW ? 'interview' : step}`
+src/features/provider/components/setup/AssessmentsCard.jsx:37 provider.assessments: `status.${item.status}`
+src/features/provider/components/setup/AssessmentsCard.jsx:38 provider.assessments: `result.${item.result}`
+src/features/provider/components/setup/AssessmentsCard.jsx:45 provider.assessments: `rescheduleStatus.${item.rescheduleRequest.status}`
+src/features/provider/components/setup/SetupOverview.jsx:40 provider.setup: `registration.stage.${stage.key}`
+src/features/provider/components/setup/SetupOverview.jsx:40 provider.setup: `registration.state.${stage.status}`
+src/features/provider/components/setup/SetupOverview.jsx:72 provider.setup: `steps.${step.key}.title`
+src/features/provider/components/setup/SetupOverview.jsx:74 provider.setup: `steps.${step.key}.description`
+src/features/provider/components/setup/SetupOverview.jsx:77 provider.setup: `steps.status.${step.status}`
+src/features/provider/components/setup/SetupStepShell.jsx:24 provider.setup: `steps.${step}.heading`
+src/features/provider/components/setup/SetupStepShell.jsx:27 provider.setup: `steps.${step}.subtitle`
+src/features/provider/components/setup/forms/CertificationFields.jsx:17 provider: errors.certifications[index][key].message
+src/features/provider/components/setup/forms/EducationFields.jsx:19 provider: error.message
+src/features/provider/components/setup/forms/ProfessionPicker.jsx:27 provider.professions: `${profession.key}.title`
+src/features/provider/components/setup/forms/ProfessionPicker.jsx:56 provider.professions: `${profession.key}.hint`
+src/features/provider/components/setup/forms/ProfileForm.jsx:52 provider: errors[key].message
+src/features/provider/components/setup/forms/ScheduleForm.jsx:86 provider.scheduleForm: `days.${row.day}`
+src/features/provider/components/setup/forms/SubmitApplicationForm.jsx:46 provider: errors[key].message
+src/features/provider/components/setup/forms/SubmitApplicationForm.jsx:83 provider.setup.steps: `${step.key}.title`
+src/features/provider/components/setup/forms/SubmitApplicationForm.jsx:89 provider.setup.steps: `${step.key}.title`
+src/features/provider/components/shell/BottomNav.jsx:35 provider.nav: `items.${item.key}`
+src/features/provider/components/shell/SidebarNav.jsx:29 provider.nav: `items.${item.key}`
+src/features/provider/components/visits/VisitCard.jsx:34 provider.requestStatus: visit.status
+src/features/provider/components/visits/VisitDetail.jsx:174 provider.requestStatus: entry.to === 'pending_provider' ? 'pending' : entry.to === 'provider_rejected' ? 'rejected' : entry.to
+src/features/provider/components/visits/VisitDetail.jsx:66 provider.requestStatus: visit.status
+src/features/provider/components/visits/VisitDetail.jsx:96 provider.visits: success
+src/features/provider/components/visits/VisitSteps.jsx:27 provider.visits.steps: step
+src/features/provider/components/visits/VisitsView.jsx:68 provider.visits: `tabs.${key}`
+src/features/provider/components/visits/VisitsView.jsx:81 provider.visits: `empty.${key}.body`
+src/features/provider/components/visits/VisitsView.jsx:81 provider.visits: `empty.${key}.title`
+src/features/provider/lib/page-meta.js:7 provider.meta: key
+src/features/service-catalog/components/ServiceProvidersView.jsx:263 patient.errors: code
+src/features/service-catalog/components/ServiceProvidersView.jsx:383 patient.discovery: pricingUnitKey(service.pricingUnit)
+src/features/service-catalog/components/ServiceProvidersView.jsx:398 patient.catalog: `delivery.${deliveryTypeKey(service.deliveryType)}`
+src/features/service-catalog/components/ServicesCatalogView.jsx:105 patient.catalog: `delivery.${deliveryTypeKey(service.deliveryType)}`
+src/features/service-catalog/components/ServicesCatalogView.jsx:124 patient.discovery: pricingUnitKey(service.pricingUnit)
+src/features/service-requests/components/PatientRequestDetail.jsx:21 patient.offers: selectionErrorKey(q.error)
+src/features/service-requests/components/PatientRequestsView.jsx:122 patient.requests: `status.${req.status}`
+src/features/service-requests/components/PatientRequestsView.jsx:81 patient.requests: tab
+src/features/site/components/LandingView.jsx:58 public: `services.${key}.title`
+src/features/site/components/LandingView.jsx:59 public: `services.${key}.body`
+src/features/site/components/LandingView.jsx:72 public: `how.step${step}.title`
+src/features/site/components/LandingView.jsx:73 public: `how.step${step}.body`
+src/features/site/components/LandingView.jsx:84 public: `faq.q${item}.q`
+src/features/site/components/LandingView.jsx:85 public: `faq.q${item}.a`
+src/features/site/components/SiteHeader.jsx:125 patient.nav: item.key
+src/features/site/components/SiteHeader.jsx:136 public.nav: item.key
+src/features/site/components/SiteHeader.jsx:145 public.nav: item.key
+src/features/site/components/SiteHeader.jsx:49 patient.nav: item.key
+src/features/site/components/SiteHeader.jsx:62 public.nav: item.key
+src/features/site/components/SiteHeader.jsx:70 public.nav: item.key
+PASS: message parity, namespace existence and static call keys. Dynamic call sites require separate review.
+TAP version 13
+# (node:28123) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/final-staging/Tabibi-Go/apps/client/web/src/i18n/pick-messages.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/final-staging/Tabibi-Go/apps/client/web/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ar: correct catalog delivery keys and existing aliases
+ok 1 - ar: correct catalog delivery keys and existing aliases
+  ---
+  duration_ms: 0.782736
+  type: 'test'
+  ...
+# Subtest: ar: scope selection and nested provider namespaces
+ok 2 - ar: scope selection and nested provider namespaces
+  ---
+  duration_ms: 0.975822
+  type: 'test'
+  ...
+# Subtest: ar: finite backend status contracts and navigation
+ok 3 - ar: finite backend status contracts and navigation
+  ---
+  duration_ms: 0.712743
+  type: 'test'
+  ...
+# Subtest: en: correct catalog delivery keys and existing aliases
+ok 4 - en: correct catalog delivery keys and existing aliases
+  ---
+  duration_ms: 0.194337
+  type: 'test'
+  ...
+# Subtest: en: scope selection and nested provider namespaces
+ok 5 - en: scope selection and nested provider namespaces
+  ---
+  duration_ms: 0.228768
+  type: 'test'
+  ...
+# Subtest: en: finite backend status contracts and navigation
+ok 6 - en: finite backend status contracts and navigation
+  ---
+  duration_ms: 0.474021
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 125.508579
+
+exit=0

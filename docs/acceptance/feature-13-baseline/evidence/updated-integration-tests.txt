@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: public request, multiple offers, single winner, access control and chat on real MongoDB
+ok 1 - public request, multiple offers, single winner, access control and chat on real MongoDB # SKIP
+  ---
+  duration_ms: 0.620637
+  type: 'test'
+  ...
+# Subtest: real client HTTP login, profiles, marketplace, booking, chat and optional R2 photo
+ok 2 - real client HTTP login, profiles, marketplace, booking, chat and optional R2 photo # SKIP
+  ---
+  duration_ms: 1.320811
+  type: 'test'
+  ...
+# Subtest: actual mounted HTTP marketplace and selection, three providers, role/owner isolation and duplicate races
+ok 3 - actual mounted HTTP marketplace and selection, three providers, role/owner isolation and duplicate races # SKIP
+  ---
+  duration_ms: 0.86584
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 65.91521

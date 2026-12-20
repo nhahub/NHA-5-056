@@ -1,0 +1,1515 @@
+# TABIBI GO
+# COMPLETE PATIENT & PROVIDER BOOKING SYSTEM
+# AUTHENTICATION, AUTHORIZATION, API INTEGRATION, WORKFLOW & PREMIUM UI/UX
+
+## 1. Your Role and Main Objective
+
+You are acting as a Senior Full-Stack Engineer, Software Architect, Backend Engineer, Database Engineer, Authentication and Security Engineer, QA Engineer, and Senior UI/UX Designer.
+
+Your mission is to perform a complete technical and functional audit of the Patient and Provider Booking experience in the existing Tabibi Go Client Application.
+
+The current application has several problems:
+
+- Patient booking actions sometimes redirect users to the Login page for a short time, then redirect them back.
+- Authentication and route protection appear inconsistent across some Patient pages.
+- Arabic translation messages are missing.
+- Patient and Provider booking workflows need comprehensive verification.
+- API permissions and ownership checks need to be reviewed.
+- Booking functionality must be tested from the actual Patient and Provider accounts.
+- The current UI/UX requires substantial improvement.
+
+I do not want temporary workarounds.
+
+I want you to identify the actual root causes, fix the underlying technical problems, complete the booking workflow, verify all integrations, and deliver a premium user experience.
+
+**Do not recreate the application from scratch. Continue from the existing Client V2 codebase and preserve all working functionality.**
+
+The final result must be a fully functional Patient and Provider Booking system connected to the real backend and shared MongoDB database.
+
+---
+
+# 2. Existing Project Architecture
+
+The existing application consists of:
+
+- Patient Frontend.
+- Provider Frontend.
+- Client Backend API.
+- Express.js.
+- MongoDB Atlas.
+- Mongoose.
+- Next.js.
+- React.
+- Tailwind CSS.
+- Existing Authentication and Authorization.
+- Existing Booking Models.
+- Existing Provider Applications.
+- Existing Time Proposals.
+- Existing Notifications.
+- Existing Chat integration.
+- Cloudflare R2 for images and documents.
+
+The current local development environment uses:
+
+Client API:
+`http://localhost:5000`
+
+Client Frontend:
+`http://localhost:3000`
+
+Verify the actual configuration before changing anything.
+
+### Architecture Requirements
+
+- Work within the existing Client Application.
+- Preserve the shared MongoDB database named `tabibi_go`.
+- Keep Client API and Admin API independent.
+- Do not merge the two backend servers.
+- Preserve Client Authentication.
+- Preserve existing Admin compatibility.
+- Preserve Cloudflare R2 integration.
+- Do not introduce duplicate database models unnecessarily.
+- Do not introduce mock APIs.
+- Do not replace working functionality with fake implementations.
+- Do not change financial business rules.
+- Do not perform destructive operations against production data.
+
+---
+
+# 3. First Task: Complete Audit of Patient and Provider Modules
+
+Before making changes, inspect the existing code.
+
+Understand the complete Patient and Provider architecture.
+
+## Patient Frontend
+
+Inspect:
+
+- Patient Landing Page.
+- Patient Dashboard.
+- Patient Navigation.
+- Patient Profile.
+- Authentication.
+- Service Catalog.
+- Service Details.
+- Provider Listings.
+- Public Provider Profiles.
+- Service Request Creation.
+- Service Request Details.
+- Received Provider Applications.
+- Provider Comparison.
+- Booking Confirmation.
+- Active Bookings.
+- Booking Details.
+- Booking History.
+- Notifications.
+- Chat.
+
+## Provider Frontend
+
+Inspect:
+
+- Provider Dashboard.
+- Provider Profile.
+- Provider Authentication.
+- Profile Image.
+- Documents.
+- Education.
+- Provider Services.
+- Service Access.
+- Availability.
+- Available Requests.
+- Provider Applications.
+- Offer Submission.
+- Time Proposals.
+- Confirmed Bookings.
+- Provider Visits.
+
+## Backend
+
+Inspect all relevant:
+
+- Authentication Routes.
+- Authentication Controllers.
+- Authentication Services.
+- Middleware.
+- Authorization Logic.
+- Service Request Routes.
+- Marketplace Routes.
+- Provider Application Routes.
+- Booking Routes.
+- Booking Controllers.
+- Booking Services.
+- Booking Models.
+- Time Proposal Models.
+- Patient Models.
+- Provider Models.
+- Notifications.
+- Database Indexes.
+
+Create:
+
+`PATIENT_PROVIDER_BOOKING_AUDIT.md`
+
+Document the current state and every discovered problem.
+
+Do not start a complete rewrite.
+
+---
+
+# 4. CRITICAL ISSUE: Patient Booking Redirects to Login
+
+This is one of the highest-priority problems.
+
+## Observed Behavior
+
+When the Patient clicks the Booking button:
+
+1. The browser redirects to the Login page.
+2. The Login page appears briefly, approximately two seconds.
+3. The application redirects back.
+4. The user may encounter another booking-related issue.
+
+The Patient may already be authenticated.
+
+This behavior must be investigated and fixed.
+
+Do not assume that the user is genuinely unauthenticated.
+
+## A. Authentication Investigation
+
+Inspect the complete authentication lifecycle:
+
+- Login API.
+- Access Token.
+- Refresh Token.
+- Cookie creation.
+- Cookie configuration.
+- Session restoration.
+- Current user retrieval.
+- Authentication provider.
+- Patient layout.
+- Protected routes.
+- Next.js proxy.
+- Middleware, where applicable.
+- Server-side authentication.
+- Client-side authentication.
+- API authentication.
+
+Pay special attention to:
+
+`src/features/auth/services/auth-server.js`
+
+`src/proxy.js`
+
+`src/features/patient/components/shell/PatientShell.jsx`
+
+`src/app/[locale]/(patient)/patient/layout.js`
+
+Also inspect the backend:
+
+`src/utils/sessionCookie.js`
+
+`src/services/token.service.js`
+
+And the actual Login and current-user endpoints.
+
+## B. Session Cookie Consistency
+
+Verify that frontend and backend use compatible cookie configuration.
+
+Review:
+
+- Cookie name.
+- Domain.
+- Path.
+- SameSite.
+- Secure.
+- HttpOnly.
+- Expiration.
+- Refresh behavior.
+
+The existing cookie configuration uses `jwt` as the default name.
+
+Preserve the existing secure authentication design.
+
+Do not expose authentication tokens to browser JavaScript unnecessarily.
+
+Do not create a second independent login session.
+
+## C. Authentication State Management
+
+Investigate whether the problem is caused by:
+
+- Authentication state initially being undefined.
+- Incorrect loading state.
+- A race condition during hydration.
+- Server/client authentication disagreement.
+- A failed current-user API request.
+- Incorrect cookie forwarding.
+- An API request returning 401.
+- An expired token.
+- Incorrect refresh-token handling.
+- Wrong redirects after Booking navigation.
+- A route guard redirecting before authentication finishes loading.
+
+Implement a reliable authentication state lifecycle:
+
+- Loading.
+- Authenticated.
+- Unauthenticated.
+
+Protected routes must not redirect users while authentication is still loading.
+
+The frontend must not temporarily assume that a user is logged out before checking the actual session.
+
+If the user is genuinely unauthenticated, redirect to Login and preserve the intended destination.
+
+After successful login, return the user to the original action or requested page.
+
+Do not redirect users to an unrelated dashboard.
+
+## D. Booking Button Behavior
+
+Review every Patient action that initiates Booking.
+
+The button must:
+
+- Check authentication correctly.
+- Preserve the intended destination.
+- Avoid unnecessary page reloads.
+- Avoid duplicate requests.
+- Prevent repeated clicks while processing.
+- Show a proper loading state.
+- Display meaningful feedback.
+- Navigate to the correct next step.
+
+Test hard refreshes and direct navigation as well as in-app navigation.
+
+### Important
+
+Do not remove authentication requirements to eliminate the Login redirect.
+
+The goal is to repair authentication, not bypass it.
+
+---
+
+# 5. CRITICAL ISSUE: Missing Arabic Translations
+
+The browser currently reports several missing translations.
+
+## Error 1
+
+`MISSING_MESSAGE: Could not resolve 'patient.catalog.delivery.home' in messages for locale 'ar'.`
+
+Locations include:
+
+`src/features/service-catalog/components/ServicesCatalogView.jsx`
+
+And:
+
+`src/features/service-catalog/components/ServiceProvidersView.jsx`
+
+The code uses:
+
+`delivery.${deliveryTypeKey(service.deliveryType)}`
+
+## Error 2
+
+`MISSING_MESSAGE: Could not resolve 'patient.nav' in messages for locale 'ar'.`
+
+Location:
+
+`src/features/patient/components/shell/PatientShell.jsx`
+
+Around:
+
+`useTranslations("patient.nav")`
+
+## Required Investigation
+
+Inspect the complete localization architecture.
+
+Review:
+
+- Arabic message files.
+- English message files.
+- next-intl configuration.
+- Translation namespace loading.
+- Patient message bundles.
+- Public service catalog messages.
+- Patient navigation messages.
+- Dynamic message loading.
+- `PatientLocaleProvider`.
+- Any additional localization loaders.
+
+Determine why the required namespaces are missing.
+
+Do not simply add arbitrary fallback strings inside components.
+
+## Required Fixes
+
+Ensure the Arabic translation bundle includes:
+
+- `patient.nav`
+- `patient.catalog.delivery.home`
+
+Review all related delivery-type values returned by the real Service Catalog API.
+
+Add every required translation key in the appropriate message namespaces.
+
+Use correct Arabic wording.
+
+Verify English translations are also complete.
+
+Ensure the message loader actually loads the namespaces being requested.
+
+Test:
+
+- Arabic RTL.
+- English LTR.
+- Service Listing.
+- Service Details.
+- Patient Navigation.
+- Patient Dashboard.
+- Booking pages.
+- Provider pages.
+
+Create an automated translation-key validation test where practical.
+
+No missing translation errors should remain in the verified user journeys.
+
+Do not suppress missing-message errors to hide incomplete localization.
+
+---
+
+# 6. UNIFIED AUTHENTICATION AND AUTHORIZATION ARCHITECTURE
+
+I want the Patient and Provider systems to use one consistent and reliable authentication and authorization architecture.
+
+The implementation should be centralized and predictable.
+
+However, Patient and Provider roles must retain their own permissions and responsibilities.
+
+**Unified security architecture does not mean giving both roles identical access.**
+
+## A. Authentication Consistency
+
+Use one consistent Client Authentication mechanism for both Patient and Provider accounts.
+
+Verify:
+
+- Login.
+- Logout.
+- Session Restoration.
+- Token Refresh.
+- Current User Retrieval.
+- Protected Routes.
+- Cookie Handling.
+- Authentication Errors.
+- Expired Sessions.
+
+Avoid duplicated authentication logic between Patient and Provider layouts.
+
+Use shared utilities or existing authentication services wherever appropriate.
+
+## B. Centralized Authorization
+
+Create or improve a centralized authorization model.
+
+It must handle:
+
+- Authentication.
+- User Roles.
+- Role Permissions.
+- Resource Ownership.
+- Booking Participation.
+- Service Request Ownership.
+- Provider Application Ownership.
+
+Do not implement separate inconsistent access-checking logic in every frontend page.
+
+The backend must remain the final authority.
+
+## C. Patient Permissions
+
+The Patient must only be allowed to:
+
+- Manage their own profile.
+- Create their own Service Requests.
+- View their own requests.
+- View Provider Applications related to their requests.
+- Review eligible Providers.
+- Select a Provider for their own request.
+- View their own Bookings.
+- Access their own Booking details.
+- Access Chat for their own eligible Bookings.
+- View their own Notifications.
+- Perform allowed Patient Booking actions.
+
+## D. Provider Permissions
+
+The Provider must only be allowed to:
+
+- Manage their own profile.
+- Manage their own documents.
+- Manage their own availability.
+- View services they are eligible to access.
+- View eligible Service Requests.
+- Submit their own Applications.
+- Submit their own Time Proposals.
+- View their own Applications.
+- View Bookings assigned to them.
+- Update only permitted Booking states.
+- Access Chat for their own confirmed Bookings.
+- View their own Notifications.
+
+## E. Resource Ownership
+
+Verify ownership on every protected backend operation.
+
+Never trust a user ID supplied by the frontend.
+
+Derive the authenticated user from the verified authentication context.
+
+Test cross-user access attempts.
+
+A Patient must not access another Patient's records.
+
+A Provider must not access another Provider's Applications or Bookings.
+
+A Provider must not change another Provider's Booking status.
+
+A user must not access another user's Chat or Notifications.
+
+Do not rely on frontend guards alone.
+
+## F. Permission Consistency
+
+Review all frontend and backend permission checks.
+
+Use consistent role and permission definitions.
+
+Avoid:
+
+- Conflicting role names.
+- Inconsistent authentication errors.
+- Duplicate permission logic.
+- Overly broad permissions.
+- Missing ownership checks.
+- Frontend-only authorization.
+
+Create:
+
+`PATIENT_PROVIDER_AUTHORIZATION_REPORT.md`
+
+Document the final authentication and authorization design.
+
+---
+
+# 7. COMPLETE PATIENT BOOKING WORKFLOW
+
+The entire Booking workflow must work from the beginning to the end.
+
+Do not fix the Booking Confirmation button while leaving previous workflow steps broken.
+
+## A. Service Discovery
+
+Verify:
+
+1. Patient opens Service Catalog.
+2. Patient sees actual available services.
+3. Patient opens Service Details.
+4. Patient sees correct service information.
+5. Patient sees actual eligible Providers where relevant.
+6. Provider profiles and images display correctly.
+7. Arabic and English localization work.
+
+Data must come from the real backend and database.
+
+## B. Service Request Creation
+
+The Patient should be able to create a Service Request using actual business requirements.
+
+Verify:
+
+- Selected Service.
+- Service Description.
+- Required Details.
+- Service Location.
+- Requested Date.
+- Requested Time.
+- Duration, where required.
+- Additional Notes.
+- Relevant Patient Information.
+
+Verify frontend and backend validation.
+
+Make sure the request belongs to the authenticated Patient.
+
+Prevent accidental duplicate request creation.
+
+After submission:
+
+- Save the request in MongoDB.
+- Return its actual ID.
+- Display a successful confirmation.
+- Navigate to the correct Request Details page.
+- Allow the Patient to follow received Applications.
+
+## C. Provider Application and Offer Integration
+
+The Patient may receive multiple Provider Applications for one Service Request.
+
+Verify that:
+
+- Only eligible Providers can apply.
+- Each Application belongs to the correct Provider.
+- Each Application references the correct Request.
+- Provider information is populated correctly.
+- Provider images are displayed.
+- Relevant qualifications are displayed.
+- Proposed appointment information is correct.
+- Required service-specific documents are handled correctly.
+
+Preserve the existing Provider Offer workflow:
+
+The Provider can accept the Patient's requested date and time or suggest an alternative appointment.
+
+Offering does not confirm the Booking.
+
+## D. Patient Offer Comparison
+
+Build or improve a professional comparison experience.
+
+The Patient should be able to compare:
+
+- Provider Name.
+- Provider Photo.
+- Professional Information.
+- Qualifications.
+- Relevant Experience.
+- Rating, where actual verified rating data exists.
+- Proposed Price.
+- Requested or Alternative Appointment Time.
+- Additional Provider Message.
+- Application Status.
+
+Do not display fake ratings.
+
+Do not display unverified or unrelated provider information.
+
+Make the difference between the Patient's requested appointment and a Provider's alternative proposal clear.
+
+## E. Provider Selection
+
+The Patient must be able to select one valid Provider.
+
+Before accepting the selection, the backend must verify:
+
+- Authenticated Patient owns the Service Request.
+- Application belongs to the Request.
+- Selected Provider belongs to the Application.
+- Provider is eligible.
+- Application is still valid.
+- Request is still open.
+- No Booking already exists for that Request.
+
+Only one Provider can be selected.
+
+Use appropriate MongoDB transactions or atomic concurrency-safe operations.
+
+Prevent duplicate selections and race conditions.
+
+The selected Provider receives the appropriate Booking confirmation.
+
+Other Applications must be handled according to the existing business rules.
+
+The Patient must see the confirmed Booking.
+
+The selected Provider must see the same Booking.
+
+---
+
+# 8. COMPLETE BOOKING LIFECYCLE
+
+Verify the existing Booking state machine.
+
+The current V2 lifecycle includes:
+
+1. Confirmed.
+2. Provider On The Way.
+3. Arrived.
+4. In Progress.
+5. Completed.
+
+Cancellation and rejection are supported according to existing rules.
+
+Inspect the actual schema and status values.
+
+Do not introduce inconsistent or duplicate states.
+
+## Required Testing
+
+Test every permitted transition.
+
+Verify:
+
+- Correct authenticated role.
+- Correct Booking owner.
+- Correct Provider.
+- Correct Patient.
+- Correct transition.
+- Correct database update.
+- Correct API response.
+- Correct frontend update.
+- Correct notification trigger.
+
+Test invalid transitions.
+
+Test repeated requests.
+
+Test simultaneous actions.
+
+Prevent duplicate Booking completion.
+
+Do not invent new cancellation fees, refund rules, or financial requirements.
+
+Document unresolved business rules.
+
+---
+
+# 9. Complete Patient and Provider Booking APIs
+
+Inspect every endpoint involved in the Booking workflow.
+
+Verify:
+
+- HTTP Method.
+- Endpoint.
+- Frontend API Function.
+- Backend Route.
+- Controller.
+- Service.
+- Model.
+- Validation.
+- Authentication.
+- Authorization.
+- Request Payload.
+- Response Structure.
+- Database Changes.
+
+Review existing endpoints for:
+
+- Service discovery.
+- Service Requests.
+- Provider Applications.
+- Time Proposals.
+- Provider Selection.
+- Booking Creation.
+- Booking Details.
+- Active Bookings.
+- Booking History.
+- Provider Booking Actions.
+- Booking Completion.
+
+Fix broken or outdated frontend API references.
+
+Pay attention to existing responses that may return:
+
+- 400.
+- 401.
+- 403.
+- 404.
+- 409.
+- 410.
+- 500.
+
+Do not simply change error codes.
+
+Identify the actual underlying problem.
+
+Create:
+
+`BOOKING_API_INTEGRATION_REPORT.md`
+
+---
+
+# 10. DATABASE AND DATA RELATIONSHIPS
+
+Verify the complete MongoDB relationships.
+
+The intended business relationship is:
+
+Patient
+→ Service Request
+→ Provider Applications
+→ Selected Provider
+→ Booking
+→ Provider Visit.
+
+Each relationship must reference the correct existing record.
+
+Test:
+
+- Record Creation.
+- Record Updates.
+- Record Retrieval.
+- Populated Relationships.
+- Ownership.
+- Unique Constraints.
+- Database Indexes.
+- Duplicate Prevention.
+- Transaction Consistency.
+
+Preserve the shared database architecture.
+
+Do not create duplicate models.
+
+Do not change the Admin database contract unnecessarily.
+
+Do not use production data for destructive tests.
+
+Use dedicated development test accounts and safe test records.
+
+---
+
+# 11. Provider Profile and Image Integration
+
+The Patient must receive the correct Provider information and profile image.
+
+Verify that the Public Provider Profile and Provider Applications use the actual provider data.
+
+Inspect Cloudflare R2 integration.
+
+Verify:
+
+- Correct image upload.
+- Correct storage object.
+- Correct database reference.
+- Correct image retrieval endpoint.
+- Correct image URL resolution.
+- Correct Next.js image configuration.
+- Correct image rendering.
+
+The Provider's image must appear in:
+
+- Public Provider Profile.
+- Provider Listings.
+- Application Comparison.
+- Booking Details.
+- Booking Confirmation.
+
+Use a professional fallback avatar when no image exists.
+
+Do not use hardcoded images.
+
+---
+
+# 12. Booking UI/UX — Premium Patient Experience
+
+The current Booking experience must be reviewed and significantly improved.
+
+Do not only make the Booking button functional.
+
+Improve the entire booking journey.
+
+Preserve Tabibi Go's established brand identity.
+
+### Brand Colors
+
+Deep Teal:
+
+`#0B4A4F`
+
+Mint:
+
+`#6EF0B0`
+
+Use an appropriate professional neutral palette.
+
+## A. Patient Service Catalog
+
+Improve:
+
+- Service Cards.
+- Service Images.
+- Service Descriptions.
+- Delivery Type.
+- Service Pricing Information where applicable.
+- Search.
+- Filters.
+- Empty States.
+- Loading States.
+- Navigation.
+
+Fix missing localization keys.
+
+## B. Service Details
+
+Create a clear hierarchy for:
+
+- Service Information.
+- Description.
+- Requirements.
+- Provider Availability.
+- Service Location.
+- Pricing Information where applicable.
+- Booking Action.
+
+Ensure the Patient understands what they are selecting.
+
+## C. Booking Request Form
+
+The Service Request Form must be easy to use.
+
+Use:
+
+- Clear section headings.
+- Professional Input Fields.
+- Date Picker.
+- Time Picker.
+- Address Selection.
+- Validation.
+- Helpful Instructions.
+- Review Before Submission.
+- Loading State.
+- Success State.
+- Error State.
+
+Avoid crowded or unnecessarily long forms.
+
+## D. Provider Comparison
+
+Improve the Provider Offers interface.
+
+Use clear Provider Cards with:
+
+- Profile Image.
+- Name.
+- Qualifications.
+- Relevant Experience.
+- Rating only when genuine data exists.
+- Proposed Price.
+- Proposed Appointment.
+- Offer Message.
+- Selection Action.
+
+Make alternative appointment proposals visually distinct from the Patient's requested time.
+
+## E. Booking Confirmation
+
+After successful Provider selection, display a proper confirmation experience.
+
+Show:
+
+- Booking Reference.
+- Selected Provider.
+- Provider Image.
+- Service.
+- Appointment Date.
+- Appointment Time.
+- Service Location.
+- Booking Status.
+- Next Steps.
+
+Never display success until the backend confirms the operation.
+
+## F. Patient Booking Dashboard
+
+Improve:
+
+- Upcoming Bookings.
+- Active Bookings.
+- Booking History.
+- Booking Details.
+- Booking Status.
+- Provider Information.
+- Related Actions.
+
+Use professional Status Indicators and Timeline Components.
+
+---
+
+# 13. Provider Booking UI/UX
+
+The Provider experience must remain consistent with Patient Booking.
+
+Improve:
+
+- Available Requests.
+- Request Details.
+- Offer Submission.
+- Time Proposals.
+- Received Selection.
+- Confirmed Bookings.
+- Provider Visit Management.
+- Booking Details.
+- Status Updates.
+
+The Provider must clearly understand:
+
+- What the Patient requested.
+- Whether the Provider can accept the requested appointment.
+- How to suggest an alternative appointment.
+- Whether the offer is pending.
+- Whether the Booking has been confirmed.
+- What action is required next.
+
+Do not duplicate or contradict the existing Provider Module implementation.
+
+---
+
+# 14. UI/UX Design System and Icon Requirements
+
+The Patient and Provider interfaces must use one consistent design system.
+
+Review and improve:
+
+- Typography.
+- Layout.
+- Spacing.
+- Colors.
+- Borders.
+- Shadows.
+- Cards.
+- Buttons.
+- Forms.
+- Dialogs.
+- Drawers.
+- Status Badges.
+- Loading Skeletons.
+- Empty States.
+- Error States.
+- Success Feedback.
+
+### Strict Icon Requirements
+
+- Do not use colorful icons.
+- Do not use emoji interface icons.
+- Use Lucide React if already installed.
+- Use monochromatic icons.
+- Use consistent size and stroke width.
+- Use neutral or approved brand colors.
+
+Status colors may be used where semantically meaningful.
+
+General navigation and action icons must remain monochromatic.
+
+The result should feel like a premium healthcare platform, not a generic dashboard template.
+
+---
+
+# 15. Arabic RTL and English LTR
+
+Test the entire Patient and Provider Booking experience in both languages.
+
+Arabic must support:
+
+- Correct RTL layout.
+- Correct text direction.
+- Correct alignment.
+- Correct date/time display.
+- Correct translated messages.
+- Correct directional icons.
+- Correct forms.
+- Correct validation.
+
+English must support correct LTR behavior.
+
+Review all related localization namespaces.
+
+No missing-message errors should remain in the verified Booking journeys.
+
+---
+
+# 16. Performance and Code Structure
+
+Inspect the complete Patient and Provider Booking implementation.
+
+Review:
+
+- Duplicate API Calls.
+- Unnecessary React Re-renders.
+- Large Components.
+- Unused Hooks.
+- Unused Components.
+- Duplicate Business Logic.
+- Broken Imports.
+- Incorrect Types.
+- Inconsistent State Management.
+- Poor Error Handling.
+- Unused Dependencies.
+- Poor Folder Organization.
+- Missing Database Indexes.
+- Unnecessary Database Queries.
+
+Refactor carefully.
+
+Separate:
+
+- Pages.
+- Components.
+- API Services.
+- Hooks.
+- Business Logic.
+- Validation.
+- Types.
+- Backend Routes.
+- Controllers.
+- Services.
+- Models.
+
+Do not introduce unnecessary dependencies or abstraction layers.
+
+Do not perform an unnecessary full rewrite.
+
+---
+
+# 17. Real End-to-End Testing
+
+This is mandatory.
+
+Do not consider Booking complete because the page renders.
+
+Test using actual development Patient and Provider accounts.
+
+## Scenario 1: Complete Patient Booking
+
+1. Patient logs in.
+2. Patient opens Services.
+3. Patient opens Service Details.
+4. Patient creates a Service Request.
+5. Patient selects requested date and time.
+6. Patient submits the request.
+7. Request is saved in MongoDB.
+8. Provider Applications arrive.
+9. Patient opens received Applications.
+10. Patient compares Providers.
+11. Patient reviews appointment proposals.
+12. Patient selects a Provider.
+13. Backend verifies ownership and eligibility.
+14. Booking is confirmed.
+15. Booking appears in Patient Dashboard.
+16. Booking appears in Provider Dashboard.
+
+## Scenario 2: Authentication and Booking Navigation
+
+Test:
+
+1. Open the application.
+2. Login as Patient.
+3. Navigate to Services.
+4. Open Service Details.
+5. Click the Booking action.
+6. Navigate between pages.
+7. Hard refresh the page.
+8. Open a Booking route directly.
+9. Reload while authenticated.
+10. Expire a session intentionally in the test environment.
+11. Verify correct Login redirection.
+12. Login again.
+13. Verify return to the intended Booking destination.
+
+There must be no unexplained Login flickering or repeated redirects.
+
+## Scenario 3: Multiple Provider Offers
+
+1. One Patient creates one Service Request.
+2. Three different Providers apply.
+3. All applications reference the same request.
+4. Each application references the correct Provider.
+5. Patient retrieves all three offers.
+6. Patient sees the correct images and qualifications.
+7. Patient sees the original appointment.
+8. Patient sees alternative proposals.
+9. Patient selects one Provider.
+10. Only one Booking is confirmed.
+
+## Scenario 4: Security and Permissions
+
+Test:
+
+- Patient accessing another Patient's request.
+- Patient accessing another Patient's Booking.
+- Provider accessing an unrelated Provider's Booking.
+- Provider changing another Provider's Booking status.
+- Provider submitting duplicate offers.
+- Patient confirming another Request's application.
+- Unauthenticated Booking actions.
+- Expired sessions.
+- Invalid tokens.
+- Unauthorized API requests.
+
+All unauthorized operations must be rejected correctly.
+
+## Scenario 5: Booking Lifecycle
+
+Test:
+
+Confirmed
+→ Provider On The Way
+→ Arrived
+→ In Progress
+→ Completed.
+
+Verify both Patient and Provider interfaces after each transition.
+
+## Scenario 6: API and Database Failures
+
+Test:
+
+- Invalid payloads.
+- Missing fields.
+- Invalid ObjectIds.
+- Database failures.
+- Duplicate requests.
+- Concurrent Provider selections.
+- Invalid Booking transitions.
+- Expired authentication.
+- Network failures.
+
+The frontend must show useful messages and allow safe recovery.
+
+---
+
+# 18. Browser and Responsive Testing
+
+Run the actual project in the browser.
+
+Use Playwright or another available browser automation tool.
+
+Test the complete flow.
+
+Inspect:
+
+- Browser Console.
+- Network Requests.
+- API Response Codes.
+- Failed Requests.
+- React Runtime Errors.
+- Hydration Errors.
+- Missing Translations.
+- Broken Images.
+- Navigation Problems.
+- Form Validation.
+- Layout Issues.
+
+Test:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+Capture actual screenshots of important pages.
+
+Do not use generated mockups as testing evidence.
+
+---
+
+# 19. Financial and Feature Scope Restrictions
+
+Provider Wallet and Financial Management are separate future milestones.
+
+Do not redesign:
+
+- Provider Tokens.
+- Wallet.
+- Commission Rules.
+- Payment Gateway.
+- Patient Credits.
+- Financial Ledger.
+- Refund Rules.
+- Payouts.
+
+Preserve the existing financial business logic.
+
+Do not implement Paymob as part of this task.
+
+Do not invent cancellation fees or refund policies.
+
+If a Booking action depends on an unresolved financial rule, document it.
+
+---
+
+# 20. Final Documentation
+
+Create:
+
+### `PATIENT_PROVIDER_BOOKING_AUDIT.md`
+
+Full technical audit.
+
+### `PATIENT_PROVIDER_AUTHORIZATION_REPORT.md`
+
+Authentication and authorization architecture, role permissions, and ownership verification.
+
+### `BOOKING_API_INTEGRATION_REPORT.md`
+
+All actual Booking APIs and their request/response contracts.
+
+### `BOOKING_WORKFLOW_REPORT.md`
+
+Patient and Provider workflow implementation and testing.
+
+### `LOCALIZATION_REPORT.md`
+
+Arabic and English translation audit.
+
+### `BOOKING_UI_UX_REPORT.md`
+
+Design improvements and responsive review.
+
+### `BOOKING_TEST_REPORT.md`
+
+Actual testing results.
+
+For every test, classify it as:
+
+- PASSED.
+- FAILED.
+- BLOCKED.
+- NOT TESTED.
+
+Never claim successful testing without executing it.
+
+---
+
+# 21. Mandatory Final Screenshots
+
+After all fixes and improvements, capture actual screenshots from the running application.
+
+### Patient Screenshots
+
+- Patient Dashboard.
+- Service Catalog.
+- Service Details.
+- Service Request Form.
+- Request Confirmation.
+- Received Provider Applications.
+- Provider Comparison.
+- Booking Confirmation.
+- Active Bookings.
+- Booking Details.
+- Booking History.
+
+### Provider Screenshots
+
+- Provider Dashboard.
+- Available Requests.
+- Request Details.
+- Offer Submission.
+- Alternative Appointment Form.
+- Submitted Applications.
+- Confirmed Booking.
+- Provider Visit Status.
+
+### Authentication Screenshots
+
+- Patient Login.
+- Patient Authenticated Dashboard.
+- Booking Navigation After Login.
+- Correct Session Restoration.
+
+### Responsive Screenshots
+
+Capture important pages on Desktop, Tablet, and Mobile.
+
+### Screenshots Rules
+
+- Use real browser rendering.
+- Use real development test accounts.
+- Do not use Figma mockups.
+- Do not generate artificial screenshots.
+- Do not hide UI defects.
+- Do not expose private data or credentials.
+
+Organize screenshots in:
+
+`documentation/screenshots/patient/`
+
+`documentation/screenshots/provider/`
+
+`documentation/screenshots/booking/`
+
+`documentation/screenshots/authentication/`
+
+`documentation/screenshots/responsive/`
+
+Create:
+
+`PATIENT_PROVIDER_BOOKING_SCREENSHOTS_INDEX.md`
+
+Include page name, role, resolution, and testing result.
+
+---
+
+# 22. GitHub Delivery
+
+Continue from the existing Client V2 branch.
+
+Before changing files:
+
+- Inspect Git status.
+- Preserve uncommitted changes.
+- Verify branch history.
+- Avoid overwriting remote work.
+
+Use meaningful commits, such as:
+
+- `fix(client): repair patient authentication redirect`
+- `fix(client): restore missing Arabic translations`
+- `fix(client): unify patient and provider authorization`
+- `fix(client): complete patient booking flow`
+- `fix(client): repair provider offer selection`
+- `fix(client): prevent duplicate booking confirmation`
+- `refactor(client): improve booking architecture`
+- `style(client): upgrade patient booking experience`
+- `style(client): polish provider booking experience`
+- `test(client): add end-to-end booking coverage`
+
+Push only to the designated Client Application branch.
+
+Verify the remote commit.
+
+Never force-push.
+
+If GitHub is unavailable, provide the local commits, clean ZIP, and PATCH.
+
+---
+
+# 23. Final Acceptance Criteria
+
+Do not consider this milestone complete until the following are verified:
+
+| Requirement | Expected Result |
+|---|---|
+| Patient Authentication | Working |
+| Provider Authentication | Working |
+| Session Restoration | Reliable |
+| Booking Navigation | No unexplained Login redirect |
+| Cookie Consistency | Verified |
+| Route Protection | Correct |
+| Patient Permissions | Verified |
+| Provider Permissions | Verified |
+| Ownership Checks | Verified |
+| Arabic Translations | Complete for tested flows |
+| English Translations | Complete for tested flows |
+| Service Catalog | Working |
+| Service Details | Working |
+| Service Request Creation | Working |
+| Provider Applications | Working |
+| Provider Comparison | Working |
+| Alternative Time Proposals | Working |
+| Provider Selection | Working |
+| Booking Confirmation | Working |
+| Duplicate Booking Prevention | Verified |
+| Booking Lifecycle | Verified |
+| MongoDB Persistence | Verified |
+| Admin Compatibility | Verified |
+| Premium Patient UI/UX | Reviewed |
+| Premium Provider UI/UX | Reviewed |
+| Responsive Design | Tested |
+| Browser Testing | Executed |
+| API Tests | Executed |
+| End-to-End Tests | Executed |
+| Screenshots | Delivered |
+
+---
+
+# 24. Execution Order
+
+Follow this order:
+
+**Phase 1 — Technical Audit**
+
+Inspect authentication, Patient, Provider, Booking, API, database, and localization implementations.
+
+**Phase 2 — Authentication Repair**
+
+Fix the Login redirect, session handling, cookies, and route protection.
+
+**Phase 3 — Permissions and Ownership**
+
+Unify authentication and authorization architecture while preserving separate Patient and Provider permissions.
+
+**Phase 4 — Localization Repair**
+
+Fix missing Arabic translations and audit all Booking-related localization keys.
+
+**Phase 5 — Booking API Repair**
+
+Verify and fix all Patient and Provider Booking endpoints.
+
+**Phase 6 — Booking Business Workflow**
+
+Complete Service Request, Applications, Offers, Provider Selection, Booking Confirmation, and Status Management.
+
+**Phase 7 — Database Integration**
+
+Verify relationships, persistence, uniqueness, and transactions.
+
+**Phase 8 — Premium Patient and Provider UI/UX**
+
+Upgrade the complete booking experience.
+
+**Phase 9 — Performance and Security**
+
+Fix actual performance and security issues.
+
+**Phase 10 — End-to-End Testing**
+
+Test the complete Patient and Provider journeys.
+
+**Phase 11 — Browser Testing and Screenshots**
+
+Capture the real final application.
+
+**Phase 12 — GitHub and Delivery**
+
+Commit, push, verify, and deliver the reports and ZIP.
+
+Do not skip phases.
+
+---
+
+# FINAL OBJECTIVE
+
+I want the complete Tabibi Go Patient and Provider Booking experience to work as one connected system.
+
+Patients must be able to:
+
+- Authenticate without session redirect problems.
+- Browse services.
+- Create Service Requests.
+- Choose their preferred appointment.
+- Receive multiple Provider Offers.
+- Compare Providers.
+- Select one Provider.
+- Confirm a Booking.
+- View and track their Bookings.
+
+Providers must be able to:
+
+- Authenticate correctly.
+- Manage their profiles.
+- View eligible services and requests.
+- Submit offers.
+- Accept the Patient's requested time or suggest an alternative.
+- Receive Booking confirmation.
+- Manage service visits.
+- Update Booking statuses.
+
+All backend permissions must be consistent and secure.
+
+All data must be stored and retrieved from the correct MongoDB records.
+
+The UI/UX must be modern, premium, and responsive.
+
+Arabic and English must both work correctly.
+
+All important workflows must be verified using actual development data.
+
+**Do not just fix the visible console errors. Fix the complete underlying Booking, Authentication, Permission, API, and UI/UX problems. Deliver working, tested code and actual screenshots.**

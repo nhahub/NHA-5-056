@@ -1,0 +1,5 @@
+# Latest handoff — Feature 06 and initial Feature 07 linkage
+
+This ZIP is cumulative through Feature 05 plus Feature 06 and the initial Feature 07 Marketplace linkage. It also includes the supplied independent Admin source snapshots with narrowly scoped Admin API corrections. Read `FEATURE_06_IMPLEMENTATION_REPORT.md` and `FEATURE_07_INTEGRATION_REPORT.md` first. Historical reports are not evidence that current runtime acceptance passed.
+
+Apps: `api`, `web`, `adminapi`, `adminweb`. Keep these independent. When transferring into the local Git repository, preserve local Git history, uncommitted work and actual environment files. No historical patch should be reapplied blindly. Compare the snapshots first. Four package lockfiles preserved. Use `.env.example` only for variable names; credentials are intentionally blank/sanitized, and MongoDB example is local development only. Actual environment configuration must come from your authorized development setup. Do not use production data. No database seed/migration was run here. All runtime blockers remain open.

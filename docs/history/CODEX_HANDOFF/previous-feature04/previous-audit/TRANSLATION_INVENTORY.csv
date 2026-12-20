@@ -1,0 +1,1315 @@
+﻿key,Arabic,English,original Arabic present,original English present,literal reference detected (not proof of use/unused)
+auth.checklist.length,8 حروف على الأقل,At least 8 characters,True,True,False
+auth.checklist.lowercase,حرف صغير (a-z),A lowercase letter (a-z),True,True,False
+auth.checklist.met,متحقق,done,True,True,True
+auth.checklist.notMet,لسه,not yet,True,True,True
+auth.checklist.number,فيه رقم,A number,True,True,False
+auth.checklist.title,شروط الباسورد,Password requirements,True,True,True
+auth.checklist.uppercase,حرف كبير (A-Z),An uppercase letter (A-Z),True,True,False
+auth.errors.accountInactive,الحساب ده متعطّل. تواصل مع الدعم.,This account is inactive. Please contact support.,True,True,False
+auth.errors.accountLocked,حاولت كتير. جرّب تاني بعد {time},Too many attempts. Try again in {time},True,True,False
+auth.errors.accountLockedLater,حاولت كتير. استنى شوية وجرّب تاني,Too many attempts. Please wait a moment and try again,True,True,False
+auth.errors.emailTaken,الإيميل ده متسجّل بالفعل. ادخل بحسابك.,This email is already registered. Sign in instead.,True,True,False
+auth.errors.generic,حصلت مشكلة، جرّب تاني.,Something went wrong. Please try again.,True,True,False
+auth.errors.googleFailed,ماقدرناش ندخّلك بـ Google. جرّب تاني.,We couldn't sign you in with Google. Please try again.,True,True,True
+auth.errors.invalidCredentials,الإيميل أو الموبايل أو الباسورد مش صح,"Incorrect email, mobile number, or password",True,True,False
+auth.errors.network,في مشكلة في الاتصال، جرّب تاني.,Connection problem. Please try again.,True,True,False
+auth.errors.otpInvalid,الكود مش صح أو خلصت صلاحيته، جرّب تاني,That code isn't right or has expired. Try again,True,True,False
+auth.errors.phoneTaken,الرقم ده عليه حساب بالفعل. ادخل بالباسورد.,This number already has an account. Sign in with your password.,True,True,False
+auth.errors.rateLimited,طلبات كتير ورا بعض. جرّب تاني بعد {time},Too many requests. Try again in {time},True,True,False
+auth.errors.rateLimitedLater,طلبات كتير ورا بعض. استنى شوية وجرّب تاني,Too many requests. Please wait a moment and try again,True,True,False
+auth.errors.server,السيرفر مش بيرد دلوقتي، جرّب كمان شوية.,The server isn't responding right now. Please try again shortly.,True,True,False
+auth.errors.sessionNotEstablished,الدخول ماكملش. جرّب تاني.,Sign-in didn't complete. Please try again.,True,True,False
+auth.errors.unverified,فعّل حسابك الأول قبل ما تدخل.,Please verify your account before signing in.,True,True,False
+auth.errors.validation,راجع البيانات المكتوبة وجرّب تاني.,Please check your details and try again.,True,True,False
+auth.fields.hidePassword,إخفاء الباسورد,Hide password,True,True,True
+auth.fields.showPassword,إظهار الباسورد,Show password,True,True,True
+auth.forgot.emailLabel,الإيميل,Email,True,True,True
+auth.forgot.submit,ابعت الكود,Send code,True,True,True
+auth.forgot.subtitle,اكتب إيميلك وهنبعتلك كود تعمل بيه باسورد جديد.,Enter your email and we'll send you a code to set a new password.,True,True,True
+auth.forgot.title,<accent>نسيت</accent> الباسورد؟,<accent>Forgot</accent> password?,True,True,True
+auth.google.unavailable,الدخول بـ Google مش متاح دلوقتي,Google sign-in isn't available right now,True,True,True
+auth.header.back,رجوع,Back,True,True,True
+auth.header.stepOf,خطوة {current} من {total},Step {current} of {total},True,True,True
+auth.login.createAccount,اعمل حساب,Create account,True,True,True
+auth.login.forgot,نسيت الباسورد؟,Forgot password?,True,True,True
+auth.login.identifierLabel,الإيميل أو رقم الموبايل,Email or mobile number,True,True,True
+auth.login.identifierPlaceholder,name@example.com أو 01012345678,name@example.com or 01012345678,True,True,True
+auth.login.legal,بالاستمرار إنت موافق على <terms>الشروط</terms> و<privacy>سياسة الخصوصية</privacy>,By continuing you agree to the <terms>Terms</terms> and <privacy>Privacy Policy</privacy>,True,True,True
+auth.login.noAccount,معندكش حساب؟,Don't have an account?,True,True,True
+auth.login.passwordLabel,الباسورد,Password,True,True,True
+auth.login.providerLink,انضم لينا,Join us,True,True,True
+auth.login.providerPrompt,مقدم خدمة؟,Are you a care provider?,True,True,True
+auth.login.submit,دخول,Sign in,True,True,True
+auth.login.subtitle,ادخل بإيميلك أو رقم موبايلك.,Sign in with your email or mobile number.,True,True,True
+auth.login.title,<accent>أهلاً</accent> بيك تاني,<accent>Welcome</accent> back,True,True,True
+auth.meta.forgot,نسيت الباسورد,Forgot password,True,True,False
+auth.meta.login,الدخول,Sign in,True,True,False
+auth.meta.register,حساب جديد,Create account,True,True,False
+auth.meta.reset,باسورد جديد,New password,True,True,False
+auth.meta.role,نوع الحساب,Account type,True,True,False
+auth.meta.verify,تأكيد الإيميل,Verify your email,True,True,False
+auth.register.badge,تسجيل مقدم خدمة,Provider sign-up,True,True,True
+auth.register.emailLabel,الإيميل,Email,True,True,True
+auth.register.haveAccount,عندك حساب؟,Already have an account?,True,True,True
+auth.register.nameArabicHint,اكتبه بالعربي زي ما هو في البطاقة,"Write it in Arabic, exactly as it appears on your ID",True,True,True
+auth.register.nameHint,لازم يطابق البطاقة وقت التحقق من الهوية,It must match your national ID when we verify your identity,True,True,True
+auth.register.nameLabel,الاسم بالكامل زي البطاقة,"Full name, as on your ID",True,True,True
+auth.register.passwordLabel,الباسورد,Password,True,True,True
+auth.register.phoneLabel,رقم الموبايل,Mobile number,True,True,True
+auth.register.providerSubtitle,اكتب بياناتك وهنجهّزلك حساب مقدم خدمة.,Enter your details and we'll set up your provider account.,True,True,True
+auth.register.roleLabel,نوع الحساب,Account type,True,True,True
+auth.register.signIn,ادخل,Sign in,True,True,True
+auth.register.submit,إنشاء الحساب,Create account,True,True,True
+auth.register.subtitle,اكتب بياناتك عشان تبدأ مع طبيبي جو.,Enter your details to get started with Tabibi Go.,True,True,True
+auth.register.title,حساب <accent>جديد</accent>,Create your <accent>account</accent>,True,True,True
+auth.reset.codeLabel,كود التحقق,Verification code,True,True,True
+auth.reset.confirmLabel,أكّد الباسورد,Confirm password,True,True,True
+auth.reset.done,تم تغيير الباسورد. تقدر تدخل دلوقتي.,Password updated. You can sign in now.,True,True,True
+auth.reset.newLabel,الباسورد الجديد,New password,True,True,True
+auth.reset.noCode,ماوصلكش الكود؟,Didn't get the code?,True,True,True
+auth.reset.resend,ابعت تاني,Resend,True,True,True
+auth.reset.resendIn,تقدر تطلب كود جديد بعد {time},You can request a new one in {time},True,True,True
+auth.reset.resent,بعتنالك كود جديد,We sent you a new code,True,True,True
+auth.reset.submit,احفظ الباسورد,Save password,True,True,True
+auth.reset.subtitle,اكتب الكود اللي وصلك على {email} واختر باسورد جديد.,Enter the code sent to {email} and choose a new password.,True,True,True
+auth.reset.title,<accent>باسورد</accent> جديد,Set a <accent>new</accent> password,True,True,True
+auth.role.caption,الاختيار ده بيتثبّت على حسابك.,This choice is saved to your account.,True,True,True
+auth.role.patientDescription,احجز دكتور أو ممرض أو أخصائي يجيلك البيت.,"Book a doctor, nurse or specialist to come to your home.",True,True,True
+auth.role.patientTitle,محتاج رعاية,I need care,True,True,True
+auth.role.preparing,بنجهّز حسابك…,Setting up your account…,True,True,True
+auth.role.providerDescription,اعرض خدماتك في تخصصك واستقبل حالات.,Offer services in your specialty and receive cases.,True,True,True
+auth.role.providerTitle,بقدّم رعاية,I provide care,True,True,True
+auth.role.submit,كمّل,Continue,True,True,True
+auth.role.subtitle,اختار نوع حسابك عشان نجهّزلك المكان الصح.,Choose your account type so we can set up the right space for you.,True,True,True
+auth.role.title,إنت هنا <accent>عشان</accent> إيه؟,What <accent>brings</accent> you here?,True,True,True
+auth.success,<accent>تمام</accent>، يلا بينا,<accent>All set</accent> — let's go,True,True,True
+auth.toast.patientAccount,الحساب ده مسجّل كمريض,This account is registered as a patient,True,True,True
+auth.validation.confirmRequired,أكّد الباسورد,Confirm your password,True,True,False
+auth.validation.emailInvalid,الإيميل ده مش مظبوط,Enter a valid email address,True,True,False
+auth.validation.emailRequired,اكتب الإيميل,Enter your email,True,True,False
+auth.validation.identifierInvalid,اكتب إيميل صح أو رقم موبايل مصري (010 1234 5678),Enter a valid email or Egyptian mobile (010 1234 5678),True,True,False
+auth.validation.identifierRequired,اكتب الإيميل أو رقم الموبايل,Enter your email or mobile number,True,True,False
+auth.validation.nameMinWords,اكتب الاسم بالكامل، 3 أسماء على الأقل,Enter your full name — at least 3 names,True,True,False
+auth.validation.otpInvalid,اكتب الكود من 6 أرقام,Enter the 6-digit code,True,True,False
+auth.validation.passwordMismatch,الباسوردين مش زي بعض,The passwords don't match,True,True,False
+auth.validation.passwordRequired,اكتب الباسورد,Enter your password,True,True,False
+auth.validation.passwordRules,الباسورد لازم يكون 8 حروف على الأقل وفيه حرف صغير وحرف كبير ورقم,"Use at least 8 characters with uppercase, lowercase, and a number",True,True,False
+auth.validation.phoneInvalid,الرقم ده مش صح. اكتبه كده: 010 1234 5678,That number doesn't look right. Use this format: 010 1234 5678,True,True,False
+auth.validation.phoneRequired,اكتب رقم الموبايل,Enter your mobile number,True,True,False
+auth.verify.codeLabel,رمز التحقق,Verification code,False,False,True
+auth.verify.done,تم التحقق من بريدك الإلكتروني بنجاح.,Email verified successfully.,False,False,True
+auth.verify.noCode,لم يصلك الرمز؟,Didn't receive a code?,False,False,True
+auth.verify.resend,إعادة إرسال الرمز,Resend code,False,False,True
+auth.verify.resendIn,إعادة الإرسال خلال {time},Resend in {time},False,False,True
+auth.verify.resent,تم إرسال رمز جديد.,A new code has been sent.,False,False,True
+auth.verify.submit,تحقق من البريد الإلكتروني,Verify email,False,False,True
+auth.verify.subtitle,أدخل الرمز المرسل إلى {email}.,Enter the code sent to {email}.,False,False,True
+auth.verify.title,تحقق من <accent>بريدك الإلكتروني</accent>,Verify your <accent>email</accent>,False,False,True
+auth.verify.verifying,جارٍ التحقق…,Verifying…,False,False,True
+common.app.description,خدمات طبية في البيت: علاج طبيعي وتمريض وكشف منزلي.,"Medical care at home: physiotherapy, nursing and home check-ups.",True,True,True
+common.app.homeTitle,طبيبي جو: خدمات طبية في البيت في مصر,Tabibi Go: medical care at home in Egypt,True,True,False
+common.app.name,طبيبي جو,Tabibi Go,True,True,True
+common.booking.activeUpcoming,الحالية والقادمة,Active & upcoming,False,False,True
+common.booking.agreedPrice,السعر المتفق عليه,Agreed price,False,False,True
+common.booking.allBookings,كل الحجوزات,All bookings,False,False,True
+common.booking.applyToMatchingRequestsAndFollowYourSubmittedOffers,قدّم عروضًا على الطلبات المناسبة وتابع حالة عروضك.,Apply to matching requests and follow your submitted offers.,False,False,True
+common.booking.applyWithOffer,تقديم عرض,Apply with offer,False,False,True
+common.booking.appointmentCairoTime,الموعد · توقيت القاهرة,Appointment · Cairo time,False,False,True
+common.booking.appointmentInformationAndVisitProgress,معلومات الموعد وحالة الزيارة.,Appointment information and visit progress.,False,False,True
+common.booking.assignedHealthcareProvider,مقدم الرعاية المعين,Assigned healthcare provider,False,False,True
+common.booking.availableRequests,الطلبات المتاحة,Available requests,False,False,True
+common.booking.bookingConfirmed,تم تأكيد الحجز.,Booking confirmed.,False,False,True
+common.booking.bookingConversation,محادثة الحجز,Booking conversation,False,False,True
+common.booking.bookingDetails,تفاصيل الحجز,Booking details,False,False,True
+common.booking.budget,الميزانية,Budget,False,False,True
+common.booking.cairoTime,توقيت القاهرة,Cairo time,False,False,True
+common.booking.cancellationReason,سبب الإلغاء,Cancellation reason,False,False,True
+common.booking.close,إغلاق,Close,False,False,True
+common.booking.confirmBooking,تأكيد الحجز,Confirm booking,False,False,True
+common.booking.confirmYourBooking,تأكيد الحجز,Confirm your booking,False,False,True
+common.booking.couldNotLoadData,تعذر تحميل البيانات.,Could not load data.,False,False,True
+common.booking.date,التاريخ,Date,False,False,True
+common.booking.durationMinutes,المدة (دقائق),Duration (minutes),False,False,True
+common.booking.expectedDuration,المدة المتوقعة,Expected duration,False,False,True
+common.booking.filterBookings,تصفية الحجوزات,Filter bookings,False,False,True
+common.booking.healthcareProvider,مقدم الرعاية الصحية,Healthcare provider,False,False,True
+common.booking.hide,إخفاء,Hide,False,False,True
+common.booking.hideOffers,إخفاء العروض,Hide offers,False,False,True
+common.booking.history,السجل,History,False,False,True
+common.booking.manageYourHomeHealthcareAppointmentsFollowVisitProgressAndReviewYourBookingHistory,تابع مواعيد الرعاية الصحية المنزلية وحالة الزيارات وسجل الحجوزات.,"Manage your home healthcare appointments, follow visit progress and review your booking history.",False,False,True
+common.booking.markAsRead,تحديد كمقروء,Mark as read,False,False,True
+common.booking.message,رسالة,Message,False,False,True
+common.booking.messageOptional,رسالة (اختياري),Message (optional),False,False,True
+common.booking.min,دقيقة,min,False,False,True
+common.booking.minutes,دقيقة,minutes,False,False,True
+common.booking.myBookings,حجوزاتي,My bookings,False,False,True
+common.booking.myOffers,عروضي,My offers,False,False,True
+common.booking.next,التالي,Next,False,False,True
+common.booking.noMessagesYet,لا توجد رسائل بعد.,No messages yet.,False,False,True
+common.booking.nothingToShowYet,لا توجد بيانات حتى الآن.,Nothing to show yet.,False,False,True
+common.booking.notifications,الإشعارات,Notifications,False,False,True
+common.booking.offers,العروض,Offers,False,False,True
+common.booking.onlyThisProviderWillBeSelectedOtherPendingOffersWillClose,سيتم اختيار مقدم الخدمة هذا فقط وإغلاق العروض الأخرى.,Only this provider will be selected. Other pending offers will close.,False,False,True
+common.booking.openBooking,فتح الحجز,Open booking,False,False,True
+common.booking.openChat,فتح المحادثة,Open chat,False,False,True
+common.booking.openRequests,فتح الطلبات,Open requests,False,False,True
+common.booking.otherParticipant,الطرف الآخر,Other participant,False,False,True
+common.booking.patientRequests,طلبات المرضى,Patient requests,False,False,True
+common.booking.preferred,الموعد المفضل,Preferred,False,False,True
+common.booking.previous,السابق,Previous,False,False,True
+common.booking.priceEgp,السعر (ج.م),Price (EGP),False,False,True
+common.booking.provider,مقدم الخدمة,Provider,False,False,True
+common.booking.providerApprovalIsRequiredToApply,يجب اعتماد مقدم الخدمة لتقديم العروض.,Provider approval is required to apply.,False,False,True
+common.booking.rating,التقييم,Rating,False,False,True
+common.booking.refresh,تحديث,Refresh,False,False,True
+common.booking.retry,إعادة المحاولة,Retry,False,False,True
+common.booking.reviewProviderOffers,مراجعة عروض مقدمي الخدمة,Review provider offers,False,False,True
+common.booking.selectProvider,اختيار مقدم الخدمة,Select provider,False,False,True
+common.booking.send,إرسال,Send,False,False,True
+common.booking.sendAnAppointmentOffer,تقديم عرض موعد,Send an appointment offer,False,False,True
+common.booking.sendOffer,إرسال العرض,Send offer,False,False,True
+common.booking.status.accepted,مقبول,Accepted,False,False,False
+common.booking.status.arrived,وصل,Arrived,False,False,False
+common.booking.status.assigned,تم الاختيار,Assigned,False,False,False
+common.booking.status.cancelled,ملغي,Cancelled,False,False,False
+common.booking.status.closed,لم يتم الاختيار / مغلق,Not selected / closed,False,False,False
+common.booking.status.completed,مكتمل,Completed,False,False,False
+common.booking.status.confirmed,مؤكد,Confirmed,False,False,False
+common.booking.status.declined,مرفوض,Declined,False,False,False
+common.booking.status.expired,منتهي,Expired,False,False,False
+common.booking.status.in_progress,قيد التنفيذ,In progress,False,False,False
+common.booking.status.locked,مغلق,Locked,False,False,False
+common.booking.status.open,مفتوح,Open,False,False,False
+common.booking.status.pending_provider,بانتظار مقدم الخدمة,Pending provider,False,False,False
+common.booking.status.provider_on_the_way,في الطريق,On the way,False,False,False
+common.booking.status.provider_rejected,رفض مقدم الخدمة,Provider rejected,False,False,False
+common.booking.status.rejected,مرفوض,Rejected,False,False,False
+common.booking.status.sent,بانتظار الاختيار,Pending selection,False,False,False
+common.booking.status.upcoming,قادم,Upcoming,False,False,False
+common.booking.status.withdrawn,مسحوب,Withdrawn,False,False,False
+common.booking.system,النظام,System,False,False,True
+common.booking.thePatientMaySelectOneProviderThisDoesNotConfirmABooking,يختار المريض مقدم خدمة واحدًا. تقديم العرض لا يعني تأكيد الحجز.,The patient may select one provider. This does not confirm a booking.,False,False,True
+common.booking.thisConversationIsReadOnly,هذه المحادثة للقراءة فقط.,This conversation is read-only.,False,False,True
+common.booking.timeCairo,الوقت (القاهرة),Time (Cairo),False,False,True
+common.booking.unread,غير مقروء,Unread,False,False,True
+common.booking.viewBooking,عرض الحجز,View booking,False,False,True
+common.booking.viewProfile,عرض الملف الشخصي,View profile,False,False,True
+common.booking.viewProviderProfile,عرض ملف مقدم الخدمة,View provider profile,False,False,True
+common.booking.visitAddress,عنوان الزيارة,Visit address,False,False,True
+common.booking.yearsOfExperience,سنوات خبرة,years of experience,False,False,True
+common.booking.you,أنت,You,False,False,True
+common.footer.copyright,© {year} طبيبي جو,© {year} Tabibi Go,True,True,True
+common.language.switchTo,English,العربية,True,True,True
+common.loading,جاري التحميل…,Loading…,True,True,True
+common.notFound.body,ممكن يكون الرابط غلط أو الصفحة اتشالت.,"The link may be wrong, or the page was removed.",True,True,False
+common.notFound.cta,الرئيسية,Home,True,True,True
+common.notFound.providerBody,ممكن يكون الرابط غلط، أو مقدم الخدمة مش متاح دلوقتي.,"The link may be wrong, or the provider isn't available right now.",True,True,True
+common.notFound.providerTitle,الملف ده مش متاح,This profile isn't available,True,True,True
+common.notFound.title,الصفحة دي مش موجودة,This page doesn't exist,True,True,False
+common.placeholder.home,الصفحة الرئيسية,Home,True,True,False
+common.placeholder.providerDashboard,لوحة مقدم الخدمة,Provider dashboard,True,True,False
+common.placeholder.providerOnboarding,تجهيز حساب مقدم الخدمة,Provider setup,True,True,False
+common.placeholder.soon,الصفحة دي لسه بتتعمل.,This page is on its way.,True,True,False
+common.session.logout,خروج,Sign out,True,True,True
+common.session.role.none,لسه مااخترتش نوع الحساب,No account type yet,True,True,False
+common.session.role.patient,حساب مريض,Patient account,True,True,False
+common.session.role.provider,حساب مقدم خدمة,Provider account,True,True,False
+common.session.signIn,ادخل,Sign in,True,True,True
+common.session.signedInAs,إنت داخل باسم {name},Signed in as {name},True,True,True
+common.theme.system,استخدام مظهر النظام,Use system theme,False,False,True
+common.theme.toDark,التبديل للوضع الغامق,Switch to dark mode,True,True,True
+common.theme.toLight,التبديل للوضع الفاتح,Switch to light mode,True,True,True
+patient.account.email,البريد الإلكتروني,Email,True,True,True
+patient.account.open,قايمة الحساب,Account menu,True,True,True
+patient.account.phone,رقم الموبايل,Phone,True,True,True
+patient.account.role,الاسم,Name,True,True,True
+patient.account.title,حسابك,Your account,True,True,True
+patient.activity.empty,مفيش نشاط لسه. أول ما يوصلك عرض أو يتأكد حجز هتلاقيه هنا.,No activity yet. Offers and confirmed bookings will show up here.,True,True,True
+patient.activity.hint,أحدث التحديثات,Latest updates,True,True,True
+patient.activity.title,آخر النشاطات,Recent activity,True,True,True
+patient.bookings.emptyBody,لما مقدم رعاية يقبل طلبك، الحجز هيظهر هنا.,"Once a provider accepts your request, your booking will appear here.",True,True,True
+patient.bookings.emptyTitle,مفيش حجوزات لسه,No bookings yet,True,True,True
+patient.catalog.allCategories,كل الأقسام,All categories,True,True,True
+patient.catalog.allGovernorates,كل المحافظات,All governorates,True,True,True
+patient.catalog.backHome,رجوع للرئيسية,Back to home,True,True,True
+patient.catalog.categoriesLabel,أقسام الخدمات,Service categories,True,True,True
+patient.catalog.clearFilters,مسح الفلاتر,Clear filters,True,True,True
+patient.catalog.delivery.clinic,عيادة,Clinic,True,True,False
+patient.catalog.delivery.home,زيارة منزلية,Home visit,False,False,False
+patient.catalog.delivery.home_visit,زيارة منزلية,Home visit,True,True,False
+patient.catalog.delivery.online,أونلاين,Online,True,True,False
+patient.catalog.duration,{count} دقيقة,{count} min,True,True,True
+patient.catalog.emptyBody,جرب بحث أو فلتر تاني.,Try a different search or filter.,True,True,True
+patient.catalog.emptyFilterBody,لا توجد خدمات مطابقة للفلاتر. جرّب تعديلها.,No services match your filters. Try changing them.,False,False,True
+patient.catalog.emptyTitle,مفيش خدمات,No services found,True,True,True
+patient.catalog.errorLoading,معرفناش نحمّل الخدمات.,Could not load services.,True,True,True
+patient.catalog.eyebrow,رعاية صحية منزلية في مصر,Home healthcare in Egypt,True,True,True
+patient.catalog.filtersLabel,فلاتر الخدمات,Service filters,True,True,True
+patient.catalog.fromPrice,من {price} {currency},From {price} {currency},True,True,True
+patient.catalog.loading,جاري تحميل الخدمات...,Loading services...,True,True,True
+patient.catalog.loginRequiredBody,محتاج حساب مريض عشان تبعت طلب رعاية.,You need a patient account to submit a care request.,True,True,False
+patient.catalog.loginRequiredTitle,سجل الدخول عشان تبعت طلب,Sign in to request,True,True,False
+patient.catalog.nextPage,الصفحة التالية,Next page,True,True,True
+patient.catalog.paginationLabel,صفحات الخدمات,Service pages,True,True,True
+patient.catalog.prevPage,الصفحة السابقة,Previous page,True,True,True
+patient.catalog.providersCount,{count} مقدم خدمة,"{count, plural, one {# provider} other {# providers}}",False,False,True
+patient.catalog.resultsCount,"{count, plural, one {وجد # خدمة} other {وجد # خدمات}}","{count, plural, one {# service found} other {# services found}}",True,True,True
+patient.catalog.retry,جرب تاني,Try again,True,True,True
+patient.catalog.searchLabel,ابحث عن خدمة,Search for a service,True,True,True
+patient.catalog.searchPlaceholder,ابحث عن خدمة…,Search services…,True,True,True
+patient.catalog.showingOf,يظهر {shown} من {total},Showing {shown} of {total},True,True,True
+patient.catalog.subtitle,تصفح خدمات زيارات منزلية موثقة. أسعار واضحة بالجنيه المصري.,Browse verified home-visit services. Transparent pricing in EGP.,True,True,True
+patient.catalog.title,الخدمات المتاحة قريب منك,Services available near you,True,True,True
+patient.catalog.viewProviders,عرض المقدمين,View providers,True,True,True
+patient.catalog.viewProvidersAriaLabel,عرض المقدمين المؤهلين لخدمة {service},View qualified providers for {service},True,True,True
+patient.errors.BUDGET_BELOW_MINIMUM,الميزانية أقل من الحد الأدنى لسعر الخدمة دي.,Your budget is below the minimum price for this service.,True,True,False
+patient.errors.DUPLICATE_REQUEST,عندك طلب مفتوح بالفعل لنفس المقدم والخدمة دي.,You already have an open request to this provider for this service.,True,True,False
+patient.errors.IDENTITY_NOT_VERIFIED,لازم تتحقق من هويتك الأول قبل ما تقدر تبعت طلبات خدمة.,Your identity must be verified before you can create service requests.,True,True,False
+patient.errors.INSUFFICIENT_BALANCE,المقدم ده مش قادر يقبل حجوزات دلوقتي. اختار مقدم تاني.,This provider cannot accept new bookings right now. Please choose another.,True,True,False
+patient.errors.OFFER_UNAVAILABLE,العرض ده مش متاح تاني.,This offer is no longer available.,True,True,False
+patient.errors.PROFILE_INCOMPLETE,أكمل بياناتك الشخصية الأول عشان تبعت طلب.,Please complete your profile before submitting a request.,True,True,False
+patient.errors.PROVIDER_NOT_APPROVED_FOR_SERVICE,المقدم ده مش معتمد لخدمة دي.,This provider is not approved for this service.,True,True,False
+patient.errors.PROVIDER_NOT_IN_AREA,المقدم ده مش بيغطي محافظتك.,This provider does not cover your governorate.,True,True,False
+patient.errors.PROVIDER_UNAVAILABLE,المقدم ده مش بيقبل طلبات جديدة دلوقتي.,This provider is not accepting new requests right now.,True,True,False
+patient.errors.REQUEST_CLOSED,الطلب ده مش مفتوح تاني.,This request is no longer open.,True,True,False
+patient.errors.SERVICE_NOT_AVAILABLE,الخدمة دي مش متاحة دلوقتي.,This service is not currently available.,True,True,False
+patient.errors.SERVICE_NOT_IN_AREA,الخدمة دي مش متاحة في محافظتك.,This service is not available in your governorate.,True,True,False
+patient.errors.SLOT_TAKEN,المقدم ده عنده حجز تاني في نفس الوقت ده.,The provider is already booked at that time.,True,True,False
+patient.errors.TOO_FAR,الوقت المفضل لازم يكون خلال الستين يوم الجاية.,The preferred time must be within the next 60 days.,True,True,False
+patient.errors.TOO_SOON,الوقت المفضل لازم يكون بعد ساعتين على الأقل.,The preferred time must be at least 2 hours from now.,True,True,False
+patient.errors.VALIDATION_ERROR,في بيانات ناقصة أو غلط. راجع الفورم وجرب تاني.,Please check the form fields and try again.,True,True,False
+patient.errors.fallback,حصلت مشكلة. جرّب تاني.,Something went wrong. Please try again.,True,True,True
+patient.errors.load,معرفناش نحمّل البيانات.,We could not load this.,True,True,True
+patient.errors.retry,حاول تاني,Try again,True,True,True
+patient.hero.body,تصفح ممرضين وأخصائيي علاج طبيعي موثقين، وقارن عروضًا بأسعار واضحة بالجنيه، واحجز زيارات منزلية موثوقة.,"Browse verified nurses and physical therapists, compare transparent EGP offers, and schedule trusted home visits.",True,True,True
+patient.hero.cta,تصفح الخدمات,Browse services,True,True,True
+patient.hero.from,من {price},from {price},True,True,True
+patient.hero.label,اكتشف الخدمات,Discover services,True,True,True
+patient.hero.title,رعايتك المنزلية، منظمة,"Your home care, organized",True,True,True
+patient.home.bookCta,تصفح الخدمات,Browse services,True,True,True
+patient.home.greeting,مرحبًا، {name},"Hello, {name}",True,True,True
+patient.home.guestName,بك,there,True,True,True
+patient.home.providerCta,انضم كمقدم رعاية,Join as a provider,True,True,True
+patient.home.requestsCta,طلباتي,My requests,True,True,True
+patient.home.signOut,تسجيل الخروج,Sign out,True,True,True
+patient.home.subtitle,تصفح مقدمي الرعاية الموثقين واحجز زيارات منزلية في مصر.,Browse verified providers and book home care in Egypt.,True,True,True
+patient.home.title,أهلًا بك,Welcome back,True,True,True
+patient.messages.emptyBody,الشات بيفتح تلقائيًا لما يتأكد الحجز.,Chat opens automatically when a booking is confirmed.,True,True,True
+patient.messages.emptyTitle,مفيش رسائل لسه,No messages yet,True,True,True
+patient.meta.dashboard,لوحة التحكم,Dashboard,True,True,True
+patient.nav.book,احجز رعاية,Book care,True,True,False
+patient.nav.brand,Tabibi Go,Tabibi Go,True,True,False
+patient.nav.close,إغلاق القائمة,Close menu,True,True,True
+patient.nav.collapse,طي القائمة,Collapse sidebar,True,True,True
+patient.nav.expand,توسيع القائمة,Expand sidebar,True,True,True
+patient.nav.home,الرئيسية,Home,True,True,True
+patient.nav.items.bookings,حجوزاتي,Bookings,True,True,False
+patient.nav.items.dashboard,الرئيسية,Home,True,True,False
+patient.nav.items.notifications,الإشعارات,Alerts,True,True,True
+patient.nav.items.profile,حسابي,Profile,True,True,False
+patient.nav.items.requests,طلباتي,Requests,True,True,False
+patient.nav.label,التنقل الرئيسي,Main navigation,True,True,True
+patient.nav.language,اللغة,Language,True,True,True
+patient.nav.main,القايمة,Main,True,True,True
+patient.nav.menu,فتح القائمة,Open menu,True,True,True
+patient.nav.requests,طلباتي,My requests,True,True,False
+patient.nav.skip,روح للمحتوى,Skip to content,True,True,True
+patient.nav.sub.completed,المكتملة,Completed,True,True,False
+patient.nav.sub.offers,العروض,Offers,True,True,False
+patient.nav.sub.open,الطلبات المفتوحة,Open requests,True,True,False
+patient.nav.sub.past,الطلبات السابقة,Past requests,True,True,False
+patient.nav.sub.upcoming,القادمة,Upcoming,True,True,False
+patient.nav.tagline,رعاية منزلية · مصر,Home care · Egypt,True,True,False
+patient.nav.theme,المظهر,Appearance,True,True,True
+patient.nav.unread,"{count, plural, one {إشعار واحد جديد} two {إشعاران جدد} few {# إشعارات جديدة} many {# إشعارًا جديدًا} other {# إشعار جديد}}","{count, plural, one {# new notification} other {# new notifications}}",True,True,True
+patient.notifications.emptyBody,هتوصلك تحديثات عن طلباتك وحجوزاتك هنا.,You will receive updates about your requests and bookings here.,True,True,True
+patient.notifications.emptyTitle,مفيش إشعارات لسه,No notifications yet,True,True,True
+patient.overview.label,ملخص حسابك,Your account at a glance,True,True,True
+patient.overview.newOffers.sub,بانتظارك: {count},{count} waiting,True,True,True
+patient.overview.newOffers.title,عروض جديدة,New offers,True,True,False
+patient.overview.openRequests.sub,نشط: {count},{count} active,True,True,True
+patient.overview.openRequests.title,طلبات مفتوحة,Open requests,True,True,False
+patient.overview.unavailable,مش متاح دلوقتي,Not available right now,True,True,True
+patient.overview.unreadMessages.sub,غير مقروءة: {count},{count} unread,True,True,True
+patient.overview.unreadMessages.title,رسائل غير مقروءة,Unread messages,True,True,False
+patient.overview.upcomingVisits.next,الجاية: {date},next: {date},True,True,True
+patient.overview.upcomingVisits.none,مفيش زيارات قريبة,No visits scheduled,True,True,True
+patient.overview.upcomingVisits.title,زيارات جاية,Upcoming visits,True,True,False
+patient.profile.actions.backToProfile,رجوع للملف الشخصي,Back to Profile,False,False,True
+patient.profile.actions.cancel,إلغاء,Cancel,True,True,True
+patient.profile.actions.saveProfile,احفظ البيانات,Save profile,True,True,True
+patient.profile.body,أدر بياناتك الشخصية وتحقق من هويتك.,Manage your personal information and identity verification.,False,False,True
+patient.profile.completeness.complete,مكتملة,complete,True,True,True
+patient.profile.completeness.missing,بيانات ناقصة,Missing fields,True,True,True
+patient.profile.completeness.title,اكتمال البيانات,Profile completeness,True,True,True
+patient.profile.fields.address,العنوان,Address,True,True,True
+patient.profile.fields.city,المدينة,City,True,True,True
+patient.profile.fields.dateOfBirth,تاريخ الميلاد,Date of birth,True,True,True
+patient.profile.fields.fullName,الاسم كاملا,Full name,True,True,True
+patient.profile.fields.gender,النوع,Gender,True,True,True
+patient.profile.fields.governorate,المحافظة,Governorate,True,True,True
+patient.profile.genders.female,أنثى,Female,True,True,True
+patient.profile.genders.male,ذكر,Male,True,True,True
+patient.profile.identity.pending,الهوية بانتظار المراجعة,Verification pending,True,True,True
+patient.profile.identity.rejected,الهوية مرفوضة,Verification rejected,True,True,True
+patient.profile.identity.verified,الهوية متحقق منها,Identity verified,True,True,True
+patient.profile.messages.eligibleToBook,بياناتك كاملة وهويتك متحقق منها. تقدر تحجز الخدمات.,Your profile is complete and your identity is verified. You are eligible to book services.,True,True,True
+patient.profile.messages.notEligible,بياناتك ناقصة. أكمل كل الحقول المطلوبة عشان تقدر تحجز الخدمات.,Your profile is incomplete. Complete all required fields to book services.,True,True,True
+patient.profile.messages.profileIncomplete,أكمل بياناتك الشخصية (الاسم وتاريخ الميلاد) الأول قبل إرسال التحقق من الهوية.,Please complete your profile (full name and date of birth) before submitting identity verification.,True,True,True
+patient.profile.messages.profileUpdated,تم تحديث بياناتك بنجاح.,Your profile has been updated successfully.,True,True,True
+patient.profile.messages.updateError,فشل تحديث البيانات. جرب تاني.,Failed to update your profile. Please try again.,True,True,True
+patient.profile.messages.verificationError,فشل إرسال التحقق من هويتك. جرب تاني.,Failed to submit your identity verification. Please try again.,True,True,True
+patient.profile.messages.verificationSubmitted,تم إرسال طلب التحقق من هويتك. سنراجعه قريبًا.,Your identity verification has been submitted. We will review it shortly.,True,True,True
+patient.profile.noCitiesAvailable,مفيش مدن متاحة للمحافظة المختارة.,No cities available for the selected governorate.,True,True,True
+patient.profile.placeholders.address,اكتب عنوانك,Enter your address,True,True,True
+patient.profile.placeholders.fullName,اكتب اسمك كاملا,Enter your full name,True,True,True
+patient.profile.profileLocked,بياناتك اتقفلت لأن هويتك اتتحقق منها. ما تقدرش تغير اسمك أو تاريخ ميلادك.,Your profile is locked because your identity has been verified. You cannot change your name or date of birth.,True,True,True
+patient.profile.sections.personalInfo,المعلومات الشخصية,Personal Information,True,True,True
+patient.profile.selectGender,اختار النوع,Select gender,True,True,True
+patient.profile.subtitle,أكمل معلوماتك الشخصية وتحقق من هويتك عشان تقدر تحجز الخدمات.,Complete your profile information and verify your identity to book services.,True,True,True
+patient.profile.title,بياناتك الشخصية,Your profile,True,True,True
+patient.profile.verificationCard.notStarted,أكمل التحقق لحجز الخدمات,Complete verification to book services,True,True,True
+patient.profile.verificationCard.pending,الهوية بانتظار المراجعة,Verification pending review,True,True,True
+patient.profile.verificationCard.rejected,تم رفض التحقق من الهوية,Verification was rejected,True,True,True
+patient.profile.verificationCard.title,التحقق من الهوية,Identity Verification,True,True,True
+patient.profile.verificationCard.verified,تم التحقق من هويتك,Your identity is verified,True,True,True
+patient.requestForm.apartmentNumber,رقم الشقة,Apartment no.,True,True,True
+patient.requestForm.budget,ميزانيتك (بالجنيه),Your budget (EGP),True,True,True
+patient.requestForm.budgetHint,الحد الأدنى {min} {currency},Minimum {min} {currency},True,True,True
+patient.requestForm.buildingNumber,رقم المبنى,Building no.,True,True,True
+patient.requestForm.cancel,إلغاء,Cancel,True,True,True
+patient.requestForm.city,المدينة / المنطقة,City / Area,True,True,True
+patient.requestForm.cityPlaceholder,مثال: المعادي,e.g. Maadi,True,True,True
+patient.requestForm.description,وصف الرعاية المطلوبة,Description,True,True,True
+patient.requestForm.descriptionPlaceholder,اوصف الرعاية اللي محتاجها (على الأقل 10 حروف),Describe the care you need (at least 10 characters),True,True,True
+patient.requestForm.directTitle,طلب مباشر لـ {provider},Request {provider},True,True,True
+patient.requestForm.directUnavailable,الطلب المباشر غير متاح في هذه النسخة. يمكنك إرسال طلب عام.,Direct requests are unavailable in this version. You can submit a public request instead.,False,False,True
+patient.requestForm.governorate,المحافظة,Governorate,True,True,True
+patient.requestForm.notes,ملاحظات إضافية,Additional notes,True,True,True
+patient.requestForm.notesPlaceholder,أي تفاصيل إضافية للمقدم,Any extra details for the provider,True,True,True
+patient.requestForm.openTitle,انشر طلب مفتوح,Post an open request,True,True,True
+patient.requestForm.preferredDate,التاريخ المفضل,Preferred date,True,True,True
+patient.requestForm.preferredTime,الوقت المفضل,Preferred time,True,True,True
+patient.requestForm.selectGovernorate,اختار المحافظة,Select governorate,True,True,True
+patient.requestForm.serviceLabel,الخدمة,Service,True,True,True
+patient.requestForm.signInToSubmit,سجل الدخول للإرسال,Sign in to submit,True,True,True
+patient.requestForm.street,الشارع,Street,True,True,True
+patient.requestForm.streetPlaceholder,اسم الشارع والرقم,Street name and number,True,True,True
+patient.requestForm.submitDirect,ابعت الطلب,Send request,True,True,True
+patient.requestForm.submitOpen,انشر الطلب,Post request,True,True,True
+patient.requestForm.successDirect,تم إرسال طلبك للمقدم.,Your request has been sent to the provider.,True,True,True
+patient.requestForm.successOpen,تم نشر طلبك. المقدمين هيبعتوا لك عروض.,Your request has been posted. Providers will send you offers.,True,True,True
+patient.requestForm.validationBudget,الميزانية لازم تكون على الأقل {min} جنيه,Budget must be at least {min} EGP,True,True,True
+patient.requestForm.validationDescription,من فضلك اوصف الرعاية المطلوبة (على الأقل 10 حروف).,Please describe the care you need (at least 10 characters).,True,True,True
+patient.requestForm.validationRequired,من فضلك املا كل الحقول المطلوبة (العنوان والتاريخ والوقت).,"Please fill in all required fields (address, date, and time).",True,True,True
+patient.requestForm.viewMyRequests,عرض طلباتي,View my requests,True,True,True
+patient.requests.all,الكل,All,True,True,False
+patient.requests.browseCta,تصفح الخدمات,Browse services,True,True,True
+patient.requests.budget,الميزانية,Budget,True,True,True
+patient.requests.cancelAction,إلغاء,Cancel,True,True,True
+patient.requests.cancelReason,سبب الإلغاء,Cancellation reason,False,False,True
+patient.requests.cancelReasonHint,اذكر سبب الإلغاء (٥ أحرف على الأقل).,Enter a cancellation reason (at least 5 characters).,False,False,True
+patient.requests.cancelledToast,تم إلغاء الطلب.,Request cancelled.,True,True,True
+patient.requests.close,إغلاق,Close,False,False,True
+patient.requests.closed,مغلقة,Closed,True,True,False
+patient.requests.directBadge,مباشر,Direct,True,True,True
+patient.requests.emptyBody,انشر طلب واستقبل عروض من مقدمين موثقين.,Post a request and get offers from verified providers.,True,True,True
+patient.requests.emptyTitle,مفيش طلبات لسه,No requests yet,True,True,True
+patient.requests.next,التالي,Next,False,False,True
+patient.requests.offersCount,"{count, plural, =0 {مفيش عروض لسه} one {عرض واحد} two {عرضان} few {# عروض} other {# عرض}}","{count, plural, =0 {No offers yet} one {# offer} other {# offers}}",True,True,True
+patient.requests.open,مفتوحة,Open,True,True,False
+patient.requests.preferredAt,الوقت المفضل,Preferred time,True,True,True
+patient.requests.previous,السابق,Previous,False,False,True
+patient.requests.publicBadge,مفتوح,Open,True,True,True
+patient.requests.status.assigned,معيّن,Assigned,True,True,False
+patient.requests.status.cancelled,ملغي,Cancelled,True,True,False
+patient.requests.status.completed,مكتمل,Completed,True,True,False
+patient.requests.status.declined,مرفوض,Declined,False,False,False
+patient.requests.status.expired,منتهي,Expired,True,True,False
+patient.requests.status.open,مفتوح,Open,True,True,False
+patient.requests.status.rejected,مرفوض,Rejected,True,True,False
+patient.requests.subtitle,تابع طلباتك المفتوحة والسابقة.,Track your open and past home-care requests.,True,True,True
+patient.requests.targetProvider,المقدم,Provider,True,True,True
+patient.requests.title,طلبات الرعاية,My care requests,True,True,True
+patient.requests.viewBooking,عرض الحجز,View booking,False,False,True
+patient.serviceDetail.approvedCount,"{count, plural, =0 {مفيش مقدمين معتمدين} one {مقدم معتمد واحد} two {مقدمان معتمدان} few {# مقدمين معتمدين} other {# مقدم معتمد}}","{count, plural, =0 {No approved providers} one {# approved provider} other {# approved providers}}",True,True,True
+patient.serviceDetail.availableNow,متاح,Available,True,True,False
+patient.serviceDetail.backToCatalog,رجوع للخدمات,Back to services,True,True,True
+patient.serviceDetail.bookingNotes,ملاحظات الحجز,Booking notes,True,True,True
+patient.serviceDetail.certificates,الشهادات,Certificates,True,True,True
+patient.serviceDetail.clearFilters,مسح الفلاتر,Clear filters,False,False,True
+patient.serviceDetail.coverage,التغطية الجغرافية,Coverage,True,True,True
+patient.serviceDetail.deliveryType,نوع التقديم,Delivery type,True,True,True
+patient.serviceDetail.directRequestCta,طلب مباشر,Request,True,True,False
+patient.serviceDetail.errorLoading,تعذر تحميل مقدمي الخدمة.,Could not load providers.,False,False,True
+patient.serviceDetail.estimatedDuration,المدة التقريبية,Estimated duration,True,True,True
+patient.serviceDetail.filterGovernorate,فلتر بالمحافظة,Filter by governorate,True,True,True
+patient.serviceDetail.loading,جاري تحميل المقدمين...,Loading providers...,True,True,True
+patient.serviceDetail.loginRequiredBody,محتاج حساب مريض عشان تبعت طلب رعاية.,You need a patient account to submit a care request.,True,True,True
+patient.serviceDetail.loginRequiredTitle,سجل الدخول عشان تبعت طلب,Sign in to request,True,True,True
+patient.serviceDetail.minPrice,بداية من,Starting from,True,True,True
+patient.serviceDetail.nextPage,الصفحة التالية,Next page,True,True,True
+patient.serviceDetail.noProvidersBody,مفيش مقدمين معتمدين لخدمة دي في منطقتك دلوقتي. انشر طلب مفتوح وهتوصلك إشعار لما يتوفر مقدم.,No approved providers are available for this service in your area right now. Post an open request and get notified when one becomes available.,True,True,True
+patient.serviceDetail.noProvidersTitle,مفيش مقدمين متاحين,No providers available,True,True,True
+patient.serviceDetail.noRatingYet,لم يتم تقييمه بعد,Not rated yet,True,True,True
+patient.serviceDetail.paginationLabel,صفحات المقدمين,Provider pages,True,True,True
+patient.serviceDetail.prevPage,الصفحة السابقة,Previous page,True,True,True
+patient.serviceDetail.professionFallback,متخصص رعاية صحية,Healthcare Professional,False,False,True
+patient.serviceDetail.providerFallback,مقدم الخدمة,Provider,False,False,True
+patient.serviceDetail.providerPage,الصفحة {page} من {totalPages},Page {page} of {totalPages},True,True,False
+patient.serviceDetail.providersCount,{count} مقدمين معتمدين,{count} approved providers,True,True,False
+patient.serviceDetail.providersHeading,المقدمون المعتمدون,Approved providers,True,True,True
+patient.serviceDetail.providersSubtitle,بيتعرض بس المقدمين اللي اجتازوا التقييم لخدمة دي.,Only providers who have passed the assessment for this service are shown.,True,True,True
+patient.serviceDetail.qualifications,المؤهلات,Qualifications,True,True,True
+patient.serviceDetail.requestOpenCta,انشر طلب مفتوح,Post open request,True,True,True
+patient.serviceDetail.reviewsCount,"{count, plural, =0 {مفيش تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} other {# تقييم}}","{count, plural, =0 {no reviews} one {# review} other {# reviews}}",True,True,False
+patient.serviceDetail.skills,المهارات,Skills,True,True,True
+patient.serviceDetail.sortExperience,الأكثر خبرة,Most experienced,True,True,True
+patient.serviceDetail.sortLabel,ترتيب حسب,Sort by,True,True,True
+patient.serviceDetail.sortRating,الأعلى تقييمًا,Top rated,True,True,True
+patient.serviceDetail.sortReviews,الأكثر تقييمات,Most reviewed,True,True,True
+patient.serviceDetail.unavailableNow,غير متاح,Unavailable,True,True,False
+patient.serviceDetail.verified,موثّق,Verified,False,False,True
+patient.serviceDetail.verifiedBadgeLabel,مقدم معتمد,Verified provider,True,True,False
+patient.serviceDetail.viewProfile,عرض الملف,View profile,True,True,False
+patient.serviceDetail.yearsExp,"{count, plural, =0 {لا توجد خبرة} one {سنة خبرة} two {سنتان خبرة} few {# سنوات خبرة} other {# سنة خبرة}}","{count, plural, =0 {No experience listed} one {# yr exp} other {# yrs exp}}",True,True,False
+patient.topbar.postRequest,انشر طلب رعاية,Post a care request,True,True,True
+patient.topbar.searchLabel,ابحث عن خدمة,Search for a service,True,True,True
+patient.topbar.searchPlaceholder,ابحث عن خدمة أو مقدم رعاية,Search for a service or provider,True,True,True
+patient.verification.actions.backToProfile,رجوع للملف الشخصي,Back to Profile,True,True,False
+patient.verification.actions.cancel,إلغاء,Cancel,True,True,True
+patient.verification.actions.next,التالي,Next,True,True,True
+patient.verification.actions.previous,السابق,Previous,True,True,True
+patient.verification.actions.resubmit,أرسل التحقق من تاني,Resubmit verification,True,True,True
+patient.verification.actions.startVerification,ابدأ التحقق,Start Verification,True,True,True
+patient.verification.actions.submit,أرسل التحقق,Submit verification,True,True,True
+patient.verification.currentStatus.title,الحالة الحالية,Current Status,True,True,True
+patient.verification.errors.documentsRequired,من فضلك ارفع بطاقة الهوية والسيلفي قبل الإرسال.,Please upload both ID document and selfie before submitting.,True,True,True
+patient.verification.errors.idDocumentRequired,من فضلك ارفع بطاقة الهوية للمتابعة.,Please upload your ID document to continue.,True,True,True
+patient.verification.errors.selfieRequired,من فضلك ارفع صورة السيلفي للمتابعة.,Please upload your selfie to continue.,True,True,True
+patient.verification.fields.idDocument,صورة بطاقة الهوية,National ID Document,True,True,True
+patient.verification.fields.idDocumentUrl,رابط صورة بطاقة الهوية والقومية,National ID document URL,True,True,True
+patient.verification.fields.selfie,صورة سيلفي,Selfie Photo,True,True,True
+patient.verification.fields.selfieUrl,رابط صورة السيلفي,Selfie URL,True,True,True
+patient.verification.help.howLong.answer,معظم عمليات التحقق تكتمل خلال 1-2 يوم عمل. ستتلقى إشعارًا بمجرد مراجعة التحقق.,Most verifications are completed within 1-2 business days. You will receive a notification once your verification is reviewed.,True,True,True
+patient.verification.help.howLong.question,كم من الوقت يستغرق التحقق؟,How long does verification take?,True,True,True
+patient.verification.help.title,الأسئلة الشائعة,Frequently Asked Questions,True,True,True
+patient.verification.help.whatHappens.answer,بمجرد التحقق، ستحصل على وصول كامل لحجز الخدمات وطلب المواعيد والتواصل مع مقدمي الرعاية الصحية بدون أي قيود.,"Once verified, you'll have full access to book services, request appointments, and communicate with healthcare providers without any restrictions.",True,True,True
+patient.verification.help.whatHappens.question,ماذا يحدث بعد التحقق؟,What happens after I'm verified?,True,True,True
+patient.verification.help.whyVerify.answer,التحقق من الهوية يساعدنا على ضمان سلامة وأمان جميع المستخدمين على منصتنا. يمنع الاحتيال ويبني الثقة بين المرضى ومقدمي الرعاية الصحية.,Identity verification helps us ensure the safety and security of all users on our platform. It prevents fraud and builds trust between patients and healthcare providers.,True,True,True
+patient.verification.help.whyVerify.question,لماذا أحتاج للتحقق من هويتي؟,Why do I need to verify my identity?,True,True,True
+patient.verification.hints.idDocument,ارفع صورة واضحة من بطاقة الهوية أو جواز السفر,Upload a clear photo of your national ID or passport,True,True,False
+patient.verification.hints.idDocumentUrl,الصق رابط صورة واضحة من بطاقتك,Paste the URL of a clear photo of your national ID,True,True,True
+patient.verification.hints.selfie,ارفع صورة سيلفي تظهر وجهك بوضوح,Upload a selfie that clearly shows your face,True,True,False
+patient.verification.hints.selfieUrl,الصق رابط سيلفي يطابق صورتك في البطاقة,Paste the URL of a selfie that matches your ID,True,True,True
+patient.verification.history.latest,الأحدث,Latest,True,True,True
+patient.verification.history.status.pending,بانتظار المراجعة,Pending review,True,True,False
+patient.verification.history.status.rejected,مرفوضة,Rejected,True,True,False
+patient.verification.history.status.verified,متحقق منها,Verified,True,True,False
+patient.verification.history.title,سجل الإرسالات,Submission history,True,True,True
+patient.verification.rejectionReason,سبب الرفض,Reason for rejection,True,True,True
+patient.verification.requirements.idDocument,وثيقة هوية سارية,Valid ID Document,True,True,True
+patient.verification.requirements.idDocumentDesc,صورة واضحة من بطاقة الهوية أو جواز السفر أو رخصة القيادة. تأكد من وضوح جميع النصوص وصورتك.,"A clear photo of your national ID, passport, or driver's license. Make sure all text and your photo are clearly visible.",True,True,True
+patient.verification.requirements.review,مراجعة الإدارة,Admin Review,True,True,True
+patient.verification.requirements.reviewDesc,سيراجع فريقنا مستنداتك خلال 1-2 يوم عمل وسيُخطرك بالنتيجة.,Our team will review your documents within 1-2 business days and notify you of the result.,True,True,True
+patient.verification.requirements.selfie,صورة سيلفي,Selfie Photo,True,True,True
+patient.verification.requirements.selfieDesc,صورة سيلفي حديثة تُظهر وجهك بوضوح. سيتم مقارنتها بالصورة في وثيقة الهوية.,A recent selfie that clearly shows your face. This will be compared with the photo on your ID document.,True,True,True
+patient.verification.requirements.title,ما تحتاجه,What You Need,True,True,True
+patient.verification.resubmitVerification,إعادة إرسال التحقق من الهوية,Resubmit Identity Verification,True,True,True
+patient.verification.status.none.description,لم ترسل التحقق من هويتك بعد. أكمل بياناتك وأرسل مستنداتك للتحقق.,You haven't submitted your identity verification yet. Complete your profile and submit your documents to get verified.,True,True,False
+patient.verification.status.none.title,لم يتم الإرسال,Not Submitted,True,True,False
+patient.verification.status.pending.description,يتم مراجعة التحقق من هويتك من قبل فريقنا. عادة يستغرق هذا 1-2 يوم عمل.,Your identity verification is being reviewed by our team. This usually takes 1-2 business days.,True,True,False
+patient.verification.status.pending.title,بانتظار المراجعة,Pending Review,True,True,False
+patient.verification.status.rejected.description,تم رفض التحقق من هويتك. راجع السبب أدناه وأعد الإرسال بالمستندات الصحيحة.,Your identity verification was rejected. Please review the reason below and resubmit with correct documents.,True,True,False
+patient.verification.status.rejected.title,تم رفض التحقق,Verification Rejected,True,True,False
+patient.verification.status.verified.description,تم التحقق من هويتك بنجاح. يمكنك الآن حجز الخدمات بدون قيود.,Your identity has been successfully verified. You can now book services without restrictions.,True,True,False
+patient.verification.status.verified.title,تم التحقق,Verified,True,True,False
+patient.verification.steps.idDocument,بطاقة الهوية,ID Document,True,True,True
+patient.verification.steps.idDocumentInfo,ارفع صورة واضحة من بطاقة الهوية أو جواز السفر أو رخصة القيادة. تأكد من وضوح جميع النصوص.,"Upload a clear photo of your national ID, passport, or driver's license. Make sure all text is readable.",True,True,True
+patient.verification.steps.review,مراجعة,Review,True,True,True
+patient.verification.steps.reviewInfo,من فضلك راجع مستنداتك قبل الإرسال. بمجرد الإرسال، لن تتمكن من تغييرها حتى تكتمل المراجعة.,"Please review your documents before submitting. Once submitted, you will not be able to change them until the review is complete.",True,True,True
+patient.verification.steps.selfie,صورة سيلفي,Selfie,True,True,True
+patient.verification.steps.selfieInfo,التقط صورة سيلفي تُظهر وجهك بوضوح. تأكد من مطابقتها للصورة في بطاقة الهوية.,Take a selfie that clearly shows your face. Make sure it matches the photo on your ID document.,True,True,True
+patient.verification.steps.submissionWarning,بالإرسال، أنت تؤكد أن المعلومات المقدمة دقيقة وتخصك.,"By submitting, you confirm that the information provided is accurate and belongs to you.",True,True,True
+patient.verification.submissionInfo,من فضلك أرسل صور واضحة من بطاقة هويتك والقومية وصورة سيلفي.,Please provide clear photos of your national ID document and a selfie.,True,True,True
+patient.verification.submitVerification,إرسال التحقق من الهوية,Submit Identity Verification,True,True,True
+patient.verification.submittedOn,تم الإرسال في,Submitted on,True,True,True
+patient.verification.subtitle,تحقق من هويتك للحصول على وصول كامل لحجز الخدمات.,Verify your identity to unlock full access to booking services.,True,True,True
+patient.verification.title,التحقق من الهوية,Identity verification,True,True,True
+patient.verification.upload.acceptedTypes,JPG أو PNG أو WEBP أو PDF,"JPG, PNG, WEBP, or PDF",True,True,True
+patient.verification.upload.documentUploaded,تم رفع المستند,Document uploaded,True,True,True
+patient.verification.upload.errors.invalidType,نوع الملف غير صالح. اختر صورة أو ملف PDF.,Invalid file type. Please select an image or PDF file.,True,True,True
+patient.verification.upload.errors.tooLarge,الملف كبير جدًا. الحد الأقصى {max}ميجابايت.,File is too large. Maximum size is {max}MB.,True,True,True
+patient.verification.upload.errors.uploadFailed,فشل الرفع. حاول مرة أخرى.,Upload failed. Please try again.,True,True,True
+patient.verification.upload.maxSize,حد أقصى {max}ميجابايت,Max {max}MB,True,True,True
+patient.verification.upload.selectFile,اضغط لاختيار ملف,Click to select file,True,True,True
+patient.verification.upload.success,تم رفع الملف بنجاح,File uploaded successfully,True,True,True
+patient.verification.upload.uploadButton,رفع الملف,Upload File,True,True,True
+patient.verification.upload.uploading,جاري الرفع,Uploading,True,True,True
+patient.visits.bookAgain,احجز تاني,Book again,True,True,True
+patient.visits.empty,لسه ماخدتش أي زيارة. بعد أول زيارة هتظهر هنا.,No visits yet. Your first one will show up here.,True,True,True
+patient.visits.hint,الزيارات اللي خلصت,Completed visits,True,True,True
+patient.visits.providerFallback,مقدم رعاية,Provider,True,True,True
+patient.visits.serviceFallback,خدمة,Service,True,True,True
+patient.visits.title,زياراتك السابقة,Previous visits,True,True,True
+patient.visits.viewDetails,عرض التفاصيل,View details,True,True,True
+provider.account.open,قائمة الحساب,Account menu,True,True,True
+provider.account.publicProfile,ملفك العام,Your public profile,True,True,True
+provider.actions.back,رجوع,Back,True,True,True
+provider.actions.cancel,إلغاء,Cancel,True,True,True
+provider.actions.close,إغلاق,Close,True,True,True
+provider.actions.continue,كمّل,Continue,True,True,True
+provider.actions.retry,جرّب تاني,Try again,True,True,True
+provider.actions.saveContinue,احفظ وكمّل,Save and continue,True,True,True
+provider.application.body.approved,حسابك اتفعّل. تقدر تضيف خدماتك وتستقبل طلبات.,Your account is active. Add your services and start getting requests.,True,True,False
+provider.application.body.draft,الطلب لسه ماتبعتش.,The application hasn't been sent yet.,True,True,False
+provider.application.body.interview_required,فريقنا هيتواصل معاك لتحديد ميعاد مقابلة.,Our team will contact you to schedule an interview.,True,True,False
+provider.application.body.rejected,الطلب ماتقبلش المرة دي. عدّل وابعته تاني.,The application wasn't approved this time. Fix it and send it again.,True,True,False
+provider.application.body.submitted,طلبك وصلنا وهيدخل المراجعة قريب.,We received your application. The review starts soon.,True,True,False
+provider.application.body.under_review,فريقنا بيراجع بياناتك ومستنداتك دلوقتي.,Our team is reviewing your details and documents now.,True,True,False
+provider.application.reason,السبب: {reason},Reason: {reason},True,True,True
+provider.application.status.approved,اتقبل,Approved,True,True,False
+provider.application.status.draft,مسودة,Draft,True,True,False
+provider.application.status.interview_required,مطلوب مقابلة,Interview needed,True,True,False
+provider.application.status.rejected,ماتقبلش,Not approved,True,True,False
+provider.application.status.submitted,اتبعت,Sent,True,True,False
+provider.application.status.under_review,بيتراجع,In review,True,True,False
+provider.application.submittedOn,اتبعت يوم {date},Sent on {date},True,True,True
+provider.application.title,حالة طلبك,Application status,True,True,True
+provider.application.track.approved,اتفعّل,Active,True,True,False
+provider.application.track.interview,مقابلة,Interview,True,True,False
+provider.application.track.submitted,اتبعت,Sent,True,True,False
+provider.application.track.under_review,بيتراجع,In review,True,True,False
+provider.application.trackLabel,مراحل المراجعة,Review stages,True,True,True
+provider.applications.applicationIdLabel,رقم الطلب,Application reference,False,False,True
+provider.applications.approvedOn,تم الاعتماد في {date},Approved on {date},False,False,True
+provider.applications.assessment.none,لا يوجد تقييم,No assessment,False,False,False
+provider.applications.assessment.online,تقييم عن بُعد,Online assessment,False,False,False
+provider.applications.assessment.practical,تقييم عملي,Practical assessment,False,False,False
+provider.applications.assessmentStatus.absent,غائب,Absent,False,False,False
+provider.applications.assessmentStatus.assigned,تم التكليف,Assigned,False,False,False
+provider.applications.assessmentStatus.cancelled,ملغي,Cancelled,False,False,False
+provider.applications.assessmentStatus.completed,مكتمل,Completed,False,False,False
+provider.applications.assessmentStatus.confirmed,مؤكد,Confirmed,False,False,False
+provider.applications.assessmentStatus.failed,لم يجتز التقييم,Not passed,False,False,False
+provider.applications.assessmentStatus.in_progress,جارٍ,In progress,False,False,False
+provider.applications.assessmentStatus.passed,اجتاز التقييم,Passed,False,False,False
+provider.applications.assessmentStatus.pending,قيد الانتظار,Pending,False,False,False
+provider.applications.assessmentStatus.rescheduled,تم تغيير الموعد,Rescheduled,False,False,False
+provider.applications.assessmentStatus.scheduled,تم تحديد الموعد,Scheduled,False,False,False
+provider.applications.assessmentTitle,التقييم,Assessment,False,False,True
+provider.applications.back,العودة إلى الطلبات,Back to applications,False,False,True
+provider.applications.detailSubtitle,تابع حالة الطلب والمستندات والتقييم.,"Review the status, documents and assessment of your application.",False,False,True
+provider.applications.docsSummary,تم اعتماد {approved} من {total} مستندات مطلوبة,{approved} of {total} required documents approved,False,False,True
+provider.applications.documentsTitle,مستندات الطلب,Application documents,False,False,True
+provider.applications.empty.body,ستظهر طلبات الانضمام للخدمات هنا.,Your service applications will appear here.,False,False,True
+provider.applications.empty.title,لا توجد طلبات حتى الآن,No applications yet,False,False,True
+provider.applications.examQuestions,{count} سؤال,"{count, plural, one {# question} other {# questions}}",False,False,True
+provider.applications.historyTitle,سجل الطلب,Application history,False,False,True
+provider.applications.infoRequestTitle,مطلوب معلومات إضافية,Additional information requested,False,False,True
+provider.applications.needsAnswer,مطلوب رد,Response required,False,False,True
+provider.applications.notFound,الطلب غير موجود,Application not found,False,False,True
+provider.applications.progressSteps.assessment,التقييم,Assessment,False,False,True
+provider.applications.progressSteps.decision,القرار,Decision,False,False,True
+provider.applications.progressSteps.review,المراجعة,Review,False,False,True
+provider.applications.progressSteps.submitted,الإرسال,Submitted,False,False,True
+provider.applications.rejectionReasonLabel,سبب الرفض,Rejection reason,False,False,True
+provider.applications.rejectionTitle,تم رفض الطلب,Application rejected,False,False,True
+provider.applications.replacementSuccess,تم رفع المستند البديل.,Replacement document uploaded.,False,False,True
+provider.applications.requestedOn,تم تقديم الطلب في {date},Requested on {date},False,False,True
+provider.applications.respond,إرسال الرد,Send response,False,False,True
+provider.applications.respondLabel,ردك,Your response,False,False,True
+provider.applications.respondPlaceholder,أدخل المعلومات المطلوبة,Enter the requested information,False,False,True
+provider.applications.responded,تم إرسال الرد.,Response sent.,False,False,True
+provider.applications.revocationTitle,تم إلغاء الاعتماد,Approval revoked,False,False,True
+provider.applications.status.action_required,مطلوب إجراء,Action required,False,False,False
+provider.applications.status.approved,معتمد,Approved,False,False,False
+provider.applications.status.assessment_in_progress,التقييم جارٍ,Assessment in progress,False,False,False
+provider.applications.status.assessment_pending,التقييم قيد الانتظار,Assessment pending,False,False,False
+provider.applications.status.assessment_scheduled,تم تحديد موعد التقييم,Assessment scheduled,False,False,False
+provider.applications.status.draft,مسودة,Draft,False,False,False
+provider.applications.status.failed,لم يجتز التقييم,Not passed,False,False,False
+provider.applications.status.in_assessment,تم تحديد موعد التقييم,Assessment scheduled,False,False,False
+provider.applications.status.new,جديد,New,False,False,False
+provider.applications.status.not_requested,لم يتم التقديم,Not requested,False,False,False
+provider.applications.status.passed,اجتاز التقييم,Passed,False,False,False
+provider.applications.status.rejected,مرفوض,Rejected,False,False,False
+provider.applications.status.requested,تم الإرسال,Submitted,False,False,False
+provider.applications.status.requirements_incomplete,المتطلبات غير مكتملة,Requirements incomplete,False,False,False
+provider.applications.status.resubmitted_pending_review,أعيد الإرسال للمراجعة,Resubmitted for review,False,False,False
+provider.applications.status.revoked,تم إلغاء الاعتماد,Revoked,False,False,False
+provider.applications.status.submitted,تم الإرسال,Submitted,False,False,False
+provider.applications.status.under_review,قيد المراجعة,Under review,False,False,False
+provider.applications.subtitle,تابع مراجعة طلبات الانضمام للخدمات والتقييمات الخاصة بها.,Track the review and assessment of your service applications.,False,False,True
+provider.applications.tabs.all,الكل,All,False,False,True
+provider.applications.tabs.approved,معتمدة,Approved,False,False,True
+provider.applications.tabs.closed,مغلقة,Closed,False,False,True
+provider.applications.tabs.open,مفتوحة,Open,False,False,True
+provider.applications.tabsLabel,حالة الطلب,Application status,False,False,True
+provider.applications.title,<accent>طلباتك</accent> للانضمام إلى الخدمات,Your service <accent>applications</accent>,False,False,True
+provider.applications.uploadReplacement,رفع مستند بديل,Upload replacement,False,False,True
+provider.applications.versionHistoryTitle,إصدارات المستند,Document versions,False,False,True
+provider.applications.versionLabel,الإصدار {version},Version {version},False,False,True
+provider.applications.view,عرض الطلب,View application,False,False,True
+provider.applications.yourAnswer,إجابتك,Your answer,False,False,True
+provider.areasForm.add,ضيف,Add,True,True,True
+provider.areasForm.cityLabel,اسم المنطقة أو المدينة,Area or city name,True,True,True
+provider.areasForm.cityPlaceholder,مثلاً: المنصورة,e.g. Mansoura,True,True,True
+provider.areasForm.districts,أحياء {governorate},Districts in {governorate},True,True,True
+provider.areasForm.governorate,المحافظة,Governorate,True,True,True
+provider.areasForm.none,لسه مااخترتش مناطق.,No areas selected yet.,True,True,True
+provider.areasForm.remove,شيل {area},Remove {area},True,True,True
+provider.areasForm.saved,اتحفظت المناطق,Areas saved,True,True,True
+provider.areasForm.selected,المناطق اللي اخترتها ({count} من {max}),Selected areas ({count} of {max}),True,True,True
+provider.assessments.examTitle,الامتحان العملي,Practical exam,True,True,True
+provider.assessments.join,ادخل المقابلة,Join the interview,True,True,True
+provider.assessments.noSchedule,فريقنا هيحدد ميعاد المقابلة قريب، وهيظهرلك هنا.,Our team will set your interview time soon. It will show up here.,True,True,True
+provider.assessments.offline,في مكان,In person,True,True,True
+provider.assessments.online,أونلاين,Online,True,True,True
+provider.assessments.openMap,افتح في الخرايط,Open in Maps,True,True,True
+provider.assessments.result.absent,غائب,Absent,False,False,False
+provider.assessments.result.failed,ماعدّتش,Not passed,True,True,False
+provider.assessments.result.passed,عدّيت,Passed,True,True,False
+provider.assessments.result.pending,النتيجة لسه,Result pending,True,True,False
+provider.assessments.status.absent,غائب,Absent,False,False,False
+provider.assessments.status.cancelled,اتلغت,Cancelled,True,True,False
+provider.assessments.status.completed,خلصت,Completed,True,True,False
+provider.assessments.status.confirmed,مؤكد,Confirmed,False,False,False
+provider.assessments.status.rescheduled,اتغيّر ميعادها,Rescheduled,True,True,False
+provider.assessments.status.scheduled,مجدولة,Scheduled,True,True,False
+provider.assessments.title,مقابلتك,Your interview,True,True,True
+provider.assessmentsPage.applicationRef,الطلب {ref},Application {ref},False,False,True
+provider.assessmentsPage.emptyBody,ستظهر تقييماتك المجدولة هنا.,Your scheduled assessments will appear here.,False,False,True
+provider.assessmentsPage.emptyTitle,لا توجد تقييمات حتى الآن,No assessments yet,False,False,True
+provider.assessmentsPage.openApplication,فتح الطلب,Open application,False,False,True
+provider.assessmentsPage.pendingSchedulingTitle,بانتظار تحديد الموعد,Awaiting scheduling,False,False,True
+provider.assessmentsPage.practicalSectionTitle,التقييمات العملية,Practical assessments,False,False,True
+provider.assessmentsPage.subtitle,تابع تقييماتك والمواعيد المحددة.,Track your assessments and scheduled appointments.,False,False,True
+provider.assessmentsPage.title,<accent>تقييماتك</accent>,Your <accent>assessments</accent>,False,False,True
+provider.availability.areasTitle,مناطق الخدمة,Service areas,True,True,True
+provider.availability.save,احفظ,Save,True,True,True
+provider.availability.scheduleTitle,مواعيد الشغل,Working hours,True,True,True
+provider.availability.subtitle,المرضى بيشوفوك في المناطق والأيام دي بس.,Patients only see you in these areas and at these times.,True,True,True
+provider.availability.switch.off,مش متاح دلوقتي,Not available now,True,True,True
+provider.availability.switch.offHint,مش هتوصلك طلبات جديدة,You won't get new requests,True,True,True
+provider.availability.switch.on,متاح لطلبات جديدة,Available for new requests,True,True,True
+provider.availability.switch.onHint,المرضى يقدروا يطلبوك,Patients can book you,True,True,True
+provider.availability.title,<accent>مواعيدك</accent> ومناطقك,Your <accent>hours</accent> and areas,True,True,True
+provider.banner.add_service.body,الطلبات هتبدأ توصلك أول ما يكون عندك خدمة ظاهرة للمرضى.,Requests start arriving once you have a service that patients can see.,True,True,False
+provider.banner.add_service.cta,ضيف خدمة,Add a service,True,True,False
+provider.banner.add_service.title,حسابك اتفعّل، ضيف أول خدمة,You're verified — add your first service,True,True,False
+provider.banner.in_review.body,فريقنا بيراجع بياناتك ومستنداتك، وعادةً بنرد خلال يومين شغل. هنبلّغك أول ما نخلص.,We usually reply within two working days. We'll let you know as soon as we're done.,True,True,False
+provider.banner.in_review.cta,تابع الطلب,Track it,True,True,False
+provider.banner.in_review.title,طلبك بيتراجع,Your application is being reviewed,True,True,False
+provider.banner.incomplete.body,"{remaining, plural, one {فاضل خطوة واحدة} two {فاضل خطوتين} few {فاضل # خطوات} other {فاضل # خطوة}}. الخطوة الجاية: {step}.","{remaining, plural, one {# step left} other {# steps left}}. Next: {step}.",True,True,False
+provider.banner.incomplete.cta,كمّل: {step},Continue: {step},True,True,False
+provider.banner.incomplete.title,حسابك جاهز {percent}%,Your account is {percent}% ready,True,True,False
+provider.banner.interview.body,فريقنا هيتواصل معاك لتحديد ميعاد مقابلة قصيرة قبل تفعيل حسابك.,Our team will contact you to set a time before your account is activated.,True,True,False
+provider.banner.interview.cta,التفاصيل,Details,True,True,False
+provider.banner.interview.title,محتاجين نقابلك,We'd like a short interview,True,True,False
+provider.banner.needs_action.body,واحد أو أكتر من مستنداتك اترفض. ارفعه تاني عشان المراجعة تكمل.,One or more documents were rejected. Upload them again so the review can continue.,True,True,False
+provider.banner.needs_action.cta,راجع المستندات,Review documents,True,True,False
+provider.banner.needs_action.title,في مستند محتاج يتعدّل,A document needs fixing,True,True,False
+provider.banner.percentLabel,حسابك جاهز بنسبة {percent}%,Your account is {percent}% ready,True,True,True
+provider.banner.ready.body,بياناتك ومستنداتك كاملة. ابعت الطلب وفريقنا هيراجعه.,Your details and documents are complete. Send the application and our team will review it.,True,True,False
+provider.banner.ready.cta,ابعت للمراجعة,Send for review,True,True,False
+provider.banner.ready.title,كله تمام، ابعت طلبك للمراجعة,All set — send it for review,True,True,False
+provider.banner.rejected.body,عدّل اللي محتاج تعديل وابعت الطلب تاني.,Fix what's needed and send it again.,True,True,False
+provider.banner.rejected.cta,عدّل وابعت تاني,Fix and resend,True,True,False
+provider.banner.rejected.title,طلبك ماتقبلش المرة دي,Your application wasn't approved this time,True,True,False
+provider.banner.rejected.withReason,السبب: {reason}. عدّل وابعت الطلب تاني.,Reason: {reason}. Fix it and send the application again.,True,True,True
+provider.banner.start.body,خمس خطوات بسيطة، وبعد مراجعة فريقنا تبدأ تستقبل طلبات.,"Five short steps. After our team reviews them, you start getting requests.",True,True,False
+provider.banner.start.cta,ابدأ,Start,True,True,False
+provider.banner.start.title,ابدأ تجهيز حسابك,Set up your account,True,True,False
+provider.card.brand,طبيبي جو,Tabibi Go,True,True,False
+provider.card.cardLabel,بطاقة {name},{name}'s badge,True,True,False
+provider.card.flip,اقلب البطاقة,Flip badge,True,True,False
+provider.card.flipBack,رجّع الوش,Show front,True,True,False
+provider.card.issued,بطاقة رقمية من طبيبي جو,Digital badge by Tabibi Go,True,True,False
+provider.card.license,ترخيص •••• {last4},License •••• {last4},True,True,False
+provider.card.open,افتح بطاقتك,Open your badge,True,True,False
+provider.card.pending,قيد التفعيل,Pending,True,True,False
+provider.card.profession.nurse,تمريض منزلي,Home nurse,True,True,False
+provider.card.profession.other,مقدم رعاية صحية,Healthcare provider,True,True,False
+provider.card.profession.physio,أخصائي علاج طبيعي,Physiotherapist,True,True,False
+provider.card.qrAlt,كود QR لملف {name} على طبيبي جو,QR code for {name}'s Tabibi Go profile,True,True,False
+provider.card.qrPending,الكود هيظهر بعد تفعيل الحساب,The code appears once the account is verified,True,True,False
+provider.card.role,مقدم خدمة,Provider,True,True,False
+provider.card.roleDescription,بطاقة,badge,True,True,False
+provider.card.scan,امسح للتحقق,Scan to verify,True,True,False
+provider.card.serves,بيخدم في,Serves,True,True,False
+provider.card.verified,موثّق,Verified,True,True,False
+provider.catalog.assessment.none,لا يوجد تقييم,No assessment,False,False,False
+provider.catalog.assessment.online,عن بُعد,Online,False,False,False
+provider.catalog.assessment.practical,عملي,Practical,False,False,False
+provider.catalog.delivery.clinic,عيادة,Clinic,False,False,False
+provider.catalog.delivery.home,زيارة منزلية,Home visit,False,False,False
+provider.catalog.delivery.online,عن بُعد,Online,False,False,False
+provider.catalog.documentState.accepted,مقبول,Accepted,False,False,False
+provider.catalog.documentState.approved,معتمد,Approved,False,False,False
+provider.catalog.documentState.missing,غير مرفق,Missing,False,False,False
+provider.catalog.documentState.pending,قيد المراجعة,Pending review,False,False,False
+provider.catalog.documentState.pending_review,قيد المراجعة,Pending review,False,False,False
+provider.catalog.documentState.rejected,مرفوض,Rejected,False,False,False
+provider.catalog.documentState.replacement_required,مطلوب مستند بديل,Replacement required,False,False,False
+provider.catalog.documentState.resubmitted_pending_review,أعيد الإرسال للمراجعة,Resubmitted for review,False,False,False
+provider.catalog.mandatoryBadge,إلزامي,Required,False,False,True
+provider.catalog.optionalBadge,اختياري,Optional,False,False,True
+provider.catalog.replaceDoc,استبدال المستند,Replace document,False,False,True
+provider.catalog.units.hour,ساعة,Hour,False,False,False
+provider.catalog.units.session,جلسة,Session,False,False,False
+provider.catalog.units.visit,زيارة,Visit,False,False,False
+provider.documents.delete,امسح,Delete,True,True,True
+provider.documents.deleteBody,هتمسح «{name}». هتحتاج ترفعه تاني قبل المراجعة.,You're deleting “{name}”. You'll need to upload it again before the review.,True,True,True
+provider.documents.deleteTitle,تمسح المستند؟,Delete this document?,True,True,True
+provider.documents.deleted,المستند اتمسح,Document deleted,True,True,True
+provider.documents.meter,رفعت {sent} من {total} مستندات مطلوبة,{sent} of {total} required documents uploaded,True,True,True
+provider.documents.optional,اختياري,optional,True,True,True
+provider.documents.privacy,مستنداتك متشافة لفريق المراجعة بس، ومش بتظهر في ملفك العام.,Only the review team can see your documents. They never appear on your public profile.,True,True,True
+provider.documents.rejectedReason,سبب الرفض: {reason},Rejected because: {reason},True,True,True
+provider.documents.replace,غيّر الملف,Replace file,True,True,True
+provider.documents.status.approved,اتقبل,Approved,True,True,False
+provider.documents.status.missing,مش مرفوع,Not uploaded,True,True,False
+provider.documents.status.pending_review,بيتراجع,In review,True,True,False
+provider.documents.status.rejected,اترفض,Rejected,True,True,False
+provider.documents.subtitle,جدّد أو غيّر مستنداتك. أي مستند جديد بيتراجع قبل ما يتعتمد.,Renew or replace your documents. New uploads are reviewed before approval.,True,True,True
+provider.documents.takePhoto,صوّر,Take photo,True,True,True
+provider.documents.title,<accent>مستنداتك</accent>,Your <accent>documents</accent>,True,True,True
+provider.documents.types.additional_training_certificate.hint,دورات تخصصية أو تدريبات إكلينيكية إضافية.,Specialized courses or clinical training certificates.,True,True,False
+provider.documents.types.additional_training_certificate.label,شهادات تدريب وكورسات إضافية,Additional training certificate,True,True,False
+provider.documents.types.bls_certificate.hint,شهادة سارية في الإنعاش ودعم الحياة من جهة معتمدة.,Valid BLS/CPR certificate from an accredited provider.,True,True,False
+provider.documents.types.bls_certificate.label,شهادة دعم الحياة الأساسي (BLS),Basic Life Support (BLS) certificate,True,True,False
+provider.documents.types.criminal_record.hint,ساري ومن آخر 6 شهور.,Valid and issued in the last 6 months.,True,True,False
+provider.documents.types.criminal_record.label,فيش وتشبيه,Criminal record certificate,True,True,False
+provider.documents.types.experience_certificate.hint,شهادات الخبرة من المستشفيات أو المراكز الطبية السابقة.,Previous hospital or medical center work experience certificates.,True,True,False
+provider.documents.types.experience_certificate.label,شهادات الخبرة,Experience certificate,True,True,False
+provider.documents.types.graduation_certificate.hint,صورة واضحة أو PDF.,A clear photo or a PDF.,True,True,False
+provider.documents.types.graduation_certificate.label,شهادة التخرج,Graduation certificate,True,True,False
+provider.documents.types.internship_certificate.hint,شهادة إتمام سنة الامتياز أو التدريب الإكلينيكي.,Official clinical internship completion certificate.,True,True,False
+provider.documents.types.internship_certificate.label,شهادة الامتياز,Internship certificate,True,True,False
+provider.documents.types.national_id_back.hint,صورة واضحة، والأربع أركان باينين.,A clear photo with all four corners visible.,True,True,False
+provider.documents.types.national_id_back.label,البطاقة (الضهر),National ID (back),True,True,False
+provider.documents.types.national_id_front.hint,صورة واضحة، والأربع أركان باينين.,A clear photo with all four corners visible.,True,True,False
+provider.documents.types.national_id_front.label,البطاقة (الوش),National ID (front),True,True,False
+provider.documents.types.nursing_graduation_certificate.hint,شهادة بكالوريوس التمريض أو المعهد الفني للتمريض.,Official nursing degree or institute graduation certificate.,True,True,False
+provider.documents.types.nursing_graduation_certificate.label,شهادة التخرج في التمريض,Nursing graduation certificate,True,True,False
+provider.documents.types.nursing_internship_certificate.hint,شهادة إتمام الامتياز أو التدريب الإكلينيكي لو مطلوبة لمؤهلك.,"Hospital or faculty clinical training completion certificate, if applicable.",True,True,False
+provider.documents.types.nursing_internship_certificate.label,شهادة امتياز التمريض,Nursing internship certificate,True,True,False
+provider.documents.types.nursing_practice_license.hint,ترخيص ساري من وزارة الصحة، والاسم ورقم الترخيص باينين.,"Valid MOHP nursing license, with your name and license number visible.",True,True,False
+provider.documents.types.nursing_practice_license.label,ترخيص مزاولة مهنة التمريض,Nursing practice license,True,True,False
+provider.documents.types.nursing_syndicate_card.hint,كارنيه ساري أو إثبات قيد في نقابة التمريض.,Valid card or proof of registration from the Nursing Syndicate.,True,True,False
+provider.documents.types.nursing_syndicate_card.label,كارنيه نقابة التمريض,Nursing syndicate card,True,True,False
+provider.documents.types.postgraduate_specialization_certificate.hint,دبلومات، ماجستير، أو شهادات تخصص إكلينيكي معتمدة.,"Diplomas, Master's degrees, or specialized clinical credentials.",True,True,False
+provider.documents.types.postgraduate_specialization_certificate.label,شهادات الدراسات العليا والتخصص,Postgraduate / specialization certificate,True,True,False
+provider.documents.types.professional_license.hint,ساري، والاسم ورقم الترخيص باينين.,"Valid, with your name and license number visible.",True,True,False
+provider.documents.types.professional_license.label,ترخيص مزاولة المهنة,Practice license,True,True,False
+provider.documents.types.pt_graduation_certificate.hint,شهادة التخرج الرسمية من كلية العلاج الطبيعي.,Official Faculty of Physical Therapy graduation certificate.,True,True,False
+provider.documents.types.pt_graduation_certificate.label,شهادة بكالوريوس العلاج الطبيعي,Physical therapy bachelor's certificate,True,True,False
+provider.documents.types.pt_internship_certificate.hint,شهادة إتمام سنة الامتياز الإلزامية من المستشفيات المعتمدة.,Official certificate for completing the mandatory internship year.,True,True,False
+provider.documents.types.pt_internship_certificate.label,شهادة امتياز العلاج الطبيعي,Physical therapy internship certificate,True,True,False
+provider.documents.types.pt_practice_license.hint,ترخيص ساري من وزارة الصحة، والاسم ورقم الترخيص باينين.,"Valid MOHP practice license, with your name and license number visible.",True,True,False
+provider.documents.types.pt_practice_license.label,ترخيص مزاولة العلاج الطبيعي,Physical therapy practice license,True,True,False
+provider.documents.types.pt_syndicate_card.hint,كارنيه ساري أو إثبات قيد في النقابة العامة للعلاج الطبيعي.,Valid card or proof of registration from the Physical Therapy Syndicate.,True,True,False
+provider.documents.types.pt_syndicate_card.label,كارنيه نقابة العلاج الطبيعي,Physical therapy syndicate card,True,True,False
+provider.documents.types.syndicate_card.hint,ساري ومن الوشين لو أمكن.,Valid; both sides if possible.,True,True,False
+provider.documents.types.syndicate_card.label,كارنيه النقابة,Syndicate card,True,True,False
+provider.documents.upload,ارفع ملف,Upload file,True,True,True
+provider.documents.uploaded,اترفع «{name}»,Uploaded “{name}”,True,True,True
+provider.documents.uploading,بيترفع «{name}»,Uploading “{name}”,True,True,True
+provider.documents.uploadingPercent,بيترفع… {percent}%,Uploading… {percent}%,True,True,True
+provider.documents.view,اعرض,View,True,True,True
+provider.errors.alreadySubmitted,طلبك اتبعت قبل كده وبيتراجع.,Your application was already sent and is being reviewed.,True,True,False
+provider.errors.conflict,البيانات اتغيرت من مكان تاني. حدّث الصفحة وجرّب تاني.,This changed somewhere else. Refresh the page and try again.,True,True,False
+provider.errors.fileType,نوع الملف مش مقبول. ارفع صورة (JPG أو PNG أو WebP) أو PDF.,"That file type isn't accepted. Upload a photo (JPG, PNG or WebP) or a PDF.",True,True,False
+provider.errors.forbidden,مش مسموحلك تعمل ده.,You're not allowed to do that.,True,True,False
+provider.errors.generic,حصلت مشكلة. جرّب تاني.,Something went wrong. Please try again.,True,True,False
+provider.errors.missingDocuments,لسه في مستندات مطلوبة مارفعتهاش.,Some required documents are still missing.,True,True,False
+provider.errors.network,مفيش اتصال بالإنترنت. اتأكد من النت وجرّب تاني.,You're offline. Check your connection and try again.,True,True,False
+provider.errors.notFound,مش لاقيين اللي بتدور عليه.,We couldn't find that.,True,True,False
+provider.errors.pageBody,حصلت مشكلة وإحنا بنجهّزها. جرّب تاني.,Something went wrong while preparing it. Please try again.,True,True,True
+provider.errors.pageTitle,الصفحة دي ماحمّلتش,This page didn't load,True,True,True
+provider.errors.server,السيرفر مش بيرد دلوقتي. جرّب كمان شوية.,The server isn't responding. Try again in a moment.,True,True,False
+provider.errors.session,الجلسة خلصت. ادخل تاني.,Your session ended. Please sign in again.,True,True,False
+provider.errors.tooLarge,الملف أكبر من 5 ميجا.,The file is larger than 5 MB.,True,True,False
+provider.exam.allowedAttempts,المحاولات المستخدمة: {used} من {max},Attempts used: {used} of {max},False,False,True
+provider.exam.answered,تمت الإجابة على {answered} من {total},Answered {answered} of {total},False,False,True
+provider.exam.awaiting,بانتظار النتيجة,Awaiting results,False,False,True
+provider.exam.backToApplication,العودة إلى الطلب,Back to application,False,False,True
+provider.exam.confirmAndStart,تأكيد وبدء الاختبار,Confirm and start,False,False,True
+provider.exam.confirmSubmit,إرسال الاختبار,Submit exam,False,False,True
+provider.exam.duration,{count} دقيقة,{count} minutes,False,False,True
+provider.exam.essayPlaceholder,اكتب إجابتك هنا,Write your answer here,False,False,True
+provider.exam.explanationsTitle,شرح الإجابات,Answer explanations,False,False,True
+provider.exam.failed,لم تجتز الاختبار,Not passed,False,False,True
+provider.exam.false,خطأ,False,False,False,True
+provider.exam.feedbackTitle,الملاحظات,Feedback,False,False,True
+provider.exam.flagQuestion,تحديد للمراجعة,Flag for review,False,False,True
+provider.exam.flaggedQuestion,محدد للمراجعة,Flagged for review,False,False,True
+provider.exam.flaggedWarning,عدد الأسئلة المحددة للمراجعة: {count},{count} flagged questions,False,False,True
+provider.exam.instructions,التعليمات,Instructions,False,False,True
+provider.exam.instructionsConfirmLabel,قرأت التعليمات وفهمتها.,I have read and understood the instructions.,False,False,True
+provider.exam.instructionsTitle,تعليمات الاختبار,Exam instructions,False,False,True
+provider.exam.multiSelectHint,اختر كل الإجابات الصحيحة,Select all that apply,False,False,True
+provider.exam.nextQuestion,السؤال التالي,Next question,False,False,True
+provider.exam.noWindowLimit,لا توجد فترة محددة,No specified time window,False,False,True
+provider.exam.notRunning,هذه المحاولة غير نشطة.,This attempt is not active.,False,False,True
+provider.exam.passed,اجتزت الاختبار,Passed,False,False,True
+provider.exam.passingScore,درجة النجاح: {score}%,Passing score: {score}%,False,False,True
+provider.exam.pointsBadge,{points} درجة,{points} points,False,False,True
+provider.exam.previousQuestion,السؤال السابق,Previous question,False,False,True
+provider.exam.questionNavigator,التنقل بين الأسئلة,Question navigator,False,False,True
+provider.exam.requiredBadge,إلزامي,Required,False,False,True
+provider.exam.saveError,تعذر حفظ التقدم. حاول مرة أخرى.,Could not save progress. Try again.,False,False,True
+provider.exam.saveProgress,حفظ التقدم,Save progress,False,False,True
+provider.exam.saved,تم الحفظ,Saved,False,False,True
+provider.exam.saving,جارٍ الحفظ…,Saving…,False,False,True
+provider.exam.score,الدرجة: {score}%,Score: {score}%,False,False,True
+provider.exam.shortAnswerPlaceholder,أدخل إجابتك,Enter your answer,False,False,True
+provider.exam.submit,إرسال,Submit,False,False,True
+provider.exam.submitBody,أجبت على {answered} من {total} سؤال. راجع إجاباتك قبل الإرسال.,You answered {answered} of {total} questions. Review your answers before submitting.,False,False,True
+provider.exam.submitTitle,هل تريد إرسال الاختبار؟,Submit your exam?,False,False,True
+provider.exam.title,الاختبار الإلكتروني,Online exam,False,False,True
+provider.exam.true,صح,True,False,False,True
+provider.exam.unansweredWarning,عدد الأسئلة دون إجابة: {count},{count} unanswered questions,False,False,True
+provider.exam.unsaved,تغييرات غير محفوظة,Unsaved changes,False,False,True
+provider.exam.viewAll,كل الأسئلة,All questions,False,False,True
+provider.exam.viewSingle,سؤال واحد في كل مرة,One question at a time,False,False,True
+provider.exam.windowLabel,الفترة المتاحة,Availability window,False,False,True
+provider.home.hero.greeting.evening,مساء الخير،,"Good evening,",True,True,False
+provider.home.hero.greeting.hello,أهلاً بيك،,"Welcome,",True,True,False
+provider.home.hero.greeting.morning,صباح الخير،,"Good morning,",True,True,False
+provider.home.hero.notVerified,لسه مش موثّق,Not verified yet,True,True,True
+provider.home.hero.pillsLabel,حالة حسابك,Account status,True,True,True
+provider.home.hero.verified,موثّق,Verified,True,True,True
+provider.home.nextVisit.emptyBody,أول ما تقبل طلب هيظهر هنا.,Requests you accept will show up here.,True,True,True
+provider.home.nextVisit.emptyTitle,مفيش زيارات جاية,No upcoming visits,True,True,True
+provider.home.nextVisit.open,تفاصيل الزيارة,Visit details,True,True,True
+provider.home.nextVisit.title,الزيارة الجاية,Next visit,True,True,True
+provider.home.stats.balance,رصيدك,Balance,True,True,True
+provider.home.stats.completed,زيارات خلصت,Completed visits,True,True,True
+provider.home.stats.label,أرقامك,Your numbers,True,True,True
+provider.home.stats.rating,تقييمك,Rating,True,True,True
+provider.home.stats.ratingCount,"{count, plural, =0 {لسه مفيش تقييمات} one {من تقييم واحد} two {من تقييمين} few {من # تقييمات} other {من # تقييم}}","{count, plural, =0 {No ratings yet} one {From # rating} other {From # ratings}}",True,True,True
+provider.home.stats.services,خدمات ظاهرة,Live services,True,True,True
+provider.inbox.autoRefresh,بيتحدّث لوحده,Updates on its own,True,True,True
+provider.inbox.empty.body,أول ما مريض يطلب خدمة من خدماتك هتلاقيه هنا.,"When a patient books one of your services, you'll see it here.",True,True,True
+provider.inbox.empty.title,مفيش طلبات جديدة دلوقتي,No new requests right now,True,True,True
+provider.inbox.locked.addService,حسابك اتفعّل. ضيف خدمة عشان الطلبات تبدأ توصلك.,You're verified. Add a service so requests can start coming in.,True,True,True
+provider.inbox.locked.addServiceCta,ضيف خدمة,Add a service,True,True,True
+provider.inbox.locked.notApproved,أول ما حسابك يتفعّل ويبقى عندك خدمة ظاهرة، طلبات المرضى هتوصلك هنا.,"Once your account is verified and a service is live, patient requests arrive here.",True,True,True
+provider.inbox.locked.setupCta,كمّل تجهيز حسابك,Continue setup,True,True,True
+provider.inbox.locked.title,الطلبات هتظهر هنا,Requests will show up here,True,True,True
+provider.inbox.seeAll,كل الطلبات ({count}),All requests ({count}),True,True,True
+provider.inbox.title,جديد ليك,New for you,True,True,True
+provider.meta.applications,طلبات الخدمات,Service applications,True,True,False
+provider.meta.assessments,تقييماتك,Your assessments,True,True,False
+provider.meta.availability,المواعيد والمناطق,Hours & areas,True,True,False
+provider.meta.documents,المستندات,Documents,True,True,False
+provider.meta.editService,تعديل الخدمة,Edit service,True,True,False
+provider.meta.home,الرئيسية,Home,True,True,False
+provider.meta.newService,خدمة جديدة,New service,True,True,False
+provider.meta.profile,ملفك وبطاقتك,Profile & badge,True,True,False
+provider.meta.requests,الطلبات,Requests,True,True,False
+provider.meta.services,خدماتك,Your services,True,True,False
+provider.meta.setup,تفعيل الحساب,Activate your account,True,True,False
+provider.meta.visit,تفاصيل الزيارة,Visit details,True,True,False
+provider.meta.visits,الزيارات,Visits,True,True,False
+provider.nav.accountGroup,حسابك,Your account,True,True,True
+provider.nav.collapse,تصغير القائمة,Collapse menu,True,True,True
+provider.nav.expand,فتح القائمة,Expand menu,True,True,True
+provider.nav.items.availability,المواعيد والمناطق,Hours & areas,True,True,False
+provider.nav.items.documents,المستندات,Documents,True,True,False
+provider.nav.items.home,الرئيسية,Home,True,True,False
+provider.nav.items.profile,ملفي,Profile,True,True,False
+provider.nav.items.requests,الطلبات,Requests,True,True,False
+provider.nav.items.services,خدماتك,Services,True,True,False
+provider.nav.items.setup,تفعيل الحساب,Activate account,True,True,False
+provider.nav.items.visits,الزيارات,Visits,True,True,False
+provider.nav.label,التنقل الرئيسي,Main navigation,True,True,True
+provider.nav.newCount,"{count, plural, one {طلب جديد} two {طلبين جداد} few {# طلبات جديدة} other {# طلب جديد}}","{count, plural, one {# new request} other {# new requests}}",True,True,True
+provider.nav.skip,تخطّي للمحتوى,Skip to content,True,True,True
+provider.patient.age,{age} سنة,{age} yrs,True,True,True
+provider.patient.gender.female,ست,Female,True,True,False
+provider.patient.gender.male,راجل,Male,True,True,False
+provider.practical.confirm,تأكيد الحضور,Confirm attendance,False,False,True
+provider.practical.confirmed,تم تأكيد الحضور.,Attendance confirmed.,False,False,True
+provider.practical.criteria,معايير التقييم,Assessment criteria,False,False,True
+provider.practical.examiner,المقيّم,Examiner,False,False,True
+provider.practical.feedbackLabel,الملاحظات,Feedback,False,False,True
+provider.practical.instructionsLabel,التعليمات,Instructions,False,False,True
+provider.practical.locationLabel,المكان,Location,False,False,True
+provider.practical.meeting,انضم إلى الاجتماع,Join meeting,False,False,True
+provider.practical.offline,حضوري,In person,False,False,True
+provider.practical.online,عن بُعد,Online,False,False,True
+provider.practical.onlineSession,جلسة عن بُعد,Online Session,False,False,True
+provider.practical.platformLabel,المنصة,Platform,False,False,True
+provider.practical.preferredPlaceholder,أدخل التواريخ والأوقات المناسبة,Enter suitable dates and times,False,False,True
+provider.practical.preferredTimes,الأوقات المفضلة,Preferred times,False,False,True
+provider.practical.reason,السبب,Reason,False,False,True
+provider.practical.reasonPlaceholder,وضح سبب طلب تغيير الموعد,Explain why you need another appointment,False,False,True
+provider.practical.reschedule,طلب تغيير الموعد,Request rescheduling,False,False,True
+provider.practical.rescheduleBody,وضح سبب احتياجك إلى موعد آخر.,Explain why you need a different appointment.,False,False,True
+provider.practical.rescheduleHistoryTitle,سجل تغيير المواعيد,Rescheduling history,False,False,True
+provider.practical.reschedulePending,طلب تغيير الموعد قيد المراجعة,Rescheduling request pending,False,False,True
+provider.practical.rescheduleSent,تم إرسال طلب تغيير الموعد.,Rescheduling request sent.,False,False,True
+provider.practical.rescheduleTitle,طلب موعد جديد,Request a new appointment,False,False,True
+provider.practical.rescheduledFrom,تم تغيير الموعد من {when},Rescheduled from {when},False,False,True
+provider.practical.result.absent,غائب,Absent,False,False,False
+provider.practical.result.failed,لم يجتز التقييم,Not passed,False,False,False
+provider.practical.result.passed,اجتاز التقييم,Passed,False,False,False
+provider.practical.result.pending,النتيجة قيد الانتظار,Pending result,False,False,False
+provider.practical.score,الدرجة: {score},Score: {score},False,False,True
+provider.practical.sendReschedule,إرسال الطلب,Send request,False,False,True
+provider.practical.skills,المهارات,Skills,False,False,True
+provider.practical.status.absent,غائب,Absent,False,False,False
+provider.practical.status.cancelled,ملغي,Cancelled,False,False,False
+provider.practical.status.completed,مكتمل,Completed,False,False,False
+provider.practical.status.confirmed,مؤكد,Confirmed,False,False,False
+provider.practical.status.rescheduled,تم تغيير الموعد,Rescheduled,False,False,False
+provider.practical.status.scheduled,تم تحديد الموعد,Scheduled,False,False,False
+provider.practical.title,التقييم العملي,Practical assessment,False,False,True
+provider.professions.nurse.hint,حقن، جروح، رعاية مسنين ومتابعة,"Injections, wound care, elderly care and follow-up",True,True,False
+provider.professions.nurse.title,تمريض منزلي,Home nursing,True,True,False
+provider.professions.physio.hint,جلسات تأهيل وعلاج حركي في البيت,Rehab and movement therapy sessions at home,True,True,False
+provider.professions.physio.title,علاج طبيعي,Physiotherapy,True,True,False
+provider.profile.about,عنك,About you,True,True,True
+provider.profile.areas,مناطق الخدمة,Service areas,True,True,True
+provider.profile.badgeHint,اسحب البطاقة وسيبها تتمرجح، أو دوس عليها عشان تقلبها.,"Drag the badge and let it swing, or tap it to flip it over.",True,True,True
+provider.profile.degrees,"{count, plural, =0 {مفيش} one {شهادة واحدة} two {شهادتين} few {# شهادات} other {# شهادة}}","{count, plural, =0 {None} one {# degree} other {# degrees}}",True,True,True
+provider.profile.edit,عدّل,Edit,True,True,True
+provider.profile.education,الشهادات,Degrees,True,True,True
+provider.profile.experience,الخبرة,Experience,True,True,True
+provider.profile.links.availability.body,أيام الشغل والأحياء اللي بتخدم فيها,Your working days and the districts you serve,True,True,False
+provider.profile.links.availability.title,المواعيد والمناطق,Hours & areas,True,True,False
+provider.profile.links.documents.body,جدّد الترخيص أو غيّر أي مستند,Renew your license or replace a document,True,True,False
+provider.profile.links.documents.title,المستندات,Documents,True,True,False
+provider.profile.links.label,إعدادات الحساب,Account settings,True,True,True
+provider.profile.noAreas,لسه مااخترتش مناطق.,No areas selected yet.,True,True,True
+provider.profile.noBio,لسه ماكتبتش نبذة.,No bio yet.,True,True,True
+provider.profile.noSchedule,لسه ماحددتش مواعيد.,No working hours set yet.,True,True,True
+provider.profile.photo.body,تظهر صورتك للمرضى في ملفك وعروضك وحجوزاتك.,"Patients see this photo on your profile, offers and bookings.",False,False,True
+provider.profile.photo.save,حفظ الصورة,Save photo,False,False,True
+provider.profile.photo.title,الصورة الشخصية,Profile photo,False,False,True
+provider.profile.photo.updated,تم تحديث الصورة.,Profile photo updated.,False,False,True
+provider.profile.schedule,مواعيد الشغل,Working hours,True,True,True
+provider.profile.share.copied,اتنسخ الرابط,Link copied,True,True,True
+provider.profile.share.copy,انسخ الرابط,Copy link,True,True,True
+provider.profile.share.copyFailed,ماقدرناش ننسخ الرابط,Couldn't copy the link,True,True,True
+provider.profile.share.notReady,رابط ملفك العام هيشتغل بعد تفعيل حسابك.,Your public profile link works once your account is verified.,True,True,True
+provider.profile.share.open,افتح ملفك العام,Open your public profile,True,True,True
+provider.profile.share.share,شارك,Share,True,True,True
+provider.profile.share.shareText,احجز زيارة منزلية مع {name} على طبيبي جو,Book a home visit with {name} on Tabibi Go,True,True,True
+provider.profile.subtitle,بطاقتك والملف اللي المرضى بيشوفوه.,Your badge and the profile patients see.,True,True,True
+provider.profile.title,<accent>بطاقتك</accent> وملفك,Your <accent>badge</accent> & profile,True,True,True
+provider.profile.years,"{count, plural, =0 {أقل من سنة} one {سنة} two {سنتين} few {# سنين} other {# سنة}}","{count, plural, =0 {Under a year} one {# year} other {# years}}",True,True,True
+provider.profileForm.bio,نبذة عنك,About you,True,True,True
+provider.profileForm.bioHint,اكتب خبرتك والحالات اللي بتتعامل معاها، بأسلوب بسيط.,"Your experience and the cases you handle, in plain words.",True,True,True
+provider.profileForm.education.add,ضيف شهادة,Add a degree,True,True,True
+provider.profileForm.education.degree,الشهادة,Degree,True,True,True
+provider.profileForm.education.institution,الجهة,Institution,True,True,True
+provider.profileForm.education.legend,الشهادات والكورسات,Degrees and courses,True,True,True
+provider.profileForm.education.optional,اختياري,optional,True,True,True
+provider.profileForm.education.remove,شيل الشهادة رقم {index},Remove degree {index},True,True,True
+provider.profileForm.education.year,السنة,Year,True,True,True
+provider.profileForm.fullName,الاسم بالكامل,Full name,True,True,True
+provider.profileForm.fullNameHint,زي ما هو في البطاقة، وده اللي هيظهر للمرضى.,As on your ID. This is what patients see.,True,True,True
+provider.profileForm.photo.add,ضيف صورتك,Add your photo,True,True,True
+provider.profileForm.photo.cancelSelection,إلغاء الاختيار,Cancel selection,False,False,True
+provider.profileForm.photo.change,غيّر الصورة,Change photo,True,True,True
+provider.profileForm.photo.failed,اتحفظت بياناتك، بس الصورة ماترفعتش. جرّب تاني.,"Your details were saved, but the photo didn't upload. Try again.",True,True,False
+provider.profileForm.photo.hint,صورة واضحة لوشك وخلفية فاتحة. هتظهر على بطاقتك.,A clear photo of your face on a light background. It appears on your badge.,True,True,True
+provider.profileForm.photo.pending,الصورة هتترفع لما تحفظ.,The photo uploads when you save.,True,True,True
+provider.profileForm.photo.unavailable,اتحفظت بياناتك، بس رفع الصور لسه مش شغال.,"Your details were saved, but photo upload isn't available yet.",True,True,False
+provider.profileForm.profession,مهنتك,Profession,True,True,True
+provider.profileForm.professionHint,تغيير المهنة بيغيّر المستندات المطلوبة.,Changing your profession changes the required documents.,True,True,True
+provider.profileForm.saved,اتحفظت بياناتك,Your details were saved,True,True,True
+provider.profileForm.years,سنين الخبرة,Years of experience,True,True,True
+provider.public.areasCount,"{count, plural, one {منطقة واحدة} two {منطقتين} few {# مناطق} other {# منطقة}}","{count, plural, one {# area} other {# areas}}",True,True,True
+provider.public.areasTitle,بيخدم في,Serves,True,True,True
+provider.public.book,احجز زيارة,Book a visit,True,True,True
+provider.public.egypt,مصر,Egypt,True,True,False
+provider.public.metaDescription,احجز {profession} في البيت مع {name} في {areas}. مقدم خدمة موثّق على طبيبي جو.,Book a home {profession} visit with {name} in {areas}. A verified provider on Tabibi Go.,True,True,False
+provider.public.metaTitle,{name} — {profession},{name} — {profession},True,True,False
+provider.public.noRating,لسه مفيش تقييمات,No ratings yet,True,True,True
+provider.public.rating,"{value} من {count, plural, one {تقييم واحد} two {تقييمين} few {# تقييمات} other {# تقييم}}","{value} from {count, plural, one {# rating} other {# ratings}}",True,True,True
+provider.public.servicesTitle,الخدمات,Services,True,True,True
+provider.public.siteName,طبيبي جو,Tabibi Go,True,True,False
+provider.public.trust,كل مقدمي الخدمة على طبيبي جو بيتراجعوا قبل ما يظهروا: البطاقة، ترخيص مزاولة المهنة، وكارنيه النقابة. تقييمات المرضى بتظهر بعد زيارات حقيقية بس.,"Every provider on Tabibi Go is reviewed before appearing: national ID, practice license and syndicate card. Patient ratings come from real visits only.",True,True,True
+provider.public.verified,مقدم خدمة موثّق,Verified provider,True,True,True
+provider.public.years,"{count, plural, =0 {أقل من سنة خبرة} one {سنة خبرة} two {سنتين خبرة} few {# سنين خبرة} other {# سنة خبرة}}","{count, plural, =0 {Under a year of experience} one {# year of experience} other {# years of experience}}",True,True,True
+provider.requestStatus.accepted,اتقبل,Accepted,True,True,False
+provider.requestStatus.arrived,وصل,Arrived,True,True,False
+provider.requestStatus.cancelled,اتلغى,Cancelled,True,True,False
+provider.requestStatus.completed,خلص,Completed,True,True,False
+provider.requestStatus.confirmed,اتأكد,Confirmed,True,True,False
+provider.requestStatus.expired,انتهى وقته,Expired,True,True,False
+provider.requestStatus.in_progress,شغّال دلوقتي,In progress,True,True,False
+provider.requestStatus.pending,مستني ردك,Waiting for you,True,True,False
+provider.requestStatus.pending_provider,بانتظار مقدم الخدمة,Waiting for provider,True,True,False
+provider.requestStatus.provider_on_the_way,في الطريق,On the way,True,True,False
+provider.requestStatus.provider_rejected,مرفوض,Declined,True,True,False
+provider.requestStatus.rejected,اعتذرت عنه,Declined,True,True,False
+provider.requestStatus.upcoming,قادم,Upcoming,True,True,False
+provider.requests.accept,اقبل,Accept,True,True,True
+provider.requests.acceptedToast,قبلت الطلب. هتلاقيه في الزيارات.,Request accepted. You'll find it in Visits.,True,True,True
+provider.requests.decline.confirm,اعتذر عن الطلب,Decline request,True,True,True
+provider.requests.decline.legend,سبب الاعتذار,Reason for declining,True,True,True
+provider.requests.decline.noteLabel,اكتب السبب,Write the reason,True,True,True
+provider.requests.decline.notePlaceholder,اكتب السبب باختصار,Write a short reason,True,True,True
+provider.requests.decline.reasons.busy,مش فاضي في الميعاد ده,I'm not free at that time,True,True,False
+provider.requests.decline.reasons.far,المكان بعيد عني,The place is too far for me,True,True,False
+provider.requests.decline.reasons.notSuitable,الحالة محتاجة تخصص تاني,The case needs another specialty,True,True,False
+provider.requests.decline.reasons.other,سبب تاني,Another reason,True,True,False
+provider.requests.decline.subtitle,قولنا السبب عشان نوصّل الطلب لحد تاني بسرعة.,"Tell us why, so we can pass it to someone else quickly.",True,True,True
+provider.requests.decline.title,تعتذر عن الطلب؟,Decline this request?,True,True,True
+provider.requests.declineAction,اعتذر,Decline,True,True,True
+provider.requests.declinedToast,اعتذرت عن الطلب.,Request declined.,True,True,True
+provider.requests.empty.body,أول ما مريض يطلب خدمة من خدماتك هتلاقيه هنا.,"When a patient books one of your services, you'll see it here.",True,True,True
+provider.requests.empty.title,مفيش طلبات جديدة,No new requests,True,True,True
+provider.requests.emptyClosed.body,الطلبات اللي اعتذرت عنها أو اتلغت هتظهر هنا.,Requests you declined or that were cancelled appear here.,True,True,True
+provider.requests.emptyClosed.title,مفيش طلبات قديمة,No past requests,True,True,True
+provider.requests.locked.body,أول ما حسابك يتفعّل ويبقى عندك خدمة ظاهرة، الطلبات هتبدأ توصلك.,"Once your account is verified and a service is live, requests start arriving.",True,True,True
+provider.requests.locked.cta,كمّل تجهيز حسابك,Continue setup,True,True,True
+provider.requests.locked.title,الطلبات لسه مقفولة,Requests are locked for now,True,True,True
+provider.requests.notes,ملاحظات المريض,Patient notes,True,True,True
+provider.requests.reason,السبب: {reason},Reason: {reason},True,True,True
+provider.requests.subtitle,طلبات المرضى اللي مستنية ردك. كل ما ترد أسرع، تقييمك يبقى أحسن.,Patient requests waiting for your answer. Answering fast helps your rating.,True,True,True
+provider.requests.tabs.closed,اللي فاتت,Past,True,True,True
+provider.requests.tabs.new,جديدة,New,True,True,True
+provider.requests.tabsLabel,نوع الطلبات,Request type,True,True,True
+provider.requests.title,<accent>الطلبات</accent>,<accent>Requests</accent>,True,True,True
+provider.scheduleForm.copyToAll,نفس المواعيد لكل الأيام,Same hours every day,True,True,True
+provider.scheduleForm.days.friday,الجمعة,Friday,True,True,False
+provider.scheduleForm.days.monday,الاتنين,Monday,True,True,False
+provider.scheduleForm.days.saturday,السبت,Saturday,True,True,False
+provider.scheduleForm.days.sunday,الحد,Sunday,True,True,False
+provider.scheduleForm.days.thursday,الخميس,Thursday,True,True,False
+provider.scheduleForm.days.tuesday,التلات,Tuesday,True,True,False
+provider.scheduleForm.days.wednesday,الأربع,Wednesday,True,True,False
+provider.scheduleForm.from,من (يوم {day}),From ({day}),True,True,True
+provider.scheduleForm.hint,المواعيد بتوقيت القاهرة.,Times are in Cairo time.,True,True,True
+provider.scheduleForm.off,إجازة,Day off,True,True,True
+provider.scheduleForm.saved,اتحفظت مواعيدك,Hours saved,True,True,True
+provider.scheduleForm.to,لحد (يوم {day}),To ({day}),True,True,True
+provider.serviceForm.addAreas,ضيف مناطق,Add areas,True,True,True
+provider.serviceForm.areas,المناطق,Areas,True,True,True
+provider.serviceForm.category,القسم,Category,True,True,True
+provider.serviceForm.categoryPlaceholder,اختار القسم,Choose a category,True,True,True
+provider.serviceForm.currency,ج.م,EGP,True,True,True
+provider.serviceForm.description,الوصف,Description,True,True,True
+provider.serviceForm.descriptionHint,إيه اللي بتعمله في الجلسة، ولمين مناسبة، ولو في حاجة المريض يجهّزها.,"What you do in the session, who it suits, and anything the patient should prepare.",True,True,True
+provider.serviceForm.duration,مدة الجلسة,Session length,True,True,True
+provider.serviceForm.minutes,"{count, plural, one {دقيقة} two {دقيقتين} few {# دقايق} other {# دقيقة}}","{count, plural, one {# min} other {# min}}",True,True,True
+provider.serviceForm.noAreas,لسه ماحددتش مناطق خدمة لحسابك.,You haven't set service areas for your account yet.,True,True,True
+provider.serviceForm.price,السعر,Price,True,True,True
+provider.serviceForm.priceHint,من {min} لـ {max} جنيه للجلسة.,From {min} to {max} EGP per session.,True,True,True
+provider.serviceForm.publish,اعرضها للمرضى بعد الموافقة,Show to patients once approved,True,True,True
+provider.serviceForm.publishHint,لو قفلتها، هتتحفظ كمسودة.,"If off, it's saved as a draft.",True,True,True
+provider.serviceForm.title,اسم الخدمة,Service name,True,True,True
+provider.serviceForm.titleHint,مثلاً: جلسة علاج طبيعي لخشونة الركبة,e.g. Physiotherapy session for knee osteoarthritis,True,True,True
+provider.services.archive,أرشف الخدمة,Archive service,True,True,True
+provider.services.archivedToast,الخدمة اتأرشفت,Service archived,True,True,True
+provider.services.back,خدماتك,Your services,True,True,True
+provider.services.create,ضيف الخدمة,Add service,True,True,True
+provider.services.createdToast,الخدمة اتضافت وهتتراجع,Service added and sent for review,True,True,True
+provider.services.edit,عدّل,Edit,True,True,True
+provider.services.editTitle,تعديل <accent>الخدمة</accent>,Edit <accent>service</accent>,True,True,True
+provider.services.empty.body,ضيف أول خدمة بسعرها ومدتها، والطلبات هتبدأ توصلك بعد الموافقة عليها.,Add your first service with its price and length. Requests start once it's approved.,True,True,True
+provider.services.empty.title,لسه مفيش خدمات,No services yet,True,True,True
+provider.services.hiddenToast,الخدمة مستخبية دلوقتي,The service is hidden now,True,True,True
+provider.services.hide,اخفيها,Hide,True,True,True
+provider.services.locked.body,هتقدر تضيف خدماتك وأسعارك أول ما حسابك يتفعّل.,You can add your services and prices once your account is verified.,True,True,True
+provider.services.locked.cta,كمّل تجهيز حسابك,Continue setup,True,True,True
+provider.services.locked.title,الخدمات بعد التفعيل,Services come after verification,True,True,True
+provider.services.minutes,"{count, plural, one {دقيقة} two {دقيقتين} few {# دقايق} other {# دقيقة}}","{count, plural, one {# min} other {# min}}",True,True,True
+provider.services.new,خدمة جديدة,New service,True,True,True
+provider.services.newSubtitle,اكتبها بوضوح: المريض بيختار من الاسم والوصف والسعر.,"Write it clearly: patients choose by the name, description and price.",True,True,True
+provider.services.newTitle,خدمة <accent>جديدة</accent>,New <accent>service</accent>,True,True,True
+provider.services.notFound,الخدمة دي مش موجودة.,This service doesn't exist.,True,True,True
+provider.services.publish,اعرضها,Show,True,True,True
+provider.services.publishedToast,الخدمة هتظهر للمرضى بعد الموافقة عليها,The service will show to patients once it's approved,True,True,True
+provider.services.reReview,أي تعديل في الاسم أو الوصف أو المدة أو المناطق بيرجّع الخدمة للمراجعة. تعديل السعر بس مش بيحتاج مراجعة.,"Editing the name, description, length or areas sends the service back to review. Changing only the price doesn't.",True,True,True
+provider.services.reason,ملاحظة المراجعة: {reason},Review note: {reason},True,True,True
+provider.services.reviewNote,كل خدمة جديدة بتتراجع قبل ما تظهر للمرضى. عادةً خلال يوم.,"Every new service is reviewed before patients can see it, usually within a day.",True,True,True
+provider.services.saveChanges,احفظ التعديلات,Save changes,True,True,True
+provider.services.state.archived,متأرشفة,Archived,True,True,False
+provider.services.state.draft,مسودة,Draft,True,True,False
+provider.services.state.hidden,مستخبية,Hidden,True,True,False
+provider.services.state.inReview,بتتراجع,In review,True,True,False
+provider.services.state.live,ظاهرة للمرضى,Live for patients,True,True,False
+provider.services.state.rejected,اترفضت,Rejected,True,True,False
+provider.services.state.suspended,موقوفة,Suspended,True,True,False
+provider.services.subtitle,الخدمات اللي المرضى يقدروا يطلبوها منك، بسعرك ومدتك.,"What patients can book from you, at your price and length.",True,True,True
+provider.services.title,<accent>خدماتك</accent>,Your <accent>services</accent>,True,True,True
+provider.services.updatedToast,اتحفظت التعديلات,Changes saved,True,True,True
+provider.setup.backToOverview,خطوات التفعيل,Activation steps,True,True,True
+provider.setup.needProfile,كمّل بياناتك المهنية الأول، وبعدها تقدر تكمّل الخطوة دي.,"Fill in your professional details first, then come back to this step.",True,True,True
+provider.setup.needProfileCta,روح لبياناتك,Go to your details,True,True,True
+provider.setup.overview.note,المراجعة عادةً بتاخد يومين شغل بعد ما تبعت الطلب.,Reviews usually take two working days after you send the application.,True,True,True
+provider.setup.overview.percent,جاهز {percent}%,{percent}% ready,True,True,True
+provider.setup.overview.subtitle,خمس خطوات، وبعد مراجعة فريقنا تبدأ تستقبل طلبات في البيوت.,"Five steps. After our team's review, you start getting home-visit requests.",True,True,True
+provider.setup.overview.title,<accent>فعّل</accent> حسابك,<accent>Activate</accent> your account,True,True,True
+provider.setup.stepOf,خطوة {current} من {total},Step {current} of {total},True,True,True
+provider.setup.steps.areas.description,المحافظة والأحياء اللي بتخدم فيها,Governorate and the districts you serve,True,True,False
+provider.setup.steps.areas.heading,هتروح <accent>فين</accent>؟,Where do you <accent>go</accent>?,True,True,False
+provider.setup.steps.areas.short,المناطق,Areas,True,True,False
+provider.setup.steps.areas.subtitle,اختار المناطق اللي تقدر توصلها بسهولة.,Pick the areas you can reach easily.,True,True,False
+provider.setup.steps.areas.title,مناطق الخدمة,Service areas,True,True,False
+provider.setup.steps.documents.description,البطاقة والترخيص وكارنيه النقابة,"ID, license and syndicate card",True,True,False
+provider.setup.steps.documents.heading,ارفع <accent>مستنداتك</accent>,Upload your <accent>documents</accent>,True,True,False
+provider.setup.steps.documents.short,المستندات,Documents,True,True,False
+provider.setup.steps.documents.subtitle,بنراجعها عشان نحمي المرضى ونحميك. مستنداتك مش بتظهر لحد غير فريق المراجعة.,We review them to protect patients and you. Only the review team can see them.,True,True,False
+provider.setup.steps.documents.title,المستندات,Documents,True,True,False
+provider.setup.steps.profile.description,اسمك، مهنتك، خبرتك وصورتك,"Name, profession, experience and photo",True,True,False
+provider.setup.steps.profile.heading,<accent>عرّفنا</accent> بنفسك,Tell us about <accent>yourself</accent>,True,True,False
+provider.setup.steps.profile.short,البيانات,Details,True,True,False
+provider.setup.steps.profile.subtitle,اللي هتكتبه هنا هو اللي المرضى هيشوفوه في ملفك.,What you write here is what patients see on your profile.,True,True,False
+provider.setup.steps.profile.title,بياناتك المهنية,Professional details,True,True,False
+provider.setup.steps.schedule.description,الأيام والساعات اللي بتشتغل فيها,The days and hours you work,True,True,False
+provider.setup.steps.schedule.heading,<accent>مواعيدك</accent> في الأسبوع,Your <accent>week</accent>,True,True,False
+provider.setup.steps.schedule.short,المواعيد,Hours,True,True,False
+provider.setup.steps.schedule.subtitle,المرضى هيقدروا يحجزوا في الأوقات دي بس.,Patients can only book you at these times.,True,True,False
+provider.setup.steps.schedule.title,مواعيد الشغل,Working hours,True,True,False
+provider.setup.steps.status.action,محتاجة تعديل,Needs a fix,True,True,False
+provider.setup.steps.status.done,تمام,Done,True,True,True
+provider.setup.steps.status.partial,ناقصة,Incomplete,True,True,False
+provider.setup.steps.status.todo,ابدأ,Start,True,True,False
+provider.setup.steps.submit.description,رقم الترخيص وإرسال الطلب,License number and sending the application,True,True,False
+provider.setup.steps.submit.heading,ابعت <accent>طلبك</accent>,Send your <accent>application</accent>,True,True,False
+provider.setup.steps.submit.short,المراجعة,Review,True,True,False
+provider.setup.steps.submit.subtitle,آخر خطوة: بيانات الترخيص، وبعدها فريقنا يراجع كل حاجة.,"Last step: your license details, then our team reviews everything.",True,True,False
+provider.setup.steps.submit.title,المراجعة,Review,True,True,False
+provider.submitForm.checklist,قبل ما تبعت,Before you send,True,True,True
+provider.submitForm.confirm,أقر إن كل البيانات والمستندات اللي قدمتها صحيحة وتخصني، وإني موافق على شروط مقدمي الخدمة.,"I confirm that all details and documents I provided are correct and mine, and I accept the provider terms.",True,True,True
+provider.submitForm.finish,كمّلها,Finish it,True,True,True
+provider.submitForm.incomplete,كمّل الخطوات اللي فوق الأول، وبعدها تقدر تبعت الطلب.,"Finish the steps above first, then you can send the application.",True,True,True
+provider.submitForm.licenseExpiry,تاريخ انتهاء الترخيص,License expiry date,True,True,True
+provider.submitForm.licenseHint,زي ما هو مكتوب في الترخيص.,Exactly as written on the license.,True,True,True
+provider.submitForm.licenseNumber,رقم ترخيص مزاولة المهنة,Practice license number,True,True,True
+provider.submitForm.licensePrivacy,رقم الترخيص بيشوفه فريق المراجعة بس. بطاقتك بتعرض آخر 4 أرقام ليك إنت بس.,"Only the review team sees your license number. Your badge shows the last 4 characters, to you only.",True,True,True
+provider.submitForm.sent,طلبك اتبعت للمراجعة,Your application was sent for review,True,True,True
+provider.submitForm.submit,ابعت للمراجعة,Send for review,True,True,True
+provider.validation.areasRequired,اختار منطقة واحدة على الأقل,Choose at least one area,True,True,True
+provider.validation.bioMax,النبذة أطول من 600 حرف,Keep it under 600 characters,True,True,False
+provider.validation.bioMin,اكتب نبذة من 30 حرف على الأقل,Write at least 30 characters,True,True,False
+provider.validation.confirmRequired,لازم توافق على الإقرار ده,Please confirm this statement,True,True,False
+provider.validation.descriptionMin,اكتب وصف من 20 حرف على الأقل,Write at least 20 characters,True,True,False
+provider.validation.duration,اختار مدة الجلسة,Choose a session length,True,True,False
+provider.validation.expiryPast,الترخيص ده منتهي. لازم يكون التاريخ في المستقبل,This license has expired. The date must be in the future,True,True,False
+provider.validation.expiryRequired,اختار تاريخ انتهاء الترخيص,Choose the license expiry date,True,True,False
+provider.validation.licenseFormat,رقم الترخيص فيه رموز مش مقبولة,The license number has characters we can't accept,True,True,False
+provider.validation.licenseRequired,اكتب رقم الترخيص,Enter your license number,True,True,False
+provider.validation.nameMinWords,اكتب اسمك الأول واسم العيلة على الأقل,Enter at least your first and last name,True,True,False
+provider.validation.price,"اكتب سعر من 50 لـ 20,000 جنيه","Enter a price from 50 to 20,000 EGP",True,True,False
+provider.validation.professionRequired,اختار مهنتك,Choose your profession,True,True,False
+provider.validation.required,الخانة دي مطلوبة,This field is required,True,True,False
+provider.validation.scheduleOrder,ميعاد الانتهاء لازم يكون بعد ميعاد البداية,The end time must be after the start time,True,True,True
+provider.validation.scheduleRequired,شغّل يوم واحد على الأقل,Turn on at least one day,True,True,True
+provider.validation.server,راجع القيمة دي,Check this value,True,True,False
+provider.validation.titleMin,اكتب اسم للخدمة من 4 حروف على الأقل,Use at least 4 characters,True,True,False
+provider.validation.tooLong,النص ده طويل زيادة,This is too long,True,True,False
+provider.validation.year,اكتب سنة صحيحة، زي 2015,"Enter a valid year, like 2015",True,True,False
+provider.validation.years,اكتب عدد سنين من 0 لـ 60,Enter a number from 0 to 60,True,True,False
+provider.visits.arrive,وصلت إلى المريض,I have arrived,True,True,True
+provider.visits.arrivedToast,تم تأكيد الوصول,Arrival confirmed,True,True,False
+provider.visits.back,الزيارات,Visits,True,True,True
+provider.visits.cancel,إلغاء الزيارة,Cancel visit,True,True,True
+provider.visits.cancelSheet.confirm,ألغي الزيارة,Cancel visit,True,True,True
+provider.visits.cancelSheet.legend,سبب الإلغاء,Reason for cancelling,True,True,True
+provider.visits.cancelSheet.noteLabel,اكتب السبب,Write the reason,True,True,True
+provider.visits.cancelSheet.notePlaceholder,اكتب السبب باختصار,Write a short reason,True,True,True
+provider.visits.cancelSheet.reasons.busy,جالي ظرف ومش هقدر أروح,Something came up and I can't go,True,True,False
+provider.visits.cancelSheet.reasons.far,مش هقدر أوصل المكان,I can't reach the place,True,True,False
+provider.visits.cancelSheet.reasons.notSuitable,الحالة محتاجة تخصص تاني,The case needs another specialty,True,True,False
+provider.visits.cancelSheet.reasons.other,سبب تاني,Another reason,True,True,False
+provider.visits.cancelSheet.subtitle,أخبرنا بسبب إلغاء هذه الزيارة.,Tell us why you need to cancel this visit.,True,True,True
+provider.visits.cancelSheet.title,تلغي الزيارة؟,Cancel this visit?,True,True,True
+provider.visits.cancelledToast,الزيارة اتلغت,Visit cancelled,True,True,False
+provider.visits.complete,خلّصت الزيارة,Finish visit,True,True,True
+provider.visits.completedToast,الزيارة خلصت. شكراً ليك!,Visit finished. Thank you!,True,True,False
+provider.visits.detailTitle,تفاصيل الزيارة,Visit details,True,True,True
+provider.visits.empty.past.body,الزيارات اللي خلصت هتتسجل هنا.,Finished visits are kept here.,True,True,False
+provider.visits.empty.past.title,مفيش زيارات قديمة,No past visits,True,True,False
+provider.visits.empty.today.body,زيارات النهارده هتظهر هنا.,Today's visits will show up here.,True,True,False
+provider.visits.empty.today.title,مفيش زيارات النهارده,No visits today,True,True,False
+provider.visits.empty.upcoming.body,أول ما تقبل طلب هيظهر هنا.,Requests you accept will show up here.,True,True,False
+provider.visits.empty.upcoming.title,مفيش زيارات جاية,No upcoming visits,True,True,False
+provider.visits.location,العنوان,Address,True,True,True
+provider.visits.locked.body,أول ما حسابك يتفعّل وتقبل طلبات، زياراتك هتظهر هنا.,"Once you're verified and accept requests, your visits appear here.",True,True,True
+provider.visits.locked.cta,كمّل تجهيز حسابك,Continue setup,True,True,True
+provider.visits.locked.title,الزيارات لسه مقفولة,Visits are locked for now,True,True,True
+provider.visits.noAddress,العنوان هيظهر بعد تأكيد الزيارة.,The address appears once the visit is confirmed.,True,True,True
+provider.visits.notFound,الزيارة دي مش موجودة أو مش بتاعتك.,This visit doesn't exist or isn't yours.,True,True,True
+provider.visits.notes,ملاحظات المريض,Patient notes,True,True,True
+provider.visits.openMaps,افتح في الخرايط,Open in Maps,True,True,True
+provider.visits.patient,المريض,Patient,True,True,True
+provider.visits.phoneHidden,رقم المريض بيظهر قبل ميعاد الزيارة.,The patient's number appears before the visit.,True,True,True
+provider.visits.start,ابدأ الزيارة,Start visit,True,True,True
+provider.visits.startedToast,الزيارة بدأت,Visit started,True,True,False
+provider.visits.steps.accepted,اتقبلت,Accepted,True,True,False
+provider.visits.steps.arrived,وصل,Arrived,True,True,False
+provider.visits.steps.completed,خلصت,Finished,True,True,False
+provider.visits.steps.confirmed,اتأكدت,Confirmed,True,True,False
+provider.visits.steps.in_progress,بدأت,Started,True,True,False
+provider.visits.steps.label,مراحل الزيارة,Visit stages,True,True,True
+provider.visits.steps.provider_on_the_way,في الطريق,On the way,True,True,False
+provider.visits.subtitle,الطلبات اللي قبلتها، بتوقيت القاهرة.,"Requests you accepted, in Cairo time.",True,True,True
+provider.visits.tabs.past,اللي فاتت,Past,True,True,False
+provider.visits.tabs.today,النهارده,Today,True,True,False
+provider.visits.tabs.upcoming,الجاية,Upcoming,True,True,False
+provider.visits.tabsLabel,وقت الزيارات,Visit time,True,True,True
+provider.visits.title,<accent>زياراتك</accent>,Your <accent>visits</accent>,True,True,True
+provider.visits.travel,أنا في الطريق,On my way,True,True,True
+provider.visits.travelToast,تم تحديث حالة الزيارة,Travel status updated,True,True,False
+provider.when.on,{date}، {time},"{date}, {time}",True,True,True
+provider.when.today,النهارده، {time},"Today, {time}",True,True,True
+provider.when.tomorrow,بكرة، {time},"Tomorrow, {time}",True,True,True
+provider.when.yesterday,امبارح، {time},"Yesterday, {time}",True,True,True
+public.about.body,بنوصل المرضى بممرضين وأخصائيين علاج طبيعي متتحققين لزيارات في البيت. كل مقدم بيعدّي على هوية ورخصة ومراجعة مهنية قبل ما يظهر هنا.,"We connect patients with verified nurses and physiotherapists for visits at home. Every provider completes identity, license and professional checks before they appear here.",True,True,True
+public.about.title,عن طبيبي جو,About Tabibi Go,True,True,True
+public.contact.body,لو محتاج مساعدة على الحساب، ابعت لنا. بنرد بالعربي أو بالإنجليزي.,"For account help, write to us. We reply in Arabic or English.",True,True,True
+public.contact.emailLabel,الإيميل,Email,True,True,True
+public.contact.title,تواصل,Contact,True,True,True
+public.faq.q1.a,أيوه. الهوية والرخصة المهنية وفريق المراجعة ورا كل ملف عام.,"Yes. Identity documents, professional licenses and our review team sit behind every public profile.",True,True,False
+public.faq.q1.q,المقدّمين متحقَّقين؟,Are providers verified?,True,True,False
+public.faq.q2.a,بنخدم البيوت في مصر. كل مقدم بيحدد المحافظات والمناطق اللي بيغطيها.,We serve homes across Egypt. Each provider lists the governorates and districts they cover.,True,True,False
+public.faq.q2.q,بتشتغلوا فين؟,Where do you operate?,True,True,False
+public.faq.q3.a,الأسعار بالجنيه المصري على الخدمة. تفاصيل الدفع بتتأكد مع الحجز.,Prices are shown in Egyptian pounds on the service. Payment details are confirmed with the booking.,True,True,False
+public.faq.q3.q,الدفع إزاي؟,How do I pay?,True,True,False
+public.faq.q4.a,أيوه. غيّر اللغة من فوق في أي وقت. حسابك وحجوزاتك زي ما هي.,Yes. Switch language any time from the header. Your session and bookings stay as they are.,True,True,False
+public.faq.q4.q,أقدر أستخدم عربي أو إنجليزي؟,Can I use the app in English or Arabic?,True,True,False
+public.faq.title,أسئلة,Questions,True,True,True
+public.footer.privacy,الخصوصية,Privacy,True,True,True
+public.footer.rights,© {year} طبيبي جو,© {year} Tabibi Go,True,True,True
+public.footer.tagline,رعاية طبية في البيت.,Medical care at home.,True,True,True
+public.footer.terms,الشروط,Terms,True,True,True
+public.hero.body,علاج طبيعي وتمريض وكشف منزلي في مصر — مع مقدّمين مرخّصين تقدر تطمن لهم.,"Physiotherapy, nursing and home check-ups across Egypt — booked with licensed providers you can trust.",True,True,True
+public.hero.eyebrow,رعاية طبية في البيت,Medical care at home,True,True,True
+public.hero.primary,احجز رعاية,Book care,True,True,True
+public.hero.secondary,أنا مقدم خدمة,I'm a provider,True,True,True
+public.hero.title,العناية <accent>تجيلك</accent> البيت,Care that <accent>comes to you</accent>,True,True,True
+public.how.step1.body,اعمل حساب وحدد نوع الرعاية والمنطقة والوقت المناسب.,"Create an account and describe the care, area and preferred time.",True,True,False
+public.how.step1.title,قول لنا محتاج إيه,Tell us what you need,True,True,False
+public.how.step2.body,شوف الرخصة والتقييم والسعر بوضوح قبل ما تؤكد.,"See licensed professionals, reviews and a clear price before you confirm.",True,True,False
+public.how.step2.title,اختار مقدم الخدمة,Choose a provider,True,True,False
+public.how.step3.body,المقدم بيوصل في الموعد. وتقدر تتابع الزيارة من حسابك.,The provider arrives at the agreed time. You can follow the visit in your account.,True,True,False
+public.how.step3.title,الرعاية عند بابك,Care at your door,True,True,False
+public.how.title,إزاي بنشتغل,How it works,True,True,True
+public.nav.closeMenu,قفل القائمة,Close menu,True,True,True
+public.nav.contact,تواصل,Contact,True,True,False
+public.nav.faq,أسئلة,FAQ,True,True,False
+public.nav.home,الرئيسية,Home,True,True,True
+public.nav.how,إزاي بنشتغل,How it works,True,True,False
+public.nav.join,اعمل حساب,Create account,True,True,True
+public.nav.joinProvider,انضم كمقدم خدمة,Join as a provider,True,True,True
+public.nav.openMenu,فتح القائمة,Open menu,True,True,True
+public.nav.services,الخدمات,Services,True,True,False
+public.nav.signIn,ادخل,Sign in,True,True,True
+public.services.checkup.body,زيارات بمواعيد عشان أنت أو أهلك تاخدوا رعاية من غير مشوار العيادة.,Scheduled visits so you or your family get care without the trip to a clinic.,True,True,False
+public.services.checkup.title,كشف منزلي,Home check-ups,True,True,False
+public.services.nursing.body,جروح وحقن ومتابعة العلامات الحيوية وزيارات متابعة مع ممرضين مرخّصين.,"Wound care, injections, vitals and follow-up visits with licensed nurses.",True,True,False
+public.services.nursing.title,تمريض منزلي,Home nursing,True,True,False
+public.services.physio.body,جلسات تعافي في البيت بعد إصابة أو عملية أو ألم مزمن.,"Recovery sessions at home after injury, surgery or chronic pain.",True,True,False
+public.services.physio.title,علاج طبيعي,Physiotherapy,True,True,False
+public.services.title,خدماتنا,Our services,True,True,True

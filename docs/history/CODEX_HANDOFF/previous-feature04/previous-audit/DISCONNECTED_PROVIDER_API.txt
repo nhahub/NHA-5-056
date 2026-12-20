@@ -1,0 +1,61 @@
+[original] Missing providerApi methods (19):
+applyForService: useServiceCatalog.js
+approvedServices: useServiceCatalog.js
+availableService: useServiceCatalog.js
+availableServices: useServiceCatalog.js
+catalogCategories: useServiceCatalog.js
+confirmPractical: useOnlineExams.js
+examAttempt: useOnlineExams.js
+myOnlineExams: useOnlineExams.js
+myPracticalAssessments: useServiceCatalog.js
+myServiceApplications: useServiceCatalog.js
+onlineExamForApplication: useOnlineExams.js
+replaceApplicationDocument: useServiceCatalog.js
+reschedulePractical: useOnlineExams.js
+respondServiceInfo: useServiceCatalog.js
+saveExamAnswers: useOnlineExams.js
+serviceApplication: useServiceCatalog.js
+startExam: useOnlineExams.js
+submitExam: useOnlineExams.js
+uploadServiceDocument: useServiceCatalog.js
+Missing providerKeys factories (9):
+approvedServices: useServiceCatalog.js
+availableService: useServiceCatalog.js
+availableServices: useServiceCatalog.js
+catalogCategories: useServiceCatalog.js
+examAttempt: useOnlineExams.js
+myOnlineExams: useOnlineExams.js
+onlineExam: useOnlineExams.js
+serviceApplication: useServiceCatalog.js
+serviceApplications: useServiceCatalog.js
+
+[delivered] Missing providerApi methods (19):
+applyForService: useServiceCatalog.js
+approvedServices: useServiceCatalog.js
+availableService: useServiceCatalog.js
+availableServices: useServiceCatalog.js
+catalogCategories: useServiceCatalog.js
+confirmPractical: useOnlineExams.js
+examAttempt: useOnlineExams.js
+myOnlineExams: useOnlineExams.js
+myPracticalAssessments: useServiceCatalog.js
+myServiceApplications: useServiceCatalog.js
+onlineExamForApplication: useOnlineExams.js
+replaceApplicationDocument: useServiceCatalog.js
+reschedulePractical: useOnlineExams.js
+respondServiceInfo: useServiceCatalog.js
+saveExamAnswers: useOnlineExams.js
+serviceApplication: useServiceCatalog.js
+startExam: useOnlineExams.js
+submitExam: useOnlineExams.js
+uploadServiceDocument: useServiceCatalog.js
+Missing providerKeys factories (9):
+approvedServices: useServiceCatalog.js
+availableService: useServiceCatalog.js
+availableServices: useServiceCatalog.js
+catalogCategories: useServiceCatalog.js
+examAttempt: useOnlineExams.js
+myOnlineExams: useOnlineExams.js
+onlineExam: useOnlineExams.js
+serviceApplication: useServiceCatalog.js
+serviceApplications: useServiceCatalog.js

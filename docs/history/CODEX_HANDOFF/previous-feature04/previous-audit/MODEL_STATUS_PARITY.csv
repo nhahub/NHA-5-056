@@ -1,0 +1,13 @@
+﻿Model,Enum,Translation namespace,Locale,Values,Missing
+PatientRequest,REQUEST_MARKETPLACE_STATUSES,patient.requests.status,ar,open | assigned | cancelled | expired | declined,
+PatientRequest,REQUEST_MARKETPLACE_STATUSES,patient.requests.status,en,open | assigned | cancelled | expired | declined,
+PatientRequest,REQUEST_MARKETPLACE_STATUSES,common.booking.status,ar,open | assigned | cancelled | expired | declined,
+PatientRequest,REQUEST_MARKETPLACE_STATUSES,common.booking.status,en,open | assigned | cancelled | expired | declined,
+Offer,OFFER_STATUSES,common.booking.status,ar,sent | accepted | rejected | withdrawn | locked | closed,
+Offer,OFFER_STATUSES,common.booking.status,en,sent | accepted | rejected | withdrawn | locked | closed,
+Booking,BOOKING_STATUSES,common.booking.status,ar,pending_provider | confirmed | upcoming | provider_on_the_way | arrived | in_progress | completed | provider_rejected | cancelled,
+Booking,BOOKING_STATUSES,common.booking.status,en,pending_provider | confirmed | upcoming | provider_on_the_way | arrived | in_progress | completed | provider_rejected | cancelled,
+ServiceAccess,SERVICE_APPLICATION_STATUSES,provider.applications.status,ar,draft | new | submitted | under_review | action_required | resubmitted_pending_review | requirements_incomplete | assessment_pending | assessment_scheduled | assessment_in_progress | passed | failed | approved | rejected | revoked,
+ServiceAccess,SERVICE_APPLICATION_STATUSES,provider.applications.status,en,draft | new | submitted | under_review | action_required | resubmitted_pending_review | requirements_incomplete | assessment_pending | assessment_scheduled | assessment_in_progress | passed | failed | approved | rejected | revoked,
+ServiceAccess,LEGACY_STATUSES,provider.applications.status,ar,requested | in_assessment | not_requested,
+ServiceAccess,LEGACY_STATUSES,provider.applications.status,en,requested | in_assessment | not_requested,

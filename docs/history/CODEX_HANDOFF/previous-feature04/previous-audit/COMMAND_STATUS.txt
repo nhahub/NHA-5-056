@@ -1,0 +1,4 @@
+Forward patch applicability: git apply --check /mnt/data/tabibi-go-localization.patch — exit 0, no output.
+Reverse patch applicability: git apply --reverse --check /mnt/data/tabibi-go-localization.patch — exit 0, no output.
+Online npm ci attempt: container command timed out; no npm diagnostic captured.
+No patch application or source modification performed.

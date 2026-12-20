@@ -1,0 +1,8 @@
+$ npm test
+
+> web@0.0.0 test
+> vitest run
+
+sh: 1: vitest: not found
+
+exit=127
