@@ -24,8 +24,7 @@ Software Development — React Frontend Web Developer
 ![Payments](https://img.shields.io/badge/Payments-simulated-F59E0B?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-development%20candidate-F59E0B?style=flat-square)
 
-[**Watch the demo**](https://drive.google.com/drive/folders/1OA9MQCnIMm4aYBt2WMaX8r1YdnYsSEor) · [Documentation](docs/graduation/Project_Documentation.pdf) · [Architecture atlas](docs/graduation/Architecture_Atlas.pdf) · [Presentation](docs/graduation/Final_Presentation.pdf) · [Manual](docs/graduation/User_and_Technical_Manual.pdf)
-
+[**Watch the live demo**](https://intrast-my.sharepoint.com/personal/islam_fathy_intrast_com_eg/_layouts/15/stream.aspx?id=%2Fpersonal%2Fislam%5Ffathy%5Fintrast%5Fcom%5Feg%2FDocuments%2FNHA5%20best%20project%20demo%2FNHA5%5FALX5%5FSWD2%5FS3%5F056%5FTabibiGo%20%2D%20Home%20Healthcare%20Platform%2FNHA5%5FALX5%5FSWD2%5FS3%5F056%5FTabibiGo%20%2D%20Home%20Healthcare%20Platform%2Emp4&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2E86f881cc%2D0a5e%2D471b%2D9b46%2De93270b273f3) · [Documentation](docs/graduation/Project_Documentation.pdf) · [Architecture atlas](docs/graduation/Architecture_Atlas.pdf) · [Presentation](docs/graduation/Final_Presentation.pdf) · [Manual](docs/graduation/User_and_Technical_Manual.pdf)
 </div>
 
 <a href="docs/graduation/assets/Tabibi_Go_Infographic_AI.png"><img src="docs/graduation/assets/Tabibi_Go_Infographic_AI.png" alt="Tabibi Go project infographic: architecture, technology stack, security, the AI layer, user journeys and booking lifecycle" width="100%"></a>
